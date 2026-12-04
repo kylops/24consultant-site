@@ -122,8 +122,16 @@ def live_rate(cur):
     if time.time() - _fx_fail.get(cur, 0) < 60:
         return (row['rate'], row['rate_date'], True) if row else (None, None, True)
     try:
-        with urllib.request.urlopen(f'https://api.frankfurter.app/latest?from={cur}&to={BASE}', timeout=4) as r:
-            j = json.load(r)
+        j = None
+        for url in (f'https://api.frankfurter.dev/v1/latest?base={cur}&symbols={BASE}',
+                    f'https://api.frankfurter.app/latest?from={cur}&to={BASE}'):
+            try:
+                with urllib.request.urlopen(url, timeout=4) as r:
+                    j = json.load(r)
+                break
+            except Exception:
+                continue
+        if j is None: raise RuntimeError('fx unavailable')
         rate = float(j['rates'][BASE]); rd = j.get('date', date.today().isoformat())
         ex('INSERT OR REPLACE INTO fx VALUES(?,?,?,?)', cur, rate, time.time(), rd)
         return rate, rd, False
