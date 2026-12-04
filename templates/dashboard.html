@@ -6,6 +6,10 @@
 <div class="kpis"><div class="kpi"><b>{{ k.open }}</b><span>未到仓订单</span></div><div class="kpi"><b>{{ k.transit }}</b><span>在途（装柜到转运）</span></div>
 <div class="kpi"><b>{{ k.stock }}</b><span>仓库库存（件）</span></div><div class="kpi"><b>{{ k.selfopen }}</b><span>自发货未送达</span></div>
 <div class="kpi"><b>${{ k.value|money(0) }}</b><span>已记录成本（CAD）</span></div></div>
+<h2>在售产品</h2>{% if nprod %}<div class="kpis">{% for b,s in stats.items() %}<a class="kpi lk" href="/products?brand={{ b|urlencode }}"><b>{{ b }}</b><span>{{ s.active }} 个在售 SKU · 平均毛利率 {{ s.gp|pct }}{% if s.loss %} · <em class="bad">{{ s.loss }} 个亏损</em>{% endif %}</span></a>{% endfor %}</div>
+{% if alerts %}<div class="card"><b>需要处理（{{ alerts|length }}）</b><ul class="alist">{% for p,a in alerts[:8] %}<li class="{{ a[0] }}"><a href="/products/{{ p.id }}">{{ p.sku }} {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</a>：{{ a[1] }}</li>{% endfor %}</ul>{% if alerts|length>8 %}<a href="/analysis">查看全部 →</a>{% endif %}</div>{% endif %}
+{% else %}<div class="card empty">还没有产品数据。<a href="/import">导入数据包</a> 或 <a href="/products/new">手动添加产品</a>。</div>{% endif %}
+<h2>进货订单</h2>
 <div class="card"><table class="tbl"><thead><tr><th>订单</th><th>产品</th><th>供应商</th><th class="r">数量</th><th>当前步骤</th><th class="r">总成本 CAD</th><th class="r">单件落地</th><th class="r">库存</th></tr></thead><tbody>
 {% for c in comps %}{% set o=c.order %}{% set s=status_label(c) %}<tr onclick="location='/orders/{{ o.id }}'" class="click"><td><a href="/orders/{{ o.id }}"><b>{{ o.code }}</b></a><div class="muted sm">{{ o.order_date }}</div></td>
 <td>{{ o.product }}</td><td>{{ o.supplier }}</td><td class="r">{{ o.qty }}</td><td><span class="pill {{ s[1] }}">{{ s[0] }}</span></td>

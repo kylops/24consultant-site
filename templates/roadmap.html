@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}规划{% endblock %}
+{% block body %}<h1>ERP 规划：按你的业务做</h1>
+<p class="muted" style="max-width:820px">通用 ERP 是为"任何公司"设计的。你的业务有一条很具体的链路：中国工厂 → 集装箱/快线 → 蒙特利尔仓 → 亚马逊、自己的网站、经销商，三个品类共用。这个系统只做这条链路上的事，一个模块一个模块加。判断它算不算 ERP 的标准只有一个：任何一件货，从付定金到卖出去收到钱，每一步的数量、成本和利润都能在这里查到，不用再翻表格。</p>
+<h2>五个核心问题，系统要能回答</h2>
+<div class="card"><ol style="margin:0;padding-left:20px;line-height:1.9"><li><b>我在卖什么、每个赚多少？</b> 产品、价格、成本、利润（已有）</li><li><b>货在哪？</b> 进货订单每一步的日期、公司、费用、收据（已有）</li><li><b>真实成本是多少？</b> 用实际订单的费用算每个 SKU 的落地成本，替换估算（下一步）</li><li><b>卖了多少、钱收到没？</b> 亚马逊、网站、经销商的销售和回款（第 2、3 阶段）</li><li><b>该不该补货、补多少？</b> 销量 + 库存 + 到货周期给出建议（第 4 阶段）</li></ol></div>
+<h2>模块与进度</h2><div class="rm">
+<div class="card"><h3>1. 进货与物流 <span class="st done">已上线</span></h3><ul><li>订单 7 步流程：订货到入仓</li><li>每步费用、收据上传、天数</li><li>实时汇率或自定义汇率</li><li>单件落地成本、导出 CSV</li></ul></div>
+<div class="card"><h3>2. 产品与利润分析 <span class="st done">已上线</span></h3><ul><li>所有在售 SKU：MSRP、现价、成本、批发价</li><li>毛利、扣佣金后利润、保本价</li><li>亏损和批发价倒挂自动提醒</li><li>之前的分析存档</li></ul></div>
+<div class="card"><h3>3. 出货与库存 <span class="st part">基础版</span></h3><ul><li>已有：亚马逊 FBA / 自发货记录、运单、状态</li><li>待做：按 SKU 和仓库（蒙特利尔仓、FBA）记库存</li><li>待做：进货订单按 SKU 拆行，入仓自动加库存</li></ul></div>
+<div class="card"><h3>4. 销售订单 <span class="st todo">第 2 阶段</span></h3><ul><li>导入亚马逊订单报表（先 CSV，后接官方接口）</li><li>接两个 Shopify 店（Elpheco、HeatStep）</li><li>每单真实利润：售价 − 佣金 − 运费 − 落地成本</li><li>每天对一次亚马逊价格和优惠券</li></ul></div>
+<div class="card"><h3>5. 经销商与批发 <span class="st todo">第 3 阶段</span></h3><ul><li>经销商档案、各自的价格表</li><li>报价单、PO、发票 PDF（英法双语）</li><li>应收款和到期提醒</li></ul></div>
+<div class="card"><h3>6. 财务与决策 <span class="st todo">第 4 阶段</span></h3><ul><li>按品牌、渠道的月度损益</li><li>GST/QST 汇总，导出给会计 / QuickBooks</li><li>补货建议：销量、库存、到货周期</li><li>现金流：货款、运费、回款的时间表</li></ul></div>
+<div class="card"><h3>7. 自动化与对外 <span class="st todo">第 5 阶段</span></h3><ul><li>每日自动备份</li><li>货代 / 船公司追踪号自动更新</li><li>Google 登录、客户只读账号</li><li>把模板复制给咨询客户用</li></ul></div></div>
+<h2>建议的下一步</h2><div class="card"><ol style="margin:0;padding-left:20px;line-height:1.9"><li>进货订单按 SKU 拆行，和产品连起来：真实落地成本自动写回产品，库存自动增减。</li><li>导入最近 90 天亚马逊订单报表，看每个 SKU 的真实销量和利润。</li><li>每日备份。</li></ol></div>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}导入{% endblock %}
+{% block body %}<h1>导入数据包</h1><p class="muted">上传 Claude 给你的数据包文件（.json）。里面是产品和分析存档；同一 SKU 会被更新，不会重复，可以反复导入。</p>
+<form method="post" enctype="multipart/form-data" class="card form" style="max-width:520px;display:flex;flex-direction:column;gap:14px"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="file" name="file" accept=".json,application/json" required><button class="btn">导入</button></form>{% endblock %}

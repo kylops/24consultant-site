@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}分析{% endblock %}
+{% block body %}<h1>分析</h1><p class="muted">上半部分根据"产品"里的数字实时计算，改了价格或成本这里会跟着变。下半部分是之前做过的分析存档。</p>
+{% for b,ps in by.items() %}{% set s=stats[b] %}<h2>{{ b }}</h2>
+<div class="kpis tight"><div class="kpi"><b>{{ s.n }}</b><span>SKU（{{ s.active }} 个在售）</span></div><div class="kpi"><b>{{ s.gp|pct }}</b><span>平均毛利率</span></div><div class="kpi"><b>{{ s.np|pct }}</b><span>扣佣金后平均利润率</span></div><div class="kpi"><b class="{{ 'bad' if s.loss }}">{{ s.loss }}</b><span>按现价亏损的 SKU</span></div></div>
+<div class="card"><table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">现价</th><th class="r">成本+运费</th><th class="r">毛利</th><th class="r">扣佣金后</th><th class="r">批发价</th><th class="r">批发利润</th><th class="r">经销商空间</th><th class="r">保本价（含佣金）</th></tr></thead><tbody>
+{% for p in ps %}<tr><td><a href="/products/{{ p.id }}">{{ p.sku }}</a></td><td>{{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</td><td class="r">{{ p.price|money }}</td><td class="r">{{ p.landed|money }}</td>
+<td class="r {{ 'neg' if p.gross is not none and p.gross<0 }}">{{ p.gross|money }}（{{ p.gross_pct|pct(0) }}）</td><td class="r {{ 'neg' if p.net is not none and p.net<0 }}">{{ p.net|money }}</td>
+<td class="r {{ 'neg' if p.wholesale and p.price and p.wholesale>p.price }}">{{ p.wholesale|money }}</td><td class="r">{{ p.ws_profit|money }}（{{ p.ws_pct|pct(0) }}）</td><td class="r">{{ p.dealer_margin|pct(0) }}</td>
+<td class="r">{{ (p.landed/(1-(p.fee_pct if p.fee_pct is not none else 0.15)))|money if p.landed is not none else '—' }}</td></tr>{% endfor %}</tbody></table>
+{% set al=[] %}{% for p in ps %}{% for a in p.alerts if a[0]!='info' %}{% if al.append((p,a)) %}{% endif %}{% endfor %}{% endfor %}
+{% if al %}<b>需要处理</b><ul class="alist">{% for p,a in al %}<li class="{{ a[0] }}">{{ p.sku }} {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}：{{ a[1] }}</li>{% endfor %}</ul>{% endif %}</div>
+{% else %}<div class="card empty">还没有产品数据。<a href="/import">导入数据包</a>。</div>{% endfor %}
+<h2 id="notes">分析存档</h2>
+{% for n in notes %}<div class="card note"><div class="head" style="margin:0"><div><b>{{ n.title }}</b> <span class="muted sm">{{ n.brand }} · {{ n.date }}</span></div>
+<form method="post" action="/analysis/note" class="inl" onsubmit="return confirm('删除这份存档？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ n.id }}"><button name="act" value="delete" class="lnk red">删除</button></form></div>
+<p>{{ n.summary }}</p>{% if n.params %}<div class="params">{% for k,v in n.params %}<div>{{ k }}：<b>{{ v }}</b></div>{% endfor %}</div>{% endif %}
+{% if n.link %}<p><a href="{{ n.link }}" target="_blank" rel="noopener">打开原始表格 →</a></p>{% endif %}</div>{% else %}<p class="muted">还没有存档。</p>{% endfor %}
+<details class="card"><summary><b>+ 添加一份分析存档</b></summary><form method="post" action="/analysis/note" class="form grid2" style="margin-top:12px"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>标题<input name="title" required></label><label>品牌 / 品类<input name="brand"></label><label>日期<input type="date" name="date"></label><label>原始文件链接<input name="link"></label>
+<label class="full">结论摘要<textarea name="summary" rows="4"></textarea></label><div class="full"><button class="btn sm">保存</button></div></form></details>{% endblock %}

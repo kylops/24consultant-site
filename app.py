@@ -51,6 +51,10 @@ CREATE TABLE IF NOT EXISTS costs(id INTEGER PRIMARY KEY, order_id INTEGER, step_
   currency TEXT, date TEXT, receipt TEXT, receipt_orig TEXT);
 CREATE TABLE IF NOT EXISTS outbound(id INTEGER PRIMARY KEY, order_id INTEGER, channel TEXT, qty INTEGER, date TEXT, destination TEXT,
   customer TEXT, tracking TEXT, price REAL, currency TEXT, status TEXT, notes TEXT);
+CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY, sku TEXT UNIQUE, brand TEXT, category TEXT, name TEXT, variant TEXT,
+  status TEXT DEFAULT 'active', msrp REAL, price REAL, cost REAL, ship REAL, fee_pct REAL DEFAULT 0.15, wholesale REAL, wholesale_ship REAL,
+  amazon_price REAL, coupon REAL, asin TEXT, upc TEXT, moq INTEGER, stock INTEGER, channels TEXT, notes TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS analyses(id INTEGER PRIMARY KEY, title TEXT UNIQUE, brand TEXT, date TEXT, summary TEXT, link TEXT, params TEXT);
 '''
 
 def db():
@@ -385,7 +389,9 @@ def dashboard():
              stock=sum(c['stock'] for c in comps),
              value=sum(c['total'] for c in comps),
              selfopen=q1("SELECT COUNT(*) n FROM outbound WHERE channel='self' AND status!='delivered'")['n'])
-    return render_template('dashboard.html', comps=comps, fx=fx, k=k, status_label=status_label)
+    ps = all_products()
+    alerts = [(p, a) for p in ps for a in p['alerts'] if a[0] != 'info']
+    return render_template('dashboard.html', comps=comps, fx=fx, k=k, status_label=status_label, stats=brand_stats(ps), alerts=alerts, nprod=len(ps))
 
 @app.route('/fx/refresh', methods=['POST'])
 def fx_refresh():
@@ -555,6 +561,135 @@ def outbound():
     comps = [compute(o) for o in q('SELECT * FROM orders ORDER BY id DESC')]
     return render_template('outbound.html', rows=rows, comps=[c for c in comps if c['received']], ch=ch, st=st,
                            OUT_STATUS=OUT_STATUS, today=date.today().isoformat(), currencies=CURRENCIES)
+
+# ---- products / analysis ----
+PF = ['brand','category','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','stock','channels','notes']
+PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'}
+PINT = {'moq','stock'}
+
+def pcalc(p):
+    d = dict(p)
+    price, cost, ship = d['price'], d['cost'], d['ship'] or 0
+    fee = d['fee_pct'] if d['fee_pct'] is not None else 0.15
+    d['landed'] = (cost + ship) if cost is not None else None
+    d['gross'] = (price - d['landed']) if price is not None and d['landed'] is not None else None
+    d['gross_pct'] = (d['gross'] / price) if d['gross'] is not None and price else None
+    d['net'] = (price * (1 - fee) - d['landed']) if d['gross'] is not None else None
+    d['net_pct'] = (d['net'] / price) if d['net'] is not None and price else None
+    d['disc'] = (1 - price / d['msrp']) if price and d['msrp'] else None
+    d['ws_profit'] = (d['wholesale'] - cost) if d['wholesale'] is not None and cost is not None else None
+    d['ws_pct'] = (d['ws_profit'] / d['wholesale']) if d['ws_profit'] is not None and d['wholesale'] else None
+    d['dealer_margin'] = (1 - d['wholesale'] / price) if d['wholesale'] and price else None
+    al = []
+    if d['gross'] is not None and d['gross'] < 0: al.append(('bad', f"按现价每件亏 ${-d['gross']:.2f}（未扣佣金）"))
+    elif d['net'] is not None and d['net'] < 0: al.append(('warn', f"扣 {fee*100:.0f}% 佣金后每件亏 ${-d['net']:.2f}"))
+    if d['wholesale'] and price and d['wholesale'] > price: al.append(('bad', f"批发价 ${d['wholesale']:.2f} 高于零售现价 ${price:.2f}"))
+    if d['ws_pct'] is not None and 0 <= d['ws_pct'] < 0.08: al.append(('warn', f"批发毛利只有 {d['ws_pct']*100:.1f}%"))
+    if d['stock'] == 0 and d['status'] == 'active': al.append(('info', '在售但库存为 0'))
+    d['alerts'] = al
+    return d
+
+def all_products(brand=None):
+    rows = q('SELECT * FROM products WHERE brand=? ORDER BY category, id', brand) if brand else q('SELECT * FROM products ORDER BY brand, category, id')
+    return [pcalc(r) for r in rows]
+
+def brand_stats(ps):
+    out = {}
+    for p in ps:
+        b = out.setdefault(p['brand'] or '未分类', dict(n=0, active=0, loss=0, gp=[], np=[], stock=0, alerts=0))
+        b['n'] += 1; b['active'] += p['status'] == 'active'; b['loss'] += bool(p['gross'] is not None and p['gross'] < 0)
+        if p['gross_pct'] is not None: b['gp'].append(p['gross_pct'])
+        if p['net_pct'] is not None: b['np'].append(p['net_pct'])
+        b['stock'] += p['stock'] or 0; b['alerts'] += len([a for a in p['alerts'] if a[0] != 'info'])
+    for b in out.values():
+        b['gp'] = sum(b['gp']) / len(b['gp']) if b['gp'] else None
+        b['np'] = sum(b['np']) / len(b['np']) if b['np'] else None
+    return out
+
+def save_product(f, pid=None):
+    vals = []
+    for k in PF:
+        v = f.get(k)
+        if k in PNUM: v = num(v) if isinstance(v, str) else v
+        elif k in PINT: v = inum(v) if isinstance(v, str) else v
+        elif isinstance(v, str): v = v.strip()
+        if k == 'brand' and not v: v = '未分类'
+        if k == 'status' and not v: v = 'active'
+        if k == 'coupon' and v is not None and v > 1: v = v / 100
+        if k == 'fee_pct' and v is not None and v > 1: v = v / 100
+        vals.append(v)
+    now = datetime.now().isoformat(timespec='seconds')
+    sku = (f.get('sku') or '').strip()
+    if not sku: raise ValueError('sku')
+    ex_ = q1('SELECT id FROM products WHERE sku=?', sku) if pid is None else {'id': pid}
+    if ex_:
+        ex('UPDATE products SET sku=?,' + ','.join(k + '=?' for k in PF) + ',updated_at=? WHERE id=?', sku, *vals, now, ex_['id'])
+    else:
+        ex('INSERT INTO products(sku,' + ','.join(PF) + ',updated_at) VALUES(' + ','.join('?' * (len(PF) + 2)) + ')', sku, *vals, now)
+
+@app.route('/products')
+def products():
+    brand = request.args.get('brand', '')
+    ps = all_products(brand or None)
+    return render_template('products.html', ps=ps, brand=brand, brands=[r['brand'] for r in q('SELECT DISTINCT brand FROM products ORDER BY brand')],
+                           stats=brand_stats(all_products()))
+
+@app.route('/products/new', methods=['GET', 'POST'])
+@app.route('/products/<int:pid>', methods=['GET', 'POST'])
+def product_edit(pid=None):
+    p = q1('SELECT * FROM products WHERE id=?', pid) if pid else None
+    if pid and not p: abort(404)
+    if request.method == 'POST':
+        if request.form.get('act') == 'delete' and pid:
+            ex('DELETE FROM products WHERE id=?', pid); return redirect('/products')
+        try:
+            save_product(request.form, pid); return redirect('/products' + (('?brand=' + urllib.parse.quote(request.form.get('brand', ''))) if request.form.get('brand') else ''))
+        except ValueError: flash('SKU 不能为空。')
+        except sqlite3.IntegrityError: flash('这个 SKU 已经存在。')
+    return render_template('product_form.html', p=pcalc(p) if p else None, PF=PF)
+
+@app.route('/analysis')
+def analysis():
+    ps = all_products()
+    by = {}
+    for p in ps: by.setdefault(p['brand'] or '未分类', []).append(p)
+    notes = q('SELECT * FROM analyses ORDER BY date DESC, id DESC')
+    return render_template('analysis.html', by=by, stats=brand_stats(ps), notes=[dict(n, params=json.loads(n['params'] or '[]')) for n in notes])
+
+@app.route('/analysis/note', methods=['POST'])
+def analysis_note():
+    f = request.form
+    if f.get('act') == 'delete':
+        ex('DELETE FROM analyses WHERE id=?', inum(f.get('id')))
+    elif f.get('title', '').strip():
+        ex('INSERT OR REPLACE INTO analyses(title,brand,date,summary,link,params) VALUES(?,?,?,?,?,?)', f['title'].strip(), f.get('brand', '').strip(),
+           f.get('date') or date.today().isoformat(), f.get('summary', ''), f.get('link', '').strip(), '[]')
+    return redirect('/analysis#notes')
+
+@app.route('/import', methods=['GET', 'POST'])
+def data_import():
+    if not is_admin(): abort(403)
+    if request.method == 'POST':
+        try:
+            raw = request.files['file'].read().decode('utf-8-sig'); d = json.loads(raw)
+            n = 0
+            for p in d.get('products', []): save_product(p); n += 1
+            for a in d.get('analyses', []):
+                ex('INSERT OR REPLACE INTO analyses(title,brand,date,summary,link,params) VALUES(?,?,?,?,?,?)', a['title'], a.get('brand'), a.get('date'),
+                   a.get('summary', ''), a.get('link'), json.dumps(a.get('params', []), ensure_ascii=False))
+            flash(f"导入完成：{n} 个产品，{len(d.get('analyses', []))} 份分析。同一 SKU 会被更新，不会重复。")
+            return redirect('/products')
+        except Exception as e_:
+            flash('导入失败：文件不是有效的数据包（JSON）。')
+    return render_template('import.html')
+
+@app.route('/roadmap')
+def roadmap():
+    return render_template('roadmap.html')
+
+@app.template_filter('pct')
+def pct(v, d=1):
+    return '—' if v is None else f'{v*100:.{d}f}%'
 
 @app.template_filter('money')
 def money(v, d=2):
