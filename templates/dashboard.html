@@ -4,7 +4,7 @@
 {% for c,(r,d,stale) in fx.items() %}<b>1 {{ c }} = {{ '%.4f'|format(r) if r else '—' }}</b>{% endfor %}
 <form method="post" action="/fx/refresh" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="next" value="/"><button class="lnk">刷新</button></form></div></div>
 <div class="kpis"><div class="kpi"><b>{{ k.open }}</b><span>未到仓订单</span></div><div class="kpi"><b>{{ k.transit }}</b><span>在途（装柜到转运）</span></div>
-<div class="kpi"><b>{{ k.stock }}</b><span>仓库库存（件）</span></div><div class="kpi"><b>{{ k.selfopen }}</b><span>自发货未送达</span></div>
+<a class="kpi lk" href="/inventory"><b>{{ k.stock }}</b><span>总库存（件）</span></a><a class="kpi lk" href="/inventory"><b>{{ k.wh }} / {{ k.fba }}</b><span>本地总仓 / 亚马逊 FBA</span></a>
 <div class="kpi"><b>${{ k.value|money(0) }}</b><span>已记录成本（CAD）</span></div></div>
 <h2>在售产品</h2>{% if nprod %}<div class="kpis">{% for b,s in stats.items() %}<a class="kpi lk" href="/products?brand={{ b|urlencode }}"><b>{{ b }}</b><span>{{ s.active }} 个在售 SKU · 平均毛利率 {{ s.gp|pct }}{% if s.loss %} · <em class="bad">{{ s.loss }} 个亏损</em>{% endif %}</span></a>{% endfor %}</div>
 {% if alerts %}<div class="card"><b>需要处理（{{ alerts|length }}）</b><ul class="alist">{% for p,a in alerts[:8] %}<li class="{{ a[0] }}"><a href="/products/{{ p.id }}">{{ p.sku }} {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</a>：{{ a[1] }}</li>{% endfor %}</ul>{% if alerts|length>8 %}<a href="/analysis">查看全部 →</a>{% endif %}</div>{% endif %}

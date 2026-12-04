@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS outbound(id INTEGER PRIMARY KEY, order_id INTEGER, ch
 CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY, sku TEXT UNIQUE, brand TEXT, category TEXT, name TEXT, variant TEXT,
   status TEXT DEFAULT 'active', msrp REAL, price REAL, cost REAL, ship REAL, fee_pct REAL DEFAULT 0.15, wholesale REAL, wholesale_ship REAL,
   amazon_price REAL, coupon REAL, asin TEXT, upc TEXT, moq INTEGER, stock INTEGER, channels TEXT, notes TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS moves(id INTEGER PRIMARY KEY, product_id INTEGER, date TEXT, type TEXT, from_loc TEXT, to_loc TEXT, qty INTEGER,
+  channel TEXT, ref TEXT, price REAL, notes TEXT, order_id INTEGER, created_at TEXT);
 CREATE TABLE IF NOT EXISTS analyses(id INTEGER PRIMARY KEY, title TEXT UNIQUE, brand TEXT, date TEXT, summary TEXT, link TEXT, params TEXT);
 '''
 
@@ -73,6 +75,8 @@ with app.app_context():
     cols = {r[1] for r in c.execute('PRAGMA table_info(users)')}
     for col, typ in (('role', "TEXT DEFAULT 'admin'"), ('setup_token', 'TEXT'), ('setup_expires', 'REAL'), ('last_login', 'TEXT')):
         if col not in cols: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
+    pc = {r[1] for r in c.execute('PRAGMA table_info(products)')}
+    if 'reorder_point' not in pc: c.execute('ALTER TABLE products ADD COLUMN reorder_point INTEGER')
     c.commit(); c.close()
 
 # ---- helpers ----
@@ -386,10 +390,11 @@ def dashboard():
     fx = {c: live_rate(c) for c in ['CNY', 'USD', 'EUR']}
     k = dict(open=sum(1 for c in comps if not c['received']),
              transit=sum(1 for c in comps if c['cur_step'] in ('loading', 'ocean', 'customs', 'inland')),
-             stock=sum(c['stock'] for c in comps),
+             stock=0,
              value=sum(c['total'] for c in comps),
              selfopen=q1("SELECT COUNT(*) n FROM outbound WHERE channel='self' AND status!='delivered'")['n'])
     ps = all_products()
+    k['stock'] = sum(p['stock'] for p in ps); k['fba'] = sum(p['fba'] for p in ps); k['wh'] = sum(p['wh'] for p in ps)
     alerts = [(p, a) for p in ps for a in p['alerts'] if a[0] != 'info']
     return render_template('dashboard.html', comps=comps, fx=fx, k=k, status_label=status_label, stats=brand_stats(ps), alerts=alerts, nprod=len(ps))
 
@@ -425,6 +430,8 @@ def order_view(oid):
     rates = {cur: live_rate(cur) for cur in CURRENCIES if cur != BASE}
     return render_template('order.html', o=o, c=c, currencies=CURRENCIES, rates=rates, base=BASE,
                            custom=json.loads(o['custom_rates'] or '{}'), status_label=status_label,
+                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'),
+                           recv=q('SELECT moves.*, products.sku FROM moves JOIN products ON products.id=moves.product_id WHERE order_id=? ORDER BY moves.id', oid),
                            today=date.today().isoformat())
 
 @app.route('/orders/<int:oid>/edit', methods=['POST'])
@@ -563,12 +570,35 @@ def outbound():
                            OUT_STATUS=OUT_STATUS, today=date.today().isoformat(), currencies=CURRENCIES)
 
 # ---- products / analysis ----
-PF = ['brand','category','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','stock','channels','notes']
+PF = ['brand','category','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes']
 PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'}
-PINT = {'moq','stock'}
+PINT = {'moq','reorder_point'}
 
-def pcalc(p):
+LOCS = [('warehouse', '本地总仓'), ('fba', '亚马逊 FBA')]
+LOCN = dict(LOCS)
+CHANNELS = [('amazon_fba', '亚马逊 FBA'), ('amazon_fbm', '亚马逊自发货'), ('website', '网站'), ('distributor', '经销商'), ('other', '其他')]
+MTYPE = {'opening': '期初', 'receive': '入库', 'transfer': '调拨', 'sale': '售出', 'adjust': '盘点调整'}
+
+def inv_map():
+    m = {}
+    for r in q('''SELECT product_id, loc, SUM(x) n FROM (SELECT product_id, to_loc loc, qty x FROM moves WHERE to_loc IS NOT NULL
+                  UNION ALL SELECT product_id, from_loc, -qty FROM moves WHERE from_loc IS NOT NULL) GROUP BY product_id, loc'''):
+        m.setdefault(r['product_id'], {})[r['loc']] = r['n'] or 0
+    return m
+
+def sold_map(days=30):
+    since = date.fromordinal(date.today().toordinal() - days).isoformat()
+    return {r['product_id']: r['n'] for r in q("SELECT product_id, SUM(qty) n FROM moves WHERE type='sale' AND date>=? GROUP BY product_id", since)}
+
+def add_move(pid, typ, qty, from_loc=None, to_loc=None, d=None, channel=None, ref=None, price=None, notes=None, order_id=None):
+    ex('INSERT INTO moves(product_id,date,type,from_loc,to_loc,qty,channel,ref,price,notes,order_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+       pid, d or date.today().isoformat(), typ, from_loc, to_loc, qty, channel, ref, price, notes, order_id, datetime.now().isoformat(timespec='seconds'))
+
+def pcalc(p, inv=None, sold=None):
     d = dict(p)
+    iv = (inv or {}).get(d['id'], {})
+    d['wh'] = iv.get('warehouse', 0); d['fba'] = iv.get('fba', 0); d['stock'] = d['wh'] + d['fba']
+    d['sold30'] = (sold or {}).get(d['id'], 0)
     price, cost, ship = d['price'], d['cost'], d['ship'] or 0
     fee = d['fee_pct'] if d['fee_pct'] is not None else 0.15
     d['landed'] = (cost + ship) if cost is not None else None
@@ -585,13 +615,16 @@ def pcalc(p):
     elif d['net'] is not None and d['net'] < 0: al.append(('warn', f"扣 {fee*100:.0f}% 佣金后每件亏 ${-d['net']:.2f}"))
     if d['wholesale'] and price and d['wholesale'] > price: al.append(('bad', f"批发价 ${d['wholesale']:.2f} 高于零售现价 ${price:.2f}"))
     if d['ws_pct'] is not None and 0 <= d['ws_pct'] < 0.08: al.append(('warn', f"批发毛利只有 {d['ws_pct']*100:.1f}%"))
-    if d['stock'] == 0 and d['status'] == 'active': al.append(('info', '在售但库存为 0'))
+    if d.get('reorder_point') is not None and d['stock'] <= d['reorder_point'] and d['status'] == 'active':
+        al.append(('warn', f"总库存 {d['stock']} 已到补货点 {d['reorder_point']}"))
+    elif d['stock'] == 0 and d['status'] == 'active': al.append(('info', '在售但库存为 0'))
     d['alerts'] = al
     return d
 
 def all_products(brand=None):
     rows = q('SELECT * FROM products WHERE brand=? ORDER BY category, id', brand) if brand else q('SELECT * FROM products ORDER BY brand, category, id')
-    return [pcalc(r) for r in rows]
+    inv, sold = inv_map(), sold_map()
+    return [pcalc(r, inv, sold) for r in rows]
 
 def brand_stats(ps):
     out = {}
@@ -621,11 +654,15 @@ def save_product(f, pid=None):
     now = datetime.now().isoformat(timespec='seconds')
     sku = (f.get('sku') or '').strip()
     if not sku: raise ValueError('sku')
+    opening = inum(str(f.get('stock'))) if f.get('stock') not in (None, '') else None
     ex_ = q1('SELECT id FROM products WHERE sku=?', sku) if pid is None else {'id': pid}
     if ex_:
         ex('UPDATE products SET sku=?,' + ','.join(k + '=?' for k in PF) + ',updated_at=? WHERE id=?', sku, *vals, now, ex_['id'])
     else:
-        ex('INSERT INTO products(sku,' + ','.join(PF) + ',updated_at) VALUES(' + ','.join('?' * (len(PF) + 2)) + ')', sku, *vals, now)
+        cur = ex('INSERT INTO products(sku,' + ','.join(PF) + ',updated_at) VALUES(' + ','.join('?' * (len(PF) + 2)) + ')', sku, *vals, now)
+        ex_ = {'id': cur.lastrowid}
+    if opening and not q1('SELECT 1 FROM moves WHERE product_id=?', ex_['id']):
+        add_move(ex_['id'], 'opening', opening, to_loc='warehouse', notes='期初库存')
 
 @app.route('/products')
 def products():
@@ -646,7 +683,72 @@ def product_edit(pid=None):
             save_product(request.form, pid); return redirect('/products' + (('?brand=' + urllib.parse.quote(request.form.get('brand', ''))) if request.form.get('brand') else ''))
         except ValueError: flash('SKU 不能为空。')
         except sqlite3.IntegrityError: flash('这个 SKU 已经存在。')
-    return render_template('product_form.html', p=pcalc(p) if p else None, PF=PF)
+    return render_template('product_form.html', p=pcalc(p, inv_map(), sold_map()) if p else None, PF=PF)
+
+def _pid(f):
+    p = q1('SELECT * FROM products WHERE id=?', inum(f.get('product_id')))
+    if not p: raise ValueError('请选择产品。')
+    return p
+
+@app.route('/inventory', methods=['GET', 'POST'])
+def inventory():
+    if request.method == 'POST':
+        f = request.form; act = f.get('act')
+        try:
+            if act == 'delete':
+                ex('DELETE FROM moves WHERE id=?', inum(f.get('id')))
+            else:
+                p = _pid(f); have = inv_map().get(p['id'], {}); d = f.get('date') or None
+                ref, notes = f.get('ref', '').strip(), f.get('notes', '').strip()
+                if act == 'fba_sync':
+                    now_q = inum(f.get('qty'))
+                    if now_q is None or now_q < 0: raise ValueError('请填写亚马逊后台现在的 FBA 可售数量。')
+                    diff = have.get('fba', 0) - now_q
+                    if diff > 0: add_move(p['id'], 'sale', diff, from_loc='fba', d=d, channel='amazon_fba', notes='按亚马逊后台数量同步')
+                    elif diff < 0: add_move(p['id'], 'adjust', -diff, to_loc='fba', d=d, notes='按亚马逊后台数量同步（多出）')
+                    flash(f"{p['sku']}：FBA 库存已同步为 {now_q}" + (f"，记为售出 {diff} 件。" if diff > 0 else '。'))
+                else:
+                    qty = inum(f.get('qty'))
+                    if not qty or (qty < 0 and act != 'adjust'): raise ValueError('请填写数量。')
+                    def need(loc, n):
+                        if have.get(loc, 0) < n: raise ValueError(f"{LOCN[loc]}只有 {have.get(loc, 0)} 件，不够 {n} 件。")
+                    if act == 'receive': add_move(p['id'], 'receive', qty, to_loc='warehouse', d=d, ref=ref, notes=notes)
+                    elif act == 'to_fba': need('warehouse', qty); add_move(p['id'], 'transfer', qty, 'warehouse', 'fba', d, ref=ref, notes=notes)
+                    elif act == 'from_fba': need('fba', qty); add_move(p['id'], 'transfer', qty, 'fba', 'warehouse', d, ref=ref, notes=notes or 'FBA 移除/退回总仓')
+                    elif act == 'sale':
+                        ch = f.get('channel') if f.get('channel') in dict(CHANNELS) else 'other'
+                        loc = 'fba' if ch == 'amazon_fba' else 'warehouse'
+                        need(loc, qty); add_move(p['id'], 'sale', qty, from_loc=loc, d=d, channel=ch, ref=ref, price=num(f.get('price')), notes=notes)
+                    elif act == 'adjust':
+                        loc = f.get('loc') if f.get('loc') in LOCN else 'warehouse'
+                        if qty > 0: add_move(p['id'], 'adjust', qty, to_loc=loc, d=d, notes=notes or '盘点调整')
+                        else: need(loc, -qty); add_move(p['id'], 'adjust', -qty, from_loc=loc, d=d, notes=notes or '盘点调整')
+        except ValueError as e_:
+            flash(str(e_))
+        return redirect(url_for('inventory', brand=request.args.get('brand') or None))
+    brand = request.args.get('brand', '')
+    ps = all_products(brand or None)
+    log = q('SELECT moves.*, products.sku, products.name, products.variant FROM moves JOIN products ON products.id=moves.product_id ORDER BY moves.id DESC LIMIT 60')
+    tot = dict(wh=sum(p['wh'] for p in ps), fba=sum(p['fba'] for p in ps), all=sum(p['stock'] for p in ps), sold=sum(p['sold30'] for p in ps),
+               value=sum((p['stock'] * p['cost']) for p in ps if p['cost'] is not None))
+    return render_template('inventory.html', ps=ps, log=log, tot=tot, brand=brand, brands=[r['brand'] for r in q('SELECT DISTINCT brand FROM products ORDER BY brand')],
+                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), CHANNELS=CHANNELS, LOCN=LOCN, MTYPE=MTYPE,
+                           CH=dict(CHANNELS), today=date.today().isoformat())
+
+@app.route('/orders/<int:oid>/receive', methods=['POST'])
+def order_receive(oid):
+    o = get_order(oid); f = request.form
+    try:
+        p = _pid(f); qty = inum(f.get('qty'))
+        if not qty or qty <= 0: raise ValueError('请填写入库数量。')
+        add_move(p['id'], 'receive', qty, to_loc='warehouse', d=f.get('date') or None, ref=o['code'], notes='进货订单入库', order_id=oid)
+        if f.get('setcost'):
+            c = compute(o)
+            if c['unit'] is not None: ex('UPDATE products SET cost=?, updated_at=? WHERE id=?', round(c['unit'], 2), datetime.now().isoformat(timespec='seconds'), p['id'])
+        flash(f"{p['sku']} 已入库 {qty} 件到本地总仓。")
+    except ValueError as e_:
+        flash(str(e_))
+    return redirect(url_for('order_view', oid=oid) + '#out')
 
 @app.route('/analysis')
 def analysis():

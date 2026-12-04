@@ -5,6 +5,6 @@
 {% for p in ps %}<tr class="click" onclick="location='/products/{{ p.id }}'"><td><a href="/products/{{ p.id }}"><b>{{ p.sku }}</b></a><div class="muted sm">{{ p.brand }}</div></td><td>{{ p.name }}{% if p.variant %}<div class="muted sm">{{ p.variant }}</div>{% endif %}</td>
 <td class="r">{{ p.msrp|money }}</td><td class="r"><b>{{ p.price|money }}</b></td><td class="r">{{ p.disc|pct(0) }}</td><td class="r">{{ p.landed|money }}</td>
 <td class="r {{ 'neg' if p.gross is not none and p.gross<0 }}">{{ p.gross|money }}<div class="sm">{{ p.gross_pct|pct }}</div></td><td class="r {{ 'neg' if p.net is not none and p.net<0 }}">{{ p.net|money }}<div class="sm">{{ p.net_pct|pct }}</div></td>
-<td class="r">{{ p.wholesale|money }}</td><td class="r">{{ p.stock if p.stock is not none else '—' }}</td><td>{% for a in p.alerts %}<span class="tag2 {{ a[0] }}" title="{{ a[1] }}">{{ {'bad':'亏损/倒挂','warn':'利润薄','info':'无库存'}[a[0]] }}</span>{% endfor %}</td></tr>
+<td class="r">{{ p.wholesale|money }}</td><td class="r">{{ p.stock }}</td><td>{% for a in p.alerts %}<span class="tag2 {{ a[0] }}" title="{{ a[1] }}">{{ {'bad':'亏损/倒挂','warn':'注意','info':'无库存'}[a[0]] }}</span>{% endfor %}</td></tr>
 {% else %}<tr><td colspan="11" class="empty">还没有产品。<a href="/import">导入数据包</a> 或 <a href="/products/new">手动添加</a>。</td></tr>{% endfor %}</tbody></table></div>
 <p class="muted sm">毛利 = 现价 − 成本 − 运费；"扣佣金后"再减去平台佣金（默认 15%，每个产品可改）。都未扣税和广告费。</p>{% endblock %}

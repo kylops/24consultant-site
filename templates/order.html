@@ -47,17 +47,14 @@
 <label class="filebtn">📎 收据<input type="file" name="receipt"></label><button class="btn sm">添加费用</button></form>
 </div></details>{% endfor %}</div>
 
-<section class="card" id="out"><h2>出货与库存</h2>
-{% if not c.received %}<p class="muted">订单到仓（仓库步骤标记完成）后，这里可以安排亚马逊 FBA 或自发货。你也可以现在就先记录。</p>{% endif %}
-<div class="kpis tight"><div class="kpi"><b>{{ o.qty }}</b><span>到货总数</span></div><div class="kpi"><b>{{ c.sent }}</b><span>已出货 / 已安排</span></div><div class="kpi"><b>{{ o.qty - c.sent }}</b><span>剩余库存</span></div></div>
-<table class="tbl small"><thead><tr><th>日期</th><th>渠道</th><th class="r">数量</th><th>去向 / 客户</th><th>运单号</th><th class="r">售价</th><th>状态</th><th></th></tr></thead><tbody>
-{% for x in c.outs %}<tr><td>{{ x.date }}</td><td>{{ x.channel|chan }}</td><td class="r">{{ x.qty }}</td><td>{{ x.destination or x.customer }}</td>
-<td colspan="3"><form method="post" action="/out/{{ x.id }}/update" class="inl rowf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input name="tracking" value="{{ x.tracking or '' }}" placeholder="运单号">
-<span class="muted sm">{{ x.price|money if x.price is not none else '' }} {{ x.currency if x.price is not none }}</span>
-<select name="status" onchange="this.form.submit()">{% for k,l in [('pending','待发'),('shipped','已发货'),('delivered','已送达')] %}<option value="{{ k }}" {{ 'selected' if x.status==k }}>{{ l }}</option>{% endfor %}</select><button class="lnk">保存</button></form></td>
-<td><form method="post" action="/out/{{ x.id }}/delete" class="inl" onsubmit="return confirm('删除这条出货记录？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lnk red">删除</button></form></td></tr>
-{% else %}<tr><td colspan="8" class="empty sm">还没有出货记录。</td></tr>{% endfor %}</tbody></table>
-{% include '_outform.html' %}</section>
+<section class="card" id="out"><h2>入库到总库存</h2>
+<p class="muted sm">货到仓后，在这里把数量记进总库存（本地总仓）。之后发 FBA、卖出、给经销商都在"库存"页操作。</p>
+{% if recv %}<table class="tbl small"><thead><tr><th>日期</th><th>SKU</th><th class="r">入库数量</th></tr></thead><tbody>{% for r in recv %}<tr><td>{{ r.date }}</td><td>{{ r.sku }}</td><td class="r">{{ r.qty }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if allp %}<form method="post" action="/orders/{{ o.id }}/receive" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<select name="product_id" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>
+<input name="qty" inputmode="numeric" placeholder="入库数量" required><input type="date" name="date" value="{{ today }}">
+<label class="check sm"><input type="checkbox" name="setcost"> 用本单单件落地成本（${{ c.unit|money }}）更新产品成本</label><button class="btn sm">入库</button></form>
+{% else %}<p class="muted">还没有产品。先到<a href="/products">产品</a>页添加或导入。</p>{% endif %}</section>
 
 <details class="card"><summary><b>订单信息与删除</b></summary>
 <form method="post" action="/orders/{{ o.id }}/edit" class="form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}">
