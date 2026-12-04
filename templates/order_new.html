@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}新建订单{% endblock %}
+{% block body %}<h1>新建订单</h1><form method="post" class="card form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>模板<select name="template">{% for k,t in templates.items() %}<option value="{{ k }}">{{ t.name }}</option>{% endfor %}</select></label>
+<label>订单编号（留空自动生成）<input name="code" placeholder="PO-2612-01"></label>
+<label>供应商 / 工厂<input name="supplier" required></label><label>产品<input name="product" value="融雪垫"></label>
+<label>SKU / 型号<input name="sku"></label><label>订货日期<input type="date" name="order_date" value="{{ today }}"></label>
+<label>订货数量<input name="qty" inputmode="numeric" required></label>
+<label>单价<span class="row"><input name="unit_price" inputmode="decimal" required><select name="price_currency">{% for c in currencies %}<option {{ 'selected' if c=='USD' }}>{{ c }}</option>{% endfor %}</select></span></label>
+<label class="full">备注<textarea name="notes" rows="2"></textarea></label><div class="full"><button class="btn">创建订单</button></div></form>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}出货管理{% endblock %}
+{% block body %}<div class="head"><h1>出货管理</h1><form class="filt" method="get"><select name="channel" onchange="this.form.submit()"><option value="">全部渠道</option><option value="self" {{ 'selected' if ch=='self' }}>自发货</option><option value="amazon_fba" {{ 'selected' if ch=='amazon_fba' }}>亚马逊 FBA</option></select>
+<select name="status" onchange="this.form.submit()"><option value="">全部状态</option>{% for k,l in OUT_STATUS %}<option value="{{ k }}" {{ 'selected' if st==k }}>{{ l }}</option>{% endfor %}</select></form></div>
+<div class="card"><table class="tbl small"><thead><tr><th>日期</th><th>订单</th><th>渠道</th><th class="r">数量</th><th>去向 / 客户</th><th>运单号 / 状态</th><th class="r">售价</th><th></th></tr></thead><tbody>
+{% for x in rows %}<tr><td>{{ x.date }}</td><td><a href="/orders/{{ x.order_id }}#out">{{ x.code }}</a><div class="muted sm">{{ x.product }}</div></td><td>{{ x.channel|chan }}</td><td class="r">{{ x.qty }}</td><td>{{ x.destination or x.customer }}</td>
+<td><form method="post" action="/out/{{ x.id }}/update" class="inl rowf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="next" value="{{ request.full_path }}"><input name="tracking" value="{{ x.tracking or '' }}" placeholder="运单号">
+<select name="status" onchange="this.form.submit()">{% for k,l in OUT_STATUS %}<option value="{{ k }}" {{ 'selected' if x.status==k }}>{{ l }}</option>{% endfor %}</select><button class="lnk">保存</button></form></td>
+<td class="r">{{ x.price|money if x.price is not none else '' }} {{ x.currency if x.price is not none }}</td>
+<td><form method="post" action="/out/{{ x.id }}/delete" class="inl" onsubmit="return confirm('删除？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="next" value="{{ request.full_path }}"><button class="lnk red">删除</button></form></td></tr>
+{% else %}<tr><td colspan="8" class="empty">没有符合条件的出货记录。</td></tr>{% endfor %}</tbody></table></div>
+<h2>新增出货</h2>{% if comps %}<div class="card"><label class="form">从哪个订单出货<select id="ordsel" onchange="document.getElementById('outform').action='/orders/'+this.value+'/out'">{% for c in comps %}<option value="{{ c.order.id }}">{{ c.order.code }} · {{ c.order.product }}（剩余 {{ c.order.qty - c.sent }}）</option>{% endfor %}</select></label>
+{% set oid=comps[0].order.id %}{% include '_outform.html' %}</div>{% else %}<p class="muted">订单到仓后才能从这里新增出货；也可以在订单页直接记录。</p>{% endif %}{% endblock %}

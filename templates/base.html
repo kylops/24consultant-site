@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>{% block title %}Portal{% endblock %} | 24 Consultant</title>
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}"><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+{% if session.uid %}<header class="top"><div class="wrap bar"><a href="/" class="brand"><img src="{{ url_for('static', filename='logo.svg') }}" alt="24 consultant"><span>PORTAL</span></a>
+<nav><a href="/" {% if request.endpoint=='dashboard' %}class="on"{% endif %}>看板</a><a href="/outbound" {% if request.endpoint=='outbound' %}class="on"{% endif %}>出货管理</a><a href="/orders/new" class="cta">+ 新建订单</a>
+<a href="/password">密码</a><form method="post" action="/logout" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lnk">退出</button></form></nav></div></header>{% endif %}
+<main class="wrap">{% with m=get_flashed_messages() %}{% for x in m %}<div class="flash">{{ x }}</div>{% endfor %}{% endwith %}{% block body %}{% endblock %}</main></body></html>

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}{% block title %}{{ o.code }}{% endblock %}
+{% block body %}{% set s=status_label(c) %}
+<div class="head"><div><a href="/" class="muted">← 看板</a><h1>{{ o.code }} <span class="pill {{ s[1] }}">{{ s[0] }}</span></h1>
+<div class="muted">{{ o.product }}{% if o.sku %} · {{ o.sku }}{% endif %} · {{ o.supplier }} · 订货 {{ o.order_date }}</div></div>
+<div class="acts"><a class="btn ghost" href="/orders/{{ o.id }}.csv">导出费用 CSV</a></div></div>
+<div class="kpis"><div class="kpi"><b>{{ o.qty }}</b><span>订货数量</span></div>
+<div class="kpi"><b>{{ c.contract|money }} {{ o.price_currency }}</b><span>合同货值（{{ o.unit_price|money }} × {{ o.qty }}）</span></div>
+<div class="kpi"><b>${{ c.total|money }}</b><span>已记录总成本 {{ base }}{% if c.missing %} ⚠{% endif %}</span></div>
+<div class="kpi"><b>${{ c.unit|money }}</b><span>单件落地成本 {{ base }}</span></div>
+<div class="kpi"><b>{{ c.transit_days }} 天</b><span>各步骤天数合计{% if c.lead_days is not none %} · 订货到到仓 {{ c.lead_days }} 天{% endif %}</span></div></div>
+
+<section class="card" id="fx"><h2>汇率（折合 {{ base }}）</h2>
+<form method="post" action="/orders/{{ o.id }}/fx" class="fxform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label class="radio"><input type="radio" name="mode" value="live" {{ 'checked' if o.fx_mode=='live' }}> 使用今天的实时汇率</label>
+<label class="radio"><input type="radio" name="mode" value="custom" {{ 'checked' if o.fx_mode=='custom' }}> 使用我自己的汇率</label>
+<div class="rates">{% for cur,(r,d,stale) in rates.items() %}<div><span class="muted sm">1 {{ cur }} =</span>
+<span class="muted sm">实时 {{ '%.4f'|format(r) if r else '暂无' }}{% if d %}（{{ d }}{{ '，缓存' if stale }}）{% endif %}</span>
+<input name="rate_{{ cur }}" inputmode="decimal" placeholder="自定义 {{ base }}" value="{{ custom.get(cur,'') }}"></div>{% endfor %}</div>
+<button class="btn sm">保存汇率设置</button></form>
+<p class="muted sm">当前使用：<b>{{ '自定义汇率（未填写的币种自动用实时汇率）' if o.fx_mode=='custom' else '实时汇率（ECB 每日参考汇率）' }}</b>。所有金额按此设置折合 {{ base }}，随时可切换。</p></section>
+
+<h2>流程</h2>
+<div class="steps">{% for r in c.rows %}{% set st=r.s %}
+<details class="step {{ 'done' if r.done }} {{ 'cur' if c.cur_step==r.key }}" id="s-{{ r.key }}" {{ 'open' if c.cur_step==r.key or request.args.get('o')==r.key }}>
+<summary><span class="dot">{{ '✓' if r.done else loop.index }}</span><span class="sn"><b>{{ r.name }}</b><span class="muted sm"> {{ r.hint }}</span></span>
+<span class="sm muted">{% if st and st.vendor %}{{ st.vendor }} · {% endif %}{% if st and st.start_date %}{{ st.start_date }}{% if st.end_date %} → {{ st.end_date }}{% endif %}{% endif %}{% if r.days is not none %} · {{ r.days }} 天{% endif %}</span>
+<b class="amt">{{ r.sub|money }}</b></summary>
+<div class="sbody">
+<form method="post" action="/orders/{{ o.id }}/step/{{ r.key }}" class="form grid4"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>开始日期<input type="date" name="start_date" value="{{ st.start_date or '' }}"></label>
+<label>结束日期<input type="date" name="end_date" value="{{ st.end_date or '' }}"></label>
+<label>天数（手动填写则以它为准）<input name="days" inputmode="numeric" value="{{ st.days if st.days is not none else '' }}" placeholder="{{ r.days if r.days is not none else '自动' }}"></label>
+<label>{{ {'loading':'货代 / 船公司','ocean':'船公司','customs':'报关行','inland':'运输公司','warehouse':'仓库','order':'供应商','production':'工厂'}[r.key] }}<input name="vendor" value="{{ st.vendor or '' }}"></label>
+<label>{{ {'loading':'柜号 / 提单号','ocean':'提单号 / 航次','customs':'报关单号','inland':'运单号','warehouse':'入仓单号','order':'合同号','production':'备注编号'}[r.key] }}<input name="ref" value="{{ st.ref or '' }}"></label>
+<label class="span2">备注<input name="notes" value="{{ st.notes or '' }}"></label>
+<label class="check"><input type="checkbox" name="done" {{ 'checked' if st.done }}> 此步骤已完成</label>
+<div><button class="btn sm">保存步骤</button></div></form>
+<table class="tbl small"><thead><tr><th>费用项目</th><th>公司</th><th>日期</th><th class="r">金额</th><th class="r">折合 {{ base }}</th><th>收据</th><th></th></tr></thead><tbody>
+{% for x in r.costs %}<tr><td>{{ x.label }}</td><td>{{ x.vendor }}</td><td>{{ x.date }}</td><td class="r">{{ x.amount|money }} {{ x.currency }}</td>
+<td class="r">{{ x.conv|money }}</td><td>{% if x.receipt %}<a href="/cost/{{ x.id }}/receipt" target="_blank" rel="noopener">{{ x.receipt_orig }}</a>
+{% else %}<form method="post" action="/cost/{{ x.id }}/attach" enctype="multipart/form-data" class="inl att"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label class="filebtn">上传收据<input type="file" name="receipt" onchange="this.form.submit()"></label></form>{% endif %}</td>
+<td><form method="post" action="/cost/{{ x.id }}/delete" class="inl" onsubmit="return confirm('删除这条费用？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lnk red">删除</button></form></td></tr>
+{% else %}<tr><td colspan="7" class="empty sm">还没有费用记录。</td></tr>{% endfor %}</tbody></table>
+<form method="post" action="/orders/{{ o.id }}/cost" enctype="multipart/form-data" class="form addcost"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="step_key" value="{{ r.key }}">
+<input name="label" placeholder="费用项目（如 定金 / 海运费）"><input name="vendor" placeholder="公司" value="{{ st.vendor or '' }}"><input type="date" name="date" value="{{ today }}">
+<input name="amount" inputmode="decimal" placeholder="金额" required><select name="currency">{% for cu in currencies %}<option {{ 'selected' if cu==(o.price_currency if r.key=='order' else 'CNY' if r.key in ('order','production') else 'CAD') }}>{{ cu }}</option>{% endfor %}</select>
+<label class="filebtn">📎 收据<input type="file" name="receipt"></label><button class="btn sm">添加费用</button></form>
+</div></details>{% endfor %}</div>
+
+<section class="card" id="out"><h2>出货与库存</h2>
+{% if not c.received %}<p class="muted">订单到仓（仓库步骤标记完成）后，这里可以安排亚马逊 FBA 或自发货。你也可以现在就先记录。</p>{% endif %}
+<div class="kpis tight"><div class="kpi"><b>{{ o.qty }}</b><span>到货总数</span></div><div class="kpi"><b>{{ c.sent }}</b><span>已出货 / 已安排</span></div><div class="kpi"><b>{{ o.qty - c.sent }}</b><span>剩余库存</span></div></div>
+<table class="tbl small"><thead><tr><th>日期</th><th>渠道</th><th class="r">数量</th><th>去向 / 客户</th><th>运单号</th><th class="r">售价</th><th>状态</th><th></th></tr></thead><tbody>
+{% for x in c.outs %}<tr><td>{{ x.date }}</td><td>{{ x.channel|chan }}</td><td class="r">{{ x.qty }}</td><td>{{ x.destination or x.customer }}</td>
+<td colspan="3"><form method="post" action="/out/{{ x.id }}/update" class="inl rowf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input name="tracking" value="{{ x.tracking or '' }}" placeholder="运单号">
+<span class="muted sm">{{ x.price|money if x.price is not none else '' }} {{ x.currency if x.price is not none }}</span>
+<select name="status" onchange="this.form.submit()">{% for k,l in [('pending','待发'),('shipped','已发货'),('delivered','已送达')] %}<option value="{{ k }}" {{ 'selected' if x.status==k }}>{{ l }}</option>{% endfor %}</select><button class="lnk">保存</button></form></td>
+<td><form method="post" action="/out/{{ x.id }}/delete" class="inl" onsubmit="return confirm('删除这条出货记录？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lnk red">删除</button></form></td></tr>
+{% else %}<tr><td colspan="8" class="empty sm">还没有出货记录。</td></tr>{% endfor %}</tbody></table>
+{% include '_outform.html' %}</section>
+
+<details class="card"><summary><b>订单信息与删除</b></summary>
+<form method="post" action="/orders/{{ o.id }}/edit" class="form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>订单编号<input name="code" value="{{ o.code }}"></label><label>供应商<input name="supplier" value="{{ o.supplier }}"></label>
+<label>产品<input name="product" value="{{ o.product }}"></label><label>SKU<input name="sku" value="{{ o.sku or '' }}"></label>
+<label>订货日期<input type="date" name="order_date" value="{{ o.order_date }}"></label><label>数量<input name="qty" value="{{ o.qty }}"></label>
+<label>单价<span class="row"><input name="unit_price" value="{{ o.unit_price }}"><select name="price_currency">{% for cu in currencies %}<option {{ 'selected' if cu==o.price_currency }}>{{ cu }}</option>{% endfor %}</select></span></label>
+<label class="full">备注<textarea name="notes" rows="2">{{ o.notes or '' }}</textarea></label><div class="full"><button class="btn sm">保存</button></div></form>
+<form method="post" action="/orders/{{ o.id }}/delete" onsubmit="return confirm('确定删除整个订单及其所有费用、收据、出货记录？此操作不能撤销。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger sm">删除此订单</button></form></details>
+{% endblock %}
