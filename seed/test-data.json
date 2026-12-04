@@ -1,0 +1,352 @@
+{
+ "partners": [
+  {
+   "name": "TESTING · Demo Factory Co.",
+   "type": "supplier",
+   "contact": "Ms. Demo",
+   "email": "factory@example.com",
+   "country": "中国 宁波",
+   "terms": "EXW；30% 定金 + 70% 发货前付；交期 30 天；MOQ 500",
+   "notes": "测试数据"
+  },
+  {
+   "name": "TESTING · Demo Forwarder",
+   "type": "forwarder",
+   "contact": "Mr. Demo",
+   "email": "forwarder@example.com",
+   "country": "中国 深圳",
+   "terms": "海运 ¥18/kg，快线 ¥21.8/kg",
+   "notes": "测试数据"
+  },
+  {
+   "name": "TESTING · Demo Distributor Inc.",
+   "type": "distributor",
+   "contact": "Demo Buyer",
+   "email": "buyer@example.com",
+   "country": "Canada, Montréal",
+   "terms": "Net 30；MOQ 12 套",
+   "notes": "测试数据"
+  }
+ ],
+ "products": [
+  {
+   "sku": "TEST-MAT-01",
+   "brand": "TESTING Demo",
+   "category": "融雪垫",
+   "supplier": "TESTING · Demo Factory Co.",
+   "name": "Demo 融雪垫 10″ × 30″",
+   "variant": "3 片装",
+   "status": "active",
+   "msrp": 199.99,
+   "price": 169.99,
+   "cost": 68.0,
+   "ship": 4.0,
+   "fee_pct": 0.15,
+   "wholesale": 105.99,
+   "amazon_price": 169.99,
+   "moq": 12,
+   "reorder_point": 30,
+   "channels": "Amazon.ca, 批发",
+   "notes": "测试数据"
+  },
+  {
+   "sku": "TEST-BIN-01",
+   "brand": "TESTING Demo",
+   "category": "感应垃圾桶",
+   "supplier": "TESTING · Demo Factory Co.",
+   "name": "Demo 感应垃圾桶",
+   "variant": "40L",
+   "status": "active",
+   "msrp": 129.99,
+   "price": 89.99,
+   "cost": 45.0,
+   "ship": 15.0,
+   "fee_pct": 0.15,
+   "wholesale": 62.0,
+   "amazon_price": 89.99,
+   "moq": 40,
+   "reorder_point": 20,
+   "channels": "Amazon.ca, 网站, 批发",
+   "notes": "测试数据"
+  },
+  {
+   "sku": "TEST-CHG-01",
+   "brand": "TESTING Demo",
+   "category": "墙充",
+   "supplier": "TESTING · Demo Factory Co.",
+   "name": "Demo 墙充 30W",
+   "variant": "白色",
+   "status": "active",
+   "msrp": null,
+   "price": 19.99,
+   "cost": 3.9,
+   "ship": 7.12,
+   "fee_pct": 0.15,
+   "wholesale": 9.5,
+   "amazon_price": 19.99,
+   "moq": 3000,
+   "reorder_point": 150,
+   "channels": "Amazon.ca（FBA）",
+   "notes": "测试数据"
+  }
+ ],
+ "moves": {
+  "TEST-MAT-01": [
+   {
+    "type": "opening",
+    "qty": 40,
+    "to": "warehouse",
+    "date": "2026-11-01",
+    "notes": "期初库存"
+   },
+   {
+    "type": "sale",
+    "qty": 14,
+    "from": "warehouse",
+    "date": "2026-11-20",
+    "channel": "amazon_fbm",
+    "ref": "TEST-AMZ"
+   },
+   {
+    "type": "sale",
+    "qty": 12,
+    "from": "warehouse",
+    "date": "2026-11-28",
+    "channel": "distributor",
+    "partner": "TESTING · Demo Distributor Inc.",
+    "price": 105.99,
+    "ref": "TEST-DPO-001"
+   }
+  ],
+  "TEST-BIN-01": [
+   {
+    "type": "opening",
+    "qty": 60,
+    "to": "warehouse",
+    "date": "2026-11-01",
+    "notes": "期初库存"
+   },
+   {
+    "type": "transfer",
+    "qty": 30,
+    "from": "warehouse",
+    "to": "fba",
+    "date": "2026-11-05",
+    "ref": "TEST-FBA-SHIP"
+   },
+   {
+    "type": "sale",
+    "qty": 11,
+    "from": "fba",
+    "date": "2026-11-30",
+    "channel": "amazon_fba"
+   },
+   {
+    "type": "sale",
+    "qty": 8,
+    "from": "warehouse",
+    "date": "2026-12-01",
+    "channel": "distributor",
+    "partner": "TESTING · Demo Distributor Inc.",
+    "price": 62.0,
+    "ref": "TEST-DPO-002"
+   }
+  ],
+  "TEST-CHG-01": [
+   {
+    "type": "opening",
+    "qty": 200,
+    "to": "warehouse",
+    "date": "2026-11-01",
+    "notes": "期初库存"
+   },
+   {
+    "type": "transfer",
+    "qty": 150,
+    "from": "warehouse",
+    "to": "fba",
+    "date": "2026-11-03",
+    "ref": "TEST-FBA-SHIP2"
+   },
+   {
+    "type": "sale",
+    "qty": 64,
+    "from": "fba",
+    "date": "2026-12-02",
+    "channel": "amazon_fba"
+   }
+  ]
+ },
+ "orders": [
+  {
+   "code": "TEST-PO-001",
+   "supplier": "TESTING · Demo Factory Co.",
+   "forwarder": "TESTING · Demo Forwarder",
+   "order_date": "2026-11-02",
+   "price_currency": "CNY",
+   "fx_mode": "custom",
+   "custom_rates": {
+    "CNY": 0.2156
+   },
+   "notes": "测试数据：在途中的批次",
+   "lines": [
+    {
+     "sku": "TEST-MAT-01",
+     "qty": 100,
+     "unit_price": 290
+    },
+    {
+     "sku": "TEST-BIN-01",
+     "qty": 60,
+     "unit_price": 210
+    }
+   ],
+   "steps": {
+    "order": {
+     "start": "2026-11-02",
+     "end": "2026-11-03",
+     "done": true,
+     "ref": "TEST-C-001"
+    },
+    "production": {
+     "start": "2026-11-03",
+     "end": "2026-11-24",
+     "done": true
+    },
+    "loading": {
+     "start": "2026-11-26",
+     "end": "2026-11-27",
+     "done": true,
+     "vendor": "TESTING · Demo Forwarder",
+     "ref": "TEST-CNTR-0001"
+    },
+    "ocean": {
+     "start": "2026-11-28",
+     "vendor": "COSCO",
+     "ref": "TEST-BL-0001"
+    }
+   },
+   "costs": [
+    {
+     "step": "order",
+     "label": "定金 30%",
+     "amount": 12480,
+     "currency": "CNY",
+     "date": "2026-11-03"
+    },
+    {
+     "step": "production",
+     "label": "尾款 70%",
+     "amount": 29120,
+     "currency": "CNY",
+     "date": "2026-11-24"
+    },
+    {
+     "step": "loading",
+     "label": "装柜 + 拖车",
+     "amount": 1200,
+     "currency": "CNY",
+     "date": "2026-11-27"
+    },
+    {
+     "step": "ocean",
+     "label": "海运费",
+     "amount": 3900,
+     "currency": "CNY",
+     "date": "2026-11-28"
+    }
+   ]
+  },
+  {
+   "code": "TEST-PO-002",
+   "supplier": "TESTING · Demo Factory Co.",
+   "forwarder": "TESTING · Demo Forwarder",
+   "order_date": "2026-09-15",
+   "price_currency": "USD",
+   "fx_mode": "live",
+   "notes": "测试数据：已完成的批次",
+   "lines": [
+    {
+     "sku": "TEST-CHG-01",
+     "qty": 500,
+     "unit_price": 2.38
+    }
+   ],
+   "steps": {
+    "order": {
+     "done": true
+    },
+    "production": {
+     "done": true
+    },
+    "loading": {
+     "done": true
+    },
+    "ocean": {
+     "done": true
+    },
+    "customs": {
+     "done": true
+    },
+    "inland": {
+     "done": true
+    },
+    "warehouse": {
+     "start": "2026-10-30",
+     "done": true
+    }
+   },
+   "costs": [
+    {
+     "step": "order",
+     "label": "货款",
+     "amount": 1190,
+     "currency": "USD",
+     "date": "2026-09-16"
+    },
+    {
+     "step": "loading",
+     "label": "快线运费",
+     "amount": 260,
+     "currency": "USD",
+     "date": "2026-10-05"
+    },
+    {
+     "step": "customs",
+     "label": "关税 + 清关",
+     "amount": 180,
+     "currency": "CAD",
+     "date": "2026-10-25"
+    },
+    {
+     "step": "inland",
+     "label": "港口到仓库",
+     "amount": 90,
+     "currency": "CAD",
+     "date": "2026-10-29"
+    }
+   ],
+   "receive": [
+    {
+     "sku": "TEST-CHG-01",
+     "qty": 500,
+     "date": "2026-10-30"
+    }
+   ]
+  }
+ ],
+ "analyses": [
+  {
+   "title": "TESTING · 示例分析",
+   "brand": "TESTING Demo",
+   "date": "2026-12-04",
+   "summary": "这是一份测试用的分析存档，正式上线前会被一起删除。",
+   "params": [
+    [
+     "示例参数",
+     "123"
+    ]
+   ]
+  }
+ ]
+}

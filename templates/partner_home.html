@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}伙伴门户{% endblock %}
+{% block body %}{% if not p %}<h1>伙伴门户</h1><div class="card">这个账号还没有关联到伙伴公司，请联系 24 Consultant。</div>{% else %}
+<div class="head"><div><h1>{{ p.name }}</h1><div class="muted">伙伴门户 · 由 24 Consultant 提供</div></div></div>
+<div class="kpis">{% if bysku %}<div class="kpi"><b>{{ units }}</b><span>已采购件数</span></div><div class="kpi"><b>${{ total|money }}</b><span>采购金额 CAD</span></div><div class="kpi"><b>{{ bysku|length }}</b><span>采购过的产品</span></div>{% endif %}
+{% if ships %}<div class="kpi"><b>{{ ships|length }}</b><span>相关进货批次</span></div>{% endif %}{% if prods %}<div class="kpi"><b>{{ prods|length }}</b><span>供应的产品</span></div>{% endif %}</div>
+{% if bysku %}<h2>采购汇总</h2><div class="card"><table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">件数</th><th class="r">金额 CAD</th></tr></thead><tbody>
+{% for x in bysku %}<tr><td><b>{{ x.sku }}</b></td><td>{{ x.name }}{% if x.variant %} · {{ x.variant }}{% endif %}</td><td class="r">{{ x.n }}</td><td class="r">{{ x.rev|money }}</td></tr>{% endfor %}</tbody></table></div>
+<h2>采购记录</h2><div class="card"><table class="tbl small"><thead><tr><th>日期</th><th>SKU</th><th class="r">件数</th><th class="r">单价 CAD</th><th>单号</th></tr></thead><tbody>
+{% for b in buys %}<tr><td>{{ b.date }}</td><td>{{ b.sku }}</td><td class="r">{{ b.qty }}</td><td class="r">{{ b.price|money if b.price is not none else '—' }}</td><td>{{ b.ref or '' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if ships %}<h2>进货批次进度</h2>{% for c in ships %}{% set o=c.order %}{% set s=status_label(c) %}<details class="card"><summary><b>{{ o.code }}</b> <span class="pill {{ s[1] }}">{{ s[0] }}</span> <span class="muted sm">{{ o.order_date }} · {{ c.qty }} 件</span></summary>
+<table class="tbl small" style="margin-top:10px"><thead><tr><th>步骤</th><th>开始</th><th>结束</th><th class="r">天数</th><th>状态</th></tr></thead><tbody>
+{% for r in c.rows %}<tr><td>{{ r.name }}</td><td>{{ (r.s.start_date or '') if r.s else '' }}</td><td>{{ (r.s.end_date or '') if r.s else '' }}</td><td class="r">{{ r.days if r.days is not none else '' }}</td><td>{{ '✓ 完成' if r.done else ('进行中' if c.cur_step==r.key else '') }}</td></tr>{% endfor %}</tbody></table>
+{% if c.lines %}<table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">数量</th></tr></thead><tbody>{% for l in c.lines %}<tr><td>{{ l.sku }}</td><td>{{ l.name }}{% if l.variant %} · {{ l.variant }}{% endif %}</td><td class="r">{{ l.qty }}</td></tr>{% endfor %}</tbody></table>{% endif %}</details>{% endfor %}{% endif %}
+{% if prods %}<h2>供应的产品</h2><div class="card"><table class="tbl small"><thead><tr><th>SKU</th><th>产品</th></tr></thead><tbody>{% for x in prods %}<tr><td>{{ x.sku }}</td><td>{{ x.name }}{% if x.variant %} · {{ x.variant }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if not bysku and not ships and not prods %}<div class="card empty">目前还没有与贵公司相关的记录。</div>{% endif %}{% endif %}{% endblock %}

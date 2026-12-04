@@ -2,7 +2,7 @@
 {% block body %}{% set s=status_label(c) %}
 <div class="head"><div><a href="/shipments" class="muted">← 进货批次</a><h1>{{ o.code }} <span class="pill {{ s[1] }}">{{ s[0] }}</span></h1>
 <div class="muted">工厂：{% if o.supplier_id %}<a href="/partners/{{ o.supplier_id }}">{{ o.supplier }}</a>{% else %}{{ o.supplier or '—' }}{% endif %}
-{% for f in fwds if f.id==o.forwarder_id %} · 货代：<a href="/partners/{{ f.id }}">{{ f.name }}</a>{% endfor %} · 订货 {{ o.order_date }}{% if c.lines %} · {{ c.lines|length }} 个 SKU{% endif %}</div></div>
+{% for f in fwds if f.id==o.forwarder_id %} · 货代：<a href="/partners/{{ f.id }}">{{ f.name }}</a>{% endfor %} · 订货 {{ o.order_date or '—' }}{% if c.lines %} · {{ c.lines|length }} 个 SKU{% endif %}</div></div>
 <div class="acts"><a class="btn ghost" href="/orders/{{ o.id }}.csv">导出费用 CSV</a></div></div>
 <div class="kpis"><div class="kpi"><b>{{ c.qty }}</b><span>订货件数</span></div>
 <div class="kpi"><b>{{ c.contract|money }} {{ o.price_currency }}</b><span>合同货值</span></div>
@@ -85,5 +85,5 @@
 <label>单价（未拆 SKU 时用）<input name="unit_price" value="{{ o.unit_price }}"></label><input type="hidden" name="sku" value="{{ o.sku or '' }}">
 {% else %}<input type="hidden" name="product" value="{{ o.product or '' }}"><input type="hidden" name="qty" value="{{ o.qty }}"><input type="hidden" name="unit_price" value="{{ o.unit_price }}"><input type="hidden" name="sku" value="{{ o.sku or '' }}">{% endif %}
 <label class="full">备注<textarea name="notes" rows="2">{{ o.notes or '' }}</textarea></label><div class="full"><button class="btn sm">保存</button></div></form>
-<form method="post" action="/orders/{{ o.id }}/delete" onsubmit="return confirm('确定删除整个批次及其所有费用、收据？此操作不能撤销。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger sm">删除此批次</button></form></details>
+{% if me.role=='admin' %}<form method="post" action="/orders/{{ o.id }}/delete" onsubmit="return confirm('确定删除整个批次及其所有费用、收据？此操作不能撤销。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger sm">删除此批次</button></form>{% endif %}</details>
 {% endblock %}

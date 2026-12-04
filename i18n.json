@@ -1,0 +1,2354 @@
+{
+"。": {
+"en": ".",
+"fr": "."
+},
+"从": {
+"en": "From",
+"fr": "De"
+},
+"件": {
+"en": "units",
+"fr": "unités"
+},
+"到": {
+"en": "To",
+"fr": "Vers"
+},
+"天": {
+"en": "days",
+"fr": "jours"
+},
+"或": {
+"en": "or",
+"fr": "ou"
+},
+"（": {
+"en": "(",
+"fr": "("
+},
+"）": {
+"en": ")",
+"fr": ")"
+},
+"：": {
+"en": ": ",
+"fr": " :"
+},
+"业务": {
+"en": "Operations",
+"fr": "Opérations"
+},
+"产品": {
+"en": "Products",
+"fr": "Produits"
+},
+"今天": {
+"en": "Today",
+"fr": "Aujourd’hui"
+},
+"仓储": {
+"en": "Storage",
+"fr": "Entreposage"
+},
+"仓库": {
+"en": "Warehouse",
+"fr": "Entrepôt"
+},
+"件数": {
+"en": "Units",
+"fr": "Unités"
+},
+"价格": {
+"en": "Pricing",
+"fr": "Prix"
+},
+"伙伴": {
+"en": "Partners",
+"fr": "Partenaires"
+},
+"保存": {
+"en": "Save",
+"fr": "Enregistrer"
+},
+"先到": {
+"en": "First add factories on the ",
+"fr": "Ajoutez d’abord les usines dans la page"
+},
+"入库": {
+"en": "Receive",
+"fr": "Réception"
+},
+"全部": {
+"en": "All",
+"fr": "Tous"
+},
+"公司": {
+"en": "Company",
+"fr": "Entreprise"
+},
+"关闭": {
+"en": "Close",
+"fr": "Fermer"
+},
+"其他": {
+"en": "Other",
+"fr": "Autre"
+},
+"分析": {
+"en": "Analysis",
+"fr": "Analyse"
+},
+"分类": {
+"en": "Group",
+"fr": "Groupe"
+},
+"删除": {
+"en": "Delete",
+"fr": "Supprimer"
+},
+"刷新": {
+"en": "Refresh",
+"fr": "Actualiser"
+},
+"单件": {
+"en": "Per unit",
+"fr": "Par unité"
+},
+"单价": {
+"en": "Unit price",
+"fr": "Prix unitaire"
+},
+"单号": {
+"en": "Reference",
+"fr": "Référence"
+},
+"原因": {
+"en": "Reason",
+"fr": "Motif"
+},
+"合计": {
+"en": "Total",
+"fr": "Total"
+},
+"同步": {
+"en": "Sync",
+"fr": "Synchroniser"
+},
+"名称": {
+"en": "Name",
+"fr": "Nom"
+},
+"品牌": {
+"en": "Brand",
+"fr": "Marque"
+},
+"售价": {
+"en": "Sale price",
+"fr": "Prix de vente"
+},
+"售出": {
+"en": "Sale",
+"fr": "Vente"
+},
+"团队": {
+"en": "Team",
+"fr": "Équipe"
+},
+"国家": {
+"en": "Country",
+"fr": "Pays"
+},
+"在售": {
+"en": "Active",
+"fr": "En vente"
+},
+"备注": {
+"en": "Notes",
+"fr": "Notes"
+},
+"天数": {
+"en": "Days",
+"fr": "Jours"
+},
+"实时": {
+"en": "Live",
+"fr": "En direct"
+},
+"客户": {
+"en": "Customer",
+"fr": "Client"
+},
+"密码": {
+"en": "Password",
+"fr": "Mot de passe"
+},
+"导入": {
+"en": "Import",
+"fr": "Importer"
+},
+"工厂": {
+"en": "Factory",
+"fr": "Usine"
+},
+"币种": {
+"en": "Currency",
+"fr": "Devise"
+},
+"库存": {
+"en": "Inventory",
+"fr": "Stock"
+},
+"开始": {
+"en": "Start",
+"fr": "Début"
+},
+"待发": {
+"en": "Pending",
+"fr": "À expédier"
+},
+"批次": {
+"en": "Batch",
+"fr": "Lot"
+},
+"折合": {
+"en": "In",
+"fr": "Converti en"
+},
+"折扣": {
+"en": "Discount",
+"fr": "Remise"
+},
+"损坏": {
+"en": "Damaged",
+"fr": "Endommagé"
+},
+"提醒": {
+"en": "Alerts",
+"fr": "Alertes"
+},
+"搜索": {
+"en": "Search",
+"fr": "Rechercher"
+},
+"撤销": {
+"en": "Undo",
+"fr": "Annuler"
+},
+"收据": {
+"en": "Receipt",
+"fr": "Reçu"
+},
+"数量": {
+"en": "Quantity",
+"fr": "Quantité"
+},
+"日期": {
+"en": "Date",
+"fr": "Date"
+},
+"暂停": {
+"en": "Paused",
+"fr": "En pause"
+},
+"暂无": {
+"en": "n/a",
+"fr": "n.d."
+},
+"更多": {
+"en": "More",
+"fr": "Plus"
+},
+"期初": {
+"en": "Opening",
+"fr": "Ouverture"
+},
+"条款": {
+"en": "Terms",
+"fr": "Conditions"
+},
+"标题": {
+"en": "Title",
+"fr": "Titre"
+},
+"概览": {
+"en": "Overview",
+"fr": "Vue d’ensemble"
+},
+"模板": {
+"en": "Template",
+"fr": "Modèle"
+},
+"步骤": {
+"en": "Step",
+"fr": "Étape"
+},
+"毛利": {
+"en": "Gross profit",
+"fr": "Marge brute"
+},
+"注意": {
+"en": "Watch",
+"fr": "À surveiller"
+},
+"流程": {
+"en": "Workflow",
+"fr": "Processus"
+},
+"海运": {
+"en": "Ocean freight",
+"fr": "Fret maritime"
+},
+"添加": {
+"en": "Add",
+"fr": "Ajouter"
+},
+"渠道": {
+"en": "Channel",
+"fr": "Canal"
+},
+"状态": {
+"en": "Status",
+"fr": "Statut"
+},
+"现价": {
+"en": "Price",
+"fr": "Prix actuel"
+},
+"生产": {
+"en": "Production",
+"fr": "Production"
+},
+"用户": {
+"en": "Users",
+"fr": "Utilisateurs"
+},
+"电话": {
+"en": "Phone",
+"fr": "Téléphone"
+},
+"登录": {
+"en": "Sign in",
+"fr": "Se connecter"
+},
+"看板": {
+"en": "Dashboard",
+"fr": "Tableau de bord"
+},
+"移除": {
+"en": "Remove",
+"fr": "Retirer"
+},
+"类别": {
+"en": "Category",
+"fr": "Catégorie"
+},
+"类型": {
+"en": "Type",
+"fr": "Type"
+},
+"结束": {
+"en": "End",
+"fr": "Fin"
+},
+"网站": {
+"en": "Website",
+"fr": "Site web"
+},
+"自动": {
+"en": "Auto",
+"fr": "Auto"
+},
+"规划": {
+"en": "Roadmap",
+"fr": "Feuille de route"
+},
+"角色": {
+"en": "Role",
+"fr": "Rôle"
+},
+"订单": {
+"en": "Order",
+"fr": "Commande"
+},
+"订货": {
+"en": "Order",
+"fr": "Commande"
+},
+"调拨": {
+"en": "Transfer",
+"fr": "Transfert"
+},
+"调整": {
+"en": "Adjust",
+"fr": "Ajuster"
+},
+"账户": {
+"en": "Account",
+"fr": "Compte"
+},
+"货代": {
+"en": "Forwarder",
+"fr": "Transitaire"
+},
+"货值": {
+"en": "Goods value",
+"fr": "Valeur"
+},
+"货款": {
+"en": "Goods",
+"fr": "Marchandise"
+},
+"运费": {
+"en": "Freight",
+"fr": "Fret"
+},
+"还差": {
+"en": "Remaining",
+"fr": "Reste"
+},
+"退出": {
+"en": "Sign out",
+"fr": "Se déconnecter"
+},
+"退回": {
+"en": "Return",
+"fr": "Retourner"
+},
+"邮箱": {
+"en": "Email",
+"fr": "Courriel"
+},
+"金额": {
+"en": "Amount",
+"fr": "Montant"
+},
+"门户": {
+"en": "Portal",
+"fr": "Portail"
+},
+"项目": {
+"en": "Item",
+"fr": "Poste"
+},
+"首页": {
+"en": "Home",
+"fr": "Accueil"
+},
+"个亏损": {
+"en": " losing money",
+"fr": " à perte"
+},
+"主导航": {
+"en": "Main navigation",
+"fr": "Navigation principale"
+},
+"亚马逊": {
+"en": "Amazon",
+"fr": "Amazon"
+},
+"产品名": {
+"en": "Product name",
+"fr": "Nom du produit"
+},
+"供应商": {
+"en": "Supplier",
+"fr": "Fournisseur"
+},
+"删除？": {
+"en": "Delete?",
+"fr": "Supprimer ?"
+},
+"去登录": {
+"en": "Go to sign in",
+"fr": "Se connecter"
+},
+"合同号": {
+"en": "Contract no.",
+"fr": "N° de contrat"
+},
+"基础版": {
+"en": "Basic",
+"fr": "De base"
+},
+"工厂：": {
+"en": "Factory: ",
+"fr": "Usine :"
+},
+"已上线": {
+"en": "Live",
+"fr": "En ligne"
+},
+"已入库": {
+"en": "Received",
+"fr": "Reçu"
+},
+"已发货": {
+"en": "Shipped",
+"fr": "Expédié"
+},
+"已完成": {
+"en": "Completed",
+"fr": "Terminé"
+},
+"已设置": {
+"en": "Set",
+"fr": "Défini"
+},
+"已送达": {
+"en": "Delivered",
+"fr": "Livré"
+},
+"总库存": {
+"en": "Total stock",
+"fr": "Stock total"
+},
+"总成本": {
+"en": "Total cost",
+"fr": "Coût total"
+},
+"批发价": {
+"en": "Wholesale",
+"fr": "Prix de gros"
+},
+"报关行": {
+"en": "Customs broker",
+"fr": "Courtier en douane"
+},
+"按件数": {
+"en": "By units",
+"fr": "Par unités"
+},
+"按品牌": {
+"en": "By brand",
+"fr": "Par marque"
+},
+"按工厂": {
+"en": "By factory",
+"fr": "Par usine"
+},
+"按状态": {
+"en": "By status",
+"fr": "Par statut"
+},
+"新密码": {
+"en": "New password",
+"fr": "Nouveau mot de passe"
+},
+"无库存": {
+"en": "No stock",
+"fr": "Sans stock"
+},
+"未分类": {
+"en": "Uncategorized",
+"fr": "Non classé"
+},
+"未设置": {
+"en": "Not set",
+"fr": "Non défini"
+},
+"毛利率": {
+"en": "Gross margin",
+"fr": "Marge brute"
+},
+"管理员": {
+"en": "Admin",
+"fr": "Administrateur"
+},
+"经销商": {
+"en": "Distributor",
+"fr": "Distributeur"
+},
+"联系人": {
+"en": "Contact",
+"fr": "Contact"
+},
+"自发货": {
+"en": "Self-ship",
+"fr": "Expédition directe"
+},
+"船公司": {
+"en": "Shipping line",
+"fr": "Armateur"
+},
+"补货点": {
+"en": "Reorder point",
+"fr": "Seuil de réappro."
+},
+"计划中": {
+"en": "Planned",
+"fr": "Prévu"
+},
+"订单号": {
+"en": "Order no.",
+"fr": "N° de commande"
+},
+"该补货": {
+"en": "Reorder",
+"fr": "À réapprovisionner"
+},
+"账号：": {
+"en": "Account: ",
+"fr": "Compte :"
+},
+"运单号": {
+"en": "Tracking no.",
+"fr": "N° de suivi"
+},
+"进行中": {
+"en": "In progress",
+"fr": "En cours"
+},
+"（剩余": {
+"en": "(remaining ",
+"fr": "(reste"
+},
+"，缓存": {
+"en": ", cached",
+"fr": ", en cache"
+},
+"SKU（": {
+"en": "SKUs (",
+"fr": "SKU ("
+},
+"· 总计": {
+"en": "· Total",
+"fr": "· Total"
+},
+"· 订货": {
+"en": "· Ordered",
+"fr": "· Commandé le"
+},
+"← 产品": {
+"en": "← Products",
+"fr": "← Produits"
+},
+"← 伙伴": {
+"en": "← Partners",
+"fr": "← Partenaires"
+},
+"✓ 完成": {
+"en": "✓ Done",
+"fr": "✓ Terminé"
+},
+"上传收据": {
+"en": "Upload receipt",
+"fr": "Téléverser le reçu"
+},
+"个产品、": {
+"en": " products, ",
+"fr": " produits,"
+},
+"个伙伴、": {
+"en": " partners, ",
+"fr": " partenaires,"
+},
+"个在售）": {
+"en": " active)",
+"fr": " en vente)"
+},
+"个账号、": {
+"en": " accounts, ",
+"fr": " comptes,"
+},
+"份分析。": {
+"en": " analyses.",
+"fr": " analyses."
+},
+"伙伴员工": {
+"en": "Partner staff",
+"fr": "Employé partenaire"
+},
+"伙伴门户": {
+"en": "Partner portal",
+"fr": "Portail partenaire"
+},
+"保存步骤": {
+"en": "Save step",
+"fr": "Enregistrer l’étape"
+},
+"修改密码": {
+"en": "Change password",
+"fr": "Changer le mot de passe"
+},
+"入仓单号": {
+"en": "Receiving no.",
+"fr": "N° de réception"
+},
+"入库数量": {
+"en": "Quantity received",
+"fr": "Quantité reçue"
+},
+"全部品牌": {
+"en": "All brands",
+"fr": "Toutes les marques"
+},
+"全部渠道": {
+"en": "All channels",
+"fr": "Tous les canaux"
+},
+"全部状态": {
+"en": "All statuses",
+"fr": "Tous les statuts"
+},
+"关税清关": {
+"en": "Duties & customs",
+"fr": "Droits et dédouanement"
+},
+"关闭菜单": {
+"en": "Close menu",
+"fr": "Fermer le menu"
+},
+"内陆转运": {
+"en": "Inland transport",
+"fr": "Transport terrestre"
+},
+"出货管理": {
+"en": "Outbound",
+"fr": "Expéditions"
+},
+"出货记录": {
+"en": "Outbound history",
+"fr": "Historique des sorties"
+},
+"分摊比例": {
+"en": "Share",
+"fr": "Part"
+},
+"分析存档": {
+"en": "Analysis archive",
+"fr": "Archives d’analyses"
+},
+"创建批次": {
+"en": "Create batch",
+"fr": "Créer le lot"
+},
+"删除产品": {
+"en": "Delete product",
+"fr": "Supprimer le produit"
+},
+"到港清关": {
+"en": "Customs clearance",
+"fr": "Dédouanement"
+},
+"单件落地": {
+"en": "Landed / unit",
+"fr": "Coût rendu / unité"
+},
+"卖到哪里": {
+"en": "Where it sold",
+"fr": "Où il s’est vendu"
+},
+"可卖天数": {
+"en": "Days of stock",
+"fr": "Jours de stock"
+},
+"合同货值": {
+"en": "Contract value",
+"fr": "Valeur du contrat"
+},
+"四种角色": {
+"en": "Four roles",
+"fr": "Quatre rôles"
+},
+"团队账号": {
+"en": "Team accounts",
+"fr": "Comptes de l’équipe"
+},
+"在售产品": {
+"en": "Products on sale",
+"fr": "Produits en vente"
+},
+"基本信息": {
+"en": "Basics",
+"fr": "Informations de base"
+},
+"备注编号": {
+"en": "Reference no.",
+"fr": "N° de référence"
+},
+"库存操作": {
+"en": "Stock operations",
+"fr": "Opérations de stock"
+},
+"开始日期": {
+"en": "Start date",
+"fr": "Date de début"
+},
+"当前密码": {
+"en": "Current password",
+"fr": "Mot de passe actuel"
+},
+"当前步骤": {
+"en": "Current step",
+"fr": "Étape en cours"
+},
+"快捷导航": {
+"en": "Quick navigation",
+"fr": "Navigation rapide"
+},
+"所属伙伴": {
+"en": "Partner",
+"fr": "Partenaire"
+},
+"手动添加": {
+"en": "add manually",
+"fr": "ajouter manuellement"
+},
+"打开菜单": {
+"en": "Open menu",
+"fr": "Ouvrir le menu"
+},
+"扣佣金后": {
+"en": "After commission",
+"fr": "Après commission"
+},
+"批发利润": {
+"en": "Wholesale profit",
+"fr": "Profit de gros"
+},
+"批次编号": {
+"en": "Batch code",
+"fr": "Code du lot"
+},
+"报关单号": {
+"en": "Customs entry no.",
+"fr": "N° de déclaration"
+},
+"新增出货": {
+"en": "New shipment",
+"fr": "Nouvelle expédition"
+},
+"新建批次": {
+"en": "New batch",
+"fr": "Nouveau lot"
+},
+"最近一次": {
+"en": "Last",
+"fr": "Dernière"
+},
+"最近登录": {
+"en": "Last sign-in",
+"fr": "Dernière connexion"
+},
+"期初库存": {
+"en": "Opening stock",
+"fr": "Stock d’ouverture"
+},
+"本地总仓": {
+"en": "Local warehouse",
+"fr": "Entrepôt local"
+},
+"测试数据": {
+"en": "Test data",
+"fr": "Données de test"
+},
+"添加产品": {
+"en": "Add product",
+"fr": "Ajouter un produit"
+},
+"添加伙伴": {
+"en": "Add partner",
+"fr": "Ajouter un partenaire"
+},
+"添加出货": {
+"en": "Add shipment",
+"fr": "Ajouter l’expédition"
+},
+"添加同事": {
+"en": "Add a colleague",
+"fr": "Ajouter un collègue"
+},
+"添加用户": {
+"en": "Add user",
+"fr": "Ajouter un utilisateur"
+},
+"添加费用": {
+"en": "Add cost",
+"fr": "Ajouter le coût"
+},
+"盘点调整": {
+"en": "Stock adjustment",
+"fr": "Ajustement d’inventaire"
+},
+"结束日期": {
+"en": "End date",
+"fr": "Date de fin"
+},
+"结论摘要": {
+"en": "Summary",
+"fr": "Résumé"
+},
+"缺少汇率": {
+"en": "Missing exchange rate",
+"fr": "Taux de change manquant"
+},
+"落地成本": {
+"en": "Landed cost",
+"fr": "Coût rendu"
+},
+"订货件数": {
+"en": "Units ordered",
+"fr": "Unités commandées"
+},
+"订货日期": {
+"en": "Order date",
+"fr": "Date de commande"
+},
+"记录售出": {
+"en": "Record sale",
+"fr": "Enregistrer une vente"
+},
+"设置密码": {
+"en": "Set password",
+"fr": "Définir le mot de passe"
+},
+"货在哪？": {
+"en": "Where are the goods?",
+"fr": "Où sont les marchandises ?"
+},
+"货款币种": {
+"en": "Goods currency",
+"fr": "Devise des marchandises"
+},
+"费用项目": {
+"en": "Cost item",
+"fr": "Poste de coût"
+},
+"运费占比": {
+"en": "Freight share",
+"fr": "Part du fret"
+},
+"运输公司": {
+"en": "Trucking company",
+"fr": "Transporteur routier"
+},
+"进货批次": {
+"en": "Purchase batches",
+"fr": "Lots d’achat"
+},
+"采购汇总": {
+"en": "Purchase summary",
+"fr": "Résumé des achats"
+},
+"采购记录": {
+"en": "Purchase history",
+"fr": "Historique des achats"
+},
+"销售渠道": {
+"en": "Sales channels",
+"fr": "Canaux de vente"
+},
+"需要处理": {
+"en": "Needs attention",
+"fr": "À traiter"
+},
+"📎 收据": {
+"en": "📎 Receipt",
+"fr": "📎 Reçu"
+},
+"· 货代：": {
+"en": "· Forwarder: ",
+"fr": "· Transitaire :"
+},
+"⚪ 未配置": {
+"en": "⚪ Not set up",
+"fr": "⚪ Non configuré"
+},
+"个 SKU": {
+"en": "SKUs",
+"fr": "SKU"
+},
+"买过的产品": {
+"en": "Products bought",
+"fr": "Produits achetés"
+},
+"亏损/倒挂": {
+"en": "Loss / inverted",
+"fr": "Perte / inversé"
+},
+"伙伴管理员": {
+"en": "Partner admin",
+"fr": "Administrateur partenaire"
+},
+"供应的产品": {
+"en": "Products supplied",
+"fr": "Produits fournis"
+},
+"保存并进入": {
+"en": "Save and continue",
+"fr": "Enregistrer et continuer"
+},
+"再输入一次": {
+"en": "Enter it again",
+"fr": "Saisir de nouveau"
+},
+"分类方式：": {
+"en": "Group by: ",
+"fr": "Regrouper par :"
+},
+"删除此批次": {
+"en": "Delete this batch",
+"fr": "Supprimer ce lot"
+},
+"加入这一批": {
+"en": "Add to this batch",
+"fr": "Ajouter à ce lot"
+},
+"同事的邮箱": {
+"en": "Colleague’s email",
+"fr": "Courriel du collègue"
+},
+"导入数据包": {
+"en": "Import data bundle",
+"fr": "Importer un paquet de données"
+},
+"已买（件）": {
+"en": "Bought (units)",
+"fr": "Acheté (unités)"
+},
+"已采购件数": {
+"en": "Units purchased",
+"fr": "Unités achetées"
+},
+"平均毛利率": {
+"en": "Avg. gross margin",
+"fr": "Marge brute moyenne"
+},
+"库存与渠道": {
+"en": "Stock and channels",
+"fr": "Stock et canaux"
+},
+"当前使用：": {
+"en": "Currently using: ",
+"fr": "Utilisé actuellement :"
+},
+"成本+运费": {
+"en": "Cost + shipping",
+"fr": "Coût + expédition"
+},
+"成本与费用": {
+"en": "Cost and fees",
+"fr": "Coûts et frais"
+},
+"或使用邮箱": {
+"en": "or use email",
+"fr": "ou par courriel"
+},
+"整批费用按": {
+"en": "Batch costs are allocated by ",
+"fr": "Les coûts du lot sont répartis par"
+},
+"未到仓批次": {
+"en": "Batches not yet in warehouse",
+"fr": "Lots pas encore reçus"
+},
+"未提供邮箱": {
+"en": "no email provided",
+"fr": "aucun courriel fourni"
+},
+"模块与进度": {
+"en": "Modules and progress",
+"fr": "Modules et avancement"
+},
+"每日备份。": {
+"en": "Daily backups.",
+"fr": "Sauvegardes quotidiennes."
+},
+"汇率（折合": {
+"en": "Exchange rate (in ",
+"fr": "Taux de change (en"
+},
+"用户与权限": {
+"en": "Users and permissions",
+"fr": "Utilisateurs et autorisations"
+},
+"经销商空间": {
+"en": "Dealer margin",
+"fr": "Marge du distributeur"
+},
+"融雪垫进口": {
+"en": "Snow-melting mat import",
+"fr": "Importation de tapis chauffants"
+},
+"进货批次（": {
+"en": "Purchase batches (",
+"fr": "Lots d’achat ("
+},
+"链接已失效": {
+"en": "Link expired",
+"fr": "Lien expiré"
+},
+"需要处理（": {
+"en": "Needs attention (",
+"fr": "À traiter ("
+},
+"+ 再加一行": {
+"en": "+ Add a row",
+"fr": "+ Ajouter une ligne"
+},
+"+ 新建批次": {
+"en": "+ New batch",
+"fr": "+ Nouveau lot"
+},
+"+ 添加产品": {
+"en": "+ Add product",
+"fr": "+ Ajouter un produit"
+},
+"+ 添加伙伴": {
+"en": "+ Add partner",
+"fr": "+ Ajouter un partenaire"
+},
+"· 每件 $": {
+"en": "· per unit $",
+"fr": "· par unité $"
+},
+"— 选择 —": {
+"en": "— Select —",
+"fr": "— Choisir —"
+},
+"← 进货批次": {
+"en": "← Purchase batches",
+"fr": "← Lots d’achat"
+},
+"个进货批次、": {
+"en": " batches, ",
+"fr": " lots,"
+},
+"亏损 SKU": {
+"en": "SKUs at a loss",
+"fr": "SKU à perte"
+},
+"亚马逊票面价": {
+"en": "Amazon list price",
+"fr": "Prix affiché Amazon"
+},
+"亚马逊自发货": {
+"en": "Amazon self-ship (FBM)",
+"fr": "Amazon expédié par le vendeur"
+},
+"供应商/公司": {
+"en": "Supplier / company",
+"fr": "Fournisseur / entreprise"
+},
+"供应的产品（": {
+"en": "Products supplied (",
+"fr": "Produits fournis ("
+},
+"保存汇率设置": {
+"en": "Save exchange rate",
+"fr": "Enregistrer le taux"
+},
+"入库到总库存": {
+"en": "Receive into master stock",
+"fr": "Réception dans le stock central"
+},
+"删除此用户？": {
+"en": "Delete this user?",
+"fr": "Supprimer cet utilisateur ?"
+},
+"单件落地成本": {
+"en": "Landed cost / unit",
+"fr": "Coût rendu / unité"
+},
+"单价 CAD": {
+"en": "Unit price CAD",
+"fr": "Prix unitaire CAD"
+},
+"原始文件链接": {
+"en": "Source file link",
+"fr": "Lien du fichier source"
+},
+"发往 FBA": {
+"en": "Send to FBA",
+"fr": "Envoyer chez FBA"
+},
+"同步 FBA": {
+"en": "Sync FBA",
+"fr": "Synchroniser FBA"
+},
+"售价（可选）": {
+"en": "Sale price (optional)",
+"fr": "Prix de vente (facultatif)"
+},
+"密码已更新。": {
+"en": "Password updated.",
+"fr": "Mot de passe mis à jour."
+},
+"已记录总成本": {
+"en": "Total cost recorded",
+"fr": "Coût total enregistré"
+},
+"建议的下一步": {
+"en": "Suggested next steps",
+"fr": "Prochaines étapes suggérées"
+},
+"总库存（件）": {
+"en": "Total stock (units)",
+"fr": "Stock total (unités)"
+},
+"手动添加产品": {
+"en": "Add a product manually",
+"fr": "Ajouter un produit manuellement"
+},
+"新建进货批次": {
+"en": "New purchase batch",
+"fr": "Nouveau lot d’achat"
+},
+"未指定供应商": {
+"en": "No supplier set",
+"fr": "Fournisseur non défini"
+},
+"条库存流水、": {
+"en": " stock movements, ",
+"fr": " mouvements de stock,"
+},
+"查看全部 →": {
+"en": "See all →",
+"fr": "Tout voir →"
+},
+"此步骤已完成": {
+"en": "This step is done",
+"fr": "Cette étape est terminée"
+},
+"每日自动备份": {
+"en": "Automatic daily backup",
+"fr": "Sauvegarde quotidienne automatique"
+},
+"相关进货批次": {
+"en": "Related purchase batches",
+"fr": "Lots d’achat liés"
+},
+"第 2 阶段": {
+"en": "Phase 2",
+"fr": "Phase 2"
+},
+"第 3 阶段": {
+"en": "Phase 3",
+"fr": "Phase 3"
+},
+"第 4 阶段": {
+"en": "Phase 4",
+"fr": "Phase 4"
+},
+"第 5 阶段": {
+"en": "Phase 5",
+"fr": "Phase 5"
+},
+"设置你的密码": {
+"en": "Set your password",
+"fr": "Définissez votre mot de passe"
+},
+"请填写名称。": {
+"en": "Please enter a name.",
+"fr": "Veuillez saisir un nom."
+},
+"请填写数量。": {
+"en": "Please enter a quantity.",
+"fr": "Veuillez saisir une quantité."
+},
+"请填写金额。": {
+"en": "Please enter an amount.",
+"fr": "Veuillez saisir un montant."
+},
+"请选择产品。": {
+"en": "Please select a product.",
+"fr": "Veuillez choisir un produit."
+},
+"费用分摊方式": {
+"en": "Cost allocation",
+"fr": "Répartition des coûts"
+},
+"还没有产品。": {
+"en": "No products yet.",
+"fr": "Aucun produit pour l’instant."
+},
+"还没有存档。": {
+"en": "No archived analyses yet.",
+"fr": "Aucune analyse archivée."
+},
+"还没有批次。": {
+"en": "No batches yet.",
+"fr": "Aucun lot pour l’instant."
+},
+"进货批次入库": {
+"en": "Received from purchase batch",
+"fr": "Reçu d’un lot d’achat"
+},
+"进货批次进度": {
+"en": "Batch progress",
+"fr": "Avancement des lots"
+},
+"进货订单入库": {
+"en": "Received from purchase order",
+"fr": "Reçu d’une commande d’achat"
+},
+"采购过的产品": {
+"en": "Products purchased",
+"fr": "Produits achetés"
+},
+"金额 CAD": {
+"en": "Amount CAD",
+"fr": "Montant CAD"
+},
+"4. 销售订单": {
+"en": "4. Sales orders",
+"fr": "4. Commandes de vente"
+},
+"MSRP 原价": {
+"en": "MSRP",
+"fr": "PDSF"
+},
+"· 平均毛利率": {
+"en": "· Avg. gross margin",
+"fr": "· Marge brute moyenne"
+},
+"· 订货到到仓": {
+"en": "· Order to warehouse",
+"fr": "· De la commande à l’entrepôt"
+},
+"— 未指定 —": {
+"en": "— Not set —",
+"fr": "— Non défini —"
+},
+"不能删除自己。": {
+"en": "You can’t delete yourself.",
+"fr": "Vous ne pouvez pas vous supprimer."
+},
+"之前的分析存档": {
+"en": "Earlier analysis archive",
+"fr": "Archives d’analyses précédentes"
+},
+"亚马逊 FBA": {
+"en": "Amazon FBA",
+"fr": "Amazon FBA"
+},
+"从哪个订单出货": {
+"en": "Ship from which batch",
+"fr": "Expédier à partir de quel lot"
+},
+"删除这个产品？": {
+"en": "Delete this product?",
+"fr": "Supprimer ce produit ?"
+},
+"删除这份存档？": {
+"en": "Delete this archived analysis?",
+"fr": "Supprimer cette analyse archivée ?"
+},
+"删除这条费用？": {
+"en": "Delete this cost?",
+"fr": "Supprimer ce coût ?"
+},
+"单号 / 备注": {
+"en": "Reference / notes",
+"fr": "Référence / notes"
+},
+"去向 / 客户": {
+"en": "Destination / customer",
+"fr": "Destination / client"
+},
+"各步骤天数合计": {
+"en": "Total days across steps",
+"fr": "Total des jours par étape"
+},
+"员工（操作员）": {
+"en": "Staff (operator)",
+"fr": "Employé (opérateur)"
+},
+"品牌 / 品类": {
+"en": "Brand / category",
+"fr": "Marque / catégorie"
+},
+"品牌 › 类别": {
+"en": "Brand › category",
+"fr": "Marque › catégorie"
+},
+"售出 / 出货": {
+"en": "Sale / outbound",
+"fr": "Vente / sortie"
+},
+"国家 / 城市": {
+"en": "Country / city",
+"fr": "Pays / ville"
+},
+"工厂生产与验货": {
+"en": "Factory production and QC",
+"fr": "Production et contrôle qualité"
+},
+"库存：本地总仓": {
+"en": "Stock: local warehouse",
+"fr": "Stock : entrepôt local"
+},
+"总成本 CAD": {
+"en": "Total cost CAD",
+"fr": "Coût total CAD"
+},
+"新建第一个批次": {
+"en": "Create the first batch",
+"fr": "Créer le premier lot"
+},
+"最近的库存流水": {
+"en": "Recent stock movements",
+"fr": "Mouvements de stock récents"
+},
+"毛利 / 件（": {
+"en": "Gross profit / unit (",
+"fr": "Marge brute / unité ("
+},
+"海上天数与运费": {
+"en": "Days at sea and freight",
+"fr": "Jours en mer et fret"
+},
+"添加并生成链接": {
+"en": "Add and create link",
+"fr": "Ajouter et créer le lien"
+},
+"第一批上架库存": {
+"en": "First batch listed stock",
+"fr": "Stock de la première mise en vente"
+},
+"装柜 / 发货": {
+"en": "Loading / shipping",
+"fr": "Empotage / expédition"
+},
+"货代 / 物流": {
+"en": "Forwarder / logistics",
+"fr": "Transitaire / logistique"
+},
+"邮箱 / 电话": {
+"en": "Email / phone",
+"fr": "Courriel / téléphone"
+},
+"页添加或导入。": {
+"en": " page to add or import them.",
+"fr": " pour en ajouter ou en importer."
+},
+"）更新产品成本": {
+"en": ")",
+"fr": ")"
+},
+"，随时可切换。": {
+"en": ". You can switch at any time.",
+"fr": ". Vous pouvez changer à tout moment."
+},
+"1. 进货与物流": {
+"en": "1. Purchasing and logistics",
+"fr": "1. Achats et logistique"
+},
+"3. 出货与库存": {
+"en": "3. Outbound and inventory",
+"fr": "3. Sorties et stock"
+},
+"6. 财务与决策": {
+"en": "6. Finance and decisions",
+"fr": "6. Finances et décisions"
+},
+"FBA 退回总仓": {
+"en": "FBA back to warehouse",
+"fr": "Retour de FBA à l’entrepôt"
+},
+"使用我自己的汇率": {
+"en": "Use my own exchange rate",
+"fr": "Utiliser mon propre taux"
+},
+"保本价（含佣金）": {
+"en": "Break-even price (incl. commission)",
+"fr": "Prix d’équilibre (commission incluse)"
+},
+"再输入一次新密码": {
+"en": "Enter the new password again",
+"fr": "Saisissez de nouveau le nouveau mot de passe"
+},
+"分摊成本 CAD": {
+"en": "Allocated cost CAD",
+"fr": "Coût réparti CAD"
+},
+"删除全部测试数据": {
+"en": "Delete all test data",
+"fr": "Supprimer toutes les données de test"
+},
+"单件运费 CAD": {
+"en": "Shipping per unit CAD",
+"fr": "Expédition par unité CAD"
+},
+"去库存页操作 →": {
+"en": "Go to inventory →",
+"fr": "Aller au stock →"
+},
+"在售但库存为 0": {
+"en": "Active but out of stock",
+"fr": "En vente mais sans stock"
+},
+"导出费用 CSV": {
+"en": "Export costs CSV",
+"fr": "Exporter les coûts (CSV)"
+},
+"工厂 / 供应商": {
+"en": "Factory / supplier",
+"fr": "Usine / fournisseur"
+},
+"库存成本 CAD": {
+"en": "Stock cost CAD",
+"fr": "Coût du stock CAD"
+},
+"应收款和到期提醒": {
+"en": "Receivables and due-date reminders",
+"fr": "Comptes clients et rappels d’échéance"
+},
+"当前密码不正确。": {
+"en": "Current password is incorrect.",
+"fr": "Le mot de passe actuel est incorrect."
+},
+"总仓 / FBA": {
+"en": "Warehouse / FBA",
+"fr": "Entrepôt / FBA"
+},
+"打开原始表格 →": {
+"en": "Open the source sheet →",
+"fr": "Ouvrir la feuille source →"
+},
+"批发价（含运费）": {
+"en": "Wholesale (incl. shipping)",
+"fr": "Prix de gros (livraison incluse)"
+},
+"提单号 / 航次": {
+"en": "B/L / voyage",
+"fr": "Connaissement / voyage"
+},
+"柜号 / 提单号": {
+"en": "Container / B/L no.",
+"fr": "N° de conteneur / connaissement"
+},
+"每一批进货的成本": {
+"en": "Landed cost by batch",
+"fr": "Coût rendu par lot"
+},
+"港口到仓库的运输": {
+"en": "Port to warehouse transport",
+"fr": "Transport du port à l’entrepôt"
+},
+"真实成本是多少？": {
+"en": "What does it really cost?",
+"fr": "Combien ça coûte vraiment ?"
+},
+"经销商 / 客户": {
+"en": "Distributor / customer",
+"fr": "Distributeur / client"
+},
+"请填写入库数量。": {
+"en": "Please enter the quantity received.",
+"fr": "Veuillez saisir la quantité reçue."
+},
+"货代 / 船公司": {
+"en": "Forwarder / shipping line",
+"fr": "Transitaire / armateur"
+},
+"货款、定金、尾款": {
+"en": "Payment, deposit, balance",
+"fr": "Paiement, acompte, solde"
+},
+"运单号 / 状态": {
+"en": "Tracking / status",
+"fr": "Suivi / statut"
+},
+"运单号（可后补）": {
+"en": "Tracking no. (can add later)",
+"fr": "N° de suivi (peut être ajouté plus tard)"
+},
+"近 30 天售出": {
+"en": "Sold in last 30 days",
+"fr": "Vendu (30 derniers jours)"
+},
+"还没有产品。先到": {
+"en": "No products yet. Go to the ",
+"fr": "Aucun produit pour l’instant. Allez à la page"
+},
+"还没有产品数据。": {
+"en": "No product data yet.",
+"fr": "Aucune donnée produit pour l’instant."
+},
+"还没有售出记录。": {
+"en": "No sales recorded yet.",
+"fr": "Aucune vente enregistrée."
+},
+"还没有库存流水。": {
+"en": "No stock movements yet.",
+"fr": "Aucun mouvement de stock."
+},
+"还没有费用记录。": {
+"en": "No costs recorded yet.",
+"fr": "Aucun coût enregistré."
+},
+"还没有进货批次。": {
+"en": "No purchase batches yet.",
+"fr": "Aucun lot d’achat pour l’instant."
+},
+"这批订了哪些产品": {
+"en": "Products in this order",
+"fr": "Produits de cette commande"
+},
+"选择产品 SKU": {
+"en": "Select product SKU",
+"fr": "Choisir le SKU"
+},
+"采购金额 CAD": {
+"en": "Purchase amount CAD",
+"fr": "Montant des achats CAD"
+},
+"5. 经销商与批发": {
+"en": "5. Distributors and wholesale",
+"fr": "5. Distributeurs et vente en gros"
+},
+"7. 自动化与对外": {
+"en": "7. Automation and external access",
+"fr": "7. Automatisation et accès externe"
+},
+"SKU 不能为空。": {
+"en": "SKU cannot be empty.",
+"fr": "Le SKU ne peut pas être vide."
+},
+"· 亚马逊 FBA": {
+"en": "· Amazon FBA",
+"fr": "· Amazon FBA"
+},
+"不支持的文件类型。": {
+"en": "File type not supported.",
+"fr": "Type de fichier non pris en charge."
+},
+"使用今天的实时汇率": {
+"en": "Use today’s live rate",
+"fr": "Utiliser le taux du jour"
+},
+"全部批次与成本 →": {
+"en": "All batches and costs →",
+"fr": "Tous les lots et coûts →"
+},
+"同步 FBA 库存": {
+"en": "Sync FBA stock",
+"fr": "Synchroniser le stock FBA"
+},
+"在途（装柜到转运）": {
+"en": "In transit (loading to inland)",
+"fr": "En transit (empotage à livraison)"
+},
+"扣佣金后 / 件（": {
+"en": "After commission / unit (",
+"fr": "Après commission / unité ("
+},
+"扣佣金后平均利润率": {
+"en": "Avg. margin after commission",
+"fr": "Marge moyenne après commission"
+},
+"批发价（不含运费）": {
+"en": "Wholesale (excl. shipping)",
+"fr": "Prix de gros (hors livraison)"
+},
+"批发利润 / 件（": {
+"en": "Wholesale profit / unit (",
+"fr": "Profit de gros / unité ("
+},
+"新建第一个批次 →": {
+"en": "Create the first batch →",
+"fr": "Créer le premier lot →"
+},
+"生成设置/重置链接": {
+"en": "Create setup / reset link",
+"fr": "Créer un lien de configuration"
+},
+"编辑资料 / 删除": {
+"en": "Edit details / delete",
+"fr": "Modifier / supprimer"
+},
+"请输入有效的邮箱。": {
+"en": "Please enter a valid email.",
+"fr": "Veuillez saisir un courriel valide."
+},
+"邮箱或密码不正确。": {
+"en": "Incorrect email or password.",
+"fr": "Courriel ou mot de passe incorrect."
+},
+"+ 添加一份分析存档": {
+"en": "+ Add an archived analysis",
+"fr": "+ Ajouter une analyse archivée"
+},
+"2. 产品与利润分析": {
+"en": "2. Products and profit analysis",
+"fr": "2. Produits et analyse de rentabilité"
+},
+"· 近 30 天售出": {
+"en": "· Sold in last 30 days",
+"fr": "· Vendu (30 derniers jours)"
+},
+"个 SKU · 库存": {
+"en": " SKUs · Stock",
+"fr": " SKU · Stock"
+},
+"关税、清关费、港口费": {
+"en": "Duties, clearance and port fees",
+"fr": "Droits, dédouanement et frais portuaires"
+},
+"删除这个同事的账号？": {
+"en": "Delete this colleague’s account?",
+"fr": "Supprimer le compte de ce collègue ?"
+},
+"卖了多少、钱收到没？": {
+"en": "How much sold, and was it paid?",
+"fr": "Combien vendu, et est-ce payé ?"
+},
+"实时汇率 → CAD": {
+"en": "Live rates → CAD",
+"fr": "Taux en direct → CAD"
+},
+"实时汇率或自定义汇率": {
+"en": "Live or custom exchange rates",
+"fr": "Taux en direct ou personnalisés"
+},
+"库存成本价值 CAD": {
+"en": "Stock value at cost CAD",
+"fr": "Valeur du stock au coût CAD"
+},
+"按亚马逊后台数量同步": {
+"en": "Synced with Amazon Seller Central count",
+"fr": "Synchronisé avec le nombre affiché par Amazon"
+},
+"按现价亏损的 SKU": {
+"en": "SKUs losing money at current price",
+"fr": "SKU à perte au prix actuel"
+},
+"该不该补货、补多少？": {
+"en": "Should I reorder, and how much?",
+"fr": "Faut-il réapprovisionner, et combien ?"
+},
+"FBA 移除/退回总仓": {
+"en": "Removed from FBA / back to warehouse",
+"fr": "Retiré de FBA / retour à l’entrepôt"
+},
+"。所有金额按此设置折合": {
+"en": ". All amounts are converted to",
+"fr": ". Tous les montants sont convertis en"
+},
+"使用 Apple 登录": {
+"en": "Sign in with Apple",
+"fr": "Se connecter avec Apple"
+},
+"批发毛利只有 {v}%": {
+"en": "Wholesale margin is only {v}%",
+"fr": "La marge de gros n’est que de {v} %"
+},
+"把模板复制给咨询客户用": {
+"en": "Reuse the template for consulting clients",
+"fr": "Réutiliser le modèle pour les clients-conseil"
+},
+"按品牌、渠道的月度损益": {
+"en": "Monthly P&L by brand and channel",
+"fr": "Résultat mensuel par marque et canal"
+},
+"搜索 SKU 或产品名": {
+"en": "Search SKU or product name",
+"fr": "Rechercher un SKU ou un produit"
+},
+"搜索名称、联系人、邮箱": {
+"en": "Search name, contact, email",
+"fr": "Rechercher nom, contact, courriel"
+},
+"用本单单件落地成本（$": {
+"en": "Update product cost with this batch’s landed unit cost ($",
+"fr": "Mettre à jour le coût avec le coût rendu unitaire de ce lot ($"
+},
+"经销商按现价的毛利空间": {
+"en": "Dealer margin at current price",
+"fr": "Marge du distributeur au prix actuel"
+},
+"请选择产品并填写数量。": {
+"en": "Please select a product and enter a quantity.",
+"fr": "Veuillez choisir un produit et saisir une quantité."
+},
+"货值（数量 × 单价）": {
+"en": "goods value (quantity × unit price)",
+"fr": "valeur (quantité × prix unitaire)"
+},
+"这一批的产品（SKU）": {
+"en": "Products in this batch (SKUs)",
+"fr": "Produits de ce lot (SKU)"
+},
+"进货已记录成本 CAD": {
+"en": "Purchase costs recorded CAD",
+"fr": "Coûts d’achat enregistrés CAD"
+},
+"FBA 仓 / 货件编号": {
+"en": "FBA warehouse / shipment ID",
+"fr": "Entrepôt FBA / n° d’envoi"
+},
+"FBA 货件编号（可选）": {
+"en": "FBA shipment ID (optional)",
+"fr": "N° d’envoi FBA (facultatif)"
+},
+"亏损和批发价倒挂自动提醒": {
+"en": "Automatic alerts for losses and inverted wholesale prices",
+"fr": "Alertes automatiques : pertes et prix de gros inversés"
+},
+"使用 Google 登录": {
+"en": "Sign in with Google",
+"fr": "Se connecter avec Google"
+},
+"后台现在的 FBA 数量": {
+"en": "Current FBA quantity in Seller Central",
+"fr": "Quantité FBA actuelle dans Seller Central"
+},
+"平台佣金（如 0.15）": {
+"en": "Platform commission (e.g. 0.15)",
+"fr": "Commission de la plateforme (ex. 0,15)"
+},
+"成交单价 CAD（可选）": {
+"en": "Unit sale price CAD (optional)",
+"fr": "Prix de vente unitaire CAD (facultatif)"
+},
+"我在卖什么、每个赚多少？": {
+"en": "What am I selling, and what does each make?",
+"fr": "Que vend-on, et combien rapporte chaque produit ?"
+},
+"所属伙伴（伙伴角色必选）": {
+"en": "Partner (required for partner roles)",
+"fr": "Partenaire (obligatoire pour les rôles partenaires)"
+},
+"批次信息、分摊方式与删除": {
+"en": "Batch details, allocation and delete",
+"fr": "Détails du lot, répartition et suppression"
+},
+"批次编号（留空自动生成）": {
+"en": "Batch code (leave blank to auto-generate)",
+"fr": "Code du lot (laisser vide pour le générer)"
+},
+"按货值（数量 × 单价）": {
+"en": "By goods value (quantity × unit price)",
+"fr": "Par valeur (quantité × prix unitaire)"
+},
+"数量（如 -2 或 5）": {
+"en": "Quantity (e.g. -2 or 5)",
+"fr": "Quantité (ex. -2 ou 5)"
+},
+"新密码（至少 10 位）": {
+"en": "New password (at least 10 characters)",
+"fr": "Nouveau mot de passe (au moins 10 caractères)"
+},
+"来源 / 订单号（可选）": {
+"en": "Source / order no. (optional)",
+"fr": "Source / n° de commande (facultatif)"
+},
+"每步费用、收据上传、天数": {
+"en": "Costs, receipts and days for each step",
+"fr": "Coûts, reçus et jours à chaque étape"
+},
+"没有符合条件的出货记录。": {
+"en": "No outbound records match.",
+"fr": "Aucune sortie ne correspond."
+},
+"现价（网站=亚马逊实付）": {
+"en": "Price (website = Amazon net)",
+"fr": "Prix actuel (site = prix net Amazon)"
+},
+"经销商 / 客户（可选）": {
+"en": "Distributor / customer (optional)",
+"fr": "Distributeur / client (facultatif)"
+},
+"经销商档案、各自的价格表": {
+"en": "Distributor profiles and price lists",
+"fr": "Fiches distributeurs et listes de prix"
+},
+"规格（尺寸/片数/容量）": {
+"en": "Variant (size / pieces / capacity)",
+"fr": "Variante (taille / pièces / capacité)"
+},
+"这个 SKU 已经存在。": {
+"en": "This SKU already exists.",
+"fr": "Ce SKU existe déjà."
+},
+"，记为售出 {n} 件。": {
+"en": ", recorded as {n} sold.",
+"fr": ", {n} enregistrés comme vendus."
+},
+"ERP 规划：按你的业务做": {
+"en": "ERP roadmap: built around your business",
+"fr": "Feuille de route ERP : pensée pour votre entreprise"
+},
+"五个核心问题，系统要能回答": {
+"en": "Five questions the system must answer",
+"fr": "Cinq questions auxquelles le système doit répondre"
+},
+"亚马逊优惠券（如 0.1）": {
+"en": "Amazon coupon (e.g. 0.1)",
+"fr": "Coupon Amazon (ex. 0,1)"
+},
+"产品成本更新为这一批的 $": {
+"en": "Set product cost to this batch’s $",
+"fr": "Fixer le coût du produit à celui de ce lot : $"
+},
+"产品（未拆 SKU 时用）": {
+"en": "Product (when not split by SKU)",
+"fr": "Produit (si non réparti par SKU)"
+},
+"从这一批移除这个 SKU？": {
+"en": "Remove this SKU from the batch?",
+"fr": "Retirer ce SKU du lot ?"
+},
+"伙伴账号必须选择所属伙伴。": {
+"en": "Partner accounts must be linked to a partner.",
+"fr": "Les comptes partenaires doivent être liés à un partenaire."
+},
+"到仓日期、仓储天数与仓储费": {
+"en": "Arrival date, storage days and fees",
+"fr": "Date d’arrivée, jours et frais d’entreposage"
+},
+"单件落地成本、导出 CSV": {
+"en": "Landed cost per unit, CSV export",
+"fr": "Coût rendu unitaire, export CSV"
+},
+"单价（未拆 SKU 时用）": {
+"en": "Unit price (when not split by SKU)",
+"fr": "Prix unitaire (si non réparti par SKU)"
+},
+"天数（手动填写则以它为准）": {
+"en": "Days (a manual value overrides the dates)",
+"fr": "Jours (une valeur saisie remplace les dates)"
+},
+"成本（落地或进货，CAD）": {
+"en": "Cost (landed or purchase, CAD)",
+"fr": "Coût (rendu ou d’achat, CAD)"
+},
+"搜索 SKU、产品名或规格": {
+"en": "Search SKU, product or variant",
+"fr": "Rechercher un SKU, produit ou variante"
+},
+"数量（未拆 SKU 时用）": {
+"en": "Quantity (when not split by SKU)",
+"fr": "Quantité (si non répartie par SKU)"
+},
+"欢迎回来，请登录你的账号。": {
+"en": "Welcome back. Please sign in.",
+"fr": "Bon retour. Veuillez vous connecter."
+},
+"毛利、扣佣金后利润、保本价": {
+"en": "Gross profit, profit after commission, break-even",
+"fr": "Marge brute, profit après commission, seuil de rentabilité"
+},
+"货代、柜号、提单、装柜日期": {
+"en": "Forwarder, container, B/L, loading date",
+"fr": "Transitaire, conteneur, connaissement, date d’empotage"
+},
+"这一批的成本构成（CAD）": {
+"en": "Cost breakdown for this batch (CAD)",
+"fr": "Ventilation des coûts de ce lot (CAD)"
+},
+"这个邮箱已被其他账号使用。": {
+"en": "This email is already used by another account.",
+"fr": "Ce courriel est déjà utilisé par un autre compte."
+},
+"11/3–12/3 销量汇总": {
+"en": "Sales 11/3–12/3",
+"fr": "Ventes du 3/11 au 3/12"
+},
+"— 不关联（用下面的文字）—": {
+"en": "— Not linked (use the text below) —",
+"fr": "— Non lié (utiliser le texte ci-dessous) —"
+},
+"按亚马逊后台数量同步（多出）": {
+"en": "Synced with Seller Central (extra units)",
+"fr": "Synchronisé avec Seller Central (unités en trop)"
+},
+"本地总仓 / 亚马逊 FBA": {
+"en": "Local warehouse / Amazon FBA",
+"fr": "Entrepôt local / Amazon FBA"
+},
+"每天对一次亚马逊价格和优惠券": {
+"en": "Daily check of Amazon prices and coupons",
+"fr": "Vérification quotidienne des prix et coupons Amazon"
+},
+"补货点（总库存低于此数提醒）": {
+"en": "Reorder point (alert when total stock is at or below)",
+"fr": "Seuil de réappro. (alerte si le stock total est égal ou inférieur)"
+},
+"订单 7 步流程：订货到入仓": {
+"en": "7-step order flow: order to warehouse",
+"fr": "Processus en 7 étapes : de la commande à l’entrepôt"
+},
+"页添加工厂，这里就能直接选。": {
+"en": " page, then you can pick them here.",
+"fr": ", puis choisissez-les ici."
+},
+"Apple 登录失败，请重试。": {
+"en": "Apple sign-in failed. Please try again.",
+"fr": "La connexion Apple a échoué. Veuillez réessayer."
+},
+"个在售 SKU · 平均毛利率": {
+"en": " active SKUs · avg. gross margin",
+"fr": " SKU en vente · marge brute moyenne"
+},
+"产品、价格、成本、利润（已有）": {
+"en": "Products, prices, costs, profit (done)",
+"fr": "Produits, prix, coûts, profit (fait)"
+},
+"目前还没有与贵公司相关的记录。": {
+"en": "Nothing related to your company yet.",
+"fr": "Aucun élément lié à votre entreprise pour l’instant."
+},
+"补货建议：销量、库存、到货周期": {
+"en": "Reorder suggestions: sales, stock, lead time",
+"fr": "Suggestions de réappro. : ventes, stock, délais"
+},
+"货代 / 船公司追踪号自动更新": {
+"en": "Automatic forwarder / carrier tracking updates",
+"fr": "Suivi automatique des transitaires et transporteurs"
+},
+"金额只算录入了成交单价的记录。": {
+"en": "Amounts only include sales with a unit price entered.",
+"fr": "Les montants n’incluent que les ventes avec un prix unitaire saisi."
+},
+"Google 登录、客户只读账号": {
+"en": "Google sign-in, read-only client accounts",
+"fr": "Connexion Google, comptes clients en lecture seule"
+},
+"Google 登录失败，请重试。": {
+"en": "Google sign-in failed. Please try again.",
+"fr": "La connexion Google a échoué. Veuillez réessayer."
+},
+"实时汇率（ECB 每日参考汇率）": {
+"en": "Live rate (ECB daily reference)",
+"fr": "Taux en direct (référence quotidienne de la BCE)"
+},
+"损坏、退货、点数不符；减少填负数": {
+"en": "Damage, returns, count differences; enter a negative number to reduce",
+"fr": "Dommages, retours, écarts d’inventaire ; nombre négatif pour diminuer"
+},
+"本地总仓 → FBA，总库存不变": {
+"en": "Local warehouse → FBA; total stock unchanged",
+"fr": "Entrepôt local → FBA ; le stock total ne change pas"
+},
+"现金流：货款、运费、回款的时间表": {
+"en": "Cash flow: timing of payments, freight and collections",
+"fr": "Trésorerie : calendrier des paiements, du fret et des encaissements"
+},
+"登录方式：✅ 邮箱 + 密码 ·": {
+"en": "Sign-in methods: ✅ Email + password ·",
+"fr": "Modes de connexion : ✅ Courriel + mot de passe ·"
+},
+"请用正式管理员账号删除测试数据。": {
+"en": "Please use a real admin account to delete test data.",
+"fr": "Utilisez un vrai compte administrateur pour supprimer les données de test."
+},
+"费用项目（如 定金 / 海运费）": {
+"en": "Cost item (e.g. deposit / ocean freight)",
+"fr": "Poste de coût (ex. acompte / fret maritime)"
+},
+"还没有进货批次包含这个 SKU。": {
+"en": "No purchase batch includes this SKU yet.",
+"fr": "Aucun lot d’achat ne contient encore ce SKU."
+},
+"总库存 {s} 已到补货点 {r}": {
+"en": "Total stock {s} has reached the reorder point {r}",
+"fr": "Le stock total {s} a atteint le seuil de réappro. {r}"
+},
+"按现价每件亏 ${v}（未扣佣金）": {
+"en": "Losing ${v} per unit at the current price (before commission)",
+"fr": "Perte de {v} $ par unité au prix actuel (avant commission)"
+},
+"尝试次数过多，请 10 分钟后再试。": {
+"en": "Too many attempts. Please try again in 10 minutes.",
+"fr": "Trop de tentatives. Réessayez dans 10 minutes."
+},
+"已删除全部测试数据：{n} 条记录。": {
+"en": "All test data deleted: {n} records.",
+"fr": "Toutes les données de test ont été supprimées : {n} enregistrements."
+},
+"扣 {f}% 佣金后每件亏 ${v}": {
+"en": "Losing ${v} per unit after {f}% commission",
+"fr": "Perte de {v} $ par unité après {f} % de commission"
+},
+"条款（付款、交期、MOQ、价格规则）": {
+"en": "Terms (payment, lead time, MOQ, pricing rules)",
+"fr": "Conditions (paiement, délai, MOQ, règles de prix)"
+},
+"密码至少 10 位，并且两次输入一致。": {
+"en": "Password must be at least 10 characters and both entries must match.",
+"fr": "Le mot de passe doit contenir au moins 10 caractères et les deux saisies doivent correspondre."
+},
+"报价单、PO、发票 PDF（英法双语）": {
+"en": "Quotes, POs, invoice PDFs (English and French)",
+"fr": "Devis, bons de commande, factures PDF (anglais et français)"
+},
+"撤销这条流水？库存会按撤销后重新计算。": {
+"en": "Undo this movement? Stock will be recalculated.",
+"fr": "Annuler ce mouvement ? Le stock sera recalculé."
+},
+"这个链接只能用一次，48 小时内有效。": {
+"en": "This link can be used once and is valid for 48 hours.",
+"fr": "Ce lien ne peut servir qu’une fois et reste valide 48 heures."
+},
+"进货、库存、产品与伙伴，一个地方管理。": {
+"en": "Purchasing, inventory, products and partners in one place.",
+"fr": "Achats, stock, produits et partenaires au même endroit."
+},
+"{sku}：FBA 库存已同步为 {n}": {
+"en": "{sku}: FBA stock synced to {n}",
+"fr": "{sku} : stock FBA synchronisé à {n}"
+},
+"批发价 ${w} 高于零售现价 ${p}": {
+"en": "Wholesale ${w} is higher than the current retail price ${p}",
+"fr": "Le prix de gros {w} $ dépasse le prix de détail actuel {p} $"
+},
+"新密码至少 10 位，并且两次输入一致。": {
+"en": "New password must be at least 10 characters and both entries must match.",
+"fr": "Le nouveau mot de passe doit contenir au moins 10 caractères et les deux saisies doivent correspondre."
+},
+"自定义汇率（未填写的币种自动用实时汇率）": {
+"en": "Custom rate (currencies left blank use the live rate)",
+"fr": "Taux personnalisé (les devises laissées vides utilisent le taux en direct)"
+},
+"{sku} 已入库 {n} 件到本地总仓。": {
+"en": "{sku}: {n} units received into the local warehouse.",
+"fr": "{sku} : {n} unités reçues à l’entrepôt local."
+},
+"到货进本地总仓（进货订单也可在订单页入库）": {
+"en": "Goods arriving into the local warehouse (batches can also be received on the batch page)",
+"fr": "Marchandises reçues à l’entrepôt local (les lots peuvent aussi être reçus depuis la page du lot)"
+},
+"所有标记为 TESTING 的账号和数据：": {
+"en": "All accounts and data marked TESTING: ",
+"fr": "Tous les comptes et données marqués TESTING :"
+},
+"请填写亚马逊后台现在的 FBA 可售数量。": {
+"en": "Please enter the FBA quantity currently shown in Seller Central.",
+"fr": "Veuillez saisir la quantité FBA affichée dans Seller Central."
+},
+"还没有伙伴。在下面添加第一个工厂或经销商。": {
+"en": "No partners yet. Add your first factory or distributor below.",
+"fr": "Aucun partenaire pour l’instant. Ajoutez votre première usine ou votre premier distributeur ci-dessous."
+},
+"：全部功能，包括用户管理、导入数据、删除。": {
+"en": ": everything, including users, imports and deletions.",
+"fr": " : tout, y compris les utilisateurs, les importations et les suppressions."
+},
+"：和伙伴管理员看到的一样，但不能管理团队。": {
+"en": ": sees the same as the partner admin but can’t manage the team.",
+"fr": " : voit la même chose que l’administrateur partenaire, sans gérer l’équipe."
+},
+"FBA → 本地总仓（移除订单），总库存不变": {
+"en": "FBA → local warehouse (removal order); total stock unchanged",
+"fr": "FBA → entrepôt local (ordre de retrait) ; le stock total ne change pas"
+},
+"导入失败：文件不是有效的数据包（JSON）。": {
+"en": "Import failed: the file is not a valid data bundle (JSON).",
+"fr": "Échec de l’importation : le fichier n’est pas un paquet de données valide (JSON)."
+},
+"{loc}只有 {h} 件，不够 {n} 件。": {
+"en": "{loc} only has {h} units, not enough for {n}.",
+"fr": "{loc} n’a que {h} unités, pas assez pour {n}."
+},
+"导入亚马逊订单报表（先 CSV，后接官方接口）": {
+"en": "Import Amazon order reports (CSV first, then the official API)",
+"fr": "Importer les rapports de commandes Amazon (CSV d’abord, puis l’API officielle)"
+},
+"待做：进货订单按 SKU 拆行，入仓自动加库存": {
+"en": "To do: split purchase orders by SKU, add stock automatically on arrival",
+"fr": "À faire : répartir les commandes par SKU, ajouter le stock automatiquement à l’arrivée"
+},
+"所有在售 SKU：MSRP、现价、成本、批发价": {
+"en": "Every SKU on sale: MSRP, price, cost, wholesale",
+"fr": "Chaque SKU en vente : PDSF, prix, coût, prix de gros"
+},
+"进货订单每一步的日期、公司、费用、收据（已有）": {
+"en": "Dates, companies, costs and receipts for every step (done)",
+"fr": "Dates, entreprises, coûts et reçus de chaque étape (fait)"
+},
+"FBA 渠道从 FBA 扣，其他渠道从本地总仓扣": {
+"en": "FBA sales come out of FBA; other channels come out of the local warehouse",
+"fr": "Les ventes FBA sortent de FBA ; les autres canaux sortent de l’entrepôt local"
+},
+"删除这个伙伴？产品和批次会保留，只是不再关联它。": {
+"en": "Delete this partner? Products and batches stay, they just won’t be linked to it.",
+"fr": "Supprimer ce partenaire ? Les produits et les lots restent, simplement sans lien avec lui."
+},
+"已有：亚马逊 FBA / 自发货记录、运单、状态": {
+"en": "Done: Amazon FBA / self-ship records, tracking, status",
+"fr": "Fait : registres Amazon FBA / expédition directe, suivi, statut"
+},
+"的设置密码链接（48 小时内有效，只能用一次）：": {
+"en": " — password setup link (valid 48 hours, single use):",
+"fr": " — lien de configuration du mot de passe (valide 48 heures, usage unique) :"
+},
+"确定删除全部测试账号和测试数据？此操作不能撤销。": {
+"en": "Delete all test accounts and test data? This can’t be undone.",
+"fr": "Supprimer tous les comptes et données de test ? Cette action est irréversible."
+},
+"伙伴门户 · 由 24 Consultant 提供": {
+"en": "Partner portal · provided by 24 Consultant",
+"fr": "Portail partenaire · fourni par 24 Consultant"
+},
+"亚马逊、网站、经销商的销售和回款（第 2、3 阶段）": {
+"en": "Sales and collections from Amazon, websites and distributors (phases 2 and 3)",
+"fr": "Ventes et encaissements d’Amazon, des sites et des distributeurs (phases 2 et 3)"
+},
+"待做：按 SKU 和仓库（蒙特利尔仓、FBA）记库存": {
+"en": "To do: stock by SKU and location (Montréal warehouse, FBA)",
+"fr": "À faire : stock par SKU et par emplacement (entrepôt de Montréal, FBA)"
+},
+"每单真实利润：售价 − 佣金 − 运费 − 落地成本": {
+"en": "True profit per order: price − commission − shipping − landed cost",
+"fr": "Profit réel par commande : prix − commission − livraison − coût rendu"
+},
+"确定删除整个批次及其所有费用、收据？此操作不能撤销。": {
+"en": "Delete this whole batch with all its costs and receipts? This can’t be undone.",
+"fr": "Supprimer tout le lot avec ses coûts et reçus ? Cette action est irréversible."
+},
+"销量 + 库存 + 到货周期给出建议（第 4 阶段）": {
+"en": "Suggestions from sales + stock + lead time (phase 4)",
+"fr": "Suggestions à partir des ventes, du stock et des délais (phase 4)"
+},
+"11/3–12/3 销量汇总（37 单中的 3 件装）": {
+"en": "Sales 11/3–12/3 (3-packs, from 37 orders)",
+"fr": "Ventes du 3/11 au 3/12 (lots de 3, sur 37 commandes)"
+},
+"填亚马逊后台现在的可售数量，差额自动记为 FBA 售出": {
+"en": "Enter the sellable quantity Seller Central shows now; the difference is recorded as FBA sales",
+"fr": "Saisissez la quantité vendable affichée dans Seller Central ; l’écart est enregistré comme ventes FBA"
+},
+"订单到仓后才能从这里新增出货；也可以在订单页直接记录。": {
+"en": "Shipments can be added here once a batch is in the warehouse, or recorded directly on the batch page.",
+"fr": "Les expéditions peuvent être ajoutées ici une fois le lot reçu, ou directement depuis la page du lot."
+},
+"还没有加 SKU。加了之后，费用会自动分摊到每个产品。": {
+"en": "No SKUs yet. Once added, costs are allocated to each product automatically.",
+"fr": "Aucun SKU pour l’instant. Une fois ajoutés, les coûts sont répartis automatiquement par produit."
+},
+"GST/QST 汇总，导出给会计 / QuickBooks": {
+"en": "GST/QST summary, export for the accountant / QuickBooks",
+"fr": "Sommaire TPS/TVQ, export pour le comptable / QuickBooks"
+},
+"。请设置至少 10 位的密码，设置后即可用邮箱和密码登录。": {
+"en": ". Set a password of at least 10 characters; you can then sign in with your email and password.",
+"fr": ". Choisissez un mot de passe d’au moins 10 caractères ; vous pourrez ensuite vous connecter avec votre courriel et ce mot de passe."
+},
+"这个设置密码的链接已过期或已使用过。请联系管理员重新生成。": {
+"en": "This password setup link has expired or was already used. Ask an admin for a new one.",
+"fr": "Ce lien de configuration a expiré ou a déjà été utilisé. Demandez-en un nouveau à un administrateur."
+},
+"亚马逊后台显示 31 件，账面应为 28 件，差 3 件待盘点": {
+"en": "Seller Central shows 31; the books say 28. 3 units to check in a stock count",
+"fr": "Seller Central indique 31, les registres 28 : 3 unités à vérifier lors de l’inventaire"
+},
+"从工厂下单到卖给最终客户，每一批货的成本、库存和利润都在这里。": {
+"en": "From the factory order to the end customer: cost, stock and profit for every batch.",
+"fr": "De la commande à l’usine jusqu’au client final : coût, stock et profit de chaque lot."
+},
+"接两个 Shopify 店（Elpheco、HeatStep）": {
+"en": "Connect both Shopify stores (Elpheco, HeatStep)",
+"fr": "Connecter les deux boutiques Shopify (Elpheco, HeatStep)"
+},
+"用实际订单的费用算每个 SKU 的落地成本，替换估算（下一步）": {
+"en": "Landed cost per SKU from actual batch costs, replacing estimates (next)",
+"fr": "Coût rendu par SKU à partir des coûts réels des lots, au lieu des estimations (prochaine étape)"
+},
+"把链接发给对方，对方打开后自己设置密码。关闭此页面后将不再显示。": {
+"en": "Send the link to the person; they open it and set their own password. It won’t be shown again after you leave this page.",
+"fr": "Envoyez le lien à la personne : elle l’ouvre et choisit son mot de passe. Il ne sera plus affiché après avoir quitté cette page."
+},
+"每行一个 SKU。单价用上面的货款币种，用来按货值分摊运费和关税。": {
+"en": "One SKU per row. Unit price is in the goods currency above and is used to allocate freight and duties by value.",
+"fr": "Un SKU par ligne. Le prix unitaire est dans la devise ci-dessus et sert à répartir le fret et les droits selon la valeur."
+},
+"这个账号还没有关联到伙伴公司，请联系 24 Consultant。": {
+"en": "This account isn’t linked to a partner company yet. Please contact 24 Consultant.",
+"fr": "Ce compte n’est pas encore lié à une entreprise partenaire. Veuillez contacter 24 Consultant."
+},
+"导入最近 90 天亚马逊订单报表，看每个 SKU 的真实销量和利润。": {
+"en": "Import the last 90 days of Amazon order reports to see each SKU’s real sales and profit.",
+"fr": "Importer les 90 derniers jours de rapports de commandes Amazon pour voir les ventes et le profit réels de chaque SKU."
+},
+"Apple。Google / Apple 只允许下面列表里已有的邮箱。": {
+"en": "Apple. Google / Apple only work for emails already in the list below.",
+"fr": "Apple. Google / Apple ne fonctionnent que pour les courriels déjà présents dans la liste ci-dessous."
+},
+"只有管理员添加过的邮箱才能登录。忘记密码请联系管理员生成新的设置链接。": {
+"en": "Only emails added by an admin can sign in. Forgot your password? Ask an admin for a new setup link.",
+"fr": "Seuls les courriels ajoutés par un administrateur peuvent se connecter. Mot de passe oublié ? Demandez un nouveau lien à un administrateur."
+},
+"：日常操作（批次、库存、产品、伙伴、分析），不能管理用户、导入或删除。": {
+"en": ": day-to-day work (batches, inventory, products, partners, analysis); can’t manage users, import or delete.",
+"fr": " : travail courant (lots, stock, produits, partenaires, analyse) ; ne peut ni gérer les utilisateurs, ni importer, ni supprimer."
+},
+"：只能看到和自己公司有关的采购、批次和产品，可以给自己公司添加员工账号。": {
+"en": ": sees only purchases, batches and products related to their own company, and can add staff accounts for it.",
+"fr": " : ne voit que les achats, lots et produits liés à sa propre entreprise et peut y ajouter des comptes employés."
+},
+"你可以为同事添加账号，他们登录后能看到和你一样的门户内容，但不能管理团队。": {
+"en": "You can add accounts for colleagues. They see the same portal as you but can’t manage the team.",
+"fr": "Vous pouvez ajouter des comptes pour vos collègues. Ils voient le même portail que vous, sans pouvoir gérer l’équipe."
+},
+"自定义": {
+"en": "Custom",
+"fr": "Personnalisé"
+},
+"正式上线前点下面的按钮，一次删除全部测试数据，真实数据不受影响。删除后不能恢复。": {
+"en": "Before going live, press the button below to delete all test data at once. Real data is not affected. This can’t be undone.",
+"fr": "Avant la mise en ligne, utilisez le bouton ci-dessous pour supprimer toutes les données de test. Les vraies données ne sont pas touchées. Action irréversible."
+},
+"进货订单按 SKU 拆行，和产品连起来：真实落地成本自动写回产品，库存自动增减。": {
+"en": "Split purchase orders by SKU and link them to products: real landed cost written back to products, stock updated automatically.",
+"fr": "Répartir les commandes par SKU et les lier aux produits : coût rendu réel reporté sur les produits, stock mis à jour automatiquement."
+},
+"分摊到每个 SKU，得出这一批每个产品的落地成本。分摊方式在页面底部\"批次信息\"里改。": {
+"en": " to each SKU, giving each product’s landed cost for this batch. Change the method under “Batch details” at the bottom of the page.",
+"fr": " entre les SKU, ce qui donne le coût rendu de chaque produit pour ce lot. Changez la méthode dans « Détails du lot » en bas de la page."
+},
+"上半部分根据\"产品\"里的数字实时计算，改了价格或成本这里会跟着变。下半部分是之前做过的分析存档。": {
+"en": "The top part is calculated live from the numbers in Products: change a price or cost and it updates. Below is the archive of earlier analyses.",
+"fr": "La partie du haut est calculée en direct à partir des chiffres des produits : changez un prix ou un coût et elle se met à jour. En dessous, les analyses précédentes."
+},
+"货到仓后，在这里把数量记进总库存（本地总仓）。之后发 FBA、卖出、给经销商都在\"库存\"页操作。": {
+"en": "When goods arrive, record the quantity into master stock (local warehouse) here. Sending to FBA, sales and distributor orders are then handled on the Inventory page.",
+"fr": "À l’arrivée, enregistrez ici la quantité dans le stock central (entrepôt local). Les envois FBA, les ventes et les commandes des distributeurs se font ensuite dans la page Stock."
+},
+"该 {provider} 账号（{email}）没有访问权限。请先让管理员把这个邮箱加入用户列表。": {
+"en": "This {provider} account ({email}) doesn’t have access. Ask an admin to add this email to the user list first.",
+"fr": "Ce compte {provider} ({email}) n’a pas accès. Demandez d’abord à un administrateur d’ajouter ce courriel à la liste des utilisateurs."
+},
+"同一个产品每批的落地成本会因运费、汇率不同而变。入库时勾选\"更新产品成本\"，产品成本就用最新一批的数字。": {
+"en": "The same product’s landed cost changes from batch to batch with freight and exchange rates. Tick “update product cost” when receiving and the product uses the latest batch’s figure.",
+"fr": "Le coût rendu d’un même produit varie d’un lot à l’autre selon le fret et le change. Cochez « mettre à jour le coût » à la réception pour utiliser le chiffre du dernier lot."
+},
+"导入完成：{a} 个产品，{b} 个伙伴，{c} 个进货批次，{d} 份分析。同一 SKU 会被更新，不会重复。": {
+"en": "Import done: {a} products, {b} partners, {c} purchase batches, {d} analyses. Existing SKUs are updated, not duplicated.",
+"fr": "Importation terminée : {a} produits, {b} partenaires, {c} lots d’achat, {d} analyses. Les SKU existants sont mis à jour, sans doublon."
+},
+"毛利 = 现价 − 成本 − 运费；\"扣佣金后\"再减去平台佣金（默认 15%，每个产品可改）。都未扣税和广告费。": {
+"en": "Gross profit = price − cost − shipping; “after commission” also deducts the platform commission (15% by default, editable per product). Taxes and ads are not deducted.",
+"fr": "Marge brute = prix − coût − livraison ; « après commission » déduit aussi la commission de la plateforme (15 % par défaut, modifiable par produit). Taxes et publicité non déduites."
+},
+"还没有关联的产品、批次或出货。在产品页选供应商、在订单里选工厂和货代、在库存页售出时选经销商，就会自动出现在这里。": {
+"en": "Nothing linked yet. Pick a supplier on a product, a factory and forwarder on a batch, or a distributor when recording a sale, and it shows up here.",
+"fr": "Rien de lié pour l’instant. Choisissez un fournisseur sur un produit, une usine et un transitaire sur un lot, ou un distributeur lors d’une vente, et cela apparaîtra ici."
+},
+"每个伙伴一个档案。工厂下面挂它供应的产品和进货批次，货代下面挂它运过的批次，经销商和客户下面挂他们买过的产品和数量。": {
+"en": "One profile per partner. Factories show the products they supply and their batches; forwarders show the batches they shipped; distributors and customers show what they bought.",
+"fr": "Une fiche par partenaire. Les usines affichent leurs produits et leurs lots ; les transitaires, les lots expédiés ; les distributeurs et clients, ce qu’ils ont acheté."
+},
+"上传 Claude 给你的数据包文件（.json）。里面是产品和分析存档；同一 SKU 会被更新，不会重复，可以反复导入。": {
+"en": "Upload the data bundle file (.json) Claude gave you. It contains products and analyses; existing SKUs are updated, not duplicated, so you can import it again.",
+"fr": "Téléversez le paquet de données (.json) fourni par Claude. Il contient produits et analyses ; les SKU existants sont mis à jour, sans doublon, et vous pouvez l’importer de nouveau."
+},
+"这里是所有货的总账。总库存 = 本地总仓 + 亚马逊 FBA。发往 FBA 只是换位置，总库存不变；任何渠道卖出才会减少。": {
+"en": "This is the master ledger for all goods. Total stock = local warehouse + Amazon FBA. Sending to FBA only moves goods; total stock goes down only when something is sold.",
+"fr": "Voici le registre central de toutes les marchandises. Stock total = entrepôt local + Amazon FBA. Un envoi chez FBA ne fait que déplacer la marchandise ; le stock total baisse seulement lors d’une vente."
+},
+"货款 = 订货和生产两步的费用；运费 = 装柜、海运、内陆转运；关税清关 = 到港清关；仓储 = 仓库步骤。全部按各批次自己的汇率设置折成加元。": {
+"en": "Goods = order and production steps; freight = loading, ocean and inland; duties & customs = customs clearance; storage = warehouse step. Each batch is converted to CAD with its own exchange-rate setting.",
+"fr": "Marchandise = étapes commande et production ; fret = empotage, maritime et terrestre ; droits = dédouanement ; entreposage = étape entrepôt. Chaque lot est converti en CAD selon son propre taux."
+},
+"每一次从工厂订货到入仓算一个批次。一个批次可以有多个 SKU；批次的全部费用（货款、运费、关税、仓储）折成加元后，按货值或件数分摊到每个 SKU，得出这一批每个产品的落地成本。": {
+"en": "Each factory order through to arrival in the warehouse is one batch. A batch can hold several SKUs; all its costs (goods, freight, duties, storage) are converted to CAD and allocated to each SKU by value or by units, giving each product’s landed cost for that batch.",
+"fr": "Chaque commande à l’usine jusqu’à l’arrivée à l’entrepôt forme un lot. Un lot peut contenir plusieurs SKU ; tous ses coûts (marchandise, fret, droits, entreposage) sont convertis en CAD et répartis par valeur ou par unités, ce qui donne le coût rendu de chaque produit pour ce lot."
+},
+"通用 ERP 是为\"任何公司\"设计的。你的业务有一条很具体的链路：中国工厂 → 集装箱/快线 → 蒙特利尔仓 → 亚马逊、自己的网站、经销商，三个品类共用。这个系统只做这条链路上的事，一个模块一个模块加。判断它算不算 ERP 的标准只有一个：任何一件货，从付定金到卖出去收到钱，每一步的数量、成本和利润都能在这里查到，不用再翻表格。": {
+"en": "A generic ERP is built for “any company”. Your business has one very specific chain: Chinese factory → container / express line → Montréal warehouse → Amazon, your own websites and distributors, across three product lines. This system only does what that chain needs, one module at a time. The test of whether it counts as an ERP is simple: for any unit, from the deposit to the money received, every step’s quantity, cost and profit can be found here without opening a spreadsheet.",
+"fr": "Un ERP générique est conçu pour « n’importe quelle entreprise ». Votre activité suit une chaîne très précise : usine en Chine → conteneur / ligne express → entrepôt de Montréal → Amazon, vos sites et vos distributeurs, pour trois gammes de produits. Ce système ne fait que ce dont cette chaîne a besoin, un module à la fois. Le critère est simple : pour chaque unité, du dépôt jusqu’à l’encaissement, la quantité, le coût et le profit de chaque étape se trouvent ici, sans tableur."
+}
+}

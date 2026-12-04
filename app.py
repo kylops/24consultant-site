@@ -14,23 +14,71 @@ BASE = 'CAD'
 CURRENCIES = ['CNY', 'USD', 'CAD', 'EUR']
 ALLOWED = {'pdf', 'png', 'jpg', 'jpeg', 'webp', 'heic', 'gif', 'xlsx', 'xls', 'csv', 'docx'}
 
+# ---- i18n: zh (source) / en / fr ----
+from flask import has_request_context
+from markupsafe import escape as _esc
+LANGS = [('zh', '中文'), ('en', 'English'), ('fr', 'Français')]
+_TRF = os.path.join(os.path.dirname(__file__), 'i18n.json')
+TR = json.load(open(_TRF, encoding='utf-8')) if os.path.exists(_TRF) else {}
+
+def cur_lang():
+    if not has_request_context(): return 'zh'
+    if 'lang' not in g:
+        c = request.cookies.get('lang')
+        g.lang = c if c in ('zh', 'en', 'fr') else (request.accept_languages.best_match(['zh', 'en', 'fr']) or 'zh')
+    return g.lang
+
+def _(s):
+    s = str.__str__(s) if isinstance(s, str) else s
+    lg = cur_lang()
+    if lg == 'zh' or not s: return s
+    t = TR.get(s)
+    return (t.get(lg) or s).replace("'", '’') if t else s
+
+class N_(str):
+    """A UI constant translated when shown."""
+    def __str__(self): return _(str.__str__(self))
+    def __html__(self): return str(_esc(_(str.__str__(self))))
+    def __format__(self, spec): return format(_(str.__str__(self)), spec)
+
 # ---- Template definition (one per customer/product type; more can be added) ----
 TEMPLATES = {
     'snow-melt-mat': {
-        'name': '融雪垫进口',
+        'name': N_('融雪垫进口'),
         'steps': [
-            ('order', '订货', '货款、定金、尾款'),
-            ('production', '生产', '工厂生产与验货'),
-            ('loading', '装柜 / 发货', '货代、柜号、提单、装柜日期'),
-            ('ocean', '海运', '海上天数与运费'),
-            ('customs', '到港清关', '关税、清关费、港口费'),
-            ('inland', '内陆转运', '港口到仓库的运输'),
-            ('warehouse', '仓库', '到仓日期、仓储天数与仓储费'),
+            ('order', N_('订货'), N_('货款、定金、尾款')),
+            ('production', N_('生产'), N_('工厂生产与验货')),
+            ('loading', N_('装柜 / 发货'), N_('货代、柜号、提单、装柜日期')),
+            ('ocean', N_('海运'), N_('海上天数与运费')),
+            ('customs', N_('到港清关'), N_('关税、清关费、港口费')),
+            ('inland', N_('内陆转运'), N_('港口到仓库的运输')),
+            ('warehouse', N_('仓库'), N_('到仓日期、仓储天数与仓储费')),
         ],
     },
 }
 
 app = Flask(__name__)
+from jinja2 import FileSystemLoader
+import i18n_tpl
+class _I18nLoader(FileSystemLoader):
+    """Wraps Chinese UI text in templates with _() at load time, so templates stay readable."""
+    def get_source(self, env, name):
+        src, fn, up = super().get_source(env, name)
+        return i18n_tpl.transform(src, set()), fn, up
+app.jinja_loader = _I18nLoader(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates'))
+app.jinja_env.globals['_'] = _
+app.jinja_env.filters['tr'] = lambda v: _(v) if isinstance(v, str) else v
+
+@app.context_processor
+def _lang_ctx():
+    return dict(lang=cur_lang(), LANGS=LANGS)
+
+@app.route('/lang/<code>')
+def set_lang(code):
+    r = redirect(safe_next(request.args.get('next') or '/'))
+    if code in ('zh', 'en', 'fr'): r.set_cookie('lang', code, max_age=365 * 86400, samesite='Lax', secure=request.is_secure)
+    return r
+
 kf = os.path.join(DATA, 'secret.key')
 if not os.path.exists(kf):
     open(kf, 'w').write(secrets.token_hex(32)); os.chmod(kf, 0o600)
@@ -85,6 +133,12 @@ with app.app_context():
         if col not in oc: c.execute(f'ALTER TABLE orders ADD COLUMN {col} {typ}')
     mc = {r[1] for r in c.execute('PRAGMA table_info(moves)')}
     if 'partner_id' not in mc: c.execute('ALTER TABLE moves ADD COLUMN partner_id INTEGER')
+    for tb in ('users', 'partners', 'products', 'orders', 'moves', 'analyses'):
+        tc = {r[1] for r in c.execute(f'PRAGMA table_info({tb})')}
+        if 'is_test' not in tc: c.execute(f'ALTER TABLE {tb} ADD COLUMN is_test INTEGER DEFAULT 0')
+    uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
+    if 'partner_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN partner_id INTEGER')
+    c.execute("UPDATE users SET role='operator' WHERE role='user'")
     c.commit(); c.close()
 
 # ---- helpers ----
@@ -120,9 +174,33 @@ def guard():
     if request.method == 'POST' and request.endpoint != 'apple_cb':
         if not secrets.compare_digest(request.form.get('_csrf', ''), session.get('_csrf', 'x')):
             abort(400, 'CSRF')
-    open_eps = {'login', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static'}
-    if request.endpoint not in open_eps and not session.get('uid'):
+    open_eps = {'login', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static', 'set_lang'}
+    if request.endpoint in open_eps: return
+    if not session.get('uid'):
         return redirect(url_for('login', next=request.path))
+    u = me()
+    if not u:
+        session.clear(); return redirect(url_for('login'))
+    if u['role'] in PARTNER_ROLES:
+        if request.endpoint not in PARTNER_EPS:
+            if request.method == 'POST': abort(403)
+            return redirect(url_for('partner_home'))
+    elif u['role'] != 'admin' and request.endpoint in ADMIN_EPS:
+        abort(403)
+
+ROLES = [('admin', N_('管理员')), ('operator', N_('员工（操作员）')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
+PARTNER_ROLES = ('partner_admin', 'partner_user')
+PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'set_lang', 'static'}
+ADMIN_EPS = {'users', 'data_import', 'test_data'}
+
+def me():
+    if 'me' not in g:
+        g.me = q1('SELECT * FROM users WHERE id=?', session.get('uid')) if session.get('uid') else None
+    return g.me
+
+@app.context_processor
+def inject_me():
+    return dict(me=me() if session.get('uid') else None, ROLEN=dict(ROLES))
 
 @app.after_request
 def headers(r):
@@ -224,8 +302,8 @@ def get_order(oid):
     return o
 
 def status_label(c):
-    if not c['cur_step']: return ('已完成', 'ok') if c['received'] else ('进行中', 'go')
-    names = {k: n for k, n, _ in TEMPLATES[c['order']['template']]['steps']}
+    if not c['cur_step']: return (_('已完成'), 'ok') if c['received'] else (_('进行中'), 'go')
+    names = {k: n for k, n, _h_ in TEMPLATES[c['order']['template']]['steps']}
     return (names[c['cur_step']], 'go')
 
 # ---- auth ----
@@ -269,13 +347,13 @@ def login():
     if request.method == 'POST':
         n, t = _fails.get(ip, (0, 0))
         if n >= 8 and time.time() - t < 600:
-            flash('尝试次数过多，请 10 分钟后再试。')
+            flash(_('尝试次数过多，请 10 分钟后再试。'))
         else:
             u = q1('SELECT * FROM users WHERE username=?', norm(request.form.get('email')))
             if u and u['pw_hash'] and check_password_hash(u['pw_hash'], request.form.get('password', '')):
                 _fails.pop(ip, None); do_login(u)
                 return redirect(safe_next(request.args.get('next')))
-            _fails[ip] = (n + 1, time.time()); flash('邮箱或密码不正确。')
+            _fails[ip] = (n + 1, time.time()); flash(_('邮箱或密码不正确。'))
     return render_template('auth.html', prov=providers())
 
 @app.route('/s/<token>', methods=['GET', 'POST'])
@@ -286,7 +364,7 @@ def setup_link(token):
     if request.method == 'POST':
         p, p2 = request.form['password'], request.form['password2']
         if len(p) < 10 or p != p2:
-            flash('密码至少 10 位，并且两次输入一致。')
+            flash(_('密码至少 10 位，并且两次输入一致。'))
         else:
             ex('UPDATE users SET pw_hash=?, setup_token=NULL, setup_expires=NULL WHERE id=?', generate_password_hash(p), u['id'])
             do_login(u); return redirect('/')
@@ -301,10 +379,10 @@ def password():
     if request.method == 'POST':
         u = q1('SELECT * FROM users WHERE id=?', session['uid'])
         n1, n2 = request.form['new'], request.form['new2']
-        if u['pw_hash'] and not check_password_hash(u['pw_hash'], request.form['old']): flash('当前密码不正确。')
-        elif len(n1) < 10 or n1 != n2: flash('新密码至少 10 位，并且两次输入一致。')
+        if u['pw_hash'] and not check_password_hash(u['pw_hash'], request.form['old']): flash(_('当前密码不正确。'))
+        elif len(n1) < 10 or n1 != n2: flash(_('新密码至少 10 位，并且两次输入一致。'))
         else:
-            ex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash('密码已更新。')
+            ex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash(_('密码已更新。'))
             return redirect('/')
     return render_template('password.html')
 
@@ -320,7 +398,7 @@ def _claims(jwt_str):
 def _finish(email, verified, provider):
     u = q1('SELECT * FROM users WHERE username=?', norm(email)) if email and verified else None
     if not u:
-        flash(f'该 {provider} 账号（{email or "未提供邮箱"}）没有访问权限。请先让管理员把这个邮箱加入用户列表。')
+        flash(_('该 {provider} 账号（{email}）没有访问权限。请先让管理员把这个邮箱加入用户列表。').format(provider=provider, email=email or _('未提供邮箱')))
         return redirect(url_for('login'))
     do_login(u); return redirect('/')
 
@@ -346,7 +424,7 @@ def google_cb():
         assert c['exp'] > time.time()
         return _finish(c.get('email'), c.get('email_verified') in (True, 'true'), 'Google')
     except Exception:
-        flash('Google 登录失败，请重试。'); return redirect(url_for('login'))
+        flash(_('Google 登录失败，请重试。')); return redirect(url_for('login'))
 
 def _apple_secret():
     import jwt
@@ -375,11 +453,11 @@ def apple_cb():
         assert c['aud'] == APPLE['client_id'] and c['iss'] == 'https://appleid.apple.com' and c.get('nonce') == d['n'] and c['exp'] > time.time()
         return _finish(c.get('email'), c.get('email_verified') in (True, 'true'), 'Apple')
     except Exception:
-        flash('Apple 登录失败，请重试。'); return redirect(url_for('login'))
+        flash(_('Apple 登录失败，请重试。')); return redirect(url_for('login'))
 
 # ---- user management (admin) ----
-def is_admin(): 
-    u = q1('SELECT role FROM users WHERE id=?', session.get('uid')); return bool(u and u['role'] == 'admin')
+def is_admin():
+    u = me(); return bool(u and u['role'] == 'admin')
 
 @app.route('/users', methods=['GET', 'POST'])
 def users():
@@ -389,18 +467,97 @@ def users():
         act = request.form.get('act')
         try:
             if act == 'add':
-                u = create_user(request.form.get('email'), 'admin' if request.form.get('role') == 'admin' else 'user')
+                role = request.form.get('role') if request.form.get('role') in dict(ROLES) else 'operator'
+                pid_ = inum(request.form.get('partner_id'))
+                if role in PARTNER_ROLES and not pid_: raise ValueError('partner')
+                u = create_user(request.form.get('email'), role)
+                ex('UPDATE users SET role=?, partner_id=? WHERE id=?', role, pid_ if role in PARTNER_ROLES else None, u['id'])
                 link = (u['username'], new_setup_link(u['id']))
             elif act == 'link':
                 u = q1('SELECT * FROM users WHERE id=?', inum(request.form.get('uid'))) or abort(404)
                 link = (u['username'], new_setup_link(u['id']))
             elif act == 'delete':
                 uid = inum(request.form.get('uid'))
-                if uid == session['uid']: flash('不能删除自己。')
+                if uid == session['uid']: flash(_('不能删除自己。'))
                 else: ex('DELETE FROM users WHERE id=?', uid)
-        except ValueError:
-            flash('请输入有效的邮箱。')
-    return render_template('users.html', rows=q('SELECT * FROM users ORDER BY id'), link=link, prov=providers())
+        except ValueError as e_:
+            flash(_('伙伴账号必须选择所属伙伴。') if str(e_) == 'partner' else _('请输入有效的邮箱。'))
+    rows = q('SELECT users.*, partners.name pname FROM users LEFT JOIN partners ON partners.id=users.partner_id ORDER BY users.is_test, users.id')
+    tcount = {tb: q1(f'SELECT COUNT(*) n FROM {tb} WHERE is_test=1')['n'] for tb in ('users', 'partners', 'products', 'orders', 'moves', 'analyses')}
+    return render_template('users.html', rows=rows, link=link, prov=providers(), ROLES=ROLES, plist=q('SELECT * FROM partners ORDER BY name'), tcount=tcount)
+
+@app.route('/test-data', methods=['POST'])
+def test_data():
+    if me()['is_test']:
+        flash(_('请用正式管理员账号删除测试数据。')); return redirect('/users')
+    n = purge_test_data()
+    flash(_('已删除全部测试数据：{n} 条记录。').format(n=n)); return redirect('/users')
+
+def purge_test_data():
+    n = 0
+    toids = [r['id'] for r in q('SELECT id FROM orders WHERE is_test=1')]
+    tpids = [r['id'] for r in q('SELECT id FROM products WHERE is_test=1')]
+    tparts = [r['id'] for r in q('SELECT id FROM partners WHERE is_test=1')]
+    for oid in toids:
+        for c in q('SELECT receipt FROM costs WHERE order_id=?', oid):
+            if c['receipt']:
+                try: os.remove(os.path.join(UPLOADS, c['receipt']))
+                except OSError: pass
+        for tb in ('costs', 'steps', 'order_lines', 'outbound'): n += ex(f'DELETE FROM {tb} WHERE order_id=?', oid).rowcount
+    for pid in tpids:
+        n += ex('DELETE FROM order_lines WHERE product_id=?', pid).rowcount
+        n += ex('DELETE FROM moves WHERE product_id=?', pid).rowcount
+    for xid in tparts:
+        ex('UPDATE products SET supplier_id=NULL WHERE supplier_id=?', xid); ex('UPDATE orders SET supplier_id=NULL WHERE supplier_id=?', xid)
+        ex('UPDATE orders SET forwarder_id=NULL WHERE forwarder_id=?', xid); ex('UPDATE moves SET partner_id=NULL WHERE partner_id=?', xid)
+        ex('UPDATE users SET partner_id=NULL WHERE partner_id=?', xid)
+    for tb in ('moves', 'products', 'orders', 'partners', 'analyses', 'users'):
+        n += ex(f'DELETE FROM {tb} WHERE is_test=1').rowcount
+    return n
+
+# ---- partner portal ----
+@app.route('/p')
+def partner_home():
+    u = me()
+    if u['role'] not in PARTNER_ROLES: return redirect('/')
+    p = q1('SELECT * FROM partners WHERE id=?', u['partner_id'])
+    if not p: return render_template('partner_home.html', p=None)
+    buys = q("SELECT moves.date, moves.qty, moves.price, moves.ref, products.sku, products.name, products.variant FROM moves JOIN products ON products.id=moves.product_id "
+             "WHERE moves.partner_id=? AND moves.type='sale' ORDER BY moves.date DESC, moves.id DESC", p['id'])
+    bysku = {}
+    for b in buys:
+        x = bysku.setdefault(b['sku'], dict(sku=b['sku'], name=b['name'], variant=b['variant'], n=0, rev=0.0))
+        x['n'] += b['qty'] or 0; x['rev'] += (b['qty'] or 0) * (b['price'] or 0)
+    ships = []
+    for o in q('SELECT * FROM orders WHERE supplier_id=? OR forwarder_id=? ORDER BY order_date DESC', p['id'], p['id']):
+        c = compute(o); ships.append(c)
+    prods = q('SELECT sku, name, variant, status FROM products WHERE supplier_id=? ORDER BY brand, category, id', p['id'])
+    return render_template('partner_home.html', p=p, buys=buys, bysku=list(bysku.values()), ships=ships, prods=prods, status_label=status_label,
+                           total=sum(x['rev'] for x in bysku.values()), units=sum(x['n'] for x in bysku.values()))
+
+@app.route('/p/team', methods=['GET', 'POST'])
+def partner_team():
+    u = me()
+    if u['role'] != 'partner_admin': abort(403)
+    link = None
+    if request.method == 'POST':
+        f = request.form
+        if f.get('act') == 'add':
+            try:
+                nu = create_user(f.get('email'), 'partner_user')
+                if nu['role'] not in PARTNER_ROLES or (nu['partner_id'] and nu['partner_id'] != u['partner_id']):
+                    flash(_('这个邮箱已被其他账号使用。'))
+                else:
+                    ex('UPDATE users SET role=?, partner_id=?, is_test=? WHERE id=?', 'partner_user', u['partner_id'], u['is_test'], nu['id'])
+                    link = (nu['username'], new_setup_link(nu['id']))
+            except ValueError:
+                flash(_('请输入有效的邮箱。'))
+        elif f.get('act') in ('delete', 'link'):
+            t = q1("SELECT * FROM users WHERE id=? AND partner_id=? AND role='partner_user'", inum(f.get('uid')), u['partner_id'])
+            if t and f.get('act') == 'delete': ex('DELETE FROM users WHERE id=?', t['id'])
+            elif t: link = (t['username'], new_setup_link(t['id']))
+    rows = q('SELECT * FROM users WHERE partner_id=? ORDER BY role, id', u['partner_id'])
+    return render_template('partner_team.html', rows=rows, link=link)
 
 # ---- dashboard ----
 @app.route('/')
@@ -437,7 +594,7 @@ def order_new():
                  datetime.now().isoformat(timespec='seconds'))
         oid_ = cur.lastrowid
         ex('UPDATE orders SET supplier_id=?, forwarder_id=? WHERE id=?', sp['id'] if sp else None, inum(f.get('forwarder_id')), oid_)
-        for key, _, _ in TEMPLATES[f.get('template', 'snow-melt-mat')]['steps']:
+        for key, _n_, _h_ in TEMPLATES[f.get('template', 'snow-melt-mat')]['steps']:
             ex('INSERT INTO steps(order_id,key) VALUES(?,?)', oid_, key)
         for pid_, qv, pv in zip(f.getlist('line_pid'), f.getlist('line_qty'), f.getlist('line_price')):
             if inum(pid_) and inum(qv): ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid_, inum(pid_), inum(qv), num(pv, 0))
@@ -475,11 +632,12 @@ def order_line(oid):
     if f.get('act') == 'delete': ex('DELETE FROM order_lines WHERE id=? AND order_id=?', inum(f.get('id')), oid)
     elif inum(f.get('product_id')) and inum(f.get('qty')):
         ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, inum(f.get('product_id')), inum(f.get('qty')), num(f.get('unit_price'), 0))
-    else: flash('请选择产品并填写数量。')
+    else: flash(_('请选择产品并填写数量。'))
     return redirect(url_for('order_view', oid=oid) + '#lines')
 
 @app.route('/orders/<int:oid>/delete', methods=['POST'])
 def order_delete(oid):
+    if not is_admin(): abort(403)
     get_order(oid)
     for c in q('SELECT receipt FROM costs WHERE order_id=?', oid):
         if c['receipt']:
@@ -500,7 +658,7 @@ def order_fx(oid):
 @app.route('/orders/<int:oid>/step/<key>', methods=['POST'])
 def step_save(oid, key):
     o = get_order(oid); f = request.form
-    if key not in [k for k, _, _ in TEMPLATES[o['template']]['steps']]: abort(404)
+    if key not in [k for k, _n_, _h_ in TEMPLATES[o['template']]['steps']]: abort(404)
     ex('''UPDATE steps SET start_date=?,end_date=?,days=?,vendor=?,ref=?,notes=?,done=? WHERE order_id=? AND key=?''',
        f.get('start_date') or None, f.get('end_date') or None, inum(f.get('days')), f.get('vendor', '').strip(),
        f.get('ref', '').strip(), f.get('notes', ''), 1 if f.get('done') else 0, oid, key)
@@ -510,18 +668,18 @@ def step_save(oid, key):
 def cost_add(oid):
     o = get_order(oid); f = request.form
     key = f['step_key']
-    if key not in [k for k, _, _ in TEMPLATES[o['template']]['steps']]: abort(404)
+    if key not in [k for k, _n_, _h_ in TEMPLATES[o['template']]['steps']]: abort(404)
     fn = orig = None
     file = request.files.get('receipt')
     if file and file.filename:
         ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
         if ext not in ALLOWED:
-            flash('不支持的文件类型。'); return redirect(url_for('order_view', oid=oid) + '#s-' + key)
+            flash(_('不支持的文件类型。')); return redirect(url_for('order_view', oid=oid) + '#s-' + key)
         fn = uuid.uuid4().hex + '.' + ext; orig = secure_filename(file.filename) or ('receipt.' + ext)
         file.save(os.path.join(UPLOADS, fn))
     amt = num(f.get('amount'))
     if amt is None:
-        flash('请填写金额。'); return redirect(url_for('order_view', oid=oid) + '#s-' + key)
+        flash(_('请填写金额。')); return redirect(url_for('order_view', oid=oid) + '#s-' + key)
     ex('INSERT INTO costs(order_id,step_key,label,vendor,amount,currency,date,receipt,receipt_orig) VALUES(?,?,?,?,?,?,?,?,?)',
        oid, key, f.get('label', '').strip() or '费用', f.get('vendor', '').strip(), amt, f.get('currency', 'CNY'),
        f.get('date') or date.today().isoformat(), fn, orig)
@@ -560,17 +718,17 @@ def receipt_attach(cid):
 @app.route('/orders/<int:oid>.csv')
 def order_csv(oid):
     o = get_order(oid); c = compute(o); out = io.StringIO(); w = csv.writer(out)
-    w.writerow(['步骤', '项目', '供应商/公司', '日期', '金额', '币种', f'折合{BASE}'])
+    w.writerow([_('步骤'), _('项目'), _('供应商/公司'), _('日期'), _('金额'), _('币种'), _('折合') + BASE])
     for r in c['rows']:
         for x in r['costs']:
             w.writerow([r['name'], x['label'], x['vendor'], x['date'], x['amount'], x['currency'],
                         round(to_base(o, x['amount'], x['currency']) or 0, 2)])
-    w.writerow([]); w.writerow(['合计', '', '', '', '', '', round(c['total'], 2)])
+    w.writerow([]); w.writerow([_('合计'), '', '', '', '', '', round(c['total'], 2)])
     return Response('﻿' + out.getvalue(), mimetype='text/csv',
                     headers={'Content-Disposition': f'attachment; filename={o["code"]}.csv'})
 
 # ---- outbound (Amazon FBA / self-ship) ----
-OUT_STATUS = [('pending', '待发'), ('shipped', '已发货'), ('delivered', '已送达')]
+OUT_STATUS = [('pending', N_('待发')), ('shipped', N_('已发货')), ('delivered', N_('已送达'))]
 @app.route('/orders/<int:oid>/out', methods=['POST'])
 def out_add(oid):
     get_order(oid); f = request.form
@@ -610,10 +768,10 @@ PF = ['brand','category','supplier_id','name','variant','status','msrp','price',
 PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'}
 PINT = {'moq','reorder_point','supplier_id'}
 
-LOCS = [('warehouse', '本地总仓'), ('fba', '亚马逊 FBA')]
+LOCS = [('warehouse', N_('本地总仓')), ('fba', N_('亚马逊 FBA'))]
 LOCN = dict(LOCS)
-CHANNELS = [('amazon_fba', '亚马逊 FBA'), ('amazon_fbm', '亚马逊自发货'), ('website', '网站'), ('distributor', '经销商'), ('other', '其他')]
-MTYPE = {'opening': '期初', 'receive': '入库', 'transfer': '调拨', 'sale': '售出', 'adjust': '盘点调整'}
+CHANNELS = [('amazon_fba', N_('亚马逊 FBA')), ('amazon_fbm', N_('亚马逊自发货')), ('website', N_('网站')), ('distributor', N_('经销商')), ('other', N_('其他'))]
+MTYPE = {'opening': N_('期初'), 'receive': N_('入库'), 'transfer': N_('调拨'), 'sale': N_('售出'), 'adjust': N_('盘点调整')}
 
 def inv_map():
     m = {}
@@ -647,13 +805,13 @@ def pcalc(p, inv=None, sold=None):
     d['ws_pct'] = (d['ws_profit'] / d['wholesale']) if d['ws_profit'] is not None and d['wholesale'] else None
     d['dealer_margin'] = (1 - d['wholesale'] / price) if d['wholesale'] and price else None
     al = []
-    if d['gross'] is not None and d['gross'] < 0: al.append(('bad', f"按现价每件亏 ${-d['gross']:.2f}（未扣佣金）"))
-    elif d['net'] is not None and d['net'] < 0: al.append(('warn', f"扣 {fee*100:.0f}% 佣金后每件亏 ${-d['net']:.2f}"))
-    if d['wholesale'] and price and d['wholesale'] > price: al.append(('bad', f"批发价 ${d['wholesale']:.2f} 高于零售现价 ${price:.2f}"))
-    if d['ws_pct'] is not None and 0 <= d['ws_pct'] < 0.08: al.append(('warn', f"批发毛利只有 {d['ws_pct']*100:.1f}%"))
+    if d['gross'] is not None and d['gross'] < 0: al.append(('bad', _('按现价每件亏 ${v}（未扣佣金）').format(v=f"{-d['gross']:.2f}")))
+    elif d['net'] is not None and d['net'] < 0: al.append(('warn', _('扣 {f}% 佣金后每件亏 ${v}').format(f=f"{fee*100:.0f}", v=f"{-d['net']:.2f}")))
+    if d['wholesale'] and price and d['wholesale'] > price: al.append(('bad', _('批发价 ${w} 高于零售现价 ${p}').format(w=f"{d['wholesale']:.2f}", p=f"{price:.2f}")))
+    if d['ws_pct'] is not None and 0 <= d['ws_pct'] < 0.08: al.append(('warn', _('批发毛利只有 {v}%').format(v=f"{d['ws_pct']*100:.1f}")))
     if d.get('reorder_point') is not None and d['stock'] <= d['reorder_point'] and d['status'] == 'active':
-        al.append(('warn', f"总库存 {d['stock']} 已到补货点 {d['reorder_point']}"))
-    elif d['stock'] == 0 and d['status'] == 'active': al.append(('info', '在售但库存为 0'))
+        al.append(('warn', _('总库存 {s} 已到补货点 {r}').format(s=d['stock'], r=d['reorder_point'])))
+    elif d['stock'] == 0 and d['status'] == 'active': al.append(('info', _('在售但库存为 0')))
     d['alerts'] = al
     return d
 
@@ -665,7 +823,7 @@ def all_products(brand=None):
 def brand_stats(ps):
     out = {}
     for p in ps:
-        b = out.setdefault(p['brand'] or '未分类', dict(n=0, active=0, loss=0, gp=[], np=[], stock=0, alerts=0))
+        b = out.setdefault(p['brand'] or _('未分类'), dict(n=0, active=0, loss=0, gp=[], np=[], stock=0, alerts=0))
         b['n'] += 1; b['active'] += p['status'] == 'active'; b['loss'] += bool(p['gross'] is not None and p['gross'] < 0)
         if p['gross_pct'] is not None: b['gp'].append(p['gross_pct'])
         if p['net_pct'] is not None: b['np'].append(p['net_pct'])
@@ -706,9 +864,9 @@ def products():
     ps = all_products(brand or None)
     by = request.args.get('by', 'category')
     sn = {p['id']: p['name'] for p in q('SELECT id, name FROM partners')}
-    key = {'brand': lambda p: p['brand'] or '未分类', 'supplier': lambda p: sn.get(p.get('supplier_id'), '未指定供应商'),
-           'status': lambda p: {'active': '在售', 'paused': '暂停', 'planned': '计划中'}.get(p['status'], p['status'] or '—')}.get(
-           by, lambda p: f"{p['brand'] or '未分类'} › {p['category'] or '未分类'}")
+    key = {'brand': lambda p: p['brand'] or _('未分类'), 'supplier': lambda p: sn.get(p.get('supplier_id'), _('未指定供应商')),
+           'status': lambda p: {'active': _('在售'), 'paused': _('暂停'), 'planned': _('计划中')}.get(p['status'], p['status'] or '—')}.get(
+           by, lambda p: f"{p['brand'] or _('未分类')} › {p['category'] or _('未分类')}")
     groups = {}
     for p in ps: groups.setdefault(key(p), []).append(p)
     gs = []
@@ -727,11 +885,13 @@ def product_edit(pid=None):
     if pid and not p: abort(404)
     if request.method == 'POST':
         if request.form.get('act') == 'delete' and pid:
+            if not is_admin(): abort(403)
+            ex('DELETE FROM moves WHERE product_id=?', pid); ex('DELETE FROM order_lines WHERE product_id=?', pid)
             ex('DELETE FROM products WHERE id=?', pid); return redirect('/products')
         try:
             save_product(request.form, pid); return redirect('/products' + (('?brand=' + urllib.parse.quote(request.form.get('brand', ''))) if request.form.get('brand') else ''))
-        except ValueError: flash('SKU 不能为空。')
-        except sqlite3.IntegrityError: flash('这个 SKU 已经存在。')
+        except ValueError: flash(_('SKU 不能为空。'))
+        except sqlite3.IntegrityError: flash(_('这个 SKU 已经存在。'))
     hist = sales = None
     if p:
         hist = []
@@ -744,7 +904,7 @@ def product_edit(pid=None):
 
 def _pid(f):
     p = q1('SELECT * FROM products WHERE id=?', inum(f.get('product_id')))
-    if not p: raise ValueError('请选择产品。')
+    if not p: raise ValueError(_('请选择产品。'))
     return p
 
 @app.route('/inventory', methods=['GET', 'POST'])
@@ -759,16 +919,16 @@ def inventory():
                 ref, notes = f.get('ref', '').strip(), f.get('notes', '').strip()
                 if act == 'fba_sync':
                     now_q = inum(f.get('qty'))
-                    if now_q is None or now_q < 0: raise ValueError('请填写亚马逊后台现在的 FBA 可售数量。')
+                    if now_q is None or now_q < 0: raise ValueError(_('请填写亚马逊后台现在的 FBA 可售数量。'))
                     diff = have.get('fba', 0) - now_q
                     if diff > 0: add_move(p['id'], 'sale', diff, from_loc='fba', d=d, channel='amazon_fba', notes='按亚马逊后台数量同步')
                     elif diff < 0: add_move(p['id'], 'adjust', -diff, to_loc='fba', d=d, notes='按亚马逊后台数量同步（多出）')
-                    flash(f"{p['sku']}：FBA 库存已同步为 {now_q}" + (f"，记为售出 {diff} 件。" if diff > 0 else '。'))
+                    flash(_('{sku}：FBA 库存已同步为 {n}').format(sku=p['sku'], n=now_q) + (_('，记为售出 {n} 件。').format(n=diff) if diff > 0 else _('。')))
                 else:
                     qty = inum(f.get('qty'))
-                    if not qty or (qty < 0 and act != 'adjust'): raise ValueError('请填写数量。')
+                    if not qty or (qty < 0 and act != 'adjust'): raise ValueError(_('请填写数量。'))
                     def need(loc, n):
-                        if have.get(loc, 0) < n: raise ValueError(f"{LOCN[loc]}只有 {have.get(loc, 0)} 件，不够 {n} 件。")
+                        if have.get(loc, 0) < n: raise ValueError(_('{loc}只有 {h} 件，不够 {n} 件。').format(loc=LOCN[loc], h=have.get(loc, 0), n=n))
                     if act == 'receive': add_move(p['id'], 'receive', qty, to_loc='warehouse', d=d, ref=ref, notes=notes)
                     elif act == 'to_fba': need('warehouse', qty); add_move(p['id'], 'transfer', qty, 'warehouse', 'fba', d, ref=ref, notes=notes)
                     elif act == 'from_fba': need('fba', qty); add_move(p['id'], 'transfer', qty, 'fba', 'warehouse', d, ref=ref, notes=notes or 'FBA 移除/退回总仓')
@@ -798,7 +958,7 @@ def order_receive(oid):
     o = get_order(oid); f = request.form
     try:
         p = _pid(f); qty = inum(f.get('qty'))
-        if not qty or qty <= 0: raise ValueError('请填写入库数量。')
+        if not qty or qty <= 0: raise ValueError(_('请填写入库数量。'))
         add_move(p['id'], 'receive', qty, to_loc='warehouse', d=f.get('date') or None, ref=o['code'], notes='进货订单入库', order_id=oid)
         if f.get('setcost'):
             c = compute(o)
@@ -806,19 +966,19 @@ def order_receive(oid):
             if ln and ln['unit_landed'] is not None:
                 ex('UPDATE products SET cost=?, updated_at=? WHERE id=?', round(ln['unit_landed'], 2), datetime.now().isoformat(timespec='seconds'), p['id'])
             elif c['unit'] is not None: ex('UPDATE products SET cost=?, updated_at=? WHERE id=?', round(c['unit'], 2), datetime.now().isoformat(timespec='seconds'), p['id'])
-        flash(f"{p['sku']} 已入库 {qty} 件到本地总仓。")
+        flash(_('{sku} 已入库 {n} 件到本地总仓。').format(sku=p['sku'], n=qty))
     except ValueError as e_:
         flash(str(e_))
     return redirect(url_for('order_view', oid=oid) + '#out')
 
-PTYPES = [('supplier', '工厂 / 供应商'), ('forwarder', '货代 / 物流'), ('distributor', '经销商'), ('customer', '客户')]
+PTYPES = [('supplier', N_('工厂 / 供应商')), ('forwarder', N_('货代 / 物流')), ('distributor', N_('经销商')), ('customer', N_('客户'))]
 def partners_of(t): return q('SELECT * FROM partners WHERE type=? ORDER BY name', t)
 
 @app.route('/partners', methods=['GET', 'POST'])
 def partners():
     if request.method == 'POST':
         f = request.form
-        if not f.get('name', '').strip(): flash('请填写名称。')
+        if not f.get('name', '').strip(): flash(_('请填写名称。'))
         else:
             vals = [f.get(k, '').strip() for k in ('name', 'type', 'contact', 'email', 'phone', 'country', 'terms', 'notes')]
             if inum(f.get('id')):
@@ -839,6 +999,8 @@ def partners():
 def partner_view(xid):
     r = q1('SELECT * FROM partners WHERE id=?', xid) or abort(404)
     if request.method == 'POST' and request.form.get('act') == 'delete':
+        if not is_admin(): abort(403)
+        ex('UPDATE users SET partner_id=NULL WHERE partner_id=?', xid)
         ex('UPDATE products SET supplier_id=NULL WHERE supplier_id=?', xid); ex('UPDATE orders SET supplier_id=NULL WHERE supplier_id=?', xid)
         ex('UPDATE orders SET forwarder_id=NULL WHERE forwarder_id=?', xid); ex('UPDATE moves SET partner_id=NULL WHERE partner_id=?', xid)
         ex('DELETE FROM partners WHERE id=?', xid); return redirect('/partners')
@@ -863,7 +1025,7 @@ def shipments():
 def analysis():
     ps = all_products()
     by = {}
-    for p in ps: by.setdefault(p['brand'] or '未分类', []).append(p)
+    for p in ps: by.setdefault(p['brand'] or _('未分类'), []).append(p)
     notes = q('SELECT * FROM analyses ORDER BY date DESC, id DESC')
     return render_template('analysis.html', by=by, stats=brand_stats(ps), notes=[dict(n, params=json.loads(n['params'] or '[]')) for n in notes])
 
@@ -877,30 +1039,76 @@ def analysis_note():
            f.get('date') or date.today().isoformat(), f.get('summary', ''), f.get('link', '').strip(), '[]')
     return redirect('/analysis#notes')
 
+def import_bundle(d, test=False):
+    """Load a data bundle. Same SKU / partner name / batch code is updated, not duplicated."""
+    T = 1 if test else 0; cnt = dict(products=0, partners=0, orders=0, analyses=0)
+    for o_, n_ in (d.get('rename') or {}).items():
+        if q1('SELECT 1 FROM products WHERE sku=?', o_) and not q1('SELECT 1 FROM products WHERE sku=?', n_):
+            ex('UPDATE products SET sku=? WHERE sku=?', n_, o_)
+    pids = {}
+    for p in d.get('partners', []):
+        r = q1('SELECT id FROM partners WHERE name=?', p['name'])
+        vals = [p.get(k) or '' for k in ('type', 'contact', 'email', 'phone', 'country', 'terms', 'notes')]
+        if r: ex('UPDATE partners SET type=?,contact=?,email=?,phone=?,country=?,terms=?,notes=? WHERE id=?', *vals, r['id']); pids[p['name']] = r['id']
+        else:
+            pids[p['name']] = ex('INSERT INTO partners(name,type,contact,email,phone,country,terms,notes,created_at,is_test) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                                 p['name'], *vals, datetime.now().isoformat(timespec='seconds'), T).lastrowid
+        cnt['partners'] += 1
+    def pid_of(name):
+        if not name: return None
+        if name in pids: return pids[name]
+        r = q1('SELECT id FROM partners WHERE name=?', name); return r['id'] if r else None
+    for p in d.get('products', []):
+        p = dict(p)
+        if p.get('supplier'): p['supplier_id'] = pid_of(p['supplier'])
+        save_product(p); cnt['products'] += 1
+        if T: ex('UPDATE products SET is_test=1 WHERE sku=?', p['sku'])
+    for sku, mv in (d.get('moves') or {}).items():
+        pr = q1('SELECT id FROM products WHERE sku=?', sku)
+        if not pr or q1("SELECT 1 FROM moves WHERE product_id=? AND type!='opening'", pr['id']): continue
+        ex('DELETE FROM moves WHERE product_id=?', pr['id'])
+        for m in mv:
+            add_move(pr['id'], m['type'], m['qty'], m.get('from'), m.get('to'), m.get('date'), m.get('channel'), m.get('ref'), m.get('price'), m.get('notes'))
+            ex('UPDATE moves SET partner_id=?, is_test=? WHERE id=(SELECT MAX(id) FROM moves)', pid_of(m.get('partner')), T)
+    for o in d.get('orders', []):
+        if q1('SELECT 1 FROM orders WHERE code=?', o['code']): continue
+        oid = ex('INSERT INTO orders(code,template,supplier,product,sku,qty,unit_price,price_currency,order_date,fx_mode,custom_rates,notes,created_at,supplier_id,forwarder_id,alloc,is_test) '
+                 'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', o['code'], o.get('template', 'snow-melt-mat'), o.get('supplier', ''), '', '', 0, 0,
+                 o.get('price_currency', 'CNY'), o.get('order_date'), o.get('fx_mode', 'live'), json.dumps(o.get('custom_rates', {})), o.get('notes', ''),
+                 datetime.now().isoformat(timespec='seconds'), pid_of(o.get('supplier')), pid_of(o.get('forwarder')), o.get('alloc', 'value'), T).lastrowid
+        stp = o.get('steps', {})
+        for key, _n, _h in TEMPLATES[o.get('template', 'snow-melt-mat')]['steps']:
+            x = stp.get(key, {})
+            ex('INSERT INTO steps(order_id,key,start_date,end_date,days,vendor,ref,notes,done) VALUES(?,?,?,?,?,?,?,?,?)', oid, key, x.get('start'), x.get('end'),
+               x.get('days'), x.get('vendor', ''), x.get('ref', ''), x.get('notes', ''), 1 if x.get('done') else 0)
+        for l in o.get('lines', []):
+            pr = q1('SELECT id FROM products WHERE sku=?', l['sku'])
+            if pr: ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, pr['id'], l['qty'], l.get('unit_price', 0))
+        for c in o.get('costs', []):
+            ex('INSERT INTO costs(order_id,step_key,label,vendor,amount,currency,date) VALUES(?,?,?,?,?,?,?)', oid, c['step'], c['label'], c.get('vendor', ''),
+               c['amount'], c.get('currency', 'CNY'), c.get('date'))
+        for r_ in o.get('receive', []):
+            pr = q1('SELECT id FROM products WHERE sku=?', r_['sku'])
+            if pr:
+                add_move(pr['id'], 'receive', r_['qty'], to_loc='warehouse', d=r_.get('date'), ref=o['code'], notes='进货批次入库', order_id=oid)
+                ex('UPDATE moves SET is_test=? WHERE id=(SELECT MAX(id) FROM moves)', T)
+        cnt['orders'] += 1
+    for a_ in d.get('analyses', []):
+        ex('INSERT OR REPLACE INTO analyses(title,brand,date,summary,link,params,is_test) VALUES(?,?,?,?,?,?,?)', a_['title'], a_.get('brand'), a_.get('date'),
+           a_.get('summary', ''), a_.get('link'), json.dumps(a_.get('params', []), ensure_ascii=False), T)
+        cnt['analyses'] += 1
+    return cnt
+
 @app.route('/import', methods=['GET', 'POST'])
 def data_import():
-    if not is_admin(): abort(403)
     if request.method == 'POST':
         try:
             raw = request.files['file'].read().decode('utf-8-sig'); d = json.loads(raw)
-            n = 0
-            for o_, n_ in (d.get('rename') or {}).items():
-                if q1('SELECT 1 FROM products WHERE sku=?', o_) and not q1('SELECT 1 FROM products WHERE sku=?', n_):
-                    ex('UPDATE products SET sku=? WHERE sku=?', n_, o_)
-            for p in d.get('products', []): save_product(p); n += 1
-            for sku, mv in (d.get('moves') or {}).items():
-                pr = q1('SELECT id FROM products WHERE sku=?', sku)
-                if not pr or q1("SELECT 1 FROM moves WHERE product_id=? AND type!='opening'", pr['id']): continue
-                ex('DELETE FROM moves WHERE product_id=?', pr['id'])
-                for m in mv:
-                    add_move(pr['id'], m['type'], m['qty'], m.get('from'), m.get('to'), m.get('date'), m.get('channel'), m.get('ref'), m.get('price'), m.get('notes'))
-            for a in d.get('analyses', []):
-                ex('INSERT OR REPLACE INTO analyses(title,brand,date,summary,link,params) VALUES(?,?,?,?,?,?)', a['title'], a.get('brand'), a.get('date'),
-                   a.get('summary', ''), a.get('link'), json.dumps(a.get('params', []), ensure_ascii=False))
-            flash(f"导入完成：{n} 个产品，{len(d.get('analyses', []))} 份分析。同一 SKU 会被更新，不会重复。")
+            c = import_bundle(d)
+            flash(_('导入完成：{a} 个产品，{b} 个伙伴，{c} 个进货批次，{d} 份分析。同一 SKU 会被更新，不会重复。').format(a=c['products'], b=c['partners'], c=c['orders'], d=c['analyses']))
             return redirect('/products')
-        except Exception as e_:
-            flash('导入失败：文件不是有效的数据包（JSON）。')
+        except Exception:
+            flash(_('导入失败：文件不是有效的数据包（JSON）。'))
     return render_template('import.html')
 
 @app.route('/roadmap')
@@ -916,7 +1124,7 @@ def money(v, d=2):
     return '—' if v is None else f'{v:,.{d}f}'
 
 @app.template_filter('chan')
-def chan(v): return '亚马逊 FBA' if v == 'amazon_fba' else '自发货'
+def chan(v): return _('亚马逊 FBA') if v == 'amazon_fba' else _('自发货')
 
 @app.template_filter('ostat')
 def ostat(v): return dict(OUT_STATUS).get(v, v)
@@ -927,5 +1135,17 @@ if __name__ == '__main__':
         with app.app_context():
             u = create_user(sys.argv[2], 'admin')
             print('SETUP LINK (valid 48h, single use):', new_setup_link(u['id']))
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'import':
+        with app.app_context():
+            print('IMPORTED', import_bundle(json.load(open(sys.argv[2], encoding='utf-8')), test='--test' in sys.argv))
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'seed-test':
+        with app.app_context():
+            print('IMPORTED', import_bundle(json.load(open(sys.argv[2], encoding='utf-8')), test=True))
+            pn = q1("SELECT id FROM partners WHERE name='TESTING · Demo Distributor Inc.'")
+            for email, role in (('test-admin@24consultant.ca', 'admin'), ('test-operator@24consultant.ca', 'operator'),
+                                ('test-partner-admin@24consultant.ca', 'partner_admin'), ('test-partner-staff@24consultant.ca', 'partner_user')):
+                u = create_user(email, role)
+                ex('UPDATE users SET role=?, partner_id=?, is_test=1 WHERE id=?', role, pn['id'] if role in PARTNER_ROLES else None, u['id'])
+                print(f'{role:14s} {email:38s} {new_setup_link(u["id"])}')
     else:
         app.run(port=int(os.environ.get('PORT', 8090)))

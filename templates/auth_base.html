@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block body %}<div class="authwrap">
+<section class="authbrand"><div class="ab-in">
+<a href="https://www.24consultant.ca" class="ab-logo"><img src="{{ url_for('static', filename='logo.svg') }}" alt="24 consultant · Deux-Quatre Consultant"></a>
+<div class="ab-copy"><span class="ab-kick">PORTAL</span><h2>进货、库存、产品与伙伴，一个地方管理。</h2><p>从工厂下单到卖给最终客户，每一批货的成本、库存和利润都在这里。</p></div>
+<small class="ab-foot">© Deux-Quatre Consultant Inc. · Québec, Canada</small></div></section>
+<section class="authside"><div class="langsw" aria-label="Language">{% for c,l in LANGS %}<a href="/lang/{{ c }}?next={{ request.full_path|urlencode }}" class="{{ 'on' if c==lang }}" hreflang="{{ c }}">{{ l }}</a>{% endfor %}</div>
+<div class="authbox">{% block authbody %}{% endblock %}</div>
+<p class="authhelp">{% block authhelp %}只有管理员添加过的邮箱才能登录。忘记密码请联系管理员生成新的设置链接。{% endblock %}</p></section>
+</div>{% endblock %}

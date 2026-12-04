@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}团队{% endblock %}
+{% block body %}<h1>团队账号</h1><p class="muted">你可以为同事添加账号，他们登录后能看到和你一样的门户内容，但不能管理团队。</p>
+{% if link %}<div class="card" style="border-color:#e31937"><b>{{ link[0] }} 的设置密码链接（48 小时内有效，只能用一次）：</b><p style="word-break:break-all"><a href="{{ link[1] }}">{{ link[1] }}</a></p></div>{% endif %}
+<div class="card"><table class="tbl small"><thead><tr><th>邮箱</th><th>角色</th><th>最近登录</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.username }}</td><td>{{ ROLEN.get(u.role, u.role) }}</td><td>{{ u.last_login or '—' }}</td><td>{% if u.role=='partner_user' %}<form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="uid" value="{{ u.id }}"><button name="act" value="link" class="lnk">生成设置/重置链接</button> · <button name="act" value="delete" class="lnk red" onclick="return confirm('删除这个同事的账号？')">删除</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<h2>添加同事</h2><form method="post" class="card form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add"><input type="email" name="email" placeholder="同事的邮箱" required><button class="btn sm">添加并生成链接</button></form>{% endblock %}
