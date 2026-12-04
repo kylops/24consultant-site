@@ -1,13 +1,27 @@
 {% extends 'base.html' %}{% block title %}{{ o.code }}{% endblock %}
 {% block body %}{% set s=status_label(c) %}
-<div class="head"><div><a href="/" class="muted">← 看板</a><h1>{{ o.code }} <span class="pill {{ s[1] }}">{{ s[0] }}</span></h1>
-<div class="muted">{{ o.product }}{% if o.sku %} · {{ o.sku }}{% endif %} · {{ o.supplier }} · 订货 {{ o.order_date }}</div></div>
+<div class="head"><div><a href="/shipments" class="muted">← 进货批次</a><h1>{{ o.code }} <span class="pill {{ s[1] }}">{{ s[0] }}</span></h1>
+<div class="muted">工厂：{% if o.supplier_id %}<a href="/partners/{{ o.supplier_id }}">{{ o.supplier }}</a>{% else %}{{ o.supplier or '—' }}{% endif %}
+{% for f in fwds if f.id==o.forwarder_id %} · 货代：<a href="/partners/{{ f.id }}">{{ f.name }}</a>{% endfor %} · 订货 {{ o.order_date }}{% if c.lines %} · {{ c.lines|length }} 个 SKU{% endif %}</div></div>
 <div class="acts"><a class="btn ghost" href="/orders/{{ o.id }}.csv">导出费用 CSV</a></div></div>
-<div class="kpis"><div class="kpi"><b>{{ o.qty }}</b><span>订货数量</span></div>
-<div class="kpi"><b>{{ c.contract|money }} {{ o.price_currency }}</b><span>合同货值（{{ o.unit_price|money }} × {{ o.qty }}）</span></div>
+<div class="kpis"><div class="kpi"><b>{{ c.qty }}</b><span>订货件数</span></div>
+<div class="kpi"><b>{{ c.contract|money }} {{ o.price_currency }}</b><span>合同货值</span></div>
 <div class="kpi"><b>${{ c.total|money }}</b><span>已记录总成本 {{ base }}{% if c.missing %} ⚠{% endif %}</span></div>
 <div class="kpi"><b>${{ c.unit|money }}</b><span>单件落地成本 {{ base }}</span></div>
 <div class="kpi"><b>{{ c.transit_days }} 天</b><span>各步骤天数合计{% if c.lead_days is not none %} · 订货到到仓 {{ c.lead_days }} 天{% endif %}</span></div></div>
+<div class="card"><b>这一批的成本构成（CAD）</b><div class="brk">{% for k,l in [('goods','货款'),('freight','运费'),('duty','关税清关'),('storage','仓储')] %}<div><span class="muted sm">{{ l }}</span><b>${{ c.brk[k]|money }}</b><span class="muted sm">{{ (c.brk[k]/c.total)|pct(0) if c.total else '—' }}{% if c.qty %} · 每件 ${{ (c.brk[k]/c.qty)|money }}{% endif %}</span></div>{% endfor %}</div>
+{% if c.total %}<div class="bar">{% for k,col in [('goods','#000'),('freight','#e31937'),('duty','#f08a96'),('storage','#bbb')] %}<span style="width:{{ (c.brk[k]/c.total*100)|round(1) }}%;background:{{ col }}"></span>{% endfor %}</div>{% endif %}</div>
+
+<section class="card" id="lines"><h2>这一批的产品（SKU）</h2>
+<p class="muted sm">整批费用按{{ '件数' if o.alloc=='qty' else '货值（数量 × 单价）' }}分摊到每个 SKU，得出这一批每个产品的落地成本。分摊方式在页面底部"批次信息"里改。</p>
+<table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">数量</th><th class="r">单价 {{ o.price_currency }}</th><th class="r">货值</th><th class="r">分摊比例</th><th class="r">分摊成本 CAD</th><th class="r">单件落地成本</th><th class="r">已入库</th><th></th></tr></thead><tbody>
+{% for l in c.lines %}<tr><td><a href="/products/{{ l.product_id }}">{{ l.sku }}</a></td><td>{{ l.name }}{% if l.variant %} · {{ l.variant }}{% endif %}</td><td class="r">{{ l.qty }}</td><td class="r">{{ l.unit_price|money }}</td><td class="r">{{ ((l.qty or 0)*(l.unit_price or 0))|money }}</td>
+<td class="r">{{ l.share|pct(1) }}</td><td class="r">{{ l.alloc_cost|money }}</td><td class="r"><b>${{ l.unit_landed|money }}</b></td><td class="r">{{ l.received }} / {{ l.qty }}</td>
+<td><form method="post" action="/orders/{{ o.id }}/line" class="inl" onsubmit="return confirm('从这一批移除这个 SKU？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ l.id }}"><button name="act" value="delete" class="lnk red">移除</button></form></td></tr>
+{% else %}<tr><td colspan="10" class="empty sm">还没有加 SKU。加了之后，费用会自动分摊到每个产品。</td></tr>{% endfor %}</tbody></table>
+{% if allp %}<form method="post" action="/orders/{{ o.id }}/line" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<select name="product_id" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>
+<input name="qty" inputmode="numeric" placeholder="数量" required><input name="unit_price" inputmode="decimal" placeholder="单价 {{ o.price_currency }}"><button class="btn sm">加入这一批</button></form>{% endif %}</section>
 
 <section class="card" id="fx"><h2>汇率（折合 {{ base }}）</h2>
 <form method="post" action="/orders/{{ o.id }}/fx" class="fxform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
@@ -50,18 +64,26 @@
 <section class="card" id="out"><h2>入库到总库存</h2>
 <p class="muted sm">货到仓后，在这里把数量记进总库存（本地总仓）。之后发 FBA、卖出、给经销商都在"库存"页操作。</p>
 {% if recv %}<table class="tbl small"><thead><tr><th>日期</th><th>SKU</th><th class="r">入库数量</th></tr></thead><tbody>{% for r in recv %}<tr><td>{{ r.date }}</td><td>{{ r.sku }}</td><td class="r">{{ r.qty }}</td></tr>{% endfor %}</tbody></table>{% endif %}
-{% if allp %}<form method="post" action="/orders/{{ o.id }}/receive" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+{% for l in c.lines if l.received < l.qty %}<form method="post" action="/orders/{{ o.id }}/receive" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="product_id" value="{{ l.product_id }}">
+<span><b>{{ l.sku }}</b><br><span class="muted sm">还差 {{ l.qty - l.received }} 件</span></span><input name="qty" inputmode="numeric" value="{{ l.qty - l.received }}" required><input type="date" name="date" value="{{ today }}">
+<label class="check sm"><input type="checkbox" name="setcost" checked> 产品成本更新为这一批的 ${{ l.unit_landed|money }}</label><button class="btn sm">入库</button></form>{% endfor %}
+{% if not c.lines and allp %}<form method="post" action="/orders/{{ o.id }}/receive" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <select name="product_id" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>
 <input name="qty" inputmode="numeric" placeholder="入库数量" required><input type="date" name="date" value="{{ today }}">
-<label class="check sm"><input type="checkbox" name="setcost"> 用本单单件落地成本（${{ c.unit|money }}）更新产品成本</label><button class="btn sm">入库</button></form>
-{% else %}<p class="muted">还没有产品。先到<a href="/products">产品</a>页添加或导入。</p>{% endif %}</section>
+<label class="check sm"><input type="checkbox" name="setcost"> 用本单单件落地成本（${{ c.unit|money }}）更新产品成本</label><button class="btn sm">入库</button></form>{% endif %}
+{% if not allp %}<p class="muted">还没有产品。先到<a href="/products">产品</a>页添加或导入。</p>{% endif %}</section>
 
-<details class="card"><summary><b>订单信息与删除</b></summary>
+<details class="card"><summary><b>批次信息、分摊方式与删除</b></summary>
 <form method="post" action="/orders/{{ o.id }}/edit" class="form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}">
-<label>订单编号<input name="code" value="{{ o.code }}"></label><label>供应商<input name="supplier" value="{{ o.supplier }}"></label>
-<label>产品<input name="product" value="{{ o.product }}"></label><label>SKU<input name="sku" value="{{ o.sku or '' }}"></label>
-<label>订货日期<input type="date" name="order_date" value="{{ o.order_date }}"></label><label>数量<input name="qty" value="{{ o.qty }}"></label>
-<label>单价<span class="row"><input name="unit_price" value="{{ o.unit_price }}"><select name="price_currency">{% for cu in currencies %}<option {{ 'selected' if cu==o.price_currency }}>{{ cu }}</option>{% endfor %}</select></span></label>
+<label>批次编号<input name="code" value="{{ o.code }}"></label>
+<label>工厂 / 供应商<select name="supplier_id"><option value="">— 不关联（用下面的文字）—</option>{% for p in sups %}<option value="{{ p.id }}" {{ 'selected' if p.id==o.supplier_id }}>{{ p.name }}</option>{% endfor %}</select><input name="supplier" value="{{ o.supplier or '' }}"></label>
+<label>货代 / 物流<select name="forwarder_id"><option value="">— 选择 —</option>{% for p in fwds %}<option value="{{ p.id }}" {{ 'selected' if p.id==o.forwarder_id }}>{{ p.name }}</option>{% endfor %}</select></label>
+<label>费用分摊方式<select name="alloc"><option value="value" {{ 'selected' if o.alloc!='qty' }}>按货值（数量 × 单价）</option><option value="qty" {{ 'selected' if o.alloc=='qty' }}>按件数</option></select></label>
+<label>订货日期<input type="date" name="order_date" value="{{ o.order_date }}"></label>
+<label>货款币种<select name="price_currency">{% for cu in currencies %}<option {{ 'selected' if cu==o.price_currency }}>{{ cu }}</option>{% endfor %}</select></label>
+{% if not c.lines %}<label>产品（未拆 SKU 时用）<input name="product" value="{{ o.product or '' }}"></label><label>数量（未拆 SKU 时用）<input name="qty" value="{{ o.qty }}"></label>
+<label>单价（未拆 SKU 时用）<input name="unit_price" value="{{ o.unit_price }}"></label><input type="hidden" name="sku" value="{{ o.sku or '' }}">
+{% else %}<input type="hidden" name="product" value="{{ o.product or '' }}"><input type="hidden" name="qty" value="{{ o.qty }}"><input type="hidden" name="unit_price" value="{{ o.unit_price }}"><input type="hidden" name="sku" value="{{ o.sku or '' }}">{% endif %}
 <label class="full">备注<textarea name="notes" rows="2">{{ o.notes or '' }}</textarea></label><div class="full"><button class="btn sm">保存</button></div></form>
-<form method="post" action="/orders/{{ o.id }}/delete" onsubmit="return confirm('确定删除整个订单及其所有费用、收据、出货记录？此操作不能撤销。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger sm">删除此订单</button></form></details>
+<form method="post" action="/orders/{{ o.id }}/delete" onsubmit="return confirm('确定删除整个批次及其所有费用、收据？此操作不能撤销。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger sm">删除此批次</button></form></details>
 {% endblock %}

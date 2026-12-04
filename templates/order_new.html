@@ -1,9 +1,13 @@
-{% extends 'base.html' %}{% block title %}新建订单{% endblock %}
-{% block body %}<h1>新建订单</h1><form method="post" class="card form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+{% extends 'base.html' %}{% block title %}新建批次{% endblock %}
+{% block body %}<h1>新建进货批次</h1><form method="post" class="card form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <label>模板<select name="template">{% for k,t in templates.items() %}<option value="{{ k }}">{{ t.name }}</option>{% endfor %}</select></label>
-<label>订单编号（留空自动生成）<input name="code" placeholder="PO-2612-01"></label>
-<label>供应商 / 工厂<input name="supplier" required></label><label>产品<input name="product" value="融雪垫"></label>
-<label>SKU / 型号<input name="sku"></label><label>订货日期<input type="date" name="order_date" value="{{ today }}"></label>
-<label>订货数量<input name="qty" inputmode="numeric" required></label>
-<label>单价<span class="row"><input name="unit_price" inputmode="decimal" required><select name="price_currency">{% for c in currencies %}<option {{ 'selected' if c=='USD' }}>{{ c }}</option>{% endfor %}</select></span></label>
-<label class="full">备注<textarea name="notes" rows="2"></textarea></label><div class="full"><button class="btn">创建订单</button></div></form>{% endblock %}
+<label>批次编号（留空自动生成）<input name="code" placeholder="PO-2612-01"></label>
+<label>工厂 / 供应商{% if sups %}<select name="supplier_id" id="supsel"><option value="">— 选择 —</option>{% for p in sups %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>{% else %}<input name="supplier" required><span class="muted sm">先到<a href="/partners">伙伴</a>页添加工厂，这里就能直接选。</span>{% endif %}</label>
+<label>货代 / 物流<select name="forwarder_id"><option value="">— 选择 —</option>{% for p in fwds %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label>订货日期<input type="date" name="order_date" value="{{ today }}"></label>
+<label>货款币种<select name="price_currency">{% for c in currencies %}<option {{ 'selected' if c=='CNY' }}>{{ c }}</option>{% endfor %}</select></label>
+<div class="full"><b>这批订了哪些产品</b><p class="muted sm" style="margin:4px 0 8px">每行一个 SKU。单价用上面的货款币种，用来按货值分摊运费和关税。</p>
+<div id="lines">{% for i in range(3) %}<div class="lrow"><select name="line_pid"><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}" data-sup="{{ p.supplier_id or '' }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select><input name="line_qty" inputmode="numeric" placeholder="数量"><input name="line_price" inputmode="decimal" placeholder="单价"></div>{% endfor %}</div>
+<button type="button" class="lnk" onclick="var r=document.querySelector('.lrow').cloneNode(true);r.querySelectorAll('input').forEach(function(i){i.value=''});r.querySelector('select').value='';document.getElementById('lines').appendChild(r)">+ 再加一行</button></div>
+<input type="hidden" name="qty" value="0"><input type="hidden" name="unit_price" value="0"><input type="hidden" name="product" value=""><input type="hidden" name="sku" value="">
+<label class="full">备注<textarea name="notes" rows="2"></textarea></label><div class="full"><button class="btn">创建批次</button></div></form>{% endblock %}

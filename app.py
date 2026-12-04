@@ -56,6 +56,8 @@ CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY, sku TEXT UNIQUE, bra
   amazon_price REAL, coupon REAL, asin TEXT, upc TEXT, moq INTEGER, stock INTEGER, channels TEXT, notes TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS moves(id INTEGER PRIMARY KEY, product_id INTEGER, date TEXT, type TEXT, from_loc TEXT, to_loc TEXT, qty INTEGER,
   channel TEXT, ref TEXT, price REAL, notes TEXT, order_id INTEGER, created_at TEXT);
+CREATE TABLE IF NOT EXISTS partners(id INTEGER PRIMARY KEY, name TEXT, type TEXT, contact TEXT, email TEXT, phone TEXT, country TEXT, terms TEXT, notes TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS order_lines(id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, qty INTEGER, unit_price REAL, notes TEXT);
 CREATE TABLE IF NOT EXISTS analyses(id INTEGER PRIMARY KEY, title TEXT UNIQUE, brand TEXT, date TEXT, summary TEXT, link TEXT, params TEXT);
 '''
 
@@ -77,6 +79,12 @@ with app.app_context():
         if col not in cols: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
     pc = {r[1] for r in c.execute('PRAGMA table_info(products)')}
     if 'reorder_point' not in pc: c.execute('ALTER TABLE products ADD COLUMN reorder_point INTEGER')
+    if 'supplier_id' not in pc: c.execute('ALTER TABLE products ADD COLUMN supplier_id INTEGER')
+    oc = {r[1] for r in c.execute('PRAGMA table_info(orders)')}
+    for col, typ in (('supplier_id', 'INTEGER'), ('forwarder_id', 'INTEGER'), ('alloc', "TEXT DEFAULT 'value'")):
+        if col not in oc: c.execute(f'ALTER TABLE orders ADD COLUMN {col} {typ}')
+    mc = {r[1] for r in c.execute('PRAGMA table_info(moves)')}
+    if 'partner_id' not in mc: c.execute('ALTER TABLE moves ADD COLUMN partner_id INTEGER')
     c.commit(); c.close()
 
 # ---- helpers ----
@@ -190,13 +198,24 @@ def compute(order):
     sent = sum(o['qty'] or 0 for o in outs)
     wh = steps.get('warehouse')
     received = bool(wh and wh['done'])
-    qty = order['qty'] or 0
+    lines = [dict(l) for l in q('SELECT order_lines.*, products.sku, products.name, products.variant FROM order_lines '
+                                'JOIN products ON products.id=order_lines.product_id WHERE order_id=? ORDER BY order_lines.id', order['id'])]
+    qty = sum(l['qty'] or 0 for l in lines) if lines else (order['qty'] or 0)
+    contract = sum((l['qty'] or 0) * (l['unit_price'] or 0) for l in lines) if lines else qty * (order['unit_price'] or 0)
+    by_value = order['alloc'] != 'qty' and contract > 0
+    for l in lines:
+        share = ((l['qty'] or 0) * (l['unit_price'] or 0) / contract) if by_value else ((l['qty'] or 0) / qty if qty else 0)
+        l['share'] = share; l['alloc_cost'] = total * share
+        l['unit_landed'] = l['alloc_cost'] / l['qty'] if l['qty'] else None
+        l['received'] = q1("SELECT COALESCE(SUM(qty),0) n FROM moves WHERE order_id=? AND product_id=? AND type='receive'", order['id'], l['product_id'])['n']
+    grp = {'goods': ('order', 'production'), 'freight': ('loading', 'ocean', 'inland'), 'duty': ('customs',), 'storage': ('warehouse',)}
+    brk = {g: sum(r['sub'] for r in rows if r['key'] in ks) for g, ks in grp.items()}
     lead_days = None
     if order['order_date'] and wh and wh['start_date']:
         lead_days = days_between(order['order_date'], wh['start_date'])
-    return dict(order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing,
+    return dict(order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing, lines=lines, qty=qty, brk=brk,
                 cur_step=cur_step, outs=outs, sent=sent, stock=(qty - sent) if received else 0,
-                received=received, contract=(qty * (order['unit_price'] or 0)), lead_days=lead_days,
+                received=received, contract=contract, lead_days=lead_days,
                 transit_days=sum(r['days'] or 0 for r in rows if r['key'] in ('production', 'loading', 'ocean', 'customs', 'inland', 'warehouse')))
 
 def get_order(oid):
@@ -410,15 +429,20 @@ def order_new():
         f = request.form
         n = q1('SELECT COUNT(*) n FROM orders')['n'] + 1
         code = f.get('code', '').strip() or f'PO-{date.today():%y%m}-{n:02d}'
+        sp = q1('SELECT * FROM partners WHERE id=?', inum(f.get('supplier_id')))
         cur = ex('''INSERT INTO orders(code,template,supplier,product,sku,qty,unit_price,price_currency,order_date,fx_mode,custom_rates,notes,created_at)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''', code, f.get('template', 'snow-melt-mat'), f.get('supplier', '').strip(),
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''', code, f.get('template', 'snow-melt-mat'), sp['name'] if sp else f.get('supplier', '').strip(),
                  f.get('product', '').strip(), f.get('sku', '').strip(), inum(f.get('qty'), 0), num(f.get('unit_price'), 0),
                  f.get('price_currency', 'USD'), f.get('order_date') or date.today().isoformat(), 'live', '{}', f.get('notes', ''),
                  datetime.now().isoformat(timespec='seconds'))
+        oid_ = cur.lastrowid
+        ex('UPDATE orders SET supplier_id=?, forwarder_id=? WHERE id=?', sp['id'] if sp else None, inum(f.get('forwarder_id')), oid_)
         for key, _, _ in TEMPLATES[f.get('template', 'snow-melt-mat')]['steps']:
-            ex('INSERT INTO steps(order_id,key) VALUES(?,?)', cur.lastrowid, key)
+            ex('INSERT INTO steps(order_id,key) VALUES(?,?)', oid_, key)
+        for pid_, qv, pv in zip(f.getlist('line_pid'), f.getlist('line_qty'), f.getlist('line_price')):
+            if inum(pid_) and inum(qv): ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid_, inum(pid_), inum(qv), num(pv, 0))
         return redirect(url_for('order_view', oid=cur.lastrowid))
-    return render_template('order_new.html', templates=TEMPLATES, currencies=CURRENCIES, today=date.today().isoformat())
+    return render_template('order_new.html', templates=TEMPLATES, currencies=CURRENCIES, today=date.today().isoformat(), sups=partners_of('supplier'), fwds=partners_of('forwarder'), allp=q('SELECT id, sku, name, variant, supplier_id FROM products ORDER BY brand, id'))
 
 @app.route('/orders')
 def orders():
@@ -430,7 +454,7 @@ def order_view(oid):
     rates = {cur: live_rate(cur) for cur in CURRENCIES if cur != BASE}
     return render_template('order.html', o=o, c=c, currencies=CURRENCIES, rates=rates, base=BASE,
                            custom=json.loads(o['custom_rates'] or '{}'), status_label=status_label,
-                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'),
+                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), sups=partners_of('supplier'), fwds=partners_of('forwarder'),
                            recv=q('SELECT moves.*, products.sku FROM moves JOIN products ON products.id=moves.product_id WHERE order_id=? ORDER BY moves.id', oid),
                            today=date.today().isoformat())
 
@@ -440,7 +464,19 @@ def order_edit(oid):
     ex('''UPDATE orders SET code=?,supplier=?,product=?,sku=?,qty=?,unit_price=?,price_currency=?,order_date=?,notes=? WHERE id=?''',
        f['code'].strip(), f['supplier'].strip(), f['product'].strip(), f['sku'].strip(), inum(f['qty'], 0), num(f['unit_price'], 0),
        f['price_currency'], f['order_date'], f['notes'], oid)
+    sp = q1('SELECT * FROM partners WHERE id=?', inum(f.get('supplier_id')))
+    ex('UPDATE orders SET supplier_id=?, forwarder_id=?, alloc=?, supplier=COALESCE(?, supplier) WHERE id=?', sp['id'] if sp else None, inum(f.get('forwarder_id')),
+       'qty' if f.get('alloc') == 'qty' else 'value', sp['name'] if sp else None, oid)
     return redirect(url_for('order_view', oid=oid))
+
+@app.route('/orders/<int:oid>/line', methods=['POST'])
+def order_line(oid):
+    get_order(oid); f = request.form
+    if f.get('act') == 'delete': ex('DELETE FROM order_lines WHERE id=? AND order_id=?', inum(f.get('id')), oid)
+    elif inum(f.get('product_id')) and inum(f.get('qty')):
+        ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, inum(f.get('product_id')), inum(f.get('qty')), num(f.get('unit_price'), 0))
+    else: flash('请选择产品并填写数量。')
+    return redirect(url_for('order_view', oid=oid) + '#lines')
 
 @app.route('/orders/<int:oid>/delete', methods=['POST'])
 def order_delete(oid):
@@ -570,9 +606,9 @@ def outbound():
                            OUT_STATUS=OUT_STATUS, today=date.today().isoformat(), currencies=CURRENCIES)
 
 # ---- products / analysis ----
-PF = ['brand','category','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes']
+PF = ['brand','category','supplier_id','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes']
 PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'}
-PINT = {'moq','reorder_point'}
+PINT = {'moq','reorder_point','supplier_id'}
 
 LOCS = [('warehouse', '本地总仓'), ('fba', '亚马逊 FBA')]
 LOCN = dict(LOCS)
@@ -668,7 +704,20 @@ def save_product(f, pid=None):
 def products():
     brand = request.args.get('brand', '')
     ps = all_products(brand or None)
-    return render_template('products.html', ps=ps, brand=brand, brands=[r['brand'] for r in q('SELECT DISTINCT brand FROM products ORDER BY brand')],
+    by = request.args.get('by', 'category')
+    sn = {p['id']: p['name'] for p in q('SELECT id, name FROM partners')}
+    key = {'brand': lambda p: p['brand'] or '未分类', 'supplier': lambda p: sn.get(p.get('supplier_id'), '未指定供应商'),
+           'status': lambda p: {'active': '在售', 'paused': '暂停', 'planned': '计划中'}.get(p['status'], p['status'] or '—')}.get(
+           by, lambda p: f"{p['brand'] or '未分类'} › {p['category'] or '未分类'}")
+    groups = {}
+    for p in ps: groups.setdefault(key(p), []).append(p)
+    gs = []
+    for k_, items in groups.items():
+        gp = [x['gross_pct'] for x in items if x['gross_pct'] is not None]
+        gs.append(dict(name=k_, items=items, n=len(items), stock=sum(x['stock'] for x in items), sold=sum(x['sold30'] for x in items),
+                       value=sum(x['stock'] * x['cost'] for x in items if x['cost'] is not None), gp=sum(gp) / len(gp) if gp else None,
+                       loss=sum(1 for x in items if x['gross'] is not None and x['gross'] < 0)))
+    return render_template('products.html', ps=ps, gs=gs, by=by, brand=brand, brands=[r['brand'] for r in q('SELECT DISTINCT brand FROM products ORDER BY brand')],
                            stats=brand_stats(all_products()))
 
 @app.route('/products/new', methods=['GET', 'POST'])
@@ -683,7 +732,15 @@ def product_edit(pid=None):
             save_product(request.form, pid); return redirect('/products' + (('?brand=' + urllib.parse.quote(request.form.get('brand', ''))) if request.form.get('brand') else ''))
         except ValueError: flash('SKU 不能为空。')
         except sqlite3.IntegrityError: flash('这个 SKU 已经存在。')
-    return render_template('product_form.html', p=pcalc(p, inv_map(), sold_map()) if p else None, PF=PF)
+    hist = sales = None
+    if p:
+        hist = []
+        for o in q('SELECT DISTINCT orders.* FROM orders JOIN order_lines ON order_lines.order_id=orders.id WHERE order_lines.product_id=? ORDER BY order_date DESC', pid):
+            c = compute(o); ln = next(l for l in c['lines'] if l['product_id'] == pid); hist.append((c, ln))
+        sales = q("SELECT moves.channel, partners.name pname, SUM(moves.qty) n, SUM(moves.qty*moves.price) rev FROM moves LEFT JOIN partners ON partners.id=moves.partner_id "
+                  "WHERE moves.product_id=? AND moves.type='sale' GROUP BY moves.channel, pname ORDER BY n DESC", pid)
+    return render_template('product_form.html', p=pcalc(p, inv_map(), sold_map()) if p else None, PF=PF, sups=partners_of('supplier'), hist=hist, sales=sales,
+                           CH=dict(CHANNELS))
 
 def _pid(f):
     p = q1('SELECT * FROM products WHERE id=?', inum(f.get('product_id')))
@@ -719,6 +776,7 @@ def inventory():
                         ch = f.get('channel') if f.get('channel') in dict(CHANNELS) else 'other'
                         loc = 'fba' if ch == 'amazon_fba' else 'warehouse'
                         need(loc, qty); add_move(p['id'], 'sale', qty, from_loc=loc, d=d, channel=ch, ref=ref, price=num(f.get('price')), notes=notes)
+                        if inum(f.get('partner_id')): ex('UPDATE moves SET partner_id=? WHERE id=(SELECT MAX(id) FROM moves)', inum(f.get('partner_id')))
                     elif act == 'adjust':
                         loc = f.get('loc') if f.get('loc') in LOCN else 'warehouse'
                         if qty > 0: add_move(p['id'], 'adjust', qty, to_loc=loc, d=d, notes=notes or '盘点调整')
@@ -733,7 +791,7 @@ def inventory():
                value=sum((p['stock'] * p['cost']) for p in ps if p['cost'] is not None))
     return render_template('inventory.html', ps=ps, log=log, tot=tot, brand=brand, brands=[r['brand'] for r in q('SELECT DISTINCT brand FROM products ORDER BY brand')],
                            allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), CHANNELS=CHANNELS, LOCN=LOCN, MTYPE=MTYPE,
-                           CH=dict(CHANNELS), today=date.today().isoformat())
+                           CH=dict(CHANNELS), today=date.today().isoformat(), buyers=q("SELECT * FROM partners WHERE type IN ('distributor','customer') ORDER BY name"))
 
 @app.route('/orders/<int:oid>/receive', methods=['POST'])
 def order_receive(oid):
@@ -744,11 +802,62 @@ def order_receive(oid):
         add_move(p['id'], 'receive', qty, to_loc='warehouse', d=f.get('date') or None, ref=o['code'], notes='进货订单入库', order_id=oid)
         if f.get('setcost'):
             c = compute(o)
-            if c['unit'] is not None: ex('UPDATE products SET cost=?, updated_at=? WHERE id=?', round(c['unit'], 2), datetime.now().isoformat(timespec='seconds'), p['id'])
+            ln = next((l for l in c['lines'] if l['product_id'] == p['id']), None)
+            if ln and ln['unit_landed'] is not None:
+                ex('UPDATE products SET cost=?, updated_at=? WHERE id=?', round(ln['unit_landed'], 2), datetime.now().isoformat(timespec='seconds'), p['id'])
+            elif c['unit'] is not None: ex('UPDATE products SET cost=?, updated_at=? WHERE id=?', round(c['unit'], 2), datetime.now().isoformat(timespec='seconds'), p['id'])
         flash(f"{p['sku']} 已入库 {qty} 件到本地总仓。")
     except ValueError as e_:
         flash(str(e_))
     return redirect(url_for('order_view', oid=oid) + '#out')
+
+PTYPES = [('supplier', '工厂 / 供应商'), ('forwarder', '货代 / 物流'), ('distributor', '经销商'), ('customer', '客户')]
+def partners_of(t): return q('SELECT * FROM partners WHERE type=? ORDER BY name', t)
+
+@app.route('/partners', methods=['GET', 'POST'])
+def partners():
+    if request.method == 'POST':
+        f = request.form
+        if not f.get('name', '').strip(): flash('请填写名称。')
+        else:
+            vals = [f.get(k, '').strip() for k in ('name', 'type', 'contact', 'email', 'phone', 'country', 'terms', 'notes')]
+            if inum(f.get('id')):
+                ex('UPDATE partners SET name=?,type=?,contact=?,email=?,phone=?,country=?,terms=?,notes=? WHERE id=?', *vals, inum(f.get('id')))
+                return redirect(url_for('partner_view', xid=inum(f.get('id'))))
+            ex('INSERT INTO partners(name,type,contact,email,phone,country,terms,notes,created_at) VALUES(?,?,?,?,?,?,?,?,?)', *vals, datetime.now().isoformat(timespec='seconds'))
+        return redirect(url_for('partners', t=f.get('type')))
+    t = request.args.get('t', '')
+    rows = q('SELECT * FROM partners' + (' WHERE type=?' if t else '') + ' ORDER BY type, name', *([t] if t else []))
+    stats = {}
+    for r in rows:
+        stats[r['id']] = dict(products=q1('SELECT COUNT(*) n FROM products WHERE supplier_id=?', r['id'])['n'],
+                              orders=q1('SELECT COUNT(*) n FROM orders WHERE supplier_id=? OR forwarder_id=?', r['id'], r['id'])['n'],
+                              bought=q1("SELECT COALESCE(SUM(qty),0) n FROM moves WHERE partner_id=? AND type='sale'", r['id'])['n'])
+    return render_template('partners.html', rows=rows, stats=stats, t=t, PTYPES=PTYPES, PT=dict(PTYPES))
+
+@app.route('/partners/<int:xid>', methods=['GET', 'POST'])
+def partner_view(xid):
+    r = q1('SELECT * FROM partners WHERE id=?', xid) or abort(404)
+    if request.method == 'POST' and request.form.get('act') == 'delete':
+        ex('UPDATE products SET supplier_id=NULL WHERE supplier_id=?', xid); ex('UPDATE orders SET supplier_id=NULL WHERE supplier_id=?', xid)
+        ex('UPDATE orders SET forwarder_id=NULL WHERE forwarder_id=?', xid); ex('UPDATE moves SET partner_id=NULL WHERE partner_id=?', xid)
+        ex('DELETE FROM partners WHERE id=?', xid); return redirect('/partners')
+    inv, sold = inv_map(), sold_map()
+    prods = [pcalc(p, inv, sold) for p in q('SELECT * FROM products WHERE supplier_id=? ORDER BY brand, category, id', xid)]
+    ships = [compute(o) for o in q('SELECT * FROM orders WHERE supplier_id=? OR forwarder_id=? ORDER BY order_date DESC', xid, xid)]
+    sales = q("SELECT products.id pid, products.sku, products.name, products.variant, SUM(moves.qty) n, SUM(moves.qty*moves.price) rev, MAX(moves.date) last "
+              "FROM moves JOIN products ON products.id=moves.product_id WHERE moves.partner_id=? AND moves.type='sale' GROUP BY products.id ORDER BY n DESC", xid)
+    log = q("SELECT moves.*, products.sku FROM moves JOIN products ON products.id=moves.product_id WHERE moves.partner_id=? ORDER BY moves.date DESC, moves.id DESC LIMIT 50", xid)
+    return render_template('partner.html', r=r, prods=prods, ships=ships, sales=sales, log=log, PTYPES=PTYPES, PT=dict(PTYPES), status_label=status_label,
+                           CH=dict(CHANNELS))
+
+@app.route('/shipments')
+def shipments():
+    pn = {p['id']: p['name'] for p in q('SELECT id, name FROM partners')}
+    comps = [compute(o) for o in q('SELECT * FROM orders ORDER BY order_date DESC, id DESC')]
+    tot = dict(n=len(comps), qty=sum(c['qty'] for c in comps), total=sum(c['total'] for c in comps))
+    for k in ('goods', 'freight', 'duty', 'storage'): tot[k] = sum(c['brk'][k] for c in comps)
+    return render_template('shipments.html', comps=comps, pn=pn, tot=tot, status_label=status_label)
 
 @app.route('/analysis')
 def analysis():
