@@ -30,3 +30,5 @@ input:focus,select:focus,textarea:focus{outline:2px solid #e31937;outline-offset
 .rowf{display:flex;gap:8px;align-items:center}.rowf input{min-width:120px}.rowf select{width:auto}.filt{display:flex;gap:8px}.filt select{width:auto}
 details.card summary{cursor:pointer}.acts{display:flex;gap:8px}
 @media(max-width:800px){.grid2,.grid4{grid-template-columns:1fr}.span2{grid-column:auto}.tbl{font-size:13px}.card{overflow-x:auto}.bar{flex-wrap:wrap;height:auto;padding:10px 0}nav{gap:12px;flex-wrap:wrap}.step summary{flex-wrap:wrap}}
+
+.oauth{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}.obtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #ccc;border-radius:5px;padding:11px;color:#222;font-weight:600}.obtn:hover{background:#fafafa;text-decoration:none}.or{text-align:center;color:#888;font-size:13px;position:relative;margin-top:4px}.or span{background:#f4f4f4;padding:0 10px;position:relative}.or:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid #ddd}

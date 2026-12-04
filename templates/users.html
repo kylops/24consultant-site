@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}用户{% endblock %}
+{% block body %}<h1>用户与登录方式</h1>
+<div class="card"><h2 style="margin-top:0">登录方式状态</h2><p>✅ 邮箱 + 密码 &nbsp; {{ '✅' if prov.google else '⚪ 未配置' }} Google &nbsp; {{ '✅' if prov.apple else '⚪ 未配置' }} Apple</p>
+<p class="muted sm">Google / Apple 登录只允许下面列表里已有的邮箱，其他人即使有 Google 或苹果账号也进不来。</p></div>
+{% if link %}<div class="card" style="border-color:#e31937"><b>{{ link[0] }} 的设置密码链接（48 小时内有效，只能用一次）：</b><p style="word-break:break-all"><a href="{{ link[1] }}">{{ link[1] }}</a></p><p class="muted sm">把链接发给对方，对方打开后自己设置密码。关闭此页面后将不再显示。</p></div>{% endif %}
+<div class="card"><table class="tbl small"><thead><tr><th>邮箱</th><th>角色</th><th>最近登录</th><th>密码</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.username }}</td><td>{{ '管理员' if u.role=='admin' else '普通用户' }}</td><td>{{ u.last_login or '—' }}</td><td>{{ '已设置' if u.pw_hash else '未设置' }}</td>
+<td><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="uid" value="{{ u.id }}"><button name="act" value="link" class="lnk">生成设置/重置链接</button>
+{% if u.id != session.uid %} · <button name="act" value="delete" class="lnk red" onclick="return confirm('删除此用户？')">删除</button>{% endif %}</form></td></tr>{% endfor %}</tbody></table></div>
+<h2>添加用户</h2><form method="post" class="card form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add"><input type="email" name="email" placeholder="邮箱" required>
+<select name="role"><option value="user">普通用户</option><option value="admin">管理员</option></select><button class="btn sm">添加并生成链接</button></form>{% endblock %}

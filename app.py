@@ -40,7 +40,7 @@ app.config.update(MAX_CONTENT_LENGTH=20 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=T
                   PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 14)
 
 SCHEMA = '''
-CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE, pw_hash TEXT);
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE, pw_hash TEXT, role TEXT DEFAULT 'admin', setup_token TEXT, setup_expires REAL, last_login TEXT);
 CREATE TABLE IF NOT EXISTS fx(currency TEXT PRIMARY KEY, rate REAL, fetched_at REAL, rate_date TEXT);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, code TEXT, template TEXT, supplier TEXT, product TEXT, sku TEXT,
   qty INTEGER, unit_price REAL, price_currency TEXT, order_date TEXT, fx_mode TEXT DEFAULT 'live', custom_rates TEXT DEFAULT '{}',
@@ -65,7 +65,11 @@ def close_db(_):
     if d: d.close()
 
 with app.app_context():
-    c = sqlite3.connect(DB); c.executescript(SCHEMA); c.commit(); c.close()
+    c = sqlite3.connect(DB); c.executescript(SCHEMA)
+    cols = {r[1] for r in c.execute('PRAGMA table_info(users)')}
+    for col, typ in (('role', "TEXT DEFAULT 'admin'"), ('setup_token', 'TEXT'), ('setup_expires', 'REAL'), ('last_login', 'TEXT')):
+        if col not in cols: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
+    c.commit(); c.close()
 
 # ---- helpers ----
 def q(sql, *a): return db().execute(sql, a).fetchall()
@@ -97,12 +101,11 @@ app.jinja_env.globals['csrf'] = csrf_token
 
 @app.before_request
 def guard():
-    if request.method == 'POST':
+    if request.method == 'POST' and request.endpoint != 'apple_cb':
         if not secrets.compare_digest(request.form.get('_csrf', ''), session.get('_csrf', 'x')):
             abort(400, 'CSRF')
-    open_eps = {'login', 'setup', 'static'}
+    open_eps = {'login', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static'}
     if request.endpoint not in open_eps and not session.get('uid'):
-        if not q1('SELECT 1 FROM users'): return redirect(url_for('setup'))
         return redirect(url_for('login', next=request.path))
 
 @app.after_request
@@ -199,36 +202,68 @@ def status_label(c):
     return (names[c['cur_step']], 'go')
 
 # ---- auth ----
-@app.route('/setup', methods=['GET', 'POST'])
-def setup():
-    if q1('SELECT 1 FROM users'): return redirect(url_for('login'))
-    if request.method == 'POST':
-        u, p, p2 = request.form['username'].strip(), request.form['password'], request.form['password2']
-        if len(u) < 3 or len(p) < 10 or p != p2:
-            flash('用户名至少 3 个字符，密码至少 10 位，并且两次输入一致。')
-        else:
-            ex('INSERT INTO users(username,pw_hash) VALUES(?,?)', u, generate_password_hash(p))
-            session.clear(); session['uid'] = q1('SELECT id FROM users WHERE username=?', u)['id']; session.permanent = True
-            return redirect('/')
-    return render_template('auth.html', mode='setup')
+BASE_URL = os.environ.get('PORTAL_BASE_URL', 'https://portal.24consultant.ca').rstrip('/')
+GOOGLE = (os.environ.get('GOOGLE_CLIENT_ID'), os.environ.get('GOOGLE_CLIENT_SECRET'))
+APPLE = dict(client_id=os.environ.get('APPLE_CLIENT_ID'), team=os.environ.get('APPLE_TEAM_ID'),
+             key_id=os.environ.get('APPLE_KEY_ID'), key_path=os.environ.get('APPLE_PRIVATE_KEY_PATH'))
+from itsdangerous import URLSafeTimedSerializer, BadData
+import base64, urllib.parse
+_ser = URLSafeTimedSerializer(app.secret_key, salt='oauth-state')
+
+def providers():
+    return dict(google=bool(GOOGLE[0] and GOOGLE[1]), apple=all(APPLE.values()))
+
+def norm(e): return (e or '').strip().lower()
+
+def new_setup_link(uid, hours=48):
+    tok = secrets.token_urlsafe(32)
+    ex('UPDATE users SET setup_token=?, setup_expires=? WHERE id=?', tok, time.time() + hours * 3600, uid)
+    return f'{BASE_URL}/s/{tok}'
+
+def create_user(email, role='admin'):
+    email = norm(email)
+    if '@' not in email: raise ValueError('bad email')
+    u = q1('SELECT * FROM users WHERE username=?', email)
+    if not u:
+        ex('INSERT INTO users(username,role) VALUES(?,?)', email, role)
+        u = q1('SELECT * FROM users WHERE username=?', email)
+    return u
+
+def do_login(u):
+    session.clear(); session['uid'] = u['id']; session.permanent = True
+    ex('UPDATE users SET last_login=? WHERE id=?', datetime.now().isoformat(timespec='seconds'), u['id'])
+
+def safe_next(nx): return nx if nx and nx.startswith('/') and not nx.startswith('//') else '/'
 
 _fails = {}
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    if not q1('SELECT 1 FROM users'): return redirect(url_for('setup'))
     ip = request.headers.get('X-Real-IP', request.remote_addr)
     if request.method == 'POST':
         n, t = _fails.get(ip, (0, 0))
         if n >= 8 and time.time() - t < 600:
             flash('尝试次数过多，请 10 分钟后再试。')
         else:
-            u = q1('SELECT * FROM users WHERE username=?', request.form['username'].strip())
-            if u and check_password_hash(u['pw_hash'], request.form['password']):
-                _fails.pop(ip, None); session.clear(); session['uid'] = u['id']; session.permanent = True
-                nx = request.args.get('next', '/')
-                return redirect(nx if nx.startswith('/') and not nx.startswith('//') else '/')
-            _fails[ip] = (n + 1, time.time()); flash('用户名或密码不正确。')
-    return render_template('auth.html', mode='login')
+            u = q1('SELECT * FROM users WHERE username=?', norm(request.form.get('email')))
+            if u and u['pw_hash'] and check_password_hash(u['pw_hash'], request.form.get('password', '')):
+                _fails.pop(ip, None); do_login(u)
+                return redirect(safe_next(request.args.get('next')))
+            _fails[ip] = (n + 1, time.time()); flash('邮箱或密码不正确。')
+    return render_template('auth.html', prov=providers())
+
+@app.route('/s/<token>', methods=['GET', 'POST'])
+def setup_link(token):
+    u = q1('SELECT * FROM users WHERE setup_token=?', token)
+    if not u or (u['setup_expires'] or 0) < time.time():
+        return render_template('auth.html', prov=providers(), expired=True), 410
+    if request.method == 'POST':
+        p, p2 = request.form['password'], request.form['password2']
+        if len(p) < 10 or p != p2:
+            flash('密码至少 10 位，并且两次输入一致。')
+        else:
+            ex('UPDATE users SET pw_hash=?, setup_token=NULL, setup_expires=NULL WHERE id=?', generate_password_hash(p), u['id'])
+            do_login(u); return redirect('/')
+    return render_template('setpw.html', email=u['username'])
 
 @app.route('/logout', methods=['POST'])
 def logout():
@@ -239,12 +274,106 @@ def password():
     if request.method == 'POST':
         u = q1('SELECT * FROM users WHERE id=?', session['uid'])
         n1, n2 = request.form['new'], request.form['new2']
-        if not check_password_hash(u['pw_hash'], request.form['old']): flash('当前密码不正确。')
+        if u['pw_hash'] and not check_password_hash(u['pw_hash'], request.form['old']): flash('当前密码不正确。')
         elif len(n1) < 10 or n1 != n2: flash('新密码至少 10 位，并且两次输入一致。')
         else:
             ex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash('密码已更新。')
             return redirect('/')
     return render_template('password.html')
+
+# ---- OAuth: Google / Apple (sign-in only for emails already added by an admin) ----
+def _post_form(url, data):
+    req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode(), headers={'Content-Type': 'application/x-www-form-urlencoded'})
+    with urllib.request.urlopen(req, timeout=10) as r: return json.load(r)
+
+def _claims(jwt_str):
+    p = jwt_str.split('.')[1]; p += '=' * (-len(p) % 4)
+    return json.loads(base64.urlsafe_b64decode(p))
+
+def _finish(email, verified, provider):
+    u = q1('SELECT * FROM users WHERE username=?', norm(email)) if email and verified else None
+    if not u:
+        flash(f'该 {provider} 账号（{email or "未提供邮箱"}）没有访问权限。请先让管理员把这个邮箱加入用户列表。')
+        return redirect(url_for('login'))
+    do_login(u); return redirect('/')
+
+@app.route('/auth/google')
+def google_start():
+    if not providers()['google']: abort(404)
+    nonce = secrets.token_urlsafe(16)
+    st = _ser.dumps({'p': 'google', 'n': nonce})
+    return redirect('https://accounts.google.com/o/oauth2/v2/auth?' + urllib.parse.urlencode(dict(
+        client_id=GOOGLE[0], redirect_uri=BASE_URL + '/auth/google/callback', response_type='code',
+        scope='openid email', state=st, nonce=nonce, prompt='select_account')))
+
+@app.route('/auth/google/callback')
+def google_cb():
+    if not providers()['google']: abort(404)
+    try:
+        d = _ser.loads(request.args.get('state', ''), max_age=600)
+        assert d['p'] == 'google' and request.args.get('code')
+        tok = _post_form('https://oauth2.googleapis.com/token', dict(code=request.args['code'], client_id=GOOGLE[0],
+              client_secret=GOOGLE[1], redirect_uri=BASE_URL + '/auth/google/callback', grant_type='authorization_code'))
+        c = _claims(tok['id_token'])
+        assert c['aud'] == GOOGLE[0] and c['iss'] in ('https://accounts.google.com', 'accounts.google.com') and c['nonce'] == d['n']
+        assert c['exp'] > time.time()
+        return _finish(c.get('email'), c.get('email_verified') in (True, 'true'), 'Google')
+    except Exception:
+        flash('Google 登录失败，请重试。'); return redirect(url_for('login'))
+
+def _apple_secret():
+    import jwt
+    now = int(time.time())
+    return jwt.encode({'iss': APPLE['team'], 'iat': now, 'exp': now + 600, 'aud': 'https://appleid.apple.com', 'sub': APPLE['client_id']},
+                      open(APPLE['key_path']).read(), algorithm='ES256', headers={'kid': APPLE['key_id']})
+
+@app.route('/auth/apple')
+def apple_start():
+    if not providers()['apple']: abort(404)
+    nonce = secrets.token_urlsafe(16)
+    st = _ser.dumps({'p': 'apple', 'n': nonce})
+    return redirect('https://appleid.apple.com/auth/authorize?' + urllib.parse.urlencode(dict(
+        client_id=APPLE['client_id'], redirect_uri=BASE_URL + '/auth/apple/callback', response_type='code',
+        response_mode='form_post', scope='email', state=st, nonce=nonce)))
+
+@app.route('/auth/apple/callback', methods=['POST'])
+def apple_cb():
+    if not providers()['apple']: abort(404)
+    try:
+        d = _ser.loads(request.form.get('state', ''), max_age=600)
+        assert d['p'] == 'apple' and request.form.get('code')
+        tok = _post_form('https://appleid.apple.com/auth/token', dict(code=request.form['code'], client_id=APPLE['client_id'],
+              client_secret=_apple_secret(), redirect_uri=BASE_URL + '/auth/apple/callback', grant_type='authorization_code'))
+        c = _claims(tok['id_token'])
+        assert c['aud'] == APPLE['client_id'] and c['iss'] == 'https://appleid.apple.com' and c.get('nonce') == d['n'] and c['exp'] > time.time()
+        return _finish(c.get('email'), c.get('email_verified') in (True, 'true'), 'Apple')
+    except Exception:
+        flash('Apple 登录失败，请重试。'); return redirect(url_for('login'))
+
+# ---- user management (admin) ----
+def is_admin(): 
+    u = q1('SELECT role FROM users WHERE id=?', session.get('uid')); return bool(u and u['role'] == 'admin')
+
+@app.route('/users', methods=['GET', 'POST'])
+def users():
+    if not is_admin(): abort(403)
+    link = None
+    if request.method == 'POST':
+        act = request.form.get('act')
+        try:
+            if act == 'add':
+                u = create_user(request.form.get('email'), 'admin' if request.form.get('role') == 'admin' else 'user')
+                link = (u['username'], new_setup_link(u['id']))
+            elif act == 'link':
+                u = q1('SELECT * FROM users WHERE id=?', inum(request.form.get('uid'))) or abort(404)
+                link = (u['username'], new_setup_link(u['id']))
+            elif act == 'delete':
+                uid = inum(request.form.get('uid'))
+                if uid == session['uid']: flash('不能删除自己。')
+                else: ex('DELETE FROM users WHERE id=?', uid)
+        except ValueError:
+            flash('请输入有效的邮箱。')
+    return render_template('users.html', rows=q('SELECT * FROM users ORDER BY id'), link=link, prov=providers())
 
 # ---- dashboard ----
 @app.route('/')
@@ -438,4 +567,10 @@ def chan(v): return '亚马逊 FBA' if v == 'amazon_fba' else '自发货'
 def ostat(v): return dict(OUT_STATUS).get(v, v)
 
 if __name__ == '__main__':
-    app.run(port=int(os.environ.get('PORT', 8090)))
+    import sys
+    if len(sys.argv) >= 3 and sys.argv[1] == 'create-admin':
+        with app.app_context():
+            u = create_user(sys.argv[2], 'admin')
+            print('SETUP LINK (valid 48h, single use):', new_setup_link(u['id']))
+    else:
+        app.run(port=int(os.environ.get('PORT', 8090)))

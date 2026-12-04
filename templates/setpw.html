@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}设置密码{% endblock %}
+{% block body %}<div class="auth"><img src="{{ url_for('static', filename='logo.svg') }}" alt="24 consultant" class="alogo"><h1>设置你的密码</h1>
+<p class="muted">账号：<b>{{ email }}</b>。请设置密码（至少 10 位）。设置后即可用邮箱和密码登录。</p>
+<form method="post" class="card form"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>新密码<input type="password" name="password" autocomplete="new-password" required autofocus></label>
+<label>再输入一次<input type="password" name="password2" autocomplete="new-password" required></label><button class="btn">保存并进入</button></form></div>{% endblock %}
