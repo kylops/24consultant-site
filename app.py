@@ -775,7 +775,16 @@ def data_import():
         try:
             raw = request.files['file'].read().decode('utf-8-sig'); d = json.loads(raw)
             n = 0
+            for o_, n_ in (d.get('rename') or {}).items():
+                if q1('SELECT 1 FROM products WHERE sku=?', o_) and not q1('SELECT 1 FROM products WHERE sku=?', n_):
+                    ex('UPDATE products SET sku=? WHERE sku=?', n_, o_)
             for p in d.get('products', []): save_product(p); n += 1
+            for sku, mv in (d.get('moves') or {}).items():
+                pr = q1('SELECT id FROM products WHERE sku=?', sku)
+                if not pr or q1("SELECT 1 FROM moves WHERE product_id=? AND type!='opening'", pr['id']): continue
+                ex('DELETE FROM moves WHERE product_id=?', pr['id'])
+                for m in mv:
+                    add_move(pr['id'], m['type'], m['qty'], m.get('from'), m.get('to'), m.get('date'), m.get('channel'), m.get('ref'), m.get('price'), m.get('notes'))
             for a in d.get('analyses', []):
                 ex('INSERT OR REPLACE INTO analyses(title,brand,date,summary,link,params) VALUES(?,?,?,?,?,?)', a['title'], a.get('brand'), a.get('date'),
                    a.get('summary', ''), a.get('link'), json.dumps(a.get('params', []), ensure_ascii=False))
