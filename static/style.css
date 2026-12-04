@@ -174,3 +174,4 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .authbox .or span{background:#fff}
 .snav .slang a{padding:6px 4px;justify-content:center;gap:0;box-shadow:none;font-size:13px}.snav .slang a.on{background:#2b2e33;color:#fff}
+code.cpy{display:inline-block;background:#f3f4f6;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;user-select:all;word-break:break-all;margin-top:4px}

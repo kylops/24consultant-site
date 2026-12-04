@@ -106,6 +106,7 @@ CREATE TABLE IF NOT EXISTS moves(id INTEGER PRIMARY KEY, product_id INTEGER, dat
   channel TEXT, ref TEXT, price REAL, notes TEXT, order_id INTEGER, created_at TEXT);
 CREATE TABLE IF NOT EXISTS partners(id INTEGER PRIMARY KEY, name TEXT, type TEXT, contact TEXT, email TEXT, phone TEXT, country TEXT, terms TEXT, notes TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS order_lines(id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, qty INTEGER, unit_price REAL, notes TEXT);
+CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS analyses(id INTEGER PRIMARY KEY, title TEXT UNIQUE, brand TEXT, date TEXT, summary TEXT, link TEXT, params TEXT);
 '''
 
@@ -138,6 +139,8 @@ with app.app_context():
         if 'is_test' not in tc: c.execute(f'ALTER TABLE {tb} ADD COLUMN is_test INTEGER DEFAULT 0')
     uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
     if 'partner_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN partner_id INTEGER')
+    for col in ('google_sub', 'google_email'):
+        if col not in uc: c.execute(f'ALTER TABLE users ADD COLUMN {col} TEXT')
     c.execute("UPDATE users SET role='operator' WHERE role='user'")
     c.commit(); c.close()
 
@@ -191,7 +194,7 @@ def guard():
 ROLES = [('admin', N_('管理员')), ('operator', N_('员工（操作员）')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
 PARTNER_ROLES = ('partner_admin', 'partner_user')
 PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'set_lang', 'static'}
-ADMIN_EPS = {'users', 'data_import', 'test_data'}
+ADMIN_EPS = {'users', 'data_import', 'test_data', 'login_settings'}
 
 def me():
     if 'me' not in g:
@@ -308,7 +311,12 @@ def status_label(c):
 
 # ---- auth ----
 BASE_URL = os.environ.get('PORTAL_BASE_URL', 'https://portal.24consultant.ca').rstrip('/')
-GOOGLE = (os.environ.get('GOOGLE_CLIENT_ID'), os.environ.get('GOOGLE_CLIENT_SECRET'))
+def setting(k, default=None):
+    r = q1('SELECT v FROM settings WHERE k=?', k); return r['v'] if r and r['v'] else default
+
+def google_creds():
+    return (os.environ.get('GOOGLE_CLIENT_ID') or setting('google_client_id'),
+            os.environ.get('GOOGLE_CLIENT_SECRET') or setting('google_client_secret'))
 APPLE = dict(client_id=os.environ.get('APPLE_CLIENT_ID'), team=os.environ.get('APPLE_TEAM_ID'),
              key_id=os.environ.get('APPLE_KEY_ID'), key_path=os.environ.get('APPLE_PRIVATE_KEY_PATH'))
 from itsdangerous import URLSafeTimedSerializer, BadData
@@ -316,7 +324,8 @@ import base64, urllib.parse
 _ser = URLSafeTimedSerializer(app.secret_key, salt='oauth-state')
 
 def providers():
-    return dict(google=bool(GOOGLE[0] and GOOGLE[1]), apple=all(APPLE.values()))
+    gc = google_creds()
+    return dict(google=bool(gc[0] and gc[1]), apple=all(APPLE.values()))
 
 def norm(e): return (e or '').strip().lower()
 
@@ -408,7 +417,7 @@ def google_start():
     nonce = secrets.token_urlsafe(16)
     st = _ser.dumps({'p': 'google', 'n': nonce})
     return redirect('https://accounts.google.com/o/oauth2/v2/auth?' + urllib.parse.urlencode(dict(
-        client_id=GOOGLE[0], redirect_uri=BASE_URL + '/auth/google/callback', response_type='code',
+        client_id=google_creds()[0], redirect_uri=BASE_URL + '/auth/google/callback', response_type='code',
         scope='openid email', state=st, nonce=nonce, prompt='select_account')))
 
 @app.route('/auth/google/callback')
@@ -417,14 +426,29 @@ def google_cb():
     try:
         d = _ser.loads(request.args.get('state', ''), max_age=600)
         assert d['p'] == 'google' and request.args.get('code')
-        tok = _post_form('https://oauth2.googleapis.com/token', dict(code=request.args['code'], client_id=GOOGLE[0],
-              client_secret=GOOGLE[1], redirect_uri=BASE_URL + '/auth/google/callback', grant_type='authorization_code'))
+        gid, gsec = google_creds()
+        tok = _post_form('https://oauth2.googleapis.com/token', dict(code=request.args['code'], client_id=gid,
+              client_secret=gsec, redirect_uri=BASE_URL + '/auth/google/callback', grant_type='authorization_code'))
         c = _claims(tok['id_token'])
-        assert c['aud'] == GOOGLE[0] and c['iss'] in ('https://accounts.google.com', 'accounts.google.com') and c['nonce'] == d['n']
+        assert c['aud'] == gid and c['iss'] in ('https://accounts.google.com', 'accounts.google.com') and c['nonce'] == d['n']
         assert c['exp'] > time.time()
-        return _finish(c.get('email'), c.get('email_verified') in (True, 'true'), 'Google')
     except Exception:
         flash(_('Google 登录失败，请重试。')); return redirect(url_for('login'))
+    # sign-in only: an account must already exist; the Google account is linked on first use
+    sub, email, verified = c.get('sub'), norm(c.get('email')), c.get('email_verified') in (True, 'true')
+    u = q1('SELECT * FROM users WHERE google_sub=?', sub) if sub else None
+    if not u and email and verified:
+        u = q1('SELECT * FROM users WHERE username=?', email)
+        if u and u['google_sub'] and u['google_sub'] != sub:
+            u = None   # this account is already linked to a different Google account
+        elif u:
+            ex('UPDATE users SET google_sub=?, google_email=? WHERE id=?', sub, email, u['id'])
+            do_login(u); flash(_('已把你的 Google 账号（{email}）关联到这个账户，以后可以直接用 Google 登录。').format(email=email))
+            return redirect('/p' if u['role'] in PARTNER_ROLES else '/')
+    if not u:
+        flash(_('该 {provider} 账号（{email}）没有访问权限。请先让管理员把这个邮箱加入用户列表。').format(provider='Google', email=email or _('未提供邮箱')))
+        return redirect(url_for('login'))
+    do_login(u); return redirect('/p' if u['role'] in PARTNER_ROLES else '/')
 
 def _apple_secret():
     import jwt
@@ -476,6 +500,8 @@ def users():
             elif act == 'link':
                 u = q1('SELECT * FROM users WHERE id=?', inum(request.form.get('uid'))) or abort(404)
                 link = (u['username'], new_setup_link(u['id']))
+            elif act == 'unlink':
+                ex('UPDATE users SET google_sub=NULL, google_email=NULL WHERE id=?', inum(request.form.get('uid')))
             elif act == 'delete':
                 uid = inum(request.form.get('uid'))
                 if uid == session['uid']: flash(_('不能删除自己。'))
@@ -485,6 +511,22 @@ def users():
     rows = q('SELECT users.*, partners.name pname FROM users LEFT JOIN partners ON partners.id=users.partner_id ORDER BY users.is_test, users.id')
     tcount = {tb: q1(f'SELECT COUNT(*) n FROM {tb} WHERE is_test=1')['n'] for tb in ('users', 'partners', 'products', 'orders', 'moves', 'analyses')}
     return render_template('users.html', rows=rows, link=link, prov=providers(), ROLES=ROLES, plist=q('SELECT * FROM partners ORDER BY name'), tcount=tcount)
+
+@app.route('/settings/login', methods=['GET', 'POST'])
+def login_settings():
+    if request.method == 'POST':
+        f = request.form
+        if f.get('act') == 'clear':
+            ex("DELETE FROM settings WHERE k IN ('google_client_id','google_client_secret')"); flash(_('已清除 Google 登录设置。'))
+        else:
+            cid = (f.get('client_id') or '').strip(); sec = (f.get('client_secret') or '').strip()
+            if cid: ex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', 'google_client_id', cid)
+            if sec: ex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', 'google_client_secret', sec)
+            flash(_('已保存。'))
+        return redirect(url_for('login_settings'))
+    gid, gsec = google_creds()
+    return render_template('login_settings.html', gid=gid or '', has_secret=bool(gsec), redirect_uri=BASE_URL + '/auth/google/callback',
+                           from_env=bool(os.environ.get('GOOGLE_CLIENT_ID')))
 
 @app.route('/test-data', methods=['POST'])
 def test_data():

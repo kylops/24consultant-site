@@ -1,12 +1,12 @@
 {% extends 'base.html' %}{% block title %}用户{% endblock %}
 {% block body %}<h1>用户与权限</h1>
 <div class="card"><b>四种角色</b><ul class="alist"><li><b>管理员</b>：全部功能，包括用户管理、导入数据、删除。</li><li><b>员工（操作员）</b>：日常操作（批次、库存、产品、伙伴、分析），不能管理用户、导入或删除。</li><li><b>伙伴管理员</b>：只能看到和自己公司有关的采购、批次和产品，可以给自己公司添加员工账号。</li><li><b>伙伴员工</b>：和伙伴管理员看到的一样，但不能管理团队。</li></ul>
-<p class="muted sm">登录方式：✅ 邮箱 + 密码 · {{ '✅' if prov.google else '⚪ 未配置' }} Google · {{ '✅' if prov.apple else '⚪ 未配置' }} Apple。Google / Apple 只允许下面列表里已有的邮箱。</p></div>
+<p class="muted sm"><a href="/settings/login">登录设置（Google）→</a></p><p class="muted sm">登录方式：✅ 邮箱 + 密码 · {{ '✅' if prov.google else '⚪ 未配置' }} Google · {{ '✅' if prov.apple else '⚪ 未配置' }} Apple。Google / Apple 只允许下面列表里已有的邮箱。</p></div>
 {% if link %}<div class="card" style="border-color:#e31937"><b>{{ link[0] }} 的设置密码链接（48 小时内有效，只能用一次）：</b><p style="word-break:break-all"><a href="{{ link[1] }}">{{ link[1] }}</a></p><p class="muted sm">把链接发给对方，对方打开后自己设置密码。关闭此页面后将不再显示。</p></div>{% endif %}
-<div class="card"><table class="tbl small"><thead><tr><th>邮箱</th><th>角色</th><th>所属伙伴</th><th>最近登录</th><th>密码</th><th></th></tr></thead><tbody>
-{% for u in rows %}<tr><td>{{ u.username }}{% if u.is_test %} <span class="tag2 warn">TESTING</span>{% endif %}</td><td>{{ ROLEN.get(u.role, u.role) }}</td><td>{{ u.pname or '' }}</td><td>{{ u.last_login or '—' }}</td><td>{{ '已设置' if u.pw_hash else '未设置' }}</td>
+<div class="card"><table class="tbl small"><thead><tr><th>邮箱</th><th>角色</th><th>所属伙伴</th><th>最近登录</th><th>密码</th><th>Google</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.username }}{% if u.is_test %} <span class="tag2 warn">TESTING</span>{% endif %}</td><td>{{ ROLEN.get(u.role, u.role) }}</td><td>{{ u.pname or '' }}</td><td>{{ u.last_login or '—' }}</td><td>{{ '已设置' if u.pw_hash else '未设置' }}</td><td>{% if u.google_sub %}<span class="tag2 info" title="{{ u.google_email }}">已关联</span>{% else %}<span class="muted">—</span>{% endif %}</td>
 <td><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="uid" value="{{ u.id }}"><button name="act" value="link" class="lnk">生成设置/重置链接</button>
-{% if u.id != session.uid %} · <button name="act" value="delete" class="lnk red" onclick="return confirm('删除此用户？')">删除</button>{% endif %}</form></td></tr>{% endfor %}</tbody></table></div>
+{% if u.google_sub %} · <button name="act" value="unlink" class="lnk">解除 Google 关联</button>{% endif %}{% if u.id != session.uid %} · <button name="act" value="delete" class="lnk red" onclick="return confirm('删除此用户？')">删除</button>{% endif %}</form></td></tr>{% endfor %}</tbody></table></div>
 <h2>添加用户</h2><form method="post" class="card form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add">
 <label>邮箱<input type="email" name="email" required></label><label>角色<select name="role">{% for k,l in ROLES %}<option value="{{ k }}" {{ 'selected' if k=='operator' }}>{{ l }}</option>{% endfor %}</select></label>
 <label>所属伙伴（伙伴角色必选）<select name="partner_id"><option value="">—</option>{% for p in plist %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>

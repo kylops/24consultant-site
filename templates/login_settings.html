@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}登录设置{% endblock %}
+{% block body %}<a href="/users" class="muted">← 用户</a><h1>登录设置</h1>
+<div class="card"><h2 style="margin-top:0">Google 登录 {% if gid and has_secret %}<span class="pill ok">已启用</span>{% else %}<span class="pill">未启用</span>{% endif %}</h2>
+<p class="muted">只有已经在"用户"里建过的账户才能用 Google 登录，不能用 Google 注册。第一次用 Google 登录时，只要 Google 账号的邮箱和账户邮箱一样，就会自动关联；以后直接点"使用 Google 登录"即可。</p>
+<p><b>授权重定向 URI</b>（在 Google Cloud 的 OAuth 客户端里填这个）：<br><code class="cpy">{{ redirect_uri }}</code></p>
+{% if from_env %}<p class="muted sm">当前凭证来自服务器环境变量，这里的设置不会生效。</p>{% endif %}
+<form method="post" class="form grid2" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Client ID<input name="client_id" value="{{ gid }}" placeholder="xxxx.apps.googleusercontent.com" spellcheck="false"></label>
+<label>Client secret<input type="password" name="client_secret" placeholder="{{ '已保存（留空则不改）' if has_secret else '粘贴 Client secret' }}" autocomplete="new-password" spellcheck="false"></label>
+<div class="full formbar"><button class="btn">保存</button>{% if gid or has_secret %}<button class="btn danger" name="act" value="clear" onclick="return confirm('清除 Google 登录设置？')">清除</button>{% endif %}</div></form></div>{% endblock %}

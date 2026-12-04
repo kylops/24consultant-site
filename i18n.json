@@ -2350,5 +2350,81 @@
 "通用 ERP 是为\"任何公司\"设计的。你的业务有一条很具体的链路：中国工厂 → 集装箱/快线 → 蒙特利尔仓 → 亚马逊、自己的网站、经销商，三个品类共用。这个系统只做这条链路上的事，一个模块一个模块加。判断它算不算 ERP 的标准只有一个：任何一件货，从付定金到卖出去收到钱，每一步的数量、成本和利润都能在这里查到，不用再翻表格。": {
 "en": "A generic ERP is built for “any company”. Your business has one very specific chain: Chinese factory → container / express line → Montréal warehouse → Amazon, your own websites and distributors, across three product lines. This system only does what that chain needs, one module at a time. The test of whether it counts as an ERP is simple: for any unit, from the deposit to the money received, every step’s quantity, cost and profit can be found here without opening a spreadsheet.",
 "fr": "Un ERP générique est conçu pour « n’importe quelle entreprise ». Votre activité suit une chaîne très précise : usine en Chine → conteneur / ligne express → entrepôt de Montréal → Amazon, vos sites et vos distributeurs, pour trois gammes de produits. Ce système ne fait que ce dont cette chaîne a besoin, un module à la fois. Le critère est simple : pour chaque unité, du dépôt jusqu’à l’encaissement, la quantité, le coût et le profit de chaque étape se trouvent ici, sans tableur."
+},
+"已把你的 Google 账号（{email}）关联到这个账户，以后可以直接用 Google 登录。": {
+"en": "Your Google account ({email}) is now linked to this account. Next time, just sign in with Google.",
+"fr": "Votre compte Google ({email}) est maintenant lié à ce compte. La prochaine fois, connectez-vous simplement avec Google."
+},
+"已清除 Google 登录设置。": {
+"en": "Google sign-in settings cleared.",
+"fr": "Paramètres de connexion Google effacés."
+},
+"已保存。": {
+"en": "Saved.",
+"fr": "Enregistré."
+},
+"登录设置": {
+"en": "Sign-in settings",
+"fr": "Paramètres de connexion"
+},
+"← 用户": {
+"en": "← Users",
+"fr": "← Utilisateurs"
+},
+"已启用": {
+"en": "On",
+"fr": "Activé"
+},
+"未启用": {
+"en": "Off",
+"fr": "Désactivé"
+},
+"只有已经在\"用户\"里建过的账户才能用 Google 登录，不能用 Google 注册。第一次用 Google 登录时，只要 Google 账号的邮箱和账户邮箱一样，就会自动关联；以后直接点\"使用 Google 登录\"即可。": {
+"en": "Only accounts already created under “Users” can sign in with Google; Google can’t be used to sign up. On the first Google sign-in, the Google account is linked automatically if its email matches the account email. After that, just click “Sign in with Google”.",
+"fr": "Seuls les comptes déjà créés dans « Utilisateurs » peuvent se connecter avec Google ; Google ne permet pas de s’inscrire. À la première connexion Google, le compte Google est lié automatiquement si son courriel correspond à celui du compte. Ensuite, cliquez simplement sur « Se connecter avec Google »."
+},
+"授权重定向 URI": {
+"en": "Authorized redirect URI",
+"fr": "URI de redirection autorisé"
+},
+"（在 Google Cloud 的 OAuth 客户端里填这个）：": {
+"en": " (enter this in the Google Cloud OAuth client):",
+"fr": " (à saisir dans le client OAuth de Google Cloud) :"
+},
+"当前凭证来自服务器环境变量，这里的设置不会生效。": {
+"en": "Credentials currently come from server environment variables; settings here have no effect.",
+"fr": "Les identifiants proviennent actuellement des variables d’environnement du serveur ; les réglages ici sont ignorés."
+},
+"已保存（留空则不改）": {
+"en": "Saved (leave blank to keep)",
+"fr": "Enregistré (laisser vide pour conserver)"
+},
+"粘贴 Client secret": {
+"en": "Paste the client secret",
+"fr": "Collez le secret client"
+},
+"清除": {
+"en": "Clear",
+"fr": "Effacer"
+},
+"清除 Google 登录设置？": {
+"en": "Clear the Google sign-in settings?",
+"fr": "Effacer les paramètres de connexion Google ?"
+},
+"已关联": {
+"en": "Linked",
+"fr": "Lié"
+},
+"解除 Google 关联": {
+"en": "Unlink Google",
+"fr": "Dissocier Google"
+},
+"登录设置（Google）→": {
+"en": "Sign-in settings (Google) →",
+"fr": "Paramètres de connexion (Google) →"
+},
+"Google 登录": {
+"en": "Google sign-in",
+"fr": "Connexion Google"
 }
 }
