@@ -14,7 +14,7 @@
 
 <section class="card" id="lines"><h2>这一批的产品（SKU）</h2>
 <p class="muted sm">整批费用按{{ '件数' if o.alloc=='qty' else '货值（数量 × 单价）' }}分摊到每个 SKU，得出这一批每个产品的落地成本。分摊方式在页面底部"批次信息"里改。</p>
-<table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">数量</th><th class="r">单价 {{ o.price_currency }}</th><th class="r">货值</th><th class="r">分摊比例</th><th class="r">分摊成本 CAD</th><th class="r">单件落地成本</th><th class="r">已入库</th><th></th></tr></thead><tbody>
+<table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">数量</th><th class="r">单价 {{ o.price_currency }}</th><th class="r mh">货值</th><th class="r mh">分摊比例</th><th class="r">分摊成本 CAD</th><th class="r">单件落地成本</th><th class="r">已入库</th><th></th></tr></thead><tbody>
 {% for l in c.lines %}<tr><td><a href="/products/{{ l.product_id }}">{{ l.sku }}</a></td><td>{{ l.name }}{% if l.variant %} · {{ l.variant }}{% endif %}</td><td class="r">{{ l.qty }}</td><td class="r">{{ l.unit_price|money }}</td><td class="r">{{ ((l.qty or 0)*(l.unit_price or 0))|money }}</td>
 <td class="r">{{ l.share|pct(1) }}</td><td class="r">{{ l.alloc_cost|money }}</td><td class="r"><b>${{ l.unit_landed|money }}</b></td><td class="r">{{ l.received }} / {{ l.qty }}</td>
 <td><form method="post" action="/orders/{{ o.id }}/line" class="inl" onsubmit="return confirm('从这一批移除这个 SKU？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ l.id }}"><button name="act" value="delete" class="lnk red">移除</button></form></td></tr>

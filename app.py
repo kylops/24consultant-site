@@ -415,7 +415,7 @@ def dashboard():
     ps = all_products()
     k['stock'] = sum(p['stock'] for p in ps); k['fba'] = sum(p['fba'] for p in ps); k['wh'] = sum(p['wh'] for p in ps)
     alerts = [(p, a) for p in ps for a in p['alerts'] if a[0] != 'info']
-    return render_template('dashboard.html', comps=comps, fx=fx, k=k, status_label=status_label, stats=brand_stats(ps), alerts=alerts, nprod=len(ps))
+    return render_template('dashboard.html', comps=comps, fx=fx, k=k, status_label=status_label, today=date.today().isoformat(), stats=brand_stats(ps), alerts=alerts, nprod=len(ps))
 
 @app.route('/fx/refresh', methods=['POST'])
 def fx_refresh():

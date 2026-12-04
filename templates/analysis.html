@@ -2,7 +2,7 @@
 {% block body %}<h1>分析</h1><p class="muted">上半部分根据"产品"里的数字实时计算，改了价格或成本这里会跟着变。下半部分是之前做过的分析存档。</p>
 {% for b,ps in by.items() %}{% set s=stats[b] %}<h2>{{ b }}</h2>
 <div class="kpis tight"><div class="kpi"><b>{{ s.n }}</b><span>SKU（{{ s.active }} 个在售）</span></div><div class="kpi"><b>{{ s.gp|pct }}</b><span>平均毛利率</span></div><div class="kpi"><b>{{ s.np|pct }}</b><span>扣佣金后平均利润率</span></div><div class="kpi"><b class="{{ 'bad' if s.loss }}">{{ s.loss }}</b><span>按现价亏损的 SKU</span></div></div>
-<div class="card"><table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">现价</th><th class="r">成本+运费</th><th class="r">毛利</th><th class="r">扣佣金后</th><th class="r">批发价</th><th class="r">批发利润</th><th class="r">经销商空间</th><th class="r">保本价（含佣金）</th></tr></thead><tbody>
+<div class="card"><table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">现价</th><th class="r">成本+运费</th><th class="r">毛利</th><th class="r">扣佣金后</th><th class="r">批发价</th><th class="r">批发利润</th><th class="r mh">经销商空间</th><th class="r mh">保本价（含佣金）</th></tr></thead><tbody>
 {% for p in ps %}<tr><td><a href="/products/{{ p.id }}">{{ p.sku }}</a></td><td>{{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</td><td class="r">{{ p.price|money }}</td><td class="r">{{ p.landed|money }}</td>
 <td class="r {{ 'neg' if p.gross is not none and p.gross<0 }}">{{ p.gross|money }}（{{ p.gross_pct|pct(0) }}）</td><td class="r {{ 'neg' if p.net is not none and p.net<0 }}">{{ p.net|money }}</td>
 <td class="r {{ 'neg' if p.wholesale and p.price and p.wholesale>p.price }}">{{ p.wholesale|money }}</td><td class="r">{{ p.ws_profit|money }}（{{ p.ws_pct|pct(0) }}）</td><td class="r">{{ p.dealer_margin|pct(0) }}</td>
