@@ -141,40 +141,71 @@ def estimate(rows, order, today=None, events=None, hist=None, prior=None):
         pg = (g * ng + 5.0) / (ng + 5.0)                       # global ratio shrunk toward 1
         own = [x for x in (hist or {}).get(st, []) if x]
         if own or ng: learn[st] = min(max((sum(own) + pg * 3.0) / (len(own) + 3.0), 0.6), 1.8)
-    out, prev50, prev80, prev_key = {}, None, None, None
+    out = {}
     od = order['order_date']
-    if od: prev50 = prev80 = _d(od)
-    for r in rows:
-        k, s = r['key'], r['s']
+    keys = [r['key'] for r in rows]
+    def known(r):
+        s = r['s']; g = lambda f: (_d(s[f]) if s and s[f] else None)
+        a, b = g('start_date'), g('end_date')
+        act = bool(a or b)
+        return (a or g('plan_start'), b or g('plan_end'), act)
+    # anchor = the first modelled step that has ANY date (actual first, else plan); everything after is projected forward,
+    # everything before it backward. No dates at all -> anchor on the order date (or today).
+    ia = next((n for n, r in enumerate(rows) if r['key'] in base_all and (known(r)[0] or known(r)[1])), None)
+    anchor_note = ''
+    prev50 = prev80 = None; prev_key = None
+    if ia is None:
+        prev50 = prev80 = _d(od) if od else None; ia = 0
+    start_n = ia
+    for n in range(start_n, len(rows)):
+        r = rows[n]; k = r['key']; s = r['s']
         info = dict(key=k, actual=False, reasons=[], note='')
-        g = lambda f: (s[f] if s and s[f] else None)
-        sd_, ed_ = g('start_date'), g('end_date')
+        ks, ke, kact = known(r)
         if k not in base_all:                                   # custom step: no model, just carry the chain
-            if r['done'] and ed_: prev50 = prev80 = _d(ed_)
+            if r['done'] and ke: prev50 = prev80 = ke
             out[k] = None; continue
         base = base_all[k]
         if r['done']:
-            info.update(actual=True, s50=_d(sd_) if sd_ else None, e50=_d(ed_) if ed_ else None, e80=_d(ed_) if ed_ else None)
-            if ed_: prev50 = prev80 = _d(ed_)
+            info.update(actual=True, s50=ks, e50=ke, e80=ke)
+            if ke: prev50 = prev80 = ke
             out[k] = info; prev_key = k; continue
-        # start
-        if sd_: st50 = st80 = _d(sd_)
+        fixed_start = ks if (n == ia and ks) else (_d(s['start_date']) if s and s['start_date'] else None)
+        if fixed_start: st50 = st80 = fixed_start
         else:
-            if prev50 is None: st50 = st80 = today
+            if prev50 is None and not (n == ia and ke): st50 = st80 = today
+            elif n == ia and ke and not ks:                      # only an end date known: work out the start backwards
+                d_, _r = duration(lane, k, ke - timedelta(days=int(base[0])), base, events, learn.get(k, 1.0), 0)
+                st50 = st80 = ke - timedelta(days=int(round(d_))); info['note'] = '由你填的结束日期倒推'
             else:
                 ov = timedelta(days=L['overlap']) if (k == 'customs' and prev_key == 'ocean') else timedelta(0)
                 st50, st80 = max(prev50 - ov, today), max(prev80 - ov, today)
         d50, rs = duration(lane, k, st50, base, events, learn.get(k, 1.0), 0)
         d80, _r = duration(lane, k, st80, base, events, learn.get(k, 1.0), 1)
         e50 = st50 + timedelta(days=int(round(d50))); e80 = st80 + timedelta(days=int(round(max(d80, d50 + 1))))
-        if sd_ and e50 <= today:                                # running longer than the model expects: assume it ends soon
-            e50 = today + timedelta(days=1); e80 = max(e80, today + timedelta(days=3))
-            info['note'] = '已超过参考时长'
+        if n == ia and ke: e50 = e80 = ke                         # the user gave the end of the anchor step: keep it
+        elif s and s['start_date'] and e50 <= today:
+            e50 = today + timedelta(days=1); e80 = max(e80, today + timedelta(days=3)); info['note'] = '已超过参考时长'
         info.update(s50=st50, s80=st80, e50=e50, e80=e80, reasons=rs, learn=learn.get(k), d50=int(round(d50)), d80=int(round(d80)))
         out[k] = info; prev50, prev80, prev_key = e50, e80, k
-    # ETA of arrival at warehouse = end of the last pre-warehouse step in the chain
+    # backward pass: steps before the anchor that have no actual dates end where the next step starts
+    nxt = None
+    for n in range(ia - 1, -1, -1):
+        r = rows[n]; k = r['key']
+        if k not in base_all: out[k] = None; continue
+        nk = next((rows[m]['key'] for m in range(n + 1, len(rows)) if out.get(rows[m]['key']) and out[rows[m]['key']].get('s50')), None)
+        end = out[nk]['s50'] if nk else None
+        ks, ke, kact = known(r)
+        if r['done'] or kact:                                     # real dates win; just report them
+            out[k] = dict(key=k, actual=bool(r['done']), s50=ks, e50=ke, e80=ke, reasons=[], note='') if r['done'] else None
+            continue
+        if not end: out[k] = None; continue
+        base = base_all[k]
+        d_, rs = duration(lane, k, end - timedelta(days=int(base[0])), base, events, learn.get(k, 1.0), 0)
+        d_, rs = duration(lane, k, end - timedelta(days=int(round(d_))), base, events, learn.get(k, 1.0), 0)
+        out[k] = dict(key=k, actual=False, s50=end - timedelta(days=int(round(d_))), s80=end - timedelta(days=int(round(d_))), e50=end, e80=end,
+                      reasons=rs, note='按后面的日期倒推', d50=int(round(d_)), d80=int(round(d_)))
     eta50 = eta80 = None
-    chain = [out[r['key']] for r in rows if out.get(r['key']) and r['key'] != 'warehouse']
+    chain = [out[k] for k in keys if out.get(k) and k != 'warehouse' and out[k].get('e50')]
     if chain: eta50, eta80 = chain[-1].get('e50'), chain[-1].get('e80')
     wh = out.get('warehouse')
     if wh and wh.get('actual') and wh.get('s50'): eta50 = eta80 = wh['s50']

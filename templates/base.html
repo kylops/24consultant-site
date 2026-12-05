@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="24 Portal">
 <title>{% block title %}Portal{% endblock %} | 24 Consultant</title>
 <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}"><link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-180.png') }}"><link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6"></head>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=9"></head>
 <body class="{{ ('app' ~ (' np' if isp else '')) if session.uid else 'bare' }}">
 {% if session.uid %}
 <aside class="side" id="side" aria-label="主导航"><div class="side-top"><a href="{{ '/p' if isp else '/' }}" class="brand"><img src="{{ url_for('static', filename='logo.svg') }}" alt="24 consultant"></a><span class="tagp">PORTAL</span>
@@ -28,4 +28,4 @@
 {% if session.uid and not isp %}<nav class="tabbar" aria-label="快捷导航">{% for href,icn,label,eps in [('/','home','看板',('dashboard',)),('/shipments','ship','批次',('shipments','order_view','order_new')),('/inventory','box','库存',('inventory',)),('/products','tag','产品',('products','product_edit','data_import'))] %}<a href="{{ href }}" class="{{ 'on' if ep in eps }}">{{ ic(icn) }}<span>{{ label }}</span></a>{% endfor %}<button type="button" data-open class="{{ 'on' if ep in ('partners','partner_view','analysis','roadmap','users','password') }}">{{ ic('more') }}<span>更多</span></button></nav>{% endif %}
 {% if session.uid and not isp and cur_co %}{% include '_quick.html' %}{% endif %}
 <div class="modal" id="qmodal" hidden><div class="mbox" role="dialog" aria-modal="true"><div class="mhead"><b id="qtitle"></b><button type="button" class="iconbtn" data-qclose aria-label="关闭">{{ ic('x') }}</button></div><form id="qform"><input type="hidden" name="_csrf" value="{{ csrf() }}"><div id="qfields" class="form grid2"></div><p class="qerr" id="qerr" hidden></p><div class="mfoot"><button type="button" class="btn ghost sm" data-qclose>取消</button><button class="btn sm">保存并选中</button></div></form></div></div>
-<script src="{{ url_for('static', filename='app.js') }}?v=6" defer></script></body></html>
+<script src="{{ url_for('static', filename='app.js') }}?v=9" defer></script></body></html>
