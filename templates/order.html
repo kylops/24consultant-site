@@ -12,11 +12,15 @@
 {% if c.issues or (c.arr_slip and c.arr_slip!=0) %}<div class="alertbar">{% if c.arrival or c.arr_plan %}<div>📦 到仓：{% if c.arrival %}<b>实际 {{ c.arrival }}</b>{% else %}<b>预计 {{ c.arr_plan }}</b>{% endif %}{% if c.arr_first and c.arr_first!=(c.arrival or c.arr_plan) %} · 最初预计 {{ c.arr_first }}{% endif %}{% if c.arr_slip %} · <b>{{ '推迟 %d 天'|format(c.arr_slip) if c.arr_slip>0 else '提前 %d 天'|format(-c.arr_slip) }}</b>{% endif %}</div>{% endif %}
 {% for r,st in c.issues %}<div>⚠ <a href="#s-{{ r.key }}"><b>{{ r.name }}</b></a>：{{ st[2] }}</div>{% endfor %}</div>
 {% elif c.arrival or c.arr_plan %}<div class="card sm">📦 到仓：{% if c.arrival %}<b>实际 {{ c.arrival }}</b>{% else %}<b>预计 {{ c.arr_plan }}</b>{% endif %}</div>{% endif %}
-{% if c.tl %}<section class="card"><h2>时间线：预计 vs 实际</h2><div class="tl">
-{% for r in c.tl.rows if r.plan or r.act %}<div class="tlrow"><span>{{ r.name }}</span><div class="tltrack">
-{% if r.plan %}<i class="tlbar" style="left:{{ r.plan.l|round(1) }}%;width:{{ r.plan.w|round(1) }}%"></i>{% endif %}{% if r.act %}<i class="tlbar act {{ 'late' if r.state[0] in ('late','overdue') }}" style="left:{{ r.act.l|round(1) }}%;width:{{ r.act.w|round(1) }}%"></i>{% endif %}
-{% if c.tl.today is not none %}<i class="tltoday" style="left:{{ c.tl.today|round(1) }}%"></i>{% endif %}</div></div>{% endfor %}
-<div class="tlleg"><span><i style="background:#b8bec6"></i>预计</span><span><i style="background:#2e9b4f"></i>实际</span><span><i style="background:var(--red)"></i>延误</span><span>{{ c.tl.start }} → {{ c.tl.end }}</span></div></div></section>{% endif %}
+{% if c.tl %}<section class="card gantt"><div class="ghead"><h2>时间线：预计 vs 实际</h2><div class="tlleg"><span><i class="lp"></i>预计</span><span><i class="la"></i>实际</span><span><i class="ll"></i>延误</span><span><i class="lt"></i>今天 {{ c.tl.today_label }}</span></div></div>
+<div class="gbox"><div class="gmonths"><span class="gl"></span><div class="gtrack">{% for m in c.tl.months %}<b style="left:{{ m.l|round(2) }}%;width:{{ m.w|round(2) }}%">{{ m.label }}</b>{% endfor %}</div></div>
+{% for r in c.tl.rows %}<div class="grow {{ 'gdone' if r.done }}"><a class="gl" href="#s-{{ r.key }}"><span class="gdot {{ r.state[0] }}"></span>{{ r.name }}</a>
+<div class="gtrack">{% for t in c.tl.ticks %}<i class="gtick" style="left:{{ t.p|round(2) }}%"></i>{% endfor %}
+{% if r.plan %}<div class="gbar gp" style="left:{{ r.plan.l|round(2) }}%;width:{{ r.plan.w|round(2) }}%" data-tip="{{ r.name }}｜预计{{ '\n' }}{{ r.plan.a }} → {{ r.plan.b }}（{{ r.plan.d }} 天）"></div>{% endif %}
+{% if r.act %}<div class="gbar ga {{ 'gl2' if r.state[0] in ('late','overdue') }} {{ 'gon' if r.ongoing }}" style="left:{{ r.act.l|round(2) }}%;width:{{ r.act.w|round(2) }}%" data-tip="{{ r.name }}｜实际{{ '（进行中）' if r.ongoing }}{{ '\n' }}{{ r.act.a }} → {{ r.act.b }}（{{ r.act.d }} 天）{% if r.state[2] %}{{ '\n' }}{{ r.state[2] }}{% endif %}"></div>{% endif %}
+{% if c.tl.today is not none %}<i class="gtoday" style="left:{{ c.tl.today|round(2) }}%"></i>{% endif %}</div></div>{% endfor %}
+<div class="gaxis"><span class="gl"></span><div class="gtrack">{% for t in c.tl.ticks %}<span style="left:{{ t.p|round(2) }}%">{{ t.label }}</span>{% endfor %}{% if c.tl.today is not none %}<em style="left:{{ c.tl.today|round(2) }}%">今天</em>{% endif %}</div></div></div>
+<div id="gtip" class="gtip" hidden></div></section>{% endif %}
 <div class="card"><b>这一批的成本构成（CAD）</b><div class="brk">{% for k,l in [('goods','货款'),('freight','运费'),('duty','关税清关'),('storage','仓储')] %}<div><span class="muted sm">{{ l }}</span><b>${{ c.brk[k]|money }}</b>{% if c.orig[k] %}<span class="muted sm">{{ c.orig[k]|orig }}</span>{% endif %}<span class="muted sm">{{ (c.brk[k]/c.total)|pct(0) if c.total else '—' }}{% if c.qty %} · 每件 ${{ (c.brk[k]/c.qty)|money }}{% endif %}</span></div>{% endfor %}</div>
 {% if c.total %}<div class="bar">{% for k,col in [('goods','#000'),('freight','#e31937'),('duty','#f08a96'),('storage','#bbb')] %}<span style="width:{{ (c.brk[k]/c.total*100)|round(1) }}%;background:{{ col }}"></span>{% endfor %}</div>{% endif %}</div>
 

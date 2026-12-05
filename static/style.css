@@ -200,3 +200,23 @@ code.cpy{display:inline-block;background:#f3f4f6;border:1px solid var(--line);bo
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}.calc label{display:flex;flex-direction:column;gap:3px}.calc .cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .big{font-size:26px;font-weight:800}.chip{display:inline-block;background:#f1f2f4;border-radius:99px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
 @media(max-width:900px){.dates4{grid-template-columns:1fr 1fr}.twocol{grid-template-columns:1fr}.tlrow{grid-template-columns:70px 1fr}}
+
+/* ===== gantt timeline ===== */
+.gantt{padding:22px 24px}.ghead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-bottom:14px}.ghead h2{margin:0}
+.tlleg i{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:6px;vertical-align:middle}.tlleg .lp{background:#c4cad2}.tlleg .la{background:#2e9b4f}.tlleg .ll{background:var(--red)}.tlleg .lt{width:2px;height:14px;background:var(--red);border-radius:0}
+.gbox{overflow-x:auto;padding-bottom:4px}.gmonths,.grow,.gaxis{display:grid;grid-template-columns:150px minmax(520px,1fr);align-items:center}
+.gl{font-size:13px;font-weight:600;color:var(--ink);padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+.gtrack{position:relative;height:100%}.gmonths .gtrack{height:26px;margin-bottom:4px}.gmonths b{position:absolute;top:0;height:22px;line-height:22px;font-size:12px;font-weight:700;color:#444;background:#f1f2f4;border-left:2px solid #fff;padding-left:8px;box-sizing:border-box;overflow:hidden}
+.grow{min-height:46px;border-top:1px solid #eef0f2}.grow:hover{background:#fafafb}.grow .gtrack{height:46px}
+.gtick{position:absolute;top:0;bottom:0;width:1px;background:#eef0f2}
+.gbar{position:absolute;height:12px;border-radius:7px;cursor:pointer;transition:transform .12s,box-shadow .12s}.gbar:hover{transform:scaleY(1.35);box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:3}
+.gp{top:8px;background:repeating-linear-gradient(135deg,#cfd4da 0 6px,#dde1e5 6px 12px);border:1px solid #bcc2c9;box-sizing:border-box}
+.ga{top:24px;background:linear-gradient(90deg,#2e9b4f,#47b86a)}.ga.gl2{background:linear-gradient(90deg,#c8102e,#e31937)}.ga.gon{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px),linear-gradient(90deg,#2e9b4f,#47b86a);background-size:auto;animation:gmove 1.2s linear infinite}
+.ga.gl2.gon{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px),linear-gradient(90deg,#c8102e,#e31937)}
+@keyframes gmove{to{background-position:24px 0,0 0}}
+.gtoday{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red);z-index:2;pointer-events:none}
+.gdone .gl{color:var(--mut)}.gdot{width:9px;height:9px;border-radius:50%;background:#c4cad2;flex:none}.gdot.ok,.gdot.early{background:#2e9b4f}.gdot.late,.gdot.overdue{background:var(--red)}.gdot.due{background:#e0a100}
+.gaxis{border-top:2px solid #333;margin-top:2px}.gaxis .gtrack{height:34px}.gaxis .gtrack span{position:absolute;top:6px;transform:translateX(-50%);font-size:11px;color:#666;white-space:nowrap}.gaxis .gtrack span:before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:5px;background:#333}
+.gaxis em{position:absolute;top:18px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:1px 7px;border-radius:9px}
+.gtip{position:fixed;z-index:80;background:#111;color:#fff;font-size:13px;line-height:1.5;padding:8px 12px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:pre-line;pointer-events:none}
+@media(max-width:700px){.gmonths,.grow,.gaxis{grid-template-columns:100px minmax(480px,1fr)}}

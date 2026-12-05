@@ -1,5 +1,5 @@
 import os, re, json, sqlite3, secrets, uuid, csv, io, urllib.request, urllib.parse, time, hashlib
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from functools import wraps
 from flask import (Flask, g, request, redirect, url_for, session, render_template, abort,
                    send_from_directory, flash, Response, jsonify)
@@ -442,15 +442,31 @@ def compute(order):
     pts = sorted(p for p in pts if p)
     tl = None
     if len(pts) >= 2 and days_between(pts[0], pts[-1]):
-        t0, span = pts[0], max(days_between(pts[0], pts[-1]), 1)
-        def bar(a, b):
-            if not a and not b: return None
-            a = a or b; b = b or a
-            return dict(l=days_between(t0, a) / span * 100, w=max(days_between(a, b) / span * 100, 1.2))
+        d0 = date.fromisoformat(pts[0]) - timedelta(days=3); d1 = date.fromisoformat(pts[-1]) + timedelta(days=3)
+        span = max((d1 - d0).days, 1); t0 = d0.isoformat()
+        pos = lambda s_: (date.fromisoformat(s_) - d0).days / span * 100
+        def bar(a_, b_):
+            if not a_ and not b_: return None
+            a_ = a_ or b_; b_ = b_ or a_
+            return dict(l=pos(a_), w=max(pos(b_) - pos(a_), 0.9), a=a_, b=b_, d=days_between(a_, b_))
         tdy = date.today().isoformat()
-        tl = dict(start=t0, end=pts[-1], today=(days_between(t0, tdy) / span * 100) if t0 <= tdy <= pts[-1] else None,
-                  rows=[dict(name=r['name'], key=r['key'], state=r['state'], plan=bar(r['s']['plan_start'], r['s']['plan_end']) if r['s'] else None,
-                             act=bar(r['s']['start_date'], r['s']['end_date'] or (tdy if r['s']['start_date'] and not r['done'] else None)) if r['s'] else None) for r in rows])
+        step_ = 7 if span <= 120 else 14 if span <= 240 else 30
+        ticks, cur_ = [], d0
+        while cur_ <= d1:
+            ticks.append(dict(p=(cur_ - d0).days / span * 100, label=cur_.strftime('%m-%d'), month=(cur_.day <= 7), m=cur_.strftime('%Y-%m')))
+            cur_ += timedelta(days=step_)
+        months, cm = [], date(d0.year, d0.month, 1)
+        while cm <= d1:
+            nm = date(cm.year + (cm.month == 12), cm.month % 12 + 1, 1)
+            l_, r_ = max(cm, d0), min(nm, d1)
+            months.append(dict(l=(l_ - d0).days / span * 100, w=(r_ - l_).days / span * 100, label=cm.strftime('%Y-%m')))
+            cm = nm
+        tl = dict(start=d0.isoformat(), end=d1.isoformat(), ticks=ticks, months=months,
+                  today=(pos(tdy) if d0.isoformat() <= tdy <= d1.isoformat() else None), today_label=tdy,
+                  rows=[dict(name=r['name'], key=r['key'], state=r['state'], done=r['done'],
+                             plan=bar(r['s']['plan_start'], r['s']['plan_end']) if r['s'] else None,
+                             act=bar(r['s']['start_date'], r['s']['end_date'] or (tdy if r['s']['start_date'] and not r['done'] else None)) if r['s'] else None,
+                             ongoing=bool(r['s'] and r['s']['start_date'] and not r['s']['end_date'] and not r['done'])) for r in rows])
     issues = [(r, r['state']) for r in rows if r['state'][0] in ('late', 'overdue')]
     return dict(order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing, lines=lines, qty=qty, brk=brk,
                 cur_step=cur_step, outs=outs, sent=sent, stock=(qty - sent) if received else 0, files=files,
