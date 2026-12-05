@@ -80,3 +80,14 @@ h2{margin:0;font-size:38px;line-height:1.15;font-weight:700;color:#000}.dark h2{
 .jobs{display:grid;gap:24px}.job{padding:32px}.job h3{font-size:28px}.job .meta{color:#666;font-size:16px;margin:0 0 12px}.job h4{margin:18px 0 8px;font-size:17px;color:#000}
 .jcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.btn-r{background:#e31937;color:#fff;margin-top:24px}
 @media(max-width:700px){.jcols{grid-template-columns:1fr;gap:0}.job{padding:24px}}
+
+a.job.jl{display:block;color:inherit}a.job.jl:hover{text-decoration:none;border-color:#e31937}.jtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.jtop .tag,.jtop .kick{margin:0}
+.jst{display:inline-block;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:#e8f5ec;color:#1d7a3e;white-space:nowrap}.st-upcoming{background:#eef3fb;color:#2f5fb3}.st-reviewing{background:#fff4e0;color:#9a5b00}.st-closed{background:#eee;color:#666}
+.proc{margin:0;padding-left:22px;display:grid;gap:8px}
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}.jmain h2{font-size:28px;margin:36px 0 12px}.jlead{font-size:22px;color:#000}
+.jfacts{background:#f5f5f5;padding:28px;border-top:4px solid #e31937;position:sticky;top:110px}.jfacts h3{margin:0 0 14px;font-size:20px}.jfacts dl{margin:0;display:grid;gap:14px}.jfacts dt{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#c8102e}.jfacts dd{margin:2px 0 0}
+.formwrap{max-width:820px}.wform{display:grid;gap:18px}.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.fld{display:grid;gap:6px;font-weight:600;font-size:16px}.fld b{color:#e31937}
+.fld input,.fld select,.fld textarea{font:inherit;font-weight:400;padding:12px 14px;border:1px solid #bbb;border-radius:4px;background:#fff;width:100%;box-sizing:border-box}.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid #e31937;border-color:#e31937}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}.chk input{margin-top:4px}.wform .btn{justify-self:start;margin-top:4px;border:0;cursor:pointer;font-size:17px}.hp{position:absolute;left:-9999px}
+.fmsg{padding:14px 18px;border-radius:4px;font-weight:600;margin:0 0 18px}.fmsg.ok{background:#e8f5ec;color:#1d7a3e}.fmsg.bad{background:#fdecee;color:#b00020}
+@media(max-width:900px){.jgrid{grid-template-columns:1fr;gap:32px}.jfacts{position:static}.fgrid{grid-template-columns:1fr}}
