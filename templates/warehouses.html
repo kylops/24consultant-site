@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}仓库{% endblock %}
+{% block body %}<div class="head"><h1>仓库与仓储费</h1></div>
+<p class="muted">每个仓库填月租金和容积。产品填了尺寸后，按它占仓库容积的比例把月租折算成每件的仓储费，用于落地成本和定价。</p>
+{% for id,o in stats.items() %}{% set w=o.w %}<section class="card"><div class="head"><h2>{{ w.code }}{% if w.name!=w.code %} · {{ w.name }}{% endif %}</h2><div class="acts"><a class="btn ghost sm" href="/warehouses?edit={{ w.id }}#form">编辑</a></div></div>
+<div class="kpis"><div class="kpi"><b>{{ '%.1f'|format(o.cap) }} m³</b><span>可用容积{% if w.volume %}（{{ '%.1f'|format(w.volume*35.3147) }} 立方英尺）{% endif %}</span></div>
+<div class="kpi"><b>{{ '%.1f'|format(o.occ) }} m³{% if o.pct is not none %} · {{ (o.pct*100)|round(0)|int }}%{% endif %}</b><span>已占用</span></div>
+<div class="kpi"><b>{{ ('$%.2f'|format(o.rate)) if o.rate else '—' }}</b><span>每 m³ 每月（CAD）</span></div>
+<div class="kpi"><b>{{ ('$%.0f'|format(o.rent_cad)) if o.rent_cad else '—' }}</b><span>本月租金{% if w.promo_pct and w.promo_months %}（前 {{ w.promo_months }} 个月 {{ (w.promo_pct*100)|round(0)|int }}% off）{% endif %}</span></div>
+<div class="kpi"><b>{{ ('$%.0f'|format(o.idle)) if o.idle is not none else '—' }}</b><span>空置部分成本</span></div></div>
+{% if o.pct is not none %}<div class="whbar"><span style="width:{{ [o.pct*100,100]|min|round(1) }}%"></span></div>{% endif %}
+{% if o.items %}<table class="tbl small"><thead><tr><th>SKU</th><th class="r">库存</th><th class="r">单件体积 m³</th><th class="r">占用 m³</th><th class="r">每件每月</th><th class="r">每月仓储费</th></tr></thead><tbody>
+{% for i in o['items'] %}<tr><td><a href="/products/{{ i.p.id }}">{{ i.p.sku }}</a></td><td class="r">{{ i.stock }}</td><td class="r">{{ '%.4f'|format(i.v) if i.v else '缺尺寸' }}</td><td class="r">{{ '%.2f'|format(i.m3) if i.m3 else '—' }}</td><td class="r">{{ ('$%.3f'|format(i.per_unit)) if i.per_unit else '—' }}</td><td class="r">{{ ('$%.2f'|format(i.cost)) if i.cost else '—' }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted sm">这个仓库里还没有库存。</p>{% endif %}
+{% if is_admin %}<form method="post" class="inl" onsubmit="return confirm('删除这个仓库？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ w.id }}"><button name="act" value="delete" class="lnk red">删除仓库</button></form>{% endif %}</section>
+{% else %}<div class="card empty">还没有仓库。在下面添加。</div>{% endfor %}
+<section class="card" id="form"><h2>{{ '编辑仓库' if edit else '新建仓库' }}</h2>
+<form method="post" class="form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}">{% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+<label>编号<input name="code" value="{{ edit.code if edit else '' }}" placeholder="如 DEPOTIUM-310" required></label><label>名称<input name="name" value="{{ edit.name if edit else '' }}"></label><label>地址<input name="address" value="{{ edit.address if edit else '' }}"></label>
+<label>月租金<input name="rent" inputmode="decimal" value="{{ edit.rent if edit else '' }}"></label><label>币种<select name="currency">{% for cu in currencies %}<option {{ 'selected' if edit and edit.currency==cu or not edit and cu==base }}>{{ cu }}</option>{% endfor %}</select></label>
+<label>容积 m³（或在右边填英尺）<input name="volume" inputmode="decimal" value="{{ edit.volume if edit else '' }}"></label>
+<label>长 ft<input name="len" inputmode="decimal"></label><label>宽 ft<input name="wid" inputmode="decimal"></label><label>高 ft<input name="hgt" inputmode="decimal"></label>
+<label>可用比例 %<input name="usable" inputmode="decimal" value="{{ ((edit.usable or 1)*100)|round(0)|int if edit else 100 }}"></label>
+<label>起租日<input type="date" name="start_date" value="{{ edit.start_date or '' if edit else '' }}"></label><label>优惠 %（如 50）<input name="promo_pct" inputmode="decimal" value="{{ ((edit.promo_pct or 0)*100)|round(0)|int if edit and edit.promo_pct else '' }}"></label><label>优惠月数<input name="promo_months" inputmode="numeric" value="{{ edit.promo_months or '' if edit else '' }}"></label>
+<label>管理费（一次性）<input name="admin_fee" inputmode="decimal" value="{{ edit.admin_fee or '' if edit else '' }}"></label><label class="full">备注<input name="notes" value="{{ edit.notes or '' if edit else '' }}"></label>
+<div class="full"><button class="btn">保存</button></div></form></section>{% endblock %}

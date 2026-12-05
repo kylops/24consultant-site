@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block title %}{{ p.sku }} 定价{% endblock %}
+{% block body %}<a href="/pricing" class="muted">← 定价与成本</a><h1>{{ p.sku }} · {{ p.name }}</h1>
+{% if m.missing %}<div class="alertbar">还缺：<b>{{ m.missing|join('、') }}</b>。<a href="/products/{{ p.id }}">去产品页补充</a>，结果会更准。</div>{% endif %}
+<div class="kpis"><div class="kpi"><b>{{ ('$%.2f'|format(m.landed)) if m.landed is not none else '—' }}</b><span>落地成本{% if m.landed_src %}（批次 {{ m.landed_src }}）{% endif %}</span></div>
+<div class="kpi"><b>{{ ('$%.2f'|format(m.rec_fba)) if m.rec_fba else '—' }}</b><span>FBA 建议价（目标利润率 {{ (cfg.target*100)|round(0)|int }}%）</span></div>
+<div class="kpi"><b>{{ ('$%.2f'|format(m.rec_fbm)) if m.rec_fbm else '—' }}</b><span>FBM 建议价</span></div>
+<div class="kpi"><b>{{ ('$%.2f'|format(m.be_fba)) if m.be_fba else '—' }}</b><span>FBA 保本价</span></div></div>
+{% if act %}<div class="card sm">近 {{ act.days }} 天亚马逊实际：售出 {{ act.units }} 件，每件实际到手 <b>{{ ('$%.2f'|format(act.per_unit)) if act.per_unit else '—' }}</b>（已扣亚马逊费用，未扣成本）。</div>{% endif %}
+<section class="card calc" id="pcalc" data-d='{{ {"landed":m.landed or 0,"local_fba":m.local_fba,"local_fbm":m.local_fbm,"fba_store":m.fba_store,"fba_fee":m.fba_fee,"fba_inbound":m.fba_inbound,"fbm_ship":m.fbm_ship,"ref":m.ref,"ads":m.ads,"ret":m.ret,"cfg":cfg}|tojson|forceescape }}'>
+<h2>试算：优惠券和活动</h2>
+<div class="cg"><label>标价 $<input id="c-price" inputmode="decimal" value="{{ '%.2f'|format(m.rec_fba or m.price or 0) }}"></label>
+<label>优惠券 %<input id="c-coupon-pct" inputmode="decimal" value="0"></label><label>优惠券立减 $<input id="c-coupon-flat" inputmode="decimal" value="0"></label>
+<label>预计兑换件数<input id="c-units" inputmode="numeric" value="50"></label>
+<label class="check"><input type="checkbox" id="c-deal"> 参加活动（Deal）</label><label>活动折扣 %<input id="c-deal-pct" inputmode="decimal" value="15"></label><label>活动天数<input id="c-days" inputmode="numeric" value="1"></label></div>
+<div class="cg"><label class="radio"><input type="radio" name="c-ch" value="fba" checked> FBA</label><label class="radio"><input type="radio" name="c-ch" value="fbm"> FBM 自发货</label></div>
+<table class="tbl small"><tbody id="c-rows"></tbody></table>
+<p>每件利润：<b class="big" id="c-profit"></b></p><p class="muted sm" id="c-note"></p></section>{% endblock %}

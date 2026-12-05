@@ -2,19 +2,20 @@
 {% macro ic(n) %}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ I[n] }}"/></svg>{% endmacro %}
 {% set ep=request.endpoint %}{% set isp = me and me.role in ('partner_admin','partner_user') %}
 {% set NAV=[('概览',[('/', 'home','看板',('dashboard',))]),
- ('业务',[('/shipments','ship','进货批次',('shipments','order_view','order_new')),('/inventory','box','库存',('inventory',)),('/products','tag','产品',('products','product_edit','data_import')),('/partners','users','伙伴',('partners','partner_view'))]),
- ('分析',[('/analysis','chart','分析',('analysis',)),('/roadmap','map','规划',('roadmap',))]),
- ('账户',([('/users','user','用户',('users',))] if me and me.role=='admin' else [])+[('/password','key','密码',('password',))])] %}
+ ('业务',[('/shipments','ship','进货批次',('shipments','order_view','order_new')),('/inventory','box','库存',('inventory',)),('/warehouses','map','仓库',('warehouses',)),('/products','tag','产品',('products','product_edit','data_import')),('/partners','users','伙伴',('partners','partner_view'))]),
+ ('分析',[('/pricing','tag','定价与成本',('pricing','pricing_one')),('/profit','chart','亚马逊利润',('profit',)),('/analysis','chart','分析',('analysis',)),('/roadmap','map','规划',('roadmap',))]),
+ ('账户',([('/companies','users','公司',('companies',))] if me and me.role=='super' else [])+([('/users','user','用户',('users',))] if me and me.role in ('admin','super') else [])+[('/password','key','密码',('password',))])] %}
 {% if isp %}{% set NAV=[('门户',[('/p','home','首页',('partner_home',))]+([('/p/team','users','团队',('partner_team',))] if me.role=='partner_admin' else [])),('账户',[('/password','key','密码',('password',))])] %}{% endif %}
 <!doctype html><html lang="{{ {'zh':'zh-CN','en':'en','fr':'fr'}[lang] }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="24 Portal">
 <title>{% block title %}Portal{% endblock %} | 24 Consultant</title>
 <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}"><link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-180.png') }}"><link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5"></head>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6"></head>
 <body class="{{ ('app' ~ (' np' if isp else '')) if session.uid else 'bare' }}">
 {% if session.uid %}
 <aside class="side" id="side" aria-label="主导航"><div class="side-top"><a href="{{ '/p' if isp else '/' }}" class="brand"><img src="{{ url_for('static', filename='logo.svg') }}" alt="24 consultant"></a><span class="tagp">PORTAL</span>
 <button class="iconbtn side-x" type="button" data-close aria-label="关闭菜单">{{ ic('x') }}</button></div>
+{% if my_cos|length>1 or (me and me.role=='super') %}<form method="post" action="/company/switch" class="cosw"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="next" value="/"><label><span>公司</span><select name="cid" onchange="this.form.submit()" aria-label="公司">{% for c in my_cos %}<option value="{{ c.id }}" {{ 'selected' if cur_co and c.id==cur_co.id }}>{{ c.name }}</option>{% endfor %}</select></label></form>{% elif cur_co %}<div class="cosw one"><span>公司</span><b>{{ cur_co.name }}</b></div>{% endif %}
 {% if not isp %}<a class="newbtn" href="/orders/new">{{ ic('plus') }}新建进货批次</a>{% endif %}
 {% if me and me.is_test %}<div class="testflag">TESTING · {{ ROLEN.get(me.role, me.role) }}</div>{% endif %}
 <nav class="snav">{% for g,items in NAV %}<div class="grp">{{ g }}</div>{% for href,icn,label,eps in items %}<a href="{{ href }}" class="{{ 'on' if ep in eps }}">{{ ic(icn) }}<span>{{ label }}</span></a>{% endfor %}{% endfor %}
@@ -25,4 +26,6 @@
 {% endif %}
 <main class="wrap">{% with m=get_flashed_messages() %}{% for x in m %}<div class="flash" role="status"><span>{{ x }}</span><button type="button" class="iconbtn" onclick="this.parentNode.remove()" aria-label="关闭">{{ ic('x') }}</button></div>{% endfor %}{% endwith %}{% block body %}{% endblock %}</main>
 {% if session.uid and not isp %}<nav class="tabbar" aria-label="快捷导航">{% for href,icn,label,eps in [('/','home','看板',('dashboard',)),('/shipments','ship','批次',('shipments','order_view','order_new')),('/inventory','box','库存',('inventory',)),('/products','tag','产品',('products','product_edit','data_import'))] %}<a href="{{ href }}" class="{{ 'on' if ep in eps }}">{{ ic(icn) }}<span>{{ label }}</span></a>{% endfor %}<button type="button" data-open class="{{ 'on' if ep in ('partners','partner_view','analysis','roadmap','users','password') }}">{{ ic('more') }}<span>更多</span></button></nav>{% endif %}
-<script src="{{ url_for('static', filename='app.js') }}?v=5" defer></script></body></html>
+{% if session.uid and not isp and cur_co %}{% include '_quick.html' %}{% endif %}
+<div class="modal" id="qmodal" hidden><div class="mbox" role="dialog" aria-modal="true"><div class="mhead"><b id="qtitle"></b><button type="button" class="iconbtn" data-qclose aria-label="关闭">{{ ic('x') }}</button></div><form id="qform"><input type="hidden" name="_csrf" value="{{ csrf() }}"><div id="qfields" class="form grid2"></div><p class="qerr" id="qerr" hidden></p><div class="mfoot"><button type="button" class="btn ghost sm" data-qclose>取消</button><button class="btn sm">保存并选中</button></div></form></div></div>
+<script src="{{ url_for('static', filename='app.js') }}?v=6" defer></script></body></html>

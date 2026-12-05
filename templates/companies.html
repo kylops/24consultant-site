@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}公司{% endblock %}
+{% block body %}<div class="head"><h1>公司</h1></div>
+<p class="muted" style="max-width:820px">每家公司的产品、批次、库存、伙伴、仓库、亚马逊记录都是独立的，互相完全看不到。只有超级管理员能看到全部公司。公司管理员只能进自己被加进的公司。左上角可以切换公司。</p>
+<div class="card"><table class="tbl small"><thead><tr><th>公司</th><th class="r">产品</th><th class="r">进货批次</th><th class="r">账号</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.c.name }}</b>{% if cur_co and r.c.id==cur_co.id %} <span class="pill ok">当前</span>{% endif %}</td><td class="r">{{ r.products }}</td><td class="r">{{ r.orders }}</td><td class="r">{{ r.users }}</td>
+<td><form method="post" class="rowf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="rename"><input type="hidden" name="id" value="{{ r.c.id }}"><input name="name" value="{{ r.c.name }}" aria-label="公司名"><button class="btn ghost sm">改名</button></form></td></tr>{% endfor %}</tbody></table></div>
+<h2>新建公司</h2><form method="post" class="card form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add"><label>公司名称<input name="name" required></label><div style="align-self:end"><button class="btn">创建并进入</button></div></form>
+<p class="muted sm">创建后到"用户"页，用"可以进入的公司"给管理员或员工分配公司。一个管理员可以同时管理多家公司。</p>{% endblock %}

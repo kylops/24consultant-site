@@ -38,3 +38,58 @@
   // highlight an operation panel reached through #op-...
   if(location.hash.indexOf('#op-')===0){var el=document.querySelector(location.hash);if(el){var s=el.querySelector('select');if(s)setTimeout(function(){s.focus()},300)}}
 })();
+
+(function(){
+  // quick-add pop-up: add a product / partner / warehouse / template without leaving the page
+  var M=document.getElementById('qmodal');if(!M)return;
+  var cur=null,F=document.getElementById('qform'),E=document.getElementById('qerr'),lab=(document.getElementById('qlabel')||{}).textContent||'+';
+  function close(){M.hidden=true;cur=null;document.body.classList.remove('modal-open')}
+  function open(kind,target){
+    var t=document.getElementById('qt-'+kind);if(!t)return;cur={kind:kind,target:target};
+    var c=t.content.cloneNode(true),h=c.querySelector('.qt');document.getElementById('qtitle').textContent=h?h.textContent:'';if(h)h.remove();
+    var f=document.getElementById('qfields');f.innerHTML='';f.appendChild(c);E.hidden=true;M.hidden=false;document.body.classList.add('modal-open');
+    var i=f.querySelector('input:not([type=hidden]),select');if(i)setTimeout(function(){i.focus()},50)}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-qbtn]');
+    if(b){e.preventDefault();var tg=b.getAttribute('data-target'),els=[].slice.call(document.querySelectorAll(tg));
+      var pick=els.filter(function(x){return !x.value})[0]||els[0];open(b.getAttribute('data-qbtn'),pick);return}
+    if(e.target.closest('[data-qclose]')||e.target===M)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!M.hidden)close()});
+  F.addEventListener('submit',function(e){
+    e.preventDefault();if(!cur)return;var btn=F.querySelector('button.btn');btn.disabled=true;
+    fetch('/api/quick/'+cur.kind,{method:'POST',body:new FormData(F),credentials:'same-origin'}).then(function(r){return r.json().catch(function(){return{ok:false,error:'Error'}})}).then(function(j){
+      btn.disabled=false;
+      if(!j.ok){E.textContent=j.error||'Error';E.hidden=false;return}
+      var kind=cur.kind;
+      document.querySelectorAll('select[data-quick="'+kind+'"]').forEach(function(s){
+        var o=document.createElement('option');o.value=j.id;o.textContent=j.label;if(j.sup)o.setAttribute('data-sup',j.sup);s.appendChild(o)});
+      if(cur.target){cur.target.value=j.id;cur.target.dispatchEvent(new Event('change',{bubbles:true}))}
+      close()}).catch(function(){btn.disabled=false;E.textContent='Network error';E.hidden=false})});
+  document.querySelectorAll('.qadd').forEach(function(b){if(!b.textContent.trim())b.textContent=lab});
+})();
+(function(){
+  // interactive price calculator on the pricing page (all numbers are CAD)
+  var box=document.getElementById('pcalc');if(!box)return;var D=JSON.parse(box.getAttribute('data-d'));
+  function v(id){var x=parseFloat((document.getElementById(id)||{}).value);return isNaN(x)?0:x}
+  function chk(id){var e=document.getElementById(id);return e&&e.checked}
+  function m(n){return (n<0?'-':'')+'$'+Math.abs(n).toFixed(2)}
+  function run(){
+    var list=v('c-price'),pct=v('c-coupon-pct')/100,flat=v('c-coupon-flat'),dealOn=chk('c-deal'),deal=v('c-deal-pct')/100;
+    var cfg=D.cfg,ch=document.querySelector('input[name=c-ch]:checked').value;
+    var pay=list;if(dealOn)pay=pay*(1-deal);                       // price the shopper sees after the deal
+    var cpn=pay*pct+flat;pay=Math.max(pay-cpn,0);                  // shopper pays after the coupon
+    var seller=Math.max(list,0)*(dealOn?(1-deal):1);               // listed price used for referral fee: Amazon charges on the price before the coupon
+    var ref=seller*D.ref;
+    var cfee=(pct>0||flat>0)?(cfg.coupon_fixed/Math.max(v('c-units'),1)+pay*cfg.coupon_var):0;
+    var dfee=dealOn?(cfg.deal_day*Math.max(v('c-days'),1)/Math.max(v('c-units'),1)+pay*cfg.deal_var):0;
+    var ads=pay*D.ads,ret=pay*D.ret;
+    var fixed=(ch==='fba')?D.landed+D.local_fba+D.fba_inbound+D.fba_fee+D.fba_store:D.landed+D.local_fbm+D.fbm_ship;
+    var profit=pay-ref-cfee-dfee-ads-ret-fixed;
+    var rows=[['买家实付',pay],['亚马逊佣金（按券前价）',-ref],['优惠券费',-cfee],['活动费（摊到每件）',-dfee],['广告',-ads],['退货损耗',-ret],['落地成本',-D.landed],
+      ['仓储（本地 / FBA 库）',-(ch==='fba'?D.local_fba+D.fba_store:D.local_fbm)],[ch==='fba'?'FBA 配送 + 入仓':'自发货运费',-(ch==='fba'?D.fba_fee+D.fba_inbound:D.fbm_ship)]];
+    document.getElementById('c-rows').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="r '+(r[1]<0?'':'')+'">'+m(r[1])+'</td></tr>'}).join('');
+    var el=document.getElementById('c-profit');el.textContent=m(profit)+(pay>0?'  ('+(profit/pay*100).toFixed(1)+'%)':'');el.className=profit<0?'neg':'';
+    var d=1-D.ref-D.ads-D.ret-cfg.coupon_var*((pct>0||flat>0)?1:0)-cfg.deal_var*(dealOn?1:0);
+    document.getElementById('c-note').textContent=''}
+  box.addEventListener('input',run);box.addEventListener('change',run);run();
+})();

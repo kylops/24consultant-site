@@ -1,15 +1,18 @@
-import os, json, sqlite3, secrets, uuid, csv, io, urllib.request, time
+import os, re, json, sqlite3, secrets, uuid, csv, io, urllib.request, urllib.parse, time, hashlib
 from datetime import date, datetime
 from functools import wraps
 from flask import (Flask, g, request, redirect, url_for, session, render_template, abort,
-                   send_from_directory, flash, Response)
+                   send_from_directory, flash, Response, jsonify)
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 DATA = os.environ.get('PORTAL_DATA', os.path.join(os.path.dirname(__file__), 'data'))
 UPLOADS = os.path.join(DATA, 'uploads')
 os.makedirs(UPLOADS, exist_ok=True)
-DB = os.path.join(DATA, 'portal.db')
+DB = os.path.join(DATA, 'portal.db')          # before multi-company: everything; now only a backup of the old file
+MASTER = os.path.join(DATA, 'master.db')      # users, companies, memberships, sign-in settings
+COMP_DIR = os.path.join(DATA, 'companies')    # one database file per company
+os.makedirs(COMP_DIR, exist_ok=True)
 BASE = 'CAD'
 CURRENCIES = ['CNY', 'USD', 'CAD', 'EUR']
 ALLOWED = {'pdf', 'png', 'jpg', 'jpeg', 'webp', 'heic', 'gif', 'xlsx', 'xls', 'csv', 'docx'}
@@ -57,9 +60,25 @@ TEMPLATES = {
     },
 }
 
+STD_STEPS = {k: (n, h) for k, n, h in TEMPLATES['snow-melt-mat']['steps']}
+PDIM = ['unit_l', 'unit_w', 'unit_h', 'unit_kg', 'ctn_qty', 'ctn_l', 'ctn_w', 'ctn_h', 'ctn_kg']
+PFEE = ['fba_fee', 'fba_inbound', 'fbm_ship', 'ads_pct', 'return_pct']
+
+def all_tpls():
+    out = dict(TEMPLATES)
+    try:
+        for r in q('SELECT * FROM tpls ORDER BY created_at'):
+            out[r['key']] = dict(name=r['name'], steps=[tuple(x) for x in json.loads(r['steps'])], custom=True)
+    except Exception:
+        pass
+    return out
+
+def tpl(key):
+    return all_tpls().get(key) or TEMPLATES['snow-melt-mat']
+
 app = Flask(__name__)
 from jinja2 import FileSystemLoader
-import i18n_tpl
+import i18n_tpl, docs
 class _I18nLoader(FileSystemLoader):
     """Wraps Chinese UI text in templates with _() at load time, so templates stay readable."""
     def get_source(self, env, name):
@@ -88,7 +107,6 @@ app.config.update(MAX_CONTENT_LENGTH=20 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=T
                   PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 14)
 
 SCHEMA = '''
-CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE, pw_hash TEXT, role TEXT DEFAULT 'admin', setup_token TEXT, setup_expires REAL, last_login TEXT);
 CREATE TABLE IF NOT EXISTS fx(currency TEXT PRIMARY KEY, rate REAL, fetched_at REAL, rate_date TEXT);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, code TEXT, template TEXT, supplier TEXT, product TEXT, sku TEXT,
   qty INTEGER, unit_price REAL, price_currency TEXT, order_date TEXT, fx_mode TEXT DEFAULT 'live', custom_rates TEXT DEFAULT '{}',
@@ -107,25 +125,28 @@ CREATE TABLE IF NOT EXISTS moves(id INTEGER PRIMARY KEY, product_id INTEGER, dat
 CREATE TABLE IF NOT EXISTS partners(id INTEGER PRIMARY KEY, name TEXT, type TEXT, contact TEXT, email TEXT, phone TEXT, country TEXT, terms TEXT, notes TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS order_lines(id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, qty INTEGER, unit_price REAL, notes TEXT);
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS warehouses(id INTEGER PRIMARY KEY, code TEXT, name TEXT, address TEXT, rent REAL, currency TEXT DEFAULT 'CAD', volume REAL,
+  usable REAL DEFAULT 0.8, notes TEXT, is_test INTEGER DEFAULT 0, created_at TEXT);
+CREATE TABLE IF NOT EXISTS tpls(key TEXT PRIMARY KEY, name TEXT, steps TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY, order_id INTEGER, step_key TEXT, kind TEXT, fn TEXT, orig TEXT, uploaded_at TEXT, extracted TEXT, uid INTEGER);
+CREATE TABLE IF NOT EXISTS step_log(id INTEGER PRIMARY KEY, order_id INTEGER, step_key TEXT, field TEXT, old TEXT, new TEXT, at TEXT, uid INTEGER, src TEXT);
+CREATE TABLE IF NOT EXISTS amz_tx(id INTEGER PRIMARY KEY, h TEXT UNIQUE, date TEXT, type TEXT, order_ref TEXT, sku TEXT, product_id INTEGER, qty INTEGER,
+  fulfil TEXT, sales REAL, promo REAL, fees REAL, other REAL, tax REAL, total REAL, descr TEXT, batch TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS analyses(id INTEGER PRIMARY KEY, title TEXT UNIQUE, brand TEXT, date TEXT, summary TEXT, link TEXT, params TEXT);
 '''
 
-def db():
-    if 'db' not in g:
-        g.db = sqlite3.connect(DB); g.db.row_factory = sqlite3.Row
-        g.db.execute('PRAGMA foreign_keys=ON')
-    return g.db
+MASTER_SCHEMA = '''
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE, pw_hash TEXT, role TEXT DEFAULT 'admin', setup_token TEXT, setup_expires REAL,
+  last_login TEXT, partner_id INTEGER, google_sub TEXT, google_email TEXT, is_test INTEGER DEFAULT 0, company_id INTEGER);
+CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS companies(id INTEGER PRIMARY KEY, name TEXT, slug TEXT, is_test INTEGER DEFAULT 0, created_at TEXT);
+CREATE TABLE IF NOT EXISTS memberships(user_id INTEGER, company_id INTEGER, PRIMARY KEY(user_id, company_id));
+'''
 
-@app.teardown_appcontext
-def close_db(_):
-    d = g.pop('db', None)
-    if d: d.close()
+def comp_path(cid): return os.path.join(COMP_DIR, f'{int(cid)}.db')
 
-with app.app_context():
-    c = sqlite3.connect(DB); c.executescript(SCHEMA)
-    cols = {r[1] for r in c.execute('PRAGMA table_info(users)')}
-    for col, typ in (('role', "TEXT DEFAULT 'admin'"), ('setup_token', 'TEXT'), ('setup_expires', 'REAL'), ('last_login', 'TEXT')):
-        if col not in cols: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
+def init_company_db(path):
+    c = sqlite3.connect(path); c.executescript(SCHEMA)
     pc = {r[1] for r in c.execute('PRAGMA table_info(products)')}
     if 'reorder_point' not in pc: c.execute('ALTER TABLE products ADD COLUMN reorder_point INTEGER')
     if 'supplier_id' not in pc: c.execute('ALTER TABLE products ADD COLUMN supplier_id INTEGER')
@@ -134,17 +155,86 @@ with app.app_context():
         if col not in oc: c.execute(f'ALTER TABLE orders ADD COLUMN {col} {typ}')
     mc = {r[1] for r in c.execute('PRAGMA table_info(moves)')}
     if 'partner_id' not in mc: c.execute('ALTER TABLE moves ADD COLUMN partner_id INTEGER')
-    for tb in ('users', 'partners', 'products', 'orders', 'moves', 'analyses'):
+    for tb in ('partners', 'products', 'orders', 'moves', 'analyses'):
         tc = {r[1] for r in c.execute(f'PRAGMA table_info({tb})')}
         if 'is_test' not in tc: c.execute(f'ALTER TABLE {tb} ADD COLUMN is_test INTEGER DEFAULT 0')
+    for tb, cols_ in (('steps', (('plan_start', 'TEXT'), ('plan_end', 'TEXT'), ('confirmed', 'INTEGER DEFAULT 0'))),
+                      ('orders', (('contract_no', 'TEXT'), ('warehouse_id', 'INTEGER'))),
+                      ('products', tuple((k, 'REAL') for k in PDIM + PFEE) + (('amazon_sku', 'TEXT'), ('warehouse_id', 'INTEGER'))),
+                      ('warehouses', (('start_date', 'TEXT'), ('promo_pct', 'REAL'), ('promo_months', 'INTEGER'), ('admin_fee', 'REAL')))):
+        have_ = {r[1] for r in c.execute(f'PRAGMA table_info({tb})')}
+        for col, typ in cols_:
+            if col not in have_: c.execute(f'ALTER TABLE {tb} ADD COLUMN {col} {typ}')
+    c.commit(); c.close()
+
+def init_master():
+    first = not os.path.exists(MASTER)
+    c = sqlite3.connect(MASTER); c.executescript(MASTER_SCHEMA)
     uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
-    if 'partner_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN partner_id INTEGER')
-    for col in ('google_sub', 'google_email'):
-        if col not in uc: c.execute(f'ALTER TABLE users ADD COLUMN {col} TEXT')
+    if 'company_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN company_id INTEGER')
+    c.commit()
+    if first and os.path.exists(DB):
+        # one-time move from the single-database layout: old file becomes company 1, users move to the master
+        old = sqlite3.connect(DB); old.row_factory = sqlite3.Row
+        have = {r[0] for r in old.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'users' in have:
+            ucols = [r[1] for r in old.execute('PRAGMA table_info(users)')]
+            for r in old.execute('SELECT * FROM users'):
+                d = {k: r[k] for k in ucols if k in ('id', 'username', 'pw_hash', 'role', 'setup_token', 'setup_expires', 'last_login', 'partner_id', 'google_sub', 'google_email', 'is_test')}
+                c.execute('INSERT OR IGNORE INTO users(' + ','.join(d) + ') VALUES(' + ','.join('?' * len(d)) + ')', list(d.values()))
+        if 'settings' in have:
+            for r in old.execute("SELECT * FROM settings WHERE k LIKE 'google%'"): c.execute('INSERT OR REPLACE INTO settings VALUES(?,?)', (r['k'], r['v']))
+        old.close()
+        import shutil
+        shutil.copy(DB, comp_path(1)); os.replace(DB, DB + '.premulti')
+        d = sqlite3.connect(comp_path(1))
+        d.execute('DROP TABLE IF EXISTS users'); d.execute("DELETE FROM settings WHERE k LIKE 'google%'"); d.commit(); d.close()
+        c.execute("INSERT OR IGNORE INTO companies(id,name,slug,created_at) VALUES(1,'24 Consultant','24-consultant',?)", (datetime.now().isoformat(timespec='seconds'),))
+        for r in c.execute('SELECT id, role, partner_id FROM users').fetchall():
+            if r[1] in ('partner_admin', 'partner_user'): c.execute('UPDATE users SET company_id=1 WHERE id=?', (r[0],))
+            else: c.execute('INSERT OR IGNORE INTO memberships VALUES(?,1)', (r[0],))
+        c.execute("UPDATE users SET role='super' WHERE username='kyle@24consultant.ca'")
+        c.commit()
+    if not c.execute('SELECT 1 FROM companies').fetchone():
+        c.execute("INSERT INTO companies(id,name,slug,created_at) VALUES(1,'24 Consultant','24-consultant',?)", (datetime.now().isoformat(timespec='seconds'),)); c.commit()
     c.execute("UPDATE users SET role='operator' WHERE role='user'")
     c.commit(); c.close()
 
+init_master()
+_inited = set()
+
+# master DB (people and companies) and company DB (all business data) are separate connections
+def mdb():
+    if 'mdb' not in g:
+        g.mdb = sqlite3.connect(MASTER); g.mdb.row_factory = sqlite3.Row
+    return g.mdb
+
+def cur_cid():
+    if 'cid' not in g:
+        g.cid = session.get('cid') if has_request_context() else None
+    return g.cid
+
+def db():
+    if 'db' not in g:
+        cid = cur_cid()
+        if not cid: abort(403)
+        p = comp_path(cid)
+        if cid not in _inited: init_company_db(p); _inited.add(cid)
+        g.db = sqlite3.connect(p); g.db.row_factory = sqlite3.Row
+        g.db.execute('PRAGMA foreign_keys=ON')
+    return g.db
+
+@app.teardown_appcontext
+def close_db(_):
+    for k in ('db', 'mdb'):
+        d = g.pop(k, None)
+        if d: d.close()
+
 # ---- helpers ----
+def mq(sql, *a): return mdb().execute(sql, a).fetchall()
+def mq1(sql, *a): return mdb().execute(sql, a).fetchone()
+def mex(sql, *a):
+    cur = mdb().execute(sql, a); mdb().commit(); return cur
 def q(sql, *a): return db().execute(sql, a).fetchall()
 def q1(sql, *a): return db().execute(sql, a).fetchone()
 def ex(sql, *a):
@@ -184,26 +274,39 @@ def guard():
     u = me()
     if not u:
         session.clear(); return redirect(url_for('login'))
+    mine = [c['id'] for c in my_companies(u)]
+    if not mine:
+        if request.endpoint in ('logout', 'password', 'set_lang', 'static'): return
+        return render_template('nocompany.html'), 403
+    if session.get('cid') not in mine: session['cid'] = mine[0]
+    g.cid = session['cid']
     if u['role'] in PARTNER_ROLES:
         if request.endpoint not in PARTNER_EPS:
             if request.method == 'POST': abort(403)
             return redirect(url_for('partner_home'))
-    elif u['role'] != 'admin' and request.endpoint in ADMIN_EPS:
+    elif u['role'] not in ('admin', 'super') and request.endpoint in ADMIN_EPS:
         abort(403)
+    if request.endpoint in SUPER_EPS and u['role'] != 'super': abort(403)
 
-ROLES = [('admin', N_('管理员')), ('operator', N_('员工（操作员）')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
+ROLES = [('super', N_('超级管理员')), ('admin', N_('公司管理员')), ('operator', N_('员工（操作员）')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
 PARTNER_ROLES = ('partner_admin', 'partner_user')
 PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'set_lang', 'static'}
-ADMIN_EPS = {'users', 'data_import', 'test_data', 'login_settings'}
+ADMIN_EPS = {'users', 'data_import', 'test_data'}
+SUPER_EPS = {'login_settings', 'companies'}
+STAFF_ROLES = ('super', 'admin', 'operator')
 
 def me():
     if 'me' not in g:
-        g.me = q1('SELECT * FROM users WHERE id=?', session.get('uid')) if session.get('uid') else None
+        g.me = mq1('SELECT * FROM users WHERE id=?', session.get('uid')) if session.get('uid') else None
     return g.me
 
 @app.context_processor
 def inject_me():
-    return dict(me=me() if session.get('uid') else None, ROLEN=dict(ROLES))
+    u = me() if session.get('uid') else None
+    cs = my_companies(u) if u else []
+    def qdata():
+        return dict(sups=partners_of('supplier'), steps=[(k, str.__str__(n)) for k, (n, h) in STD_STEPS.items()])
+    return dict(qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
 def headers(r):
@@ -252,14 +355,35 @@ def to_base(order, amount, cur):
     return None if r is None or amount is None else amount * r
 
 # ---- order computation ----
+def step_state(s, done, today=None):
+    """Planned vs actual for one step: returns (code, days, text). code in ok/late/early/overdue/due/plan/none."""
+    today = today or date.today().isoformat()
+    if not s: return ('none', None, '')
+    pe, ps, ae, as_ = s['plan_end'], s['plan_start'], s['end_date'], s['start_date']
+    if ae and pe:
+        d = days_between(pe, ae)
+        if d > 0: return ('late', d, _('晚了 {n} 天').format(n=d))
+        if d < 0: return ('early', -d, _('提前 {n} 天').format(n=-d))
+        return ('ok', 0, _('按时'))
+    if done: return ('ok', None, _('已完成'))
+    if pe and today > pe: return ('overdue', days_between(pe, today), _('已超过预计 {n} 天').format(n=days_between(pe, today)))
+    if ps and not as_ and today > ps: return ('overdue', days_between(ps, today), _('预计 {d} 开始，还没开始').format(d=ps))
+    if as_ and ps and as_ > ps and not ae: return ('late', days_between(ps, as_), _('晚开始 {n} 天').format(n=days_between(ps, as_)))
+    if pe:
+        left = days_between(today, pe)
+        return ('due', left, _('还有 {n} 天').format(n=left)) if left <= 7 else ('plan', left, _('预计 {d}').format(d=pe))
+    return ('none', None, '')
+
 def compute(order):
-    tpl = TEMPLATES[order['template']]
+    tpl_ = tpl(order['template'])
     steps = {s['key']: s for s in q('SELECT * FROM steps WHERE order_id=?', order['id'])}
     costs = q('SELECT * FROM costs WHERE order_id=? ORDER BY date, id', order['id'])
     outs = q('SELECT * FROM outbound WHERE order_id=? ORDER BY date DESC, id DESC', order['id'])
+    files = q('SELECT * FROM files WHERE order_id=? ORDER BY id', order['id'])
+    logs = q('SELECT * FROM step_log WHERE order_id=? ORDER BY id', order['id'])
     rows, total, missing = [], 0.0, False
     cur_step = None
-    for key, name, hint in tpl['steps']:
+    for key, name, hint in tpl_['steps']:
         s = steps.get(key)
         sc = []
         sub = 0.0
@@ -275,7 +399,8 @@ def compute(order):
             days = s['days'] if s['days'] is not None else days_between(s['start_date'], s['end_date'])
         done = bool(s and s['done'])
         if not done and cur_step is None: cur_step = key
-        rows.append(dict(key=key, name=name, hint=hint, s=s, costs=sc, sub=sub, days=days, done=done))
+        rows.append(dict(key=key, name=name, hint=hint, s=s, costs=sc, sub=sub, days=days, done=done, state=step_state(s, done),
+                         files=[f for f in files if f['step_key'] == key], log=[l for l in logs if l['step_key'] == key]))
     sent = sum(o['qty'] or 0 for o in outs)
     wh = steps.get('warehouse')
     received = bool(wh and wh['done'])
@@ -291,12 +416,40 @@ def compute(order):
         l['received'] = q1("SELECT COALESCE(SUM(qty),0) n FROM moves WHERE order_id=? AND product_id=? AND type='receive'", order['id'], l['product_id'])['n']
     grp = {'goods': ('order', 'production'), 'freight': ('loading', 'ocean', 'inland'), 'duty': ('customs',), 'storage': ('warehouse',)}
     brk = {g: sum(r['sub'] for r in rows if r['key'] in ks) for g, ks in grp.items()}
+    brk['goods'] += sum(r['sub'] for r in rows if r['key'] not in STD_STEPS)
     lead_days = None
     if order['order_date'] and wh and wh['start_date']:
         lead_days = days_between(order['order_date'], wh['start_date'])
+    # arrival: actual, else the latest plan; compare with the first plan ever recorded
+    arr_key = next((k for k in ('warehouse', 'inland', 'customs', 'ocean') if k in steps), None)
+    arrival = arr_plan = arr_first = None
+    if arr_key:
+        st_ = steps[arr_key]
+        fld = 'plan_start' if arr_key == 'warehouse' else 'plan_end'
+        arrival = st_['start_date'] if arr_key == 'warehouse' else st_['end_date']
+        arr_plan = st_[fld]
+        first = next((l['old'] for l in logs if l['step_key'] == arr_key and l['field'] == fld and l['old']), None)
+        arr_first = first or arr_plan
+    arr_slip = days_between(arr_first, arrival or arr_plan) if arr_first and (arrival or arr_plan) else None
+    # timeline bars
+    pts = [order['order_date']] + [v for r in rows if r['s'] for v in (r['s']['plan_start'], r['s']['plan_end'], r['s']['start_date'], r['s']['end_date'])]
+    pts = sorted(p for p in pts if p)
+    tl = None
+    if len(pts) >= 2 and days_between(pts[0], pts[-1]):
+        t0, span = pts[0], max(days_between(pts[0], pts[-1]), 1)
+        def bar(a, b):
+            if not a and not b: return None
+            a = a or b; b = b or a
+            return dict(l=days_between(t0, a) / span * 100, w=max(days_between(a, b) / span * 100, 1.2))
+        tdy = date.today().isoformat()
+        tl = dict(start=t0, end=pts[-1], today=(days_between(t0, tdy) / span * 100) if t0 <= tdy <= pts[-1] else None,
+                  rows=[dict(name=r['name'], key=r['key'], state=r['state'], plan=bar(r['s']['plan_start'], r['s']['plan_end']) if r['s'] else None,
+                             act=bar(r['s']['start_date'], r['s']['end_date'] or (tdy if r['s']['start_date'] and not r['done'] else None)) if r['s'] else None) for r in rows])
+    issues = [(r, r['state']) for r in rows if r['state'][0] in ('late', 'overdue')]
     return dict(order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing, lines=lines, qty=qty, brk=brk,
-                cur_step=cur_step, outs=outs, sent=sent, stock=(qty - sent) if received else 0,
-                received=received, contract=contract, lead_days=lead_days,
+                cur_step=cur_step, outs=outs, sent=sent, stock=(qty - sent) if received else 0, files=files,
+                received=received, contract=contract, lead_days=lead_days, arrival=arrival, arr_plan=arr_plan, arr_first=arr_first, arr_slip=arr_slip,
+                tl=tl, issues=issues,
                 transit_days=sum(r['days'] or 0 for r in rows if r['key'] in ('production', 'loading', 'ocean', 'customs', 'inland', 'warehouse')))
 
 def get_order(oid):
@@ -306,17 +459,19 @@ def get_order(oid):
 
 def status_label(c):
     if not c['cur_step']: return (_('已完成'), 'ok') if c['received'] else (_('进行中'), 'go')
-    names = {k: n for k, n, _h_ in TEMPLATES[c['order']['template']]['steps']}
+    names = {k: n for k, n, _h_ in tpl(c['order']['template'])['steps']}
     return (names[c['cur_step']], 'go')
 
 # ---- auth ----
 BASE_URL = os.environ.get('PORTAL_BASE_URL', 'https://portal.24consultant.ca').rstrip('/')
 def setting(k, default=None):
     r = q1('SELECT v FROM settings WHERE k=?', k); return r['v'] if r and r['v'] else default
+def gsetting(k, default=None):
+    r = mq1('SELECT v FROM settings WHERE k=?', k); return r['v'] if r and r['v'] else default
 
 def google_creds():
-    return (os.environ.get('GOOGLE_CLIENT_ID') or setting('google_client_id'),
-            os.environ.get('GOOGLE_CLIENT_SECRET') or setting('google_client_secret'))
+    return (os.environ.get('GOOGLE_CLIENT_ID') or gsetting('google_client_id'),
+            os.environ.get('GOOGLE_CLIENT_SECRET') or gsetting('google_client_secret'))
 APPLE = dict(client_id=os.environ.get('APPLE_CLIENT_ID'), team=os.environ.get('APPLE_TEAM_ID'),
              key_id=os.environ.get('APPLE_KEY_ID'), key_path=os.environ.get('APPLE_PRIVATE_KEY_PATH'))
 from itsdangerous import URLSafeTimedSerializer, BadData
@@ -331,21 +486,21 @@ def norm(e): return (e or '').strip().lower()
 
 def new_setup_link(uid, hours=48):
     tok = secrets.token_urlsafe(32)
-    ex('UPDATE users SET setup_token=?, setup_expires=? WHERE id=?', tok, time.time() + hours * 3600, uid)
+    mex('UPDATE users SET setup_token=?, setup_expires=? WHERE id=?', tok, time.time() + hours * 3600, uid)
     return f'{BASE_URL}/s/{tok}'
 
 def create_user(email, role='admin'):
     email = norm(email)
     if '@' not in email: raise ValueError('bad email')
-    u = q1('SELECT * FROM users WHERE username=?', email)
+    u = mq1('SELECT * FROM users WHERE username=?', email)
     if not u:
-        ex('INSERT INTO users(username,role) VALUES(?,?)', email, role)
-        u = q1('SELECT * FROM users WHERE username=?', email)
+        mex('INSERT INTO users(username,role) VALUES(?,?)', email, role)
+        u = mq1('SELECT * FROM users WHERE username=?', email)
     return u
 
 def do_login(u):
     session.clear(); session['uid'] = u['id']; session.permanent = True
-    ex('UPDATE users SET last_login=? WHERE id=?', datetime.now().isoformat(timespec='seconds'), u['id'])
+    mex('UPDATE users SET last_login=? WHERE id=?', datetime.now().isoformat(timespec='seconds'), u['id'])
 
 def safe_next(nx): return nx if nx and nx.startswith('/') and not nx.startswith('//') else '/'
 
@@ -358,7 +513,7 @@ def login():
         if n >= 8 and time.time() - t < 600:
             flash(_('尝试次数过多，请 10 分钟后再试。'))
         else:
-            u = q1('SELECT * FROM users WHERE username=?', norm(request.form.get('email')))
+            u = mq1('SELECT * FROM users WHERE username=?', norm(request.form.get('email')))
             if u and u['pw_hash'] and check_password_hash(u['pw_hash'], request.form.get('password', '')):
                 _fails.pop(ip, None); do_login(u)
                 return redirect(safe_next(request.args.get('next')))
@@ -367,7 +522,7 @@ def login():
 
 @app.route('/s/<token>', methods=['GET', 'POST'])
 def setup_link(token):
-    u = q1('SELECT * FROM users WHERE setup_token=?', token)
+    u = mq1('SELECT * FROM users WHERE setup_token=?', token)
     if not u or (u['setup_expires'] or 0) < time.time():
         return render_template('auth.html', prov=providers(), expired=True), 410
     if request.method == 'POST':
@@ -375,7 +530,7 @@ def setup_link(token):
         if len(p) < 10 or p != p2:
             flash(_('密码至少 10 位，并且两次输入一致。'))
         else:
-            ex('UPDATE users SET pw_hash=?, setup_token=NULL, setup_expires=NULL WHERE id=?', generate_password_hash(p), u['id'])
+            mex('UPDATE users SET pw_hash=?, setup_token=NULL, setup_expires=NULL WHERE id=?', generate_password_hash(p), u['id'])
             do_login(u); return redirect('/')
     return render_template('setpw.html', email=u['username'])
 
@@ -386,12 +541,12 @@ def logout():
 @app.route('/password', methods=['GET', 'POST'])
 def password():
     if request.method == 'POST':
-        u = q1('SELECT * FROM users WHERE id=?', session['uid'])
+        u = mq1('SELECT * FROM users WHERE id=?', session['uid'])
         n1, n2 = request.form['new'], request.form['new2']
         if u['pw_hash'] and not check_password_hash(u['pw_hash'], request.form['old']): flash(_('当前密码不正确。'))
         elif len(n1) < 10 or n1 != n2: flash(_('新密码至少 10 位，并且两次输入一致。'))
         else:
-            ex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash(_('密码已更新。'))
+            mex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash(_('密码已更新。'))
             return redirect('/')
     return render_template('password.html')
 
@@ -405,7 +560,7 @@ def _claims(jwt_str):
     return json.loads(base64.urlsafe_b64decode(p))
 
 def _finish(email, verified, provider):
-    u = q1('SELECT * FROM users WHERE username=?', norm(email)) if email and verified else None
+    u = mq1('SELECT * FROM users WHERE username=?', norm(email)) if email and verified else None
     if not u:
         flash(_('该 {provider} 账号（{email}）没有访问权限。请先让管理员把这个邮箱加入用户列表。').format(provider=provider, email=email or _('未提供邮箱')))
         return redirect(url_for('login'))
@@ -436,13 +591,13 @@ def google_cb():
         flash(_('Google 登录失败，请重试。')); return redirect(url_for('login'))
     # sign-in only: an account must already exist; the Google account is linked on first use
     sub, email, verified = c.get('sub'), norm(c.get('email')), c.get('email_verified') in (True, 'true')
-    u = q1('SELECT * FROM users WHERE google_sub=?', sub) if sub else None
+    u = mq1('SELECT * FROM users WHERE google_sub=?', sub) if sub else None
     if not u and email and verified:
-        u = q1('SELECT * FROM users WHERE username=?', email)
+        u = mq1('SELECT * FROM users WHERE username=?', email)
         if u and u['google_sub'] and u['google_sub'] != sub:
             u = None   # this account is already linked to a different Google account
         elif u:
-            ex('UPDATE users SET google_sub=?, google_email=? WHERE id=?', sub, email, u['id'])
+            mex('UPDATE users SET google_sub=?, google_email=? WHERE id=?', sub, email, u['id'])
             do_login(u); flash(_('已把你的 Google 账号（{email}）关联到这个账户，以后可以直接用 Google 登录。').format(email=email))
             return redirect('/p' if u['role'] in PARTNER_ROLES else '/')
     if not u:
@@ -481,47 +636,120 @@ def apple_cb():
 
 # ---- user management (admin) ----
 def is_admin():
-    u = me(); return bool(u and u['role'] == 'admin')
+    u = me(); return bool(u and u['role'] in ('admin', 'super'))
+def is_super():
+    u = me(); return bool(u and u['role'] == 'super')
+
+def my_companies(u=None):
+    u = u or me()
+    if not u: return []
+    if u['role'] == 'super': return mq('SELECT * FROM companies ORDER BY id')
+    if u['role'] in PARTNER_ROLES: return mq('SELECT * FROM companies WHERE id=?', u['company_id'] or 0)
+    return mq('SELECT companies.* FROM companies JOIN memberships ON memberships.company_id=companies.id WHERE memberships.user_id=? ORDER BY companies.id', u['id'])
+
+def _can_see_user(t):
+    """Company admins only reach people of the company they are looking at; the super admin reaches everyone."""
+    if is_super(): return True
+    if t['role'] == 'super': return False
+    cid = session.get('cid')
+    if t['role'] in PARTNER_ROLES: return t['company_id'] == cid
+    return bool(mq1('SELECT 1 FROM memberships WHERE user_id=? AND company_id=?', t['id'], cid))
 
 @app.route('/users', methods=['GET', 'POST'])
 def users():
     if not is_admin(): abort(403)
-    link = None
+    link = None; me_ = me(); cid = session['cid']
+    mine = {c['id'] for c in my_companies()}
     if request.method == 'POST':
-        act = request.form.get('act')
+        f = request.form; act = f.get('act')
         try:
             if act == 'add':
-                role = request.form.get('role') if request.form.get('role') in dict(ROLES) else 'operator'
-                pid_ = inum(request.form.get('partner_id'))
+                role = f.get('role') if f.get('role') in dict(ROLES) else 'operator'
+                if role == 'super' and not is_super(): abort(403)
+                pid_ = inum(f.get('partner_id'))
                 if role in PARTNER_ROLES and not pid_: raise ValueError('partner')
-                u = create_user(request.form.get('email'), role)
-                ex('UPDATE users SET role=?, partner_id=? WHERE id=?', role, pid_ if role in PARTNER_ROLES else None, u['id'])
+                email = norm(f.get('email'))
+                old = mq1('SELECT * FROM users WHERE username=?', email)
+                if old and not (old['role'] in ('admin', 'operator') and role in ('admin', 'operator')): raise ValueError('taken')   # staff can belong to several companies; nobody else is shared
+                u = create_user(email, role)
+                if not old: mex('UPDATE users SET role=? WHERE id=?', role, u['id'])
+                if role in PARTNER_ROLES: mex('UPDATE users SET partner_id=?, company_id=? WHERE id=?', pid_, cid, u['id'])
+                elif role != 'super':
+                    picked = {inum(x) for x in f.getlist('cos')} & mine or {cid}
+                    for c_ in picked: mex('INSERT OR IGNORE INTO memberships VALUES(?,?)', u['id'], c_)
                 link = (u['username'], new_setup_link(u['id']))
-            elif act == 'link':
-                u = q1('SELECT * FROM users WHERE id=?', inum(request.form.get('uid'))) or abort(404)
-                link = (u['username'], new_setup_link(u['id']))
-            elif act == 'unlink':
-                ex('UPDATE users SET google_sub=NULL, google_email=NULL WHERE id=?', inum(request.form.get('uid')))
-            elif act == 'delete':
-                uid = inum(request.form.get('uid'))
-                if uid == session['uid']: flash(_('不能删除自己。'))
-                else: ex('DELETE FROM users WHERE id=?', uid)
+            elif act == 'memb' and is_super():
+                uid = inum(f.get('uid')); t = mq1('SELECT * FROM users WHERE id=?', uid) or abort(404)
+                if t['role'] not in PARTNER_ROLES and t['role'] != 'super':
+                    mex('DELETE FROM memberships WHERE user_id=?', uid)
+                    for c_ in {inum(x) for x in f.getlist('cos')}:
+                        if c_: mex('INSERT OR IGNORE INTO memberships VALUES(?,?)', uid, c_)
+                    flash(_('已更新这个人可以进入的公司。'))
+            elif act in ('link', 'unlink', 'delete'):
+                uid = inum(f.get('uid')); t = mq1('SELECT * FROM users WHERE id=?', uid) or abort(404)
+                if not _can_see_user(t): abort(403)
+                if act == 'link': link = (t['username'], new_setup_link(t['id']))
+                elif act == 'unlink': mex('UPDATE users SET google_sub=NULL, google_email=NULL WHERE id=?', uid)
+                elif uid == session['uid']: flash(_('不能删除自己。'))
+                elif t['role'] in PARTNER_ROLES or t['role'] == 'super':
+                    mex('DELETE FROM users WHERE id=?', uid)
+                else:
+                    mex('DELETE FROM memberships WHERE user_id=? AND company_id=?', uid, cid)
+                    if not mq1('SELECT 1 FROM memberships WHERE user_id=?', uid): mex('DELETE FROM users WHERE id=?', uid)
         except ValueError as e_:
-            flash(_('伙伴账号必须选择所属伙伴。') if str(e_) == 'partner' else _('请输入有效的邮箱。'))
-    rows = q('SELECT users.*, partners.name pname FROM users LEFT JOIN partners ON partners.id=users.partner_id ORDER BY users.is_test, users.id')
-    tcount = {tb: q1(f'SELECT COUNT(*) n FROM {tb} WHERE is_test=1')['n'] for tb in ('users', 'partners', 'products', 'orders', 'moves', 'analyses')}
-    return render_template('users.html', rows=rows, link=link, prov=providers(), ROLES=ROLES, plist=q('SELECT * FROM partners ORDER BY name'), tcount=tcount)
+            flash(_('伙伴账号必须选择所属伙伴。') if str(e_) == 'partner' else _('这个邮箱已被其他账号使用。') if str(e_) == 'taken' else _('请输入有效的邮箱。'))
+    show_all = is_super() and request.args.get('all')
+    rows = mq('SELECT * FROM users ORDER BY is_test, id') if show_all else mq(
+        'SELECT * FROM users WHERE (company_id=? AND role IN (?,?)) OR id IN (SELECT user_id FROM memberships WHERE company_id=?) ORDER BY is_test, id', cid, *PARTNER_ROLES, cid)
+    pn = {p['id']: p['name'] for p in q('SELECT id, name FROM partners')}
+    mem = {}
+    for m in mq('SELECT * FROM memberships'): mem.setdefault(m['user_id'], set()).add(m['company_id'])
+    cname = {c['id']: c['name'] for c in mq('SELECT * FROM companies')}
+    tcount = {tb: q1(f'SELECT COUNT(*) n FROM {tb} WHERE is_test=1')['n'] for tb in ('partners', 'products', 'orders', 'moves', 'analyses')}
+    tcount['users'] = mq1('SELECT COUNT(*) n FROM users WHERE is_test=1 AND (company_id=? OR id IN (SELECT user_id FROM memberships WHERE company_id=?))', cid, cid)['n']
+    return render_template('users.html', rows=rows, link=link, prov=providers(), ROLES=[r for r in ROLES if r[0] != 'super' or is_super()], pn=pn, mem=mem, cname=cname,
+                           plist=q('SELECT * FROM partners ORDER BY name'), tcount=tcount, show_all=show_all, cos=my_companies(), all_cos=mq('SELECT * FROM companies ORDER BY id'))
+
+# ---- companies (super admin) and the company switcher ----
+@app.route('/company/switch', methods=['POST'])
+def company_switch():
+    cid = inum(request.form.get('cid'))
+    if cid in {c['id'] for c in my_companies()}: session['cid'] = cid
+    return redirect(safe_next(request.form.get('next') or '/'))
+
+@app.route('/companies', methods=['GET', 'POST'])
+def companies():
+    if request.method == 'POST':
+        f = request.form; name = f.get('name', '').strip()
+        if f.get('act') == 'rename' and name: mex('UPDATE companies SET name=? WHERE id=?', name, inum(f.get('id')))
+        elif f.get('act') == 'add':
+            if not name: flash(_('请填写公司名称。'))
+            else:
+                slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-') or 'co'
+                nid = mex('INSERT INTO companies(name,slug,created_at) VALUES(?,?,?)', name, slug, datetime.now().isoformat(timespec='seconds')).lastrowid
+                init_company_db(comp_path(nid)); _inited.add(nid)
+                session['cid'] = nid; flash(_('已创建公司 {n}，现在你在这家公司里。').format(n=name))
+                return redirect('/')
+        return redirect('/companies')
+    rows = []
+    for c in mq('SELECT * FROM companies ORDER BY id'):
+        n_users = mq1('SELECT COUNT(*) n FROM memberships WHERE company_id=?', c['id'])['n'] + mq1('SELECT COUNT(*) n FROM users WHERE company_id=?', c['id'])['n']
+        try:
+            d = sqlite3.connect(comp_path(c['id'])); n_prod = d.execute('SELECT COUNT(*) FROM products').fetchone()[0]; n_ord = d.execute('SELECT COUNT(*) FROM orders').fetchone()[0]; d.close()
+        except sqlite3.Error: n_prod = n_ord = 0
+        rows.append(dict(c=c, users=n_users, products=n_prod, orders=n_ord))
+    return render_template('companies.html', rows=rows)
 
 @app.route('/settings/login', methods=['GET', 'POST'])
 def login_settings():
     if request.method == 'POST':
         f = request.form
         if f.get('act') == 'clear':
-            ex("DELETE FROM settings WHERE k IN ('google_client_id','google_client_secret')"); flash(_('已清除 Google 登录设置。'))
+            mex("DELETE FROM settings WHERE k IN ('google_client_id','google_client_secret')"); flash(_('已清除 Google 登录设置。'))
         else:
             cid = (f.get('client_id') or '').strip(); sec = (f.get('client_secret') or '').strip()
-            if cid: ex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', 'google_client_id', cid)
-            if sec: ex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', 'google_client_secret', sec)
+            if cid: mex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', 'google_client_id', cid)
+            if sec: mex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', 'google_client_secret', sec)
             flash(_('已保存。'))
         return redirect(url_for('login_settings'))
     gid, gsec = google_creds()
@@ -536,7 +764,7 @@ def test_data():
     flash(_('已删除全部测试数据：{n} 条记录。').format(n=n)); return redirect('/users')
 
 def purge_test_data():
-    n = 0
+    n = 0; cid = session['cid']
     toids = [r['id'] for r in q('SELECT id FROM orders WHERE is_test=1')]
     tpids = [r['id'] for r in q('SELECT id FROM products WHERE is_test=1')]
     tparts = [r['id'] for r in q('SELECT id FROM partners WHERE is_test=1')]
@@ -545,16 +773,21 @@ def purge_test_data():
             if c['receipt']:
                 try: os.remove(os.path.join(UPLOADS, c['receipt']))
                 except OSError: pass
-        for tb in ('costs', 'steps', 'order_lines', 'outbound'): n += ex(f'DELETE FROM {tb} WHERE order_id=?', oid).rowcount
+        for x in q('SELECT fn FROM files WHERE order_id=?', oid):
+            try: os.remove(os.path.join(UPLOADS, x['fn']))
+            except OSError: pass
+        for tb in ('costs', 'steps', 'order_lines', 'outbound', 'files', 'step_log'): n += ex(f'DELETE FROM {tb} WHERE order_id=?', oid).rowcount
     for pid in tpids:
         n += ex('DELETE FROM order_lines WHERE product_id=?', pid).rowcount
         n += ex('DELETE FROM moves WHERE product_id=?', pid).rowcount
     for xid in tparts:
         ex('UPDATE products SET supplier_id=NULL WHERE supplier_id=?', xid); ex('UPDATE orders SET supplier_id=NULL WHERE supplier_id=?', xid)
         ex('UPDATE orders SET forwarder_id=NULL WHERE forwarder_id=?', xid); ex('UPDATE moves SET partner_id=NULL WHERE partner_id=?', xid)
-        ex('UPDATE users SET partner_id=NULL WHERE partner_id=?', xid)
-    for tb in ('moves', 'products', 'orders', 'partners', 'analyses', 'users'):
+    for tb in ('moves', 'products', 'orders', 'partners', 'analyses'):
         n += ex(f'DELETE FROM {tb} WHERE is_test=1').rowcount
+    ids = [r['id'] for r in mq('SELECT id FROM users WHERE is_test=1 AND (company_id=? OR id IN (SELECT user_id FROM memberships WHERE company_id=?))', cid, cid)]
+    for uid in ids:
+        mex('DELETE FROM memberships WHERE user_id=?', uid); n += mex('DELETE FROM users WHERE id=?', uid).rowcount
     return n
 
 # ---- partner portal ----
@@ -587,18 +820,18 @@ def partner_team():
         if f.get('act') == 'add':
             try:
                 nu = create_user(f.get('email'), 'partner_user')
-                if nu['role'] not in PARTNER_ROLES or (nu['partner_id'] and nu['partner_id'] != u['partner_id']):
+                if nu['role'] not in PARTNER_ROLES or (nu['partner_id'] and (nu['partner_id'] != u['partner_id'] or nu['company_id'] != u['company_id'])):
                     flash(_('这个邮箱已被其他账号使用。'))
                 else:
-                    ex('UPDATE users SET role=?, partner_id=?, is_test=? WHERE id=?', 'partner_user', u['partner_id'], u['is_test'], nu['id'])
+                    mex('UPDATE users SET role=?, partner_id=?, company_id=?, is_test=? WHERE id=?', 'partner_user', u['partner_id'], u['company_id'], u['is_test'], nu['id'])
                     link = (nu['username'], new_setup_link(nu['id']))
             except ValueError:
                 flash(_('请输入有效的邮箱。'))
         elif f.get('act') in ('delete', 'link'):
-            t = q1("SELECT * FROM users WHERE id=? AND partner_id=? AND role='partner_user'", inum(f.get('uid')), u['partner_id'])
-            if t and f.get('act') == 'delete': ex('DELETE FROM users WHERE id=?', t['id'])
+            t = mq1("SELECT * FROM users WHERE id=? AND partner_id=? AND role='partner_user'", inum(f.get('uid')), u['partner_id'])
+            if t and f.get('act') == 'delete': mex('DELETE FROM users WHERE id=?', t['id'])
             elif t: link = (t['username'], new_setup_link(t['id']))
-    rows = q('SELECT * FROM users WHERE partner_id=? ORDER BY role, id', u['partner_id'])
+    rows = mq('SELECT * FROM users WHERE partner_id=? AND company_id=? ORDER BY role, id', u['partner_id'], u['company_id'])
     return render_template('partner_team.html', rows=rows, link=link)
 
 # ---- dashboard ----
@@ -626,22 +859,129 @@ def fx_refresh():
 def order_new():
     if request.method == 'POST':
         f = request.form
+        tk = f.get('template') if f.get('template') in all_tpls() else 'snow-melt-mat'
         n = q1('SELECT COUNT(*) n FROM orders')['n'] + 1
         code = f.get('code', '').strip() or f'PO-{date.today():%y%m}-{n:02d}'
         sp = q1('SELECT * FROM partners WHERE id=?', inum(f.get('supplier_id')))
         cur = ex('''INSERT INTO orders(code,template,supplier,product,sku,qty,unit_price,price_currency,order_date,fx_mode,custom_rates,notes,created_at)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''', code, f.get('template', 'snow-melt-mat'), sp['name'] if sp else f.get('supplier', '').strip(),
-                 f.get('product', '').strip(), f.get('sku', '').strip(), inum(f.get('qty'), 0), num(f.get('unit_price'), 0),
-                 f.get('price_currency', 'USD'), f.get('order_date') or date.today().isoformat(), 'live', '{}', f.get('notes', ''),
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''', code, tk, sp['name'] if sp else f.get('supplier', '').strip(),
+                 '', '', 0, 0, f.get('price_currency', 'USD'), f.get('order_date') or date.today().isoformat(), 'live', '{}', f.get('notes', ''),
                  datetime.now().isoformat(timespec='seconds'))
         oid_ = cur.lastrowid
-        ex('UPDATE orders SET supplier_id=?, forwarder_id=? WHERE id=?', sp['id'] if sp else None, inum(f.get('forwarder_id')), oid_)
-        for key, _n_, _h_ in TEMPLATES[f.get('template', 'snow-melt-mat')]['steps']:
+        cno = f.get('contract_no', '').strip()
+        ex('UPDATE orders SET supplier_id=?, forwarder_id=?, contract_no=?, warehouse_id=? WHERE id=?', sp['id'] if sp else None, inum(f.get('forwarder_id')),
+           cno or None, inum(f.get('warehouse_id')), oid_)
+        for key, _n_, _h_ in tpl(tk)['steps']:
             ex('INSERT INTO steps(order_id,key) VALUES(?,?)', oid_, key)
+        if cno: ex("UPDATE steps SET ref=? WHERE order_id=? AND key='order'", cno, oid_)
+        if f.get('delivery'): ex("UPDATE steps SET plan_end=? WHERE order_id=? AND key='production'", f.get('delivery'), oid_)
+        ex("UPDATE steps SET start_date=? WHERE order_id=? AND key='order'", f.get('order_date') or date.today().isoformat(), oid_)
         for pid_, qv, pv in zip(f.getlist('line_pid'), f.getlist('line_qty'), f.getlist('line_price')):
             if inum(pid_) and inum(qv): ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid_, inum(pid_), inum(qv), num(pv, 0))
-        return redirect(url_for('order_view', oid=cur.lastrowid))
-    return render_template('order_new.html', templates=TEMPLATES, currencies=CURRENCIES, today=date.today().isoformat(), sups=partners_of('supplier'), fwds=partners_of('forwarder'), allp=q('SELECT id, sku, name, variant, supplier_id FROM products ORDER BY brand, id'))
+        pend = session.get('pend_files', {})
+        fk = f.get('pending_file')
+        if fk and fk in pend:
+            p_ = pend.pop(fk); session['pend_files'] = pend
+            ex('INSERT INTO files(order_id,step_key,kind,fn,orig,uploaded_at,extracted,uid) VALUES(?,?,?,?,?,?,?,?)', oid_, 'order', 'contract', fk, p_['orig'],
+               datetime.now().isoformat(timespec='seconds'), p_.get('found'), session.get('uid'))
+        return redirect(url_for('order_view', oid=oid_))
+    return render_order_new()
+
+def render_order_new(pre=None):
+    return render_template('order_new.html', templates=all_tpls(), currencies=CURRENCIES, today=date.today().isoformat(), sups=partners_of('supplier'),
+                           fwds=partners_of('forwarder'), whs=q('SELECT * FROM warehouses ORDER BY code'), pre=pre or {},
+                           allp=q('SELECT id, sku, name, variant, supplier_id FROM products ORDER BY brand, id'), ocr=docs.has_ocr())
+
+def save_upload(file):
+    if not file or not file.filename: return None, None
+    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    if ext not in ALLOWED: raise ValueError(_('不支持的文件类型。'))
+    fn = uuid.uuid4().hex + '.' + ext
+    file.save(os.path.join(UPLOADS, fn))
+    return fn, (secure_filename(file.filename) or ('file.' + ext))
+
+def read_doc(fn):
+    text, how = docs.extract_text(os.path.join(UPLOADS, fn))
+    d = docs.parse(text, q('SELECT id, sku, name, variant, asin FROM products'), q('SELECT id, name, type FROM partners'))
+    d['how'] = how; d['chars'] = len(text.strip())
+    return d
+
+@app.route('/orders/import', methods=['POST'])
+def order_import():
+    try:
+        fn, orig = save_upload(request.files.get('doc'))
+        if not fn: raise ValueError(_('请选择文件。'))
+    except ValueError as e_:
+        flash(str(e_)); return redirect(url_for('order_new'))
+    d = read_doc(fn)
+    pend = session.get('pend_files', {}); pend[fn] = dict(orig=orig, found=json.dumps(d['found'], ensure_ascii=False))
+    session['pend_files'] = dict(list(pend.items())[-5:])
+    if not d['chars']:
+        flash(_('读不出这个文件里的文字（可能是扫描件，服务器还没装文字识别）。文件已经留作附件，请手动填写。'))
+    elif not d['lines']:
+        flash(_('读到了文字，但没找到"数量 × 单价 = 金额"的产品行。已填好能识别的信息，产品请手动选择。'))
+    else:
+        nm = sum(1 for l in d['lines'] if not l['product_id'])
+        flash(_('从文件里读到 {n} 行产品').format(n=len(d['lines'])) + (_('，其中 {m} 行没对上 SKU，请选择或新建产品。').format(m=nm) if nm else _('，请核对后创建。')))
+    d['pending_file'] = fn; d['orig'] = orig
+    return render_order_new(d)
+
+@app.route('/orders/<int:oid>/file', methods=['POST'])
+def order_file(oid):
+    o = get_order(oid); f = request.form; key = f.get('step_key') or 'order'
+    if key not in [k for k, _n_, _h_ in tpl(o['template'])['steps']]: abort(404)
+    try:
+        fn, orig = save_upload(request.files.get('doc'))
+        if not fn: raise ValueError(_('请选择文件。'))
+    except ValueError as e_:
+        flash(str(e_)); return redirect(url_for('order_view', oid=oid) + '#s-' + key)
+    d = read_doc(fn) if f.get('read') else dict(found=[], lines=[], chars=0)
+    ex('INSERT INTO files(order_id,step_key,kind,fn,orig,uploaded_at,extracted,uid) VALUES(?,?,?,?,?,?,?,?)', oid, key, f.get('kind') or key, fn, orig,
+       datetime.now().isoformat(timespec='seconds'), json.dumps(d['found'], ensure_ascii=False), session.get('uid'))
+    if f.get('read'):
+        st = q1('SELECT * FROM steps WHERE order_id=? AND key=?', oid, key)
+        upd, done_ = {}, []
+        def fill(fld, val, label, overwrite=False):
+            if val and (overwrite or not (st and st[fld])) and (not st or st[fld] != val): upd[fld] = val; done_.append(f'{label} {val}')
+        if key == 'order':
+            fill('ref', d.get('contract_no'), _('合同号'))
+            if d.get('contract_no') and not o['contract_no']: ex('UPDATE orders SET contract_no=? WHERE id=?', d['contract_no'], oid)
+            if d.get('delivery'): set_step(oid, 'production', dict(plan_end=d['delivery']), 'doc'); done_.append(_('生产预计完成') + ' ' + d['delivery'])
+        elif key == 'production':
+            fill('plan_end', d.get('delivery'), _('预计完成'), True); fill('ref', d.get('contract_no'), _('编号'))
+        elif key in ('loading', 'ocean'):
+            fill('ref', ' / '.join(x for x in (d.get('container_no'), d.get('bl_no')) if x), _('柜号 / 提单号'))
+            if d.get('vessel'): fill('notes', d['vessel'], _('船名'))
+            if key == 'ocean':
+                fill('plan_start', d.get('etd'), 'ETD', True); fill('plan_end', d.get('eta'), 'ETA', True)
+            else:
+                fill('plan_end', d.get('etd'), 'ETD', True)
+        else:
+            fill('ref', d.get('bl_no') or d.get('contract_no'), _('编号')); fill('plan_end', d.get('eta') or d.get('delivery'), _('预计日期'), True)
+        if upd: set_step(oid, key, upd, 'doc')
+        if key == 'order' and d['lines'] and not q1('SELECT 1 FROM order_lines WHERE order_id=?', oid):
+            k_ = 0
+            for l in d['lines']:
+                if l['product_id']: ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, l['product_id'], l['qty'], l['price']); k_ += 1
+            if k_: done_.append(_('{n} 行产品').format(n=k_))
+        flash((_('已存为附件，并读到：') + '；'.join(done_)) if done_ else
+              (_('已存为附件。没读到可以自动填写的新信息。') if d['chars'] else _('已存为附件。这个文件读不出文字，请手动填写。')))
+    else:
+        flash(_('已存为附件。'))
+    return redirect(url_for('order_view', oid=oid) + '#s-' + key)
+
+@app.route('/file/<int:xid>')
+def file_view(xid):
+    r = q1('SELECT * FROM files WHERE id=?', xid) or abort(404)
+    return send_from_directory(UPLOADS, r['fn'], download_name=r['orig'], as_attachment=False)
+
+@app.route('/file/<int:xid>/delete', methods=['POST'])
+def file_delete(xid):
+    r = q1('SELECT * FROM files WHERE id=?', xid) or abort(404)
+    try: os.remove(os.path.join(UPLOADS, r['fn']))
+    except OSError: pass
+    ex('DELETE FROM files WHERE id=?', xid)
+    return redirect(url_for('order_view', oid=r['order_id']) + '#s-' + r['step_key'])
 
 @app.route('/orders')
 def orders():
@@ -653,7 +993,7 @@ def order_view(oid):
     rates = {cur: live_rate(cur) for cur in CURRENCIES if cur != BASE}
     return render_template('order.html', o=o, c=c, currencies=CURRENCIES, rates=rates, base=BASE,
                            custom=json.loads(o['custom_rates'] or '{}'), status_label=status_label,
-                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), sups=partners_of('supplier'), fwds=partners_of('forwarder'),
+                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), sups=partners_of('supplier'), fwds=partners_of('forwarder'), whs=q('SELECT id, code FROM warehouses ORDER BY code'),
                            recv=q('SELECT moves.*, products.sku FROM moves JOIN products ON products.id=moves.product_id WHERE order_id=? ORDER BY moves.id', oid),
                            today=date.today().isoformat())
 
@@ -664,8 +1004,9 @@ def order_edit(oid):
        f['code'].strip(), f['supplier'].strip(), f['product'].strip(), f['sku'].strip(), inum(f['qty'], 0), num(f['unit_price'], 0),
        f['price_currency'], f['order_date'], f['notes'], oid)
     sp = q1('SELECT * FROM partners WHERE id=?', inum(f.get('supplier_id')))
-    ex('UPDATE orders SET supplier_id=?, forwarder_id=?, alloc=?, supplier=COALESCE(?, supplier) WHERE id=?', sp['id'] if sp else None, inum(f.get('forwarder_id')),
-       'qty' if f.get('alloc') == 'qty' else 'value', sp['name'] if sp else None, oid)
+    ex('UPDATE orders SET supplier_id=?, forwarder_id=?, alloc=?, supplier=COALESCE(?, supplier), contract_no=?, warehouse_id=? WHERE id=?', sp['id'] if sp else None,
+       inum(f.get('forwarder_id')), 'qty' if f.get('alloc') == 'qty' else 'value', sp['name'] if sp else None, f.get('contract_no', '').strip() or None,
+       inum(f.get('warehouse_id')), oid)
     return redirect(url_for('order_view', oid=oid))
 
 @app.route('/orders/<int:oid>/line', methods=['POST'])
@@ -685,7 +1026,10 @@ def order_delete(oid):
         if c['receipt']:
             try: os.remove(os.path.join(UPLOADS, c['receipt']))
             except OSError: pass
-    for t in ('costs', 'steps', 'outbound'): ex(f'DELETE FROM {t} WHERE order_id=?', oid)
+    for x in q('SELECT fn FROM files WHERE order_id=?', oid):
+        try: os.remove(os.path.join(UPLOADS, x['fn']))
+        except OSError: pass
+    for t in ('costs', 'steps', 'outbound', 'files', 'step_log', 'order_lines'): ex(f'DELETE FROM {t} WHERE order_id=?', oid)
     ex('DELETE FROM orders WHERE id=?', oid)
     return redirect('/')
 
@@ -700,17 +1044,30 @@ def order_fx(oid):
 @app.route('/orders/<int:oid>/step/<key>', methods=['POST'])
 def step_save(oid, key):
     o = get_order(oid); f = request.form
-    if key not in [k for k, _n_, _h_ in TEMPLATES[o['template']]['steps']]: abort(404)
-    ex('''UPDATE steps SET start_date=?,end_date=?,days=?,vendor=?,ref=?,notes=?,done=? WHERE order_id=? AND key=?''',
-       f.get('start_date') or None, f.get('end_date') or None, inum(f.get('days')), f.get('vendor', '').strip(),
-       f.get('ref', '').strip(), f.get('notes', ''), 1 if f.get('done') else 0, oid, key)
+    if key not in [k for k, _n_, _h_ in tpl(o['template'])['steps']]: abort(404)
+    vals = dict(plan_start=f.get('plan_start') or None, plan_end=f.get('plan_end') or None, start_date=f.get('start_date') or None,
+                end_date=f.get('end_date') or None, days=inum(f.get('days')), vendor=f.get('vendor', '').strip(), ref=f.get('ref', '').strip(),
+                notes=f.get('notes', ''), done=1 if f.get('done') else 0, confirmed=1 if f.get('confirmed') else 0)
+    set_step(oid, key, vals, 'manual')
+    if key == 'order' and vals['ref'] and not o['contract_no']: ex('UPDATE orders SET contract_no=? WHERE id=?', vals['ref'], oid)
     return redirect(url_for('order_view', oid=oid) + '#s-' + key)
+
+LOGGED = ('plan_start', 'plan_end', 'start_date', 'end_date', 'done', 'confirmed')
+def set_step(oid, key, vals, src):
+    old = q1('SELECT * FROM steps WHERE order_id=? AND key=?', oid, key)
+    if not old:
+        ex('INSERT INTO steps(order_id,key) VALUES(?,?)', oid, key); old = q1('SELECT * FROM steps WHERE order_id=? AND key=?', oid, key)
+    now = datetime.now().isoformat(timespec='seconds')
+    for k_ in LOGGED:
+        if k_ in vals and (old[k_] or None) != (vals[k_] or None) and not (k_ in ('done', 'confirmed') and not old[k_] and not vals[k_]):
+            ex('INSERT INTO step_log(order_id,step_key,field,old,new,at,uid,src) VALUES(?,?,?,?,?,?,?,?)', oid, key, k_, old[k_], vals[k_], now, session.get('uid'), src)
+    ex('UPDATE steps SET ' + ','.join(k_ + '=?' for k_ in vals) + ' WHERE order_id=? AND key=?', *vals.values(), oid, key)
 
 @app.route('/orders/<int:oid>/cost', methods=['POST'])
 def cost_add(oid):
     o = get_order(oid); f = request.form
     key = f['step_key']
-    if key not in [k for k, _n_, _h_ in TEMPLATES[o['template']]['steps']]: abort(404)
+    if key not in [k for k, _n_, _h_ in tpl(o['template'])['steps']]: abort(404)
     fn = orig = None
     file = request.files.get('receipt')
     if file and file.filename:
@@ -806,9 +1163,9 @@ def outbound():
                            OUT_STATUS=OUT_STATUS, today=date.today().isoformat(), currencies=CURRENCIES)
 
 # ---- products / analysis ----
-PF = ['brand','category','supplier_id','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes']
-PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'}
-PINT = {'moq','reorder_point','supplier_id'}
+PF = ['brand','category','supplier_id','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes'] + PDIM + PFEE + ['amazon_sku', 'warehouse_id']
+PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'} | set(PDIM) | set(PFEE)
+PINT = {'moq','reorder_point','supplier_id','warehouse_id'}
 
 LOCS = [('warehouse', N_('本地总仓')), ('fba', N_('亚马逊 FBA'))]
 LOCN = dict(LOCS)
@@ -876,8 +1233,9 @@ def brand_stats(ps):
     return out
 
 def save_product(f, pid=None):
+    keys = PF if hasattr(f, 'getlist') and not f.get('_quick') else [k for k in PF if k in f]
     vals = []
-    for k in PF:
+    for k in keys:
         v = f.get(k)
         if k in PNUM: v = num(v) if isinstance(v, str) else v
         elif k in PINT: v = inum(v) if isinstance(v, str) else v
@@ -885,7 +1243,7 @@ def save_product(f, pid=None):
         if k == 'brand' and not v: v = '未分类'
         if k == 'status' and not v: v = 'active'
         if k == 'coupon' and v is not None and v > 1: v = v / 100
-        if k == 'fee_pct' and v is not None and v > 1: v = v / 100
+        if k in ('fee_pct', 'ads_pct', 'return_pct') and v is not None and v > 1: v = v / 100
         vals.append(v)
     now = datetime.now().isoformat(timespec='seconds')
     sku = (f.get('sku') or '').strip()
@@ -893,12 +1251,14 @@ def save_product(f, pid=None):
     opening = inum(str(f.get('stock'))) if f.get('stock') not in (None, '') else None
     ex_ = q1('SELECT id FROM products WHERE sku=?', sku) if pid is None else {'id': pid}
     if ex_:
-        ex('UPDATE products SET sku=?,' + ','.join(k + '=?' for k in PF) + ',updated_at=? WHERE id=?', sku, *vals, now, ex_['id'])
+        if f.get('_quick'): raise sqlite3.IntegrityError('exists')
+        ex('UPDATE products SET sku=?,' + ','.join(k + '=?' for k in keys) + ',updated_at=? WHERE id=?', sku, *vals, now, ex_['id'])
     else:
-        cur = ex('INSERT INTO products(sku,' + ','.join(PF) + ',updated_at) VALUES(' + ','.join('?' * (len(PF) + 2)) + ')', sku, *vals, now)
+        cur = ex('INSERT INTO products(sku,' + ','.join(keys) + ',updated_at) VALUES(' + ','.join('?' * (len(keys) + 2)) + ')', sku, *vals, now)
         ex_ = {'id': cur.lastrowid}
     if opening and not q1('SELECT 1 FROM moves WHERE product_id=?', ex_['id']):
         add_move(ex_['id'], 'opening', opening, to_loc='warehouse', notes='期初库存')
+    return ex_['id']
 
 @app.route('/products')
 def products():
@@ -941,7 +1301,7 @@ def product_edit(pid=None):
             c = compute(o); ln = next(l for l in c['lines'] if l['product_id'] == pid); hist.append((c, ln))
         sales = q("SELECT moves.channel, partners.name pname, SUM(moves.qty) n, SUM(moves.qty*moves.price) rev FROM moves LEFT JOIN partners ON partners.id=moves.partner_id "
                   "WHERE moves.product_id=? AND moves.type='sale' GROUP BY moves.channel, pname ORDER BY n DESC", pid)
-    return render_template('product_form.html', p=pcalc(p, inv_map(), sold_map()) if p else None, PF=PF, sups=partners_of('supplier'), hist=hist, sales=sales,
+    return render_template('product_form.html', p=pcalc(p, inv_map(), sold_map()) if p else None, PF=PF, sups=partners_of('supplier'), whs=q('SELECT id, code, name FROM warehouses ORDER BY code'), hist=hist, sales=sales,
                            CH=dict(CHANNELS))
 
 def _pid(f):
@@ -1042,7 +1402,7 @@ def partner_view(xid):
     r = q1('SELECT * FROM partners WHERE id=?', xid) or abort(404)
     if request.method == 'POST' and request.form.get('act') == 'delete':
         if not is_admin(): abort(403)
-        ex('UPDATE users SET partner_id=NULL WHERE partner_id=?', xid)
+        mex('UPDATE users SET partner_id=NULL WHERE partner_id=? AND company_id=?', xid, session['cid'])
         ex('UPDATE products SET supplier_id=NULL WHERE supplier_id=?', xid); ex('UPDATE orders SET supplier_id=NULL WHERE supplier_id=?', xid)
         ex('UPDATE orders SET forwarder_id=NULL WHERE forwarder_id=?', xid); ex('UPDATE moves SET partner_id=NULL WHERE partner_id=?', xid)
         ex('DELETE FROM partners WHERE id=?', xid); return redirect('/partners')
@@ -1087,6 +1447,21 @@ def import_bundle(d, test=False):
     for o_, n_ in (d.get('rename') or {}).items():
         if q1('SELECT 1 FROM products WHERE sku=?', o_) and not q1('SELECT 1 FROM products WHERE sku=?', n_):
             ex('UPDATE products SET sku=? WHERE sku=?', n_, o_)
+    whids = {}
+    for w in d.get('warehouses', []):
+        r = q1('SELECT id FROM warehouses WHERE code=?', w['code'])
+        vals = (w['code'], w.get('name') or w['code'], w.get('address', ''), w.get('rent'), w.get('currency', 'CAD'), w.get('volume'), w.get('usable', 1.0), w.get('notes', ''),
+                w.get('start_date'), w.get('promo_pct'), w.get('promo_months'), w.get('admin_fee'))
+        if r:
+            ex('UPDATE warehouses SET code=?,name=?,address=?,rent=?,currency=?,volume=?,usable=?,notes=?,start_date=?,promo_pct=?,promo_months=?,admin_fee=? WHERE id=?', *vals, r['id']); whids[w['code']] = r['id']
+        else:
+            whids[w['code']] = ex('INSERT INTO warehouses(code,name,address,rent,currency,volume,usable,notes,start_date,promo_pct,promo_months,admin_fee,created_at,is_test) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                  *vals, datetime.now().isoformat(timespec='seconds'), T).lastrowid
+    for code in d.get('drop_orders', []):
+        o_ = q1('SELECT id FROM orders WHERE code=?', code)
+        if o_:
+            for tb in ('costs', 'steps', 'outbound', 'files', 'step_log', 'order_lines'): ex(f'DELETE FROM {tb} WHERE order_id=?', o_['id'])
+            ex('DELETE FROM orders WHERE id=?', o_['id'])
     pids = {}
     for p in d.get('partners', []):
         r = q1('SELECT id FROM partners WHERE name=?', p['name'])
@@ -1103,6 +1478,7 @@ def import_bundle(d, test=False):
     for p in d.get('products', []):
         p = dict(p)
         if p.get('supplier'): p['supplier_id'] = pid_of(p['supplier'])
+        if p.get('warehouse'): p['warehouse_id'] = whids.get(p['warehouse'])
         save_product(p); cnt['products'] += 1
         if T: ex('UPDATE products SET is_test=1 WHERE sku=?', p['sku'])
     for sku, mv in (d.get('moves') or {}).items():
@@ -1114,15 +1490,17 @@ def import_bundle(d, test=False):
             ex('UPDATE moves SET partner_id=?, is_test=? WHERE id=(SELECT MAX(id) FROM moves)', pid_of(m.get('partner')), T)
     for o in d.get('orders', []):
         if q1('SELECT 1 FROM orders WHERE code=?', o['code']): continue
+        wid_ = whids.get(o.get('warehouse')) if o.get('warehouse') else None
         oid = ex('INSERT INTO orders(code,template,supplier,product,sku,qty,unit_price,price_currency,order_date,fx_mode,custom_rates,notes,created_at,supplier_id,forwarder_id,alloc,is_test) '
                  'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', o['code'], o.get('template', 'snow-melt-mat'), o.get('supplier', ''), '', '', 0, 0,
                  o.get('price_currency', 'CNY'), o.get('order_date'), o.get('fx_mode', 'live'), json.dumps(o.get('custom_rates', {})), o.get('notes', ''),
                  datetime.now().isoformat(timespec='seconds'), pid_of(o.get('supplier')), pid_of(o.get('forwarder')), o.get('alloc', 'value'), T).lastrowid
+        ex('UPDATE orders SET contract_no=?, warehouse_id=? WHERE id=?', o.get('contract_no'), wid_, oid)
         stp = o.get('steps', {})
-        for key, _n, _h in TEMPLATES[o.get('template', 'snow-melt-mat')]['steps']:
+        for key, _n, _h in tpl(o.get('template', 'snow-melt-mat'))['steps']:
             x = stp.get(key, {})
-            ex('INSERT INTO steps(order_id,key,start_date,end_date,days,vendor,ref,notes,done) VALUES(?,?,?,?,?,?,?,?,?)', oid, key, x.get('start'), x.get('end'),
-               x.get('days'), x.get('vendor', ''), x.get('ref', ''), x.get('notes', ''), 1 if x.get('done') else 0)
+            ex('INSERT INTO steps(order_id,key,start_date,end_date,days,vendor,ref,notes,done,plan_start,plan_end,confirmed) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', oid, key, x.get('start'), x.get('end'),
+               x.get('days'), x.get('vendor', ''), x.get('ref', ''), x.get('notes', ''), 1 if x.get('done') else 0, x.get('plan_start'), x.get('plan_end'), 1 if x.get('confirmed') else 0)
         for l in o.get('lines', []):
             pr = q1('SELECT id FROM products WHERE sku=?', l['sku'])
             if pr: ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, pr['id'], l['qty'], l.get('unit_price', 0))
@@ -1153,6 +1531,364 @@ def data_import():
             flash(_('导入失败：文件不是有效的数据包（JSON）。'))
     return render_template('import.html')
 
+# ---- warehouses & storage by volume ----
+def unit_m3(p):
+    p = dict(p)
+    if p.get('ctn_qty') and p.get('ctn_l') and p.get('ctn_w') and p.get('ctn_h'):
+        return p['ctn_l'] * p['ctn_w'] * p['ctn_h'] / 1e6 / p['ctn_qty']
+    if p.get('unit_l') and p.get('unit_w') and p.get('unit_h'):
+        return p['unit_l'] * p['unit_w'] * p['unit_h'] / 1e6
+    return None
+
+def wh_month_cost(w, on=None):
+    """What the unit costs per month on a given date: rent (with an opening discount for the first N months) + monthly admin fee. Sales tax is left out."""
+    if not w or not w['rent']: return None
+    on = on or date.today().isoformat(); r = 1.0 if (w['currency'] or BASE) == BASE else live_rate(w['currency'])[0]
+    if r is None: return None
+    rent = w['rent']; promo = False
+    if w['start_date'] and w['promo_pct'] and w['promo_months']:
+        try:
+            d0 = datetime.strptime(w['start_date'], '%Y-%m-%d').date(); d1 = datetime.strptime(on, '%Y-%m-%d').date()
+            idx = (d1.year - d0.year) * 12 + d1.month - d0.month - (1 if d1.day < d0.day else 0)     # 0 = first month
+            if 0 <= idx < w['promo_months']: rent = rent * (1 - w['promo_pct']); promo = True
+        except ValueError: pass
+    return dict(rent=rent * r, admin=(w['admin_fee'] or 0) * r, total=(rent + (w['admin_fee'] or 0)) * r, promo=promo)
+
+def wh_rate(w, on=None):
+    """CAD per cubic metre of usable space per month, on a given date."""
+    if not w or not w['volume']: return None
+    mc = wh_month_cost(w, on)
+    return mc['total'] / (w['volume'] * (w['usable'] or 1)) if mc else None
+
+def default_wh(): return q1('SELECT * FROM warehouses ORDER BY id LIMIT 1')
+
+def wh_of(p, whs=None):
+    whs = whs if whs is not None else {w['id']: w for w in q('SELECT * FROM warehouses')}
+    return whs.get(dict(p).get('warehouse_id')) or (whs[min(whs)] if whs else None)
+
+def warehouse_stats():
+    whs = {w['id']: w for w in q('SELECT * FROM warehouses ORDER BY code, id')}
+    inv = inv_map()
+    out = {i: dict(w=w, rate=wh_rate(w), occ=0.0, units=0, items=[], nodim=0) for i, w in whs.items()}
+    for p in (q('SELECT * FROM products ORDER BY brand, id') if whs else []):
+        w = wh_of(p, whs); st = inv.get(p['id'], {}).get('warehouse', 0)
+        if st <= 0: continue
+        v = unit_m3(p); o = out[w['id']]; rt = o['rate']
+        o['units'] += st
+        if v is None: o['nodim'] += 1
+        else: o['occ'] += v * st
+        o['items'].append(dict(p=p, stock=st, v=v, m3=(v * st if v else None), cost=(v * st * rt if v and rt else None), per_unit=(v * rt if v and rt else None)))
+    for o in out.values():
+        w = o['w']; cap = (w['volume'] or 0) * (w['usable'] or 1)
+        o['cap'] = cap; o['pct'] = o['occ'] / cap if cap else None
+        o['rent_cad'] = o['rate'] * cap if o['rate'] else None
+        o['used_cost'] = o['occ'] * o['rate'] if o['rate'] else None
+        o['idle'] = (o['rent_cad'] - o['used_cost']) if o['rent_cad'] is not None else None
+    return out
+
+def save_wh(f):
+    code, name = f.get('code', '').strip(), f.get('name', '').strip()
+    if not code and not name: raise ValueError(_('请填写仓库编号或名称。'))
+    us = num(f.get('usable'), 100); us = us / 100 if us > 1 else us
+    vol = num(f.get('volume'))
+    if not vol and num(f.get('len')) and num(f.get('wid')) and num(f.get('hgt')):       # feet in, cubic metres stored
+        vol = num(f.get('len')) * num(f.get('wid')) * num(f.get('hgt')) * 0.0283168
+    pp = num(f.get('promo_pct')); pp = pp / 100 if pp and pp > 1 else pp
+    vals = (code or name, name or code, f.get('address', '').strip(), num(f.get('rent')), f.get('currency') if f.get('currency') in CURRENCIES else 'CAD',
+            vol, us, f.get('notes', '').strip(), f.get('start_date') or None, pp, inum(f.get('promo_months')), num(f.get('admin_fee')))
+    if inum(f.get('id')):
+        ex('UPDATE warehouses SET code=?,name=?,address=?,rent=?,currency=?,volume=?,usable=?,notes=?,start_date=?,promo_pct=?,promo_months=?,admin_fee=? WHERE id=?', *vals, inum(f.get('id')))
+        return inum(f.get('id'))
+    return ex('INSERT INTO warehouses(code,name,address,rent,currency,volume,usable,notes,start_date,promo_pct,promo_months,admin_fee,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', *vals,
+              datetime.now().isoformat(timespec='seconds')).lastrowid
+
+@app.route('/warehouses', methods=['GET', 'POST'])
+def warehouses():
+    if request.method == 'POST':
+        f = request.form
+        if f.get('act') == 'delete':
+            if not is_admin(): abort(403)
+            wid = inum(f.get('id'))
+            ex('UPDATE products SET warehouse_id=NULL WHERE warehouse_id=?', wid); ex('UPDATE orders SET warehouse_id=NULL WHERE warehouse_id=?', wid)
+            ex('DELETE FROM warehouses WHERE id=?', wid)
+        elif f.get('act') == 'assign':
+            ex('UPDATE products SET warehouse_id=? WHERE id=?', inum(f.get('warehouse_id')), inum(f.get('product_id')))
+        else:
+            try: save_wh(f)
+            except ValueError as e_: flash(str(e_))
+        return redirect('/warehouses')
+    st = warehouse_stats()
+    return render_template('warehouses.html', stats=st, currencies=CURRENCIES, base=BASE, whs=[o['w'] for o in st.values()],
+                           edit=q1('SELECT * FROM warehouses WHERE id=?', inum(request.args.get('edit'))) if request.args.get('edit') else None)
+
+@app.route('/orders/<int:oid>/storage', methods=['POST'])
+def storage_estimate(oid):
+    o = get_order(oid); f = request.form
+    w = q1('SELECT * FROM warehouses WHERE id=?', inum(f.get('warehouse_id')) or o['warehouse_id'] or 0) or default_wh()
+    stw = q1("SELECT * FROM steps WHERE order_id=? AND key='warehouse'", oid)
+    on = (stw['start_date'] or stw['plan_start']) if stw else None
+    rate = wh_rate(w, on or date.today().isoformat()); months = num(f.get('months'), 1) or 1
+    if not rate:
+        flash(_('先在"仓库"页建好仓库，填上月租金和容积。')); return redirect(url_for('order_view', oid=oid) + '#s-warehouse')
+    m3, miss = 0.0, []
+    for l in q('SELECT order_lines.qty lq, products.* FROM order_lines JOIN products ON products.id=order_lines.product_id WHERE order_id=?', oid):
+        v = unit_m3(l)
+        if v is None: miss.append(l['sku'])
+        else: m3 += v * (l['lq'] or 0)
+    if not m3:
+        flash(_('这一批的产品都还没填尺寸，算不出体积。请先在产品页填写外箱尺寸和每箱件数。')); return redirect(url_for('order_view', oid=oid) + '#s-warehouse')
+    amt = round(m3 * rate * months, 2)
+    ex('INSERT INTO costs(order_id,step_key,label,vendor,amount,currency,date) VALUES(?,?,?,?,?,?,?)', oid, 'warehouse',
+       f'仓储费（按体积 {m3:.2f} m³ × {months:g} 月）', w['code'], amt, BASE, date.today().isoformat())
+    ex('UPDATE orders SET warehouse_id=? WHERE id=?', w['id'], oid)
+    flash(_('已按体积 {m} m³、每立方米每月 ${r} 估算仓储费 ${a}。').format(m=f'{m3:.2f}', r=f'{rate:.2f}', a=f'{amt:,.2f}') +
+          (_('这些 SKU 没有尺寸，没算进去：') + ', '.join(miss) if miss else ''))
+    return redirect(url_for('order_view', oid=oid) + '#s-warehouse')
+
+# ---- add a product / partner / template / warehouse from a pop-up, without leaving the page ----
+@app.route('/api/quick/<kind>', methods=['POST'])
+def quick_add(kind):
+    f = request.form
+    try:
+        if kind == 'product':
+            d = {k: f.get(k) for k in ('sku', 'name', 'variant', 'brand', 'category', 'supplier_id', 'price', 'cost', 'unit_l', 'unit_w', 'unit_h',
+                                       'ctn_qty', 'ctn_l', 'ctn_w', 'ctn_h', 'warehouse_id', 'asin') if f.get(k) not in (None, '')}
+            if not (f.get('sku') or '').strip(): raise ValueError(_('SKU 不能为空。'))
+            if not d.get('name'): raise ValueError(_('请填写产品名。'))
+            d['_quick'] = 1; d.setdefault('brand', '未分类'); d['status'] = 'active'
+            pid = save_product(d); p = q1('SELECT * FROM products WHERE id=?', pid)
+            return jsonify(ok=True, id=pid, label=p['sku'] + ' · ' + p['name'] + (' · ' + p['variant'] if p['variant'] else ''), sup=p['supplier_id'])
+        if kind in dict(PTYPES):
+            name = f.get('name', '').strip()
+            if not name: raise ValueError(_('请填写名称。'))
+            vals = [name, kind] + [f.get(k, '').strip() for k in ('contact', 'email', 'phone', 'country', 'terms', 'notes')]
+            pid = ex('INSERT INTO partners(name,type,contact,email,phone,country,terms,notes,created_at) VALUES(?,?,?,?,?,?,?,?,?)', *vals,
+                     datetime.now().isoformat(timespec='seconds')).lastrowid
+            return jsonify(ok=True, id=pid, label=name)
+        if kind == 'warehouse':
+            wid = save_wh(f); w = q1('SELECT * FROM warehouses WHERE id=?', wid)
+            return jsonify(ok=True, id=wid, label=w['code'] + (' · ' + w['name'] if w['name'] != w['code'] else ''))
+        if kind == 'template':
+            name = f.get('name', '').strip()
+            if not name: raise ValueError(_('请填写模板名称。'))
+            keys = f.getlist('std')
+            extra = [x.strip() for x in re.split(r'[,，\n]', f.get('extra', '')) if x.strip()]
+            steps = [[k, str.__str__(n), str.__str__(h)] for k, (n, h) in STD_STEPS.items() if k in keys] + [[f'c{i + 1}', x, ''] for i, x in enumerate(extra)]
+            if not steps: raise ValueError(_('至少选一个步骤。'))
+            key = 't' + uuid.uuid4().hex[:8]
+            ex('INSERT INTO tpls(key,name,steps,created_at) VALUES(?,?,?,?)', key, name, json.dumps(steps, ensure_ascii=False), datetime.now().isoformat(timespec='seconds'))
+            return jsonify(ok=True, id=key, label=name)
+        abort(404)
+    except ValueError as e_:
+        return jsonify(ok=False, error=str(e_)), 400
+    except sqlite3.IntegrityError:
+        return jsonify(ok=False, error=_('这个 SKU 已经存在。')), 400
+
+# ---- channel cost and Amazon pricing ----
+COST_DEF = dict(ref_pct=0.15, fba_surcharge=0.035, fba_store_off=36.0, fba_store_peak=64.0, fba_months=2.0, local_months=1.0,
+                coupon_fixed=5.0, coupon_var=0.025, deal_day=70.0, deal_var=0.01, ads_pct=0.08, return_pct=0.03, target=0.25, floor=0.10)
+COST_PCT = {'ref_pct', 'fba_surcharge', 'coupon_var', 'deal_var', 'ads_pct', 'return_pct', 'target', 'floor'}
+
+def cost_cfg():
+    c = dict(COST_DEF)
+    try: c.update({k: float(v) for k, v in json.loads(setting('cost_cfg') or '{}').items() if k in COST_DEF})
+    except (ValueError, TypeError): pass
+    return c
+
+def latest_landed(p):
+    for o in q('SELECT DISTINCT orders.* FROM orders JOIN order_lines ON order_lines.order_id=orders.id WHERE order_lines.product_id=? '
+               'ORDER BY orders.order_date DESC, orders.id DESC', p['id']):
+        ln = next((l for l in compute(o)['lines'] if l['product_id'] == p['id']), None)
+        if ln and ln['unit_landed']: return ln['unit_landed'], o['code']
+    return (p['cost'], None) if p['cost'] is not None else (None, None)
+
+def price_for(fixed, var, margin):
+    d = 1 - var - margin
+    return fixed / d if fixed is not None and d > 0 else None
+
+def unit_model(p, cfg=None, whs=None, inv=None, sold=None):
+    cfg = cfg or cost_cfg(); p = dict(p)
+    inv = inv if inv is not None else inv_map(); sold = sold if sold is not None else sold_map()
+    v = unit_m3(p); w = wh_of(p, whs); rate = wh_rate(w)
+    landed, src = latest_landed(p)
+    local, s30 = inv.get(p['id'], {}).get('warehouse', 0), sold.get(p['id'], 0)
+    m_fbm = min(max(local / s30, 0.5), 12) if s30 else 3.0
+    peak = date.today().month >= 10
+    fba_rate = cfg['fba_store_peak' if peak else 'fba_store_off']
+    pct = lambda k: p[k] if p.get(k) is not None else cfg[{'fee_pct': 'ref_pct'}.get(k, k)]
+    m = dict(v=v, cuft=v * 35.3147 if v else None, wh=w, rate=rate, landed=landed, landed_src=src, peak=peak, fba_rate=fba_rate, m_fbm=m_fbm,
+             local_fba=(v * rate * cfg['local_months']) if v and rate else 0.0, local_fbm=(v * rate * m_fbm) if v and rate else 0.0,
+             fba_store=(v * fba_rate * cfg['fba_months']) if v else 0.0, fba_fee=(p.get('fba_fee') or 0) * (1 + cfg['fba_surcharge']),
+             fba_inbound=p.get('fba_inbound') or 0.0, fbm_ship=p.get('fbm_ship') or 0.0,
+             ref=pct('fee_pct'), ads=pct('ads_pct'), ret=pct('return_pct'))
+    m['var'] = m['ref'] + m['ads'] + m['ret']
+    m['fixed_fba'] = (landed + m['local_fba'] + m['fba_inbound'] + m['fba_fee'] + m['fba_store']) if landed is not None else None
+    m['fixed_fbm'] = (landed + m['local_fbm'] + m['fbm_ship']) if landed is not None else None
+    price = p.get('price') or p.get('amazon_price')
+    m['price'] = price
+    for ch in ('fba', 'fbm'):
+        fx = m['fixed_' + ch]
+        m['be_' + ch] = price_for(fx, m['var'], 0)
+        m['rec_' + ch] = price_for(fx, m['var'], cfg['target'])
+        m['profit_' + ch] = (price * (1 - m['var']) - fx) if price and fx is not None else None
+        m['margin_' + ch] = (m['profit_' + ch] / price) if m['profit_' + ch] is not None else None
+    miss = []
+    if landed is None: miss.append(_('落地成本'))
+    if not p.get('fba_fee'): miss.append(_('FBA 配送费'))
+    if not p.get('fbm_ship'): miss.append(_('自发货运费'))
+    if v is None: miss.append(_('尺寸'))
+    m['missing'] = miss
+    return m
+
+def actual_amz(pid, days=90):
+    since = date.fromordinal(date.today().toordinal() - days).isoformat()
+    r = q1("SELECT SUM(CASE WHEN lower(type) LIKE '%order%' OR lower(type) LIKE '%commande%' THEN qty ELSE 0 END) u, "
+           "SUM(CASE WHEN lower(type) LIKE '%refund%' OR lower(type) LIKE '%rembours%' THEN qty ELSE 0 END) ru, "
+           "SUM(total-COALESCE(tax,0)) net, SUM(sales) sales FROM amz_tx WHERE product_id=? AND date>=?", pid, since)
+    if not r or not r['u']: return None
+    nu = r['u'] - (r['ru'] or 0)
+    return dict(units=r['u'], net_units=nu, net=r['net'], sales=r['sales'], per_unit=(r['net'] / nu) if nu else None, days=days)
+
+@app.route('/pricing', methods=['GET', 'POST'])
+def pricing():
+    if request.method == 'POST':
+        c = cost_cfg()
+        for k in COST_DEF:
+            v = num(request.form.get(k))
+            if v is not None: c[k] = v / 100 if k in COST_PCT and v > 1 else v
+        ex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', 'cost_cfg', json.dumps(c))
+        flash(_('费率设置已保存。')); return redirect('/pricing')
+    cfg = cost_cfg(); whs = {w['id']: w for w in q('SELECT * FROM warehouses')}; inv, sold = inv_map(), sold_map()
+    rows = [(p, unit_model(p, cfg, whs, inv, sold)) for p in q("SELECT * FROM products WHERE status!='paused' ORDER BY brand, category, id")]
+    return render_template('pricing.html', rows=rows, cfg=cfg, COST_PCT=COST_PCT)
+
+@app.route('/pricing/<int:pid>')
+def pricing_one(pid):
+    p = q1('SELECT * FROM products WHERE id=?', pid) or abort(404)
+    cfg = cost_cfg(); m = unit_model(p, cfg)
+    data = {k: m[k] for k in ('landed', 'local_fba', 'local_fbm', 'fba_store', 'fba_fee', 'fba_inbound', 'fbm_ship', 'ref', 'ads', 'ret', 'price')}
+    data.update(cfg=cfg, msrp=p['msrp'], coupon=p['coupon'])
+    return render_template('pricing_one.html', p=p, m=m, cfg=cfg, data=data, act=actual_amz(pid))
+
+# ---- Amazon payouts back into the portal: profit per SKU ----
+AMZ_NUM = lambda s: (lambda t: float(t) if t not in ('', '-', '.') else 0.0)(
+    re.sub(r'[^\d.\-]', '', (s or '').replace(' ', '').replace(' ', '').replace(',', '.') if re.fullmatch(r'\s*-?[\d\s ]*,\d{1,2}\s*', s or '') else (s or '').replace(',', '')))
+
+def parse_amz(text):
+    lines = text.splitlines()
+    hi = next((i for i, l in enumerate(lines[:60]) if ('date/time' in l.lower() or 'date/heure' in l.lower()) or ('type' in l.lower() and 'sku' in l.lower() and 'total' in l.lower())), None)
+    if hi is None: raise ValueError(_('没找到表头。请上传亚马逊后台 报告 → 付款 → 报告存储库 里的"日期范围报告"（交易明细 CSV）。'))
+    rd = csv.reader(lines[hi:]); hdr = [h.strip().lower() for h in next(rd)]
+    def col(*names):
+        for n_ in names:
+            for i, h in enumerate(hdr):
+                if h == n_: return i
+        return None
+    ix = dict(date=col('date/time', 'date/heure'), type=col('type'), order=col('order id', 'numéro de la commande'), sku=col('sku'),
+              desc=col('description'), qty=col('quantity', 'quantité'), ful=col('fulfillment', 'fulfilment', 'expédition'), total=col('total'))
+    sales_c = [i for i, h in enumerate(hdr) if h in ('product sales', 'shipping credits', 'gift wrap credits', 'ventes de produits', 'crédits d’expédition', "crédits d'expédition")]
+    promo_c = [i for i, h in enumerate(hdr) if 'promotional rebates' in h and 'tax' not in h or h.startswith('remises promotionnelles') and 'tax' not in h]
+    fee_c = [i for i, h in enumerate(hdr) if h in ('selling fees', 'fba fees', 'other transaction fees', 'frais de vente', 'frais expédié par amazon', 'autres frais de transaction')]
+    other_c = [i for i, h in enumerate(hdr) if h in ('other', 'autre', 'regulatory fee')]
+    tax_c = [i for i, h in enumerate(hdr) if ('tax' in h or 'taxe' in h) and 'model' not in h and 'modèle' not in h]
+    if ix['total'] is None or ix['type'] is None: raise ValueError(_('这个文件缺少"type"或"total"列，不是亚马逊交易明细报告。'))
+    prods = q('SELECT id, sku, amazon_sku FROM products')
+    by = {}
+    for p in prods:
+        by[p['sku'].lower()] = p['id']
+        if p['amazon_sku']:
+            for s_ in p['amazon_sku'].split(','): by[s_.strip().lower()] = p['id']
+    g_ = lambda r, i: r[i].strip() if i is not None and i < len(r) else ''
+    out = []
+    for r in rd:
+        if not r or len(r) < len(hdr) // 2: continue
+        typ = g_(r, ix['type'])
+        if typ.lower() in ('transfer', 'transfert', 'virement'): continue
+        ds = docs.dates_in(g_(r, ix['date']))
+        sku = g_(r, ix['sku'])
+        out.append(dict(h=hashlib.sha1('|'.join(r).encode()).hexdigest(), date=ds[0][1] if ds else None, type=typ, order_ref=g_(r, ix['order']), sku=sku,
+                        product_id=by.get(sku.lower()) if sku else None, qty=int(AMZ_NUM(g_(r, ix['qty'])) or 0),
+                        fulfil=g_(r, ix['ful']), sales=sum(AMZ_NUM(g_(r, i)) for i in sales_c), promo=sum(AMZ_NUM(g_(r, i)) for i in promo_c),
+                        fees=sum(AMZ_NUM(g_(r, i)) for i in fee_c), other=sum(AMZ_NUM(g_(r, i)) for i in other_c),
+                        tax=sum(AMZ_NUM(g_(r, i)) for i in tax_c), total=AMZ_NUM(g_(r, ix['total'])), descr=g_(r, ix['desc'])[:200]))
+    return out
+
+def profit_report(start, end):
+    rows = q('SELECT * FROM amz_tx WHERE date>=? AND date<=? ORDER BY date', start, end)
+    prods = {p['id']: p for p in q('SELECT * FROM products')}
+    cost_cache = {}
+    per, acct, unk = {}, {}, {}
+    is_order = lambda t: 'order' in t.lower() or 'commande' in t.lower()
+    is_refund = lambda t: 'refund' in t.lower() or 'rembours' in t.lower()
+    for r in rows:
+        net = (r['total'] or 0) - (r['tax'] or 0)
+        if r['product_id']:
+            a = per.setdefault(r['product_id'], dict(units=0, refunds=0, sales=0.0, promo=0.0, fees=0.0, other=0.0, net=0.0))
+            if is_order(r['type']): a['units'] += r['qty'] or 0
+            elif is_refund(r['type']): a['refunds'] += r['qty'] or 0
+            a['sales'] += r['sales'] or 0; a['promo'] += r['promo'] or 0; a['fees'] += r['fees'] or 0; a['other'] += r['other'] or 0; a['net'] += net
+        elif r['sku']:
+            u = unk.setdefault(r['sku'], dict(n=0, net=0.0)); u['n'] += 1; u['net'] += net
+        else:
+            k = (r['descr'] or r['type'] or '—')[:60]
+            acct[k] = acct.get(k, 0.0) + net
+    tot_sales = sum(a['sales'] for a in per.values()) or 0
+    acct_total = sum(acct.values())
+    out = []
+    for pid, a in per.items():
+        p = prods.get(pid)
+        if pid not in cost_cache: cost_cache[pid] = latest_landed(p)[0] if p else None
+        uc = cost_cache[pid]; nu = a['units'] - a['refunds']
+        a['cogs'] = uc * nu if uc is not None else None
+        a['alloc'] = acct_total * (a['sales'] / tot_sales) if tot_sales else 0.0
+        a['profit'] = (a['net'] + a['alloc'] - a['cogs']) if a['cogs'] is not None else None
+        a['margin'] = a['profit'] / a['sales'] if a['profit'] is not None and a['sales'] else None
+        a['per_unit'] = a['profit'] / nu if a['profit'] is not None and nu else None
+        a['unit_cost'] = uc
+        out.append((p, a))
+    out.sort(key=lambda x: -(x[1]['sales'] or 0))
+    T = dict(sales=tot_sales, promo=sum(a['promo'] for _p, a in out), fees=sum(a['fees'] for _p, a in out), net=sum(a['net'] for _p, a in out),
+             acct=acct_total, cogs=sum(a['cogs'] or 0 for _p, a in out), units=sum(a['units'] for _p, a in out), refunds=sum(a['refunds'] for _p, a in out))
+    T['profit'] = T['net'] + T['acct'] - T['cogs']; T['margin'] = T['profit'] / T['sales'] if T['sales'] else None
+    T['nocost'] = [p['sku'] for p, a in out if a['cogs'] is None and p]
+    return out, sorted(acct.items(), key=lambda x: x[1]), unk, T, len(rows)
+
+@app.route('/profit', methods=['GET', 'POST'])
+def profit():
+    if request.method == 'POST':
+        f = request.files.get('file')
+        if f and f.filename:
+            try:
+                raw = f.read()
+                for enc in ('utf-8-sig', 'cp1252', 'latin-1'):
+                    try: txt = raw.decode(enc); break
+                    except UnicodeDecodeError: continue
+                rows = parse_amz(txt); bt = datetime.now().isoformat(timespec='seconds'); n_new = 0
+                for r in rows:
+                    cur = db().execute('INSERT OR IGNORE INTO amz_tx(h,date,type,order_ref,sku,product_id,qty,fulfil,sales,promo,fees,other,tax,total,descr,batch,created_at) '
+                                       'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', r['h'], r['date'], r['type'], r['order_ref'], r['sku'], r['product_id'], r['qty'],
+                                       r['fulfil'], r['sales'], r['promo'], r['fees'], r['other'], r['tax'], r['total'], r['descr'], bt, bt)
+                    n_new += cur.rowcount
+                db().commit()
+                ds = sorted(r['date'] for r in rows if r['date'])
+                flash(_('导入 {n} 行新记录（{d} 行重复已跳过）。').format(n=n_new, d=len(rows) - n_new) + (f' {ds[0]} → {ds[-1]}' if ds else ''))
+            except ValueError as e_:
+                flash(str(e_))
+        elif request.form.get('act') == 'relink':
+            for p in q('SELECT id, sku, amazon_sku FROM products'):
+                for s_ in [p['sku']] + [x.strip() for x in (p['amazon_sku'] or '').split(',') if x.strip()]:
+                    ex('UPDATE amz_tx SET product_id=? WHERE product_id IS NULL AND lower(sku)=lower(?)', p['id'], s_)
+            flash(_('已按最新的 SKU 对照重新匹配。'))
+        elif request.form.get('act') == 'clear' and is_admin():
+            ex('DELETE FROM amz_tx'); flash(_('已清空导入的亚马逊交易记录。'))
+        return redirect('/profit')
+    d = request.args.get('d', '90')
+    end = request.args.get('end') or date.today().isoformat()
+    start = request.args.get('start') or (date.fromordinal(date.today().toordinal() - int(d)).isoformat() if d.isdigit() else '2000-01-01')
+    rows, acct, unk, T, n = profit_report(start, end)
+    span = q1('SELECT MIN(date) a, MAX(date) b, COUNT(*) n FROM amz_tx')
+    return render_template('profit.html', rows=rows, acct=acct, unk=unk, T=T, n=n, start=start, end=end, d=d, span=span)
+
 @app.route('/roadmap')
 def roadmap():
     return render_template('roadmap.html')
@@ -1173,21 +1909,36 @@ def ostat(v): return dict(OUT_STATUS).get(v, v)
 
 if __name__ == '__main__':
     import sys
+    def _co():
+        a_ = sys.argv
+        return int(a_[a_.index('--company') + 1]) if '--company' in a_ else 1
     if len(sys.argv) >= 3 and sys.argv[1] == 'create-admin':
         with app.app_context():
-            u = create_user(sys.argv[2], 'admin')
+            u = create_user(sys.argv[2], 'super' if '--super' in sys.argv else 'admin')
+            mex('UPDATE users SET role=? WHERE id=?', 'super' if '--super' in sys.argv else 'admin', u['id'])
+            if '--super' not in sys.argv: mex('INSERT OR IGNORE INTO memberships VALUES(?,?)', u['id'], _co())
             print('SETUP LINK (valid 48h, single use):', new_setup_link(u['id']))
     elif len(sys.argv) >= 3 and sys.argv[1] == 'import':
         with app.app_context():
+            g.cid = _co()
             print('IMPORTED', import_bundle(json.load(open(sys.argv[2], encoding='utf-8')), test='--test' in sys.argv))
+    elif sys.argv[1:2] == ['purge-test']:
+        with app.app_context():
+            g.cid = _co(); session_cid = g.cid
+            from flask import session as _s
+            with app.test_request_context():
+                _s['cid'] = session_cid; g.cid = session_cid
+                print('PURGED', purge_test_data())
     elif len(sys.argv) >= 3 and sys.argv[1] == 'seed-test':
         with app.app_context():
+            g.cid = _co()
             print('IMPORTED', import_bundle(json.load(open(sys.argv[2], encoding='utf-8')), test=True))
             pn = q1("SELECT id FROM partners WHERE name='TESTING · Demo Distributor Inc.'")
             for email, role in (('test-admin@24consultant.ca', 'admin'), ('test-operator@24consultant.ca', 'operator'),
                                 ('test-partner-admin@24consultant.ca', 'partner_admin'), ('test-partner-staff@24consultant.ca', 'partner_user')):
                 u = create_user(email, role)
-                ex('UPDATE users SET role=?, partner_id=?, is_test=1 WHERE id=?', role, pn['id'] if role in PARTNER_ROLES else None, u['id'])
+                mex('UPDATE users SET role=?, partner_id=?, company_id=?, is_test=1 WHERE id=?', role, pn['id'] if role in PARTNER_ROLES else None, _co() if role in PARTNER_ROLES else None, u['id'])
+                if role not in PARTNER_ROLES: mex('INSERT OR IGNORE INTO memberships VALUES(?,?)', u['id'], _co())
                 print(f'{role:14s} {email:38s} {new_setup_link(u["id"])}')
     else:
         app.run(port=int(os.environ.get('PORT', 8090)))

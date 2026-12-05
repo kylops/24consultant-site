@@ -1,0 +1,17 @@
+{% macro pfields(kind) %}<label class="full">名称<input name="name" required></label><label>联系人<input name="contact"></label><label>邮箱<input name="email" type="email"></label><label>电话<input name="phone"></label><label>国家 / 城市<input name="country"></label><label class="full">条款（付款、交期、MOQ）<input name="terms"></label>{% endmacro %}
+{% set Q=qdata() %}<span id="qlabel" hidden>+ 新建</span>
+<template id="qt-supplier"><h3 class="qt">新建工厂 / 供应商</h3>{{ pfields('supplier') }}</template>
+<template id="qt-forwarder"><h3 class="qt">新建货代 / 物流</h3>{{ pfields('forwarder') }}</template>
+<template id="qt-distributor"><h3 class="qt">新建经销商</h3>{{ pfields('distributor') }}</template>
+<template id="qt-customer"><h3 class="qt">新建客户</h3>{{ pfields('customer') }}</template>
+<template id="qt-product"><h3 class="qt">新建产品</h3><label>SKU<input name="sku" required></label><label>产品名<input name="name" required></label><label>规格（尺寸 / 片数 / 容量）<input name="variant"></label><label>品牌<input name="brand"></label>
+<label>工厂 / 供应商<select name="supplier_id"><option value="">—</option>{% for p in Q.sups %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label><label>亚马逊 ASIN<input name="asin"></label>
+<label>现价<input name="price" inputmode="decimal"></label><label>成本（CAD）<input name="cost" inputmode="decimal"></label>
+<label class="full muted sm">单件包装尺寸 cm（长 × 宽 × 高），用来算仓储和亚马逊费用</label><label>长<input name="unit_l" inputmode="decimal"></label><label>宽<input name="unit_w" inputmode="decimal"></label><label>高<input name="unit_h" inputmode="decimal"></label><label>单件重量 kg<input name="unit_kg" inputmode="decimal"></label></template>
+<template id="qt-warehouse"><h3 class="qt">新建仓库</h3><label>编号<input name="code" required></label><label>名称<input name="name"></label><label class="full">地址<input name="address"></label>
+<label>月租金<input name="rent" inputmode="decimal"></label><label>币种<select name="currency"><option>CAD</option><option>USD</option><option>CNY</option><option>EUR</option></select></label>
+<label class="full muted sm">容积：直接填立方米，或填英尺的长、宽、高自动换算</label><label>容积 m³<input name="volume" inputmode="decimal"></label><label>可用比例 %<input name="usable" inputmode="decimal" placeholder="100"></label>
+<label>长 ft<input name="len" inputmode="decimal"></label><label>宽 ft<input name="wid" inputmode="decimal"></label><label>高 ft<input name="hgt" inputmode="decimal"></label></template>
+<template id="qt-template"><h3 class="qt">新建流程模板</h3><label class="full">模板名称<input name="name" required></label>
+<div class="full"><span class="muted sm">用到哪些标准步骤</span><div class="cobox inline">{% for k,v in Q.steps %}<label class="check"><input type="checkbox" name="std" value="{{ k }}" checked> {{ _(v) }}</label>{% endfor %}</div></div>
+<label class="full">自定义步骤（可选，用逗号或换行分开，加在最后）<textarea name="extra" rows="2" placeholder="验货, 贴标, 拍照"></textarea></label></template>

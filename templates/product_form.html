@@ -12,6 +12,14 @@
 <fieldset class="fset"><legend>价格</legend>{{ fld('msrp') }}{{ fld('price') }}{{ fld('wholesale') }}{{ fld('wholesale_ship') }}</fieldset>
 <fieldset class="fset"><legend>成本与费用</legend>{{ fld('cost') }}{{ fld('ship') }}{{ fld('fee_pct') }}</fieldset>
 <fieldset class="fset"><legend>亚马逊</legend>{{ fld('asin') }}{{ fld('amazon_price') }}{{ fld('coupon') }}{{ fld('upc') }}</fieldset>
+<fieldset class="fset"><legend>尺寸与重量（算体积、仓储费用）</legend>
+{% for k,l in [('unit_l','单件 长 cm'),('unit_w','单件 宽 cm'),('unit_h','单件 高 cm'),('unit_kg','单件 重量 kg'),('ctn_qty','每箱件数'),('ctn_l','外箱 长 cm'),('ctn_w','外箱 宽 cm'),('ctn_h','外箱 高 cm'),('ctn_kg','外箱 重量 kg')] %}<label>{{ l }}<input name="{{ k }}" inputmode="decimal" value="{{ (p[k] if p[k] is not none else '') if p else '' }}"></label>{% endfor %}
+<p class="muted sm full">有外箱数据时按外箱体积算，否则按单件体积。</p></fieldset>
+<fieldset class="fset"><legend>亚马逊费用（FBA / FBM）</legend>
+{% for k,l in [('fba_fee','FBA 配送费 / 件 CAD'),('fba_inbound','FBA 入仓运费 / 件 CAD'),('fbm_ship','自发货运费 / 件 CAD'),('ads_pct','广告占售价（如 0.08，留空用默认）'),('return_pct','退货损耗（如 0.03，留空用默认）')] %}<label>{{ l }}<input name="{{ k }}" inputmode="decimal" value="{{ (p[k] if p[k] is not none else '') if p else '' }}"></label>{% endfor %}
+<label>亚马逊 SKU（多个用逗号）<input name="amazon_sku" value="{{ (p.amazon_sku or '') if p else '' }}"></label>
+<label>存放仓库<select name="warehouse_id"><option value="">— 默认仓库 —</option>{% for w in whs %}<option value="{{ w.id }}" {{ 'selected' if p and p.warehouse_id==w.id }}>{{ w.code }}</option>{% endfor %}</select></label>
+{% if p %}<p class="full"><a href="/pricing/{{ p.id }}">→ 定价与成本计算</a></p>{% endif %}</fieldset>
 <fieldset class="fset"><legend>库存与渠道</legend>{{ fld('moq') }}{{ fld('reorder_point') }}{{ fld('channels') }}{{ fld('notes') }}</fieldset>
 <div class="formbar"><button class="btn">保存</button>{% if p and me.role=='admin' %}<button class="btn danger" name="act" value="delete" onclick="return confirm('删除这个产品？')">删除产品</button>{% endif %}</div></form>{% if p %}<h2>每一批进货的成本</h2>{% if hist %}<div class="card"><table class="tbl small"><thead><tr><th>批次</th><th>日期</th><th>工厂</th><th class="r">数量</th><th class="r">单价</th><th class="r">分摊成本 CAD</th><th class="r">单件落地成本</th><th class="r">已入库</th></tr></thead><tbody>
 {% for c,l in hist %}<tr><td><a href="/orders/{{ c.order.id }}">{{ c.order.code }}</a></td><td>{{ c.order.order_date }}</td><td>{{ c.order.supplier or '' }}</td><td class="r">{{ l.qty }}</td><td class="r">{{ l.unit_price|money }} {{ c.order.price_currency }}</td><td class="r">{{ l.alloc_cost|money }}</td><td class="r"><b>${{ l.unit_landed|money }}</b></td><td class="r">{{ l.received }}</td></tr>{% endfor %}</tbody></table>

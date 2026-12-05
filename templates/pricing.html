@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}定价与成本{% endblock %}
+{% block body %}<div class="head"><h1>定价与成本</h1></div>
+<p class="muted">每个产品分别算 FBA 和自发货（FBM）的成本，并按目标利润率给出建议售价。点产品进入可调优惠券和活动的计算器。</p>
+<div class="card" style="overflow:auto"><table class="tbl small"><thead><tr><th>SKU</th><th class="r">落地成本</th><th class="r">现价</th><th class="r">FBA 保本</th><th class="r">FBA 建议</th><th class="r">FBA 利润</th><th class="r">FBM 保本</th><th class="r">FBM 建议</th><th class="r">FBM 利润</th><th>缺少</th></tr></thead><tbody>
+{% for p,m in rows %}<tr><td><a href="/pricing/{{ p.id }}">{{ p.sku }}</a></td><td class="r">{{ ('$%.2f'|format(m.landed)) if m.landed is not none else '—' }}</td><td class="r">{{ ('$%.2f'|format(m.price)) if m.price else '—' }}</td>
+{% for ch in ('fba','fbm') %}<td class="r">{{ ('$%.2f'|format(m['be_'+ch])) if m['be_'+ch] else '—' }}</td><td class="r"><b>{{ ('$%.2f'|format(m['rec_'+ch])) if m['rec_'+ch] else '—' }}</b></td><td class="r">{% if m['profit_'+ch] is not none %}<span class="{{ 'neg' if m['profit_'+ch]<0 }}">${{ '%.2f'|format(m['profit_'+ch]) }} ({{ (m['margin_'+ch]*100)|round(0)|int }}%)</span>{% else %}—{% endif %}</td>{% endfor %}
+<td class="muted sm">{{ m.missing|join('、') }}</td></tr>{% else %}<tr><td colspan="10" class="empty">还没有产品。</td></tr>{% endfor %}</tbody></table></div>
+<section class="card"><h2>费率设置</h2><form method="post" class="form grid4"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+{% for k,l in [('ref_pct','亚马逊佣金 %'),('fba_surcharge','FBA 附加费 %'),('fba_store_off','FBA 仓储 $/m³/月（非旺季）'),('fba_store_peak','FBA 仓储 $/m³/月（10–12 月）'),('fba_months','FBA 平均存放月数'),('local_months','FBA 前本地存放月数'),('coupon_fixed','优惠券固定费 $'),('coupon_var','优惠券兑换费 %'),('deal_day','活动固定费 $/天'),('deal_var','活动变动费 %'),('ads_pct','广告占售价 %'),('return_pct','退货损耗 %'),('target','目标利润率 %'),('floor','最低利润率 %')] %}
+<label>{{ l }}<input name="{{ k }}" inputmode="decimal" value="{{ (cfg[k]*100)|round(2) if k in COST_PCT else cfg[k] }}"></label>{% endfor %}
+<div class="full"><button class="btn sm">保存</button></div></form></section>{% endblock %}
