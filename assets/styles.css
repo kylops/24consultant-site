@@ -69,6 +69,14 @@ h2{margin:0;font-size:38px;line-height:1.15;font-weight:700;color:#000}.dark h2{
 @media(max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr}h1{font-size:34px}h2{font-size:30px}.cta h2{font-size:34px}.hero-art{width:100%;opacity:.45}.hero-in{padding-top:64px;padding-bottom:72px}.pillar{border-left:0;padding:8px 0}}
 .pillars2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.pillar{display:block;background:#fff;padding:32px;border-top:4px solid #e31937}.pillar:hover{text-decoration:none}.pillar h3{margin:0 0 10px;font-size:26px;color:#000}.pillar p{margin:0 0 14px}.intro-p p{margin:0 0 16px}
 .grid.first{margin-top:0}.sec.dark-sec{background:#000}.card.bd{border:1px solid #ddd}
-.hero-art,.card.dk img,.card.lt img{filter:grayscale(1) sepia(1) hue-rotate(-52deg) saturate(2.6) brightness(.85)}.dot{color:#fff!important}.kick{color:#ff4a5f}.cta .kick{color:#fff}
+.hero-art,.card.dk img,.card.lt img,.card.ins img{filter:grayscale(1) sepia(1) hue-rotate(-52deg) saturate(2.6) brightness(.85)}.dot{color:#fff!important}.kick{color:#ff4a5f}.cta .kick{color:#fff}
 .portal-lnk{display:flex;align-items:center;gap:6px;color:#fff;font-size:15px;font-weight:600;white-space:nowrap}.portal-lnk:hover{color:#ff4a5f;text-decoration:none}
 @media(max-width:1280px) and (min-width:941px){.portal-lnk span{display:none}}@media(max-width:940px){.portal-lnk{margin-top:18px}}
+
+.card.top,.pillar{overflow:hidden}.ill{max-width:none;display:block;width:calc(100% + 64px);margin:-32px -32px 6px;height:190px;object-fit:cover}.pillar .ill{margin-bottom:18px}
+.card.top{gap:12px}
+@media(max-width:1500px){.nav{gap:14px}.menu a.top{padding:10px 8px}.logo img{height:48px}.hdr-in{flex-wrap:nowrap}}
+.card.ins.im{padding:0}.card.ins.im img{width:100%;height:150px;object-fit:cover;display:block}.card.ins.im .pad{padding:22px}
+.jobs{display:grid;gap:24px}.job{padding:32px}.job h3{font-size:28px}.job .meta{color:#666;font-size:16px;margin:0 0 12px}.job h4{margin:18px 0 8px;font-size:17px;color:#000}
+.jcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.btn-r{background:#e31937;color:#fff;margin-top:24px}
+@media(max-width:700px){.jcols{grid-template-columns:1fr;gap:0}.job{padding:24px}}
