@@ -2104,7 +2104,7 @@ def web_form():
         cv.save(os.path.join(INQ_DIR, cv_fn))
     elif kind == 'apply': return redirect(back + '?err=3#form')
     row = dict(kind=kind, name=name, email=email, phone=f.get('phone', '').strip()[:60], company=f.get('company', '').strip()[:160],
-               role=f.get('role', '').strip()[:160], message=msg, lang=f.get('lang', '')[:5])
+               role=f.get('role', '').strip()[:160], message=msg, lang=f.get('lang', '')[:8])
     mex('INSERT INTO inquiries(kind,name,email,phone,company,role,message,lang,cv_fn,cv_orig,ip,at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
         row['kind'], name, email, row['phone'], row['company'], row['role'], msg, row['lang'], cv_fn, cv_orig, ip, datetime.now().isoformat(timespec='seconds'))
     _notify_inquiry(row)
@@ -2140,7 +2140,8 @@ JOB_ST = [('upcoming', '即将开放'), ('active', '正在招聘'), ('reviewing'
 def job_status():
     try: d = json.loads(gsetting('job_status') or '{}')
     except Exception: d = {}
-    return {k: d.get(k, 'active') for k, _n in JOB_IDS}
+    dflt = {'logistics-analyst': 'active', 'customs-coordinator': 'reviewing', 'ecommerce-specialist': 'active', 'software-developer': 'upcoming', 'sourcing-specialist': 'closed'}
+    return {k: d.get(k, dflt.get(k, 'active')) for k, _n in JOB_IDS}
 
 @app.route('/web/jobs.json')
 def web_jobs():
