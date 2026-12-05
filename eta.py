@@ -1,0 +1,171 @@
+"""Reference timeline (参考线) – estimates when each step of a shipment *should* finish.
+
+Not a live feed: baselines are typical industry ranges for China -> Canada (Montreal) freight,
+adjusted by seasonal / yearly / event rules and by this company's own completed batches.
+Every rule that moves a date is reported back as a human-readable reason.
+"""
+from datetime import date, timedelta
+import json
+
+# lanes: step -> (P50 days, P80 days); 'overlap' = days customs may start before the ocean leg ends (pre-clearance)
+LANES = {
+    'express': dict(name='快线（海运快船 + 铁路/卡车，目的地蒙特利尔）', overlap=2, west=True, east=False, rail=True, steps=dict(
+        order=(2, 4), production=(28, 38), loading=(5, 10), ocean=(18, 23), customs=(3, 6), inland=(10, 14), warehouse=(1, 3))),
+    'standard': dict(name='标准（太平洋西岸 + 铁路/卡车）', overlap=0, west=True, east=False, rail=True, steps=dict(
+        order=(2, 4), production=(28, 38), loading=(5, 10), ocean=(24, 32), customs=(3, 7), inland=(8, 14), warehouse=(1, 3))),
+    'fcl-west-rail': dict(name='整柜走西岸，铁路直达蒙特利尔', overlap=0, west=True, east=False, rail=True, steps=dict(
+        order=(2, 4), production=(28, 38), loading=(5, 10), ocean=(17, 24), customs=(3, 7), inland=(9, 15), warehouse=(1, 3))),
+    'fcl-east-panama': dict(name='整柜经巴拿马/苏伊士到东岸（蒙特利尔港）', overlap=0, west=False, east=True, rail=False, steps=dict(
+        order=(2, 4), production=(28, 38), loading=(5, 10), ocean=(33, 45), customs=(3, 7), inland=(2, 5), warehouse=(1, 3))),
+}
+DEFAULT_LANE = 'standard'
+
+CNY = ['2023-01-22', '2024-02-10', '2025-01-29', '2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13',
+       '2030-02-03', '2031-01-23', '2032-02-11', '2033-01-31', '2034-02-19']
+
+# average ocean-schedule disruption by year (rough, from public schedule-reliability trends); later years default to 1.05
+YEAR_OCEAN = {2020: 1.15, 2021: 1.35, 2022: 1.25, 2023: 1.05, 2024: 1.10, 2025: 1.06}
+
+# approximate historic disruptions (public news); only matter when a step overlaps them. Editable list is merged on top.
+HIST_EVENTS = [
+    dict(name='2023 BC 港口罢工', start='2023-07-01', end='2023-07-14', steps=['ocean', 'customs', 'inland'], add=6, note='温哥华/鲁珀特王子港罢工'),
+    dict(name='2024 CN/CPKC 铁路停工', start='2024-08-22', end='2024-08-26', steps=['inland'], add=6, note='两大铁路公司停工'),
+    dict(name='2024 BC/蒙特利尔港口停工', start='2024-11-04', end='2024-11-20', steps=['ocean', 'customs', 'inland'], add=5, note='港口停工令'),
+]
+
+def _d(s):
+    return date.fromisoformat(s) if isinstance(s, str) else s
+
+def _overlap(a, b, w0, w1):
+    """fraction (0..1) of [a,b] that lies in [w0,w1]; a==b -> point test"""
+    if b <= a: return 1.0 if w0 <= a <= w1 else 0.0
+    lo, hi = max(a, w0), min(b, w1)
+    return max((hi - lo).days, 0) / (b - a).days
+
+def _yearly(a, b, m0, d0, m1, d1):
+    """overlap fraction with a window recurring every year (may cross New Year)"""
+    best = 0.0
+    for y in range(a.year - 1, b.year + 2):
+        w0 = date(y, m0, d0)
+        w1 = date(y + (1 if (m1, d1) < (m0, d0) else 0), m1, d1)
+        best = max(best, _overlap(a, b, w0, w1))
+    return best
+
+def _cny_overlap(a, b, before, after):
+    best = 0.0
+    for c in CNY:
+        c = _d(c); best = max(best, _overlap(a, b, c - timedelta(days=before), c + timedelta(days=after)))
+    return best
+
+def rules(lane, a, b):
+    """-> list of (step, key, label, fraction, mult, add) for the interval a..b of one step; step filtered by caller"""
+    L = LANES[lane]; out = []
+    def add(steps, label, frac, mult=1.0, plus=0.0):
+        if frac > 0.01:
+            for s in steps: out.append((s, label, frac, mult, plus))
+    add(['production', 'loading'], '春节停工（工厂放假约3周）', _cny_overlap(a, b, 7, 21), 1.55, 4)
+    add(['production', 'loading', 'ocean'], '春节前赶货高峰', _cny_overlap(a, b, 35, 0), 1.12, 1)
+    add(['production', 'loading'], '十一黄金周工厂放假', _yearly(a, b, 10, 1, 10, 7), 1.0, 4)
+    add(['production'], '端午/中秋放假', max(_yearly(a, b, 6, 8, 6, 12), _yearly(a, b, 9, 15, 9, 19)), 1.0, 2)
+    if L['west'] or True:
+        add(['loading', 'ocean'], '华南/华东台风季（7–10月中）', _yearly(a, b, 7, 1, 10, 15), 1.08, 1.5)
+    add(['loading', 'ocean', 'customs'], '旺季港口拥堵（8月中–10月）', _yearly(a, b, 8, 15, 10, 31), 1.10, 1.5)
+    add(['loading', 'ocean', 'customs'], '圣诞/年终出货高峰（11–12月）', _yearly(a, b, 11, 1, 12, 20), 1.07, 1)
+    if L['west']:
+        add(['ocean'], '北太平洋冬季风暴（11月中–2月中）', _yearly(a, b, 11, 15, 2, 15), 1.07, 1.2)
+        add(['inland'], '西部山火影响铁路/公路（7–9月）', _yearly(a, b, 7, 1, 9, 30), 1.10, 1.5)
+        add(['inland'], '落基山/大草原暴雪与极寒（12月–3月中）', _yearly(a, b, 12, 1, 3, 15), 1.15, 1.5)
+        add(['inland'], '极寒期铁路限速/限长（1月中–2月中）', _yearly(a, b, 1, 15, 2, 15), 1.10, 1)
+    if L['east']:
+        add(['ocean'], '大西洋飓风季（6–11月，8–10月最强）', max(_yearly(a, b, 6, 1, 11, 30) * 0.5, _yearly(a, b, 8, 15, 10, 15)), 1.10, 1.5)
+        add(['ocean', 'inland'], '圣劳伦斯河冬季结冰/破冰航行（12月–4月）', _yearly(a, b, 12, 15, 4, 15), 1.12, 1.5)
+        add(['ocean'], '巴拿马运河水位限行（4–6月旱季末）', _yearly(a, b, 4, 1, 6, 15), 1.05, 1)
+    add(['inland', 'customs'], '东部/魁北克山火影响铁路与高速（5月中–9月中）', _yearly(a, b, 5, 15, 9, 15), 1.06 if not L['east'] else 1.03, 1)
+    add(['customs', 'inland', 'warehouse'], '年终假期（12/24–1/2）关闭和减班', _yearly(a, b, 12, 24, 1, 2), 1.0, 3)
+    add(['customs'], 'CBSA 抽查/查验高发（旺季）', _yearly(a, b, 9, 1, 11, 30), 1.10, 0.5)
+    add(['inland'], '魁北克建筑假期（7月下旬–8月初）', _yearly(a, b, 7, 20, 8, 4), 1.0, 1)
+    # yearly ocean factor
+    yrs = {}
+    for dd in (a, b): yrs[dd.year] = YEAR_OCEAN.get(dd.year, 1.05)
+    f = sum(yrs.values()) / len(yrs)
+    if f > 1.0: out.append(('ocean', '当年全球船期准点率偏低（%d）' % a.year, 1.0, f, 0.0))
+    return out
+
+def step_events(events, step, a, b):
+    out = []
+    for e in events:
+        if step not in (e.get('steps') or []): continue
+        try: fr = _overlap(a, b, _d(e['start']), _d(e['end']))
+        except Exception: continue
+        if fr > 0 or (e.get('start') and _d(e['start']) <= b and _d(e['end']) >= a):
+            out.append((e.get('name') or '事件', max(fr, 0.34), float(e.get('mult') or 1), float(e.get('add') or 0)))
+    return out
+
+def duration(lane, step, a, base, events, learn=1.0, sd=0.0):
+    """-> (days, reasons) for a step starting at a. base = (p50,p80); sd=0 for P50, 1 for P80"""
+    b0 = base[1] if sd else base[0]
+    b0 = b0 * learn
+    d = b0; reasons = []
+    for _ in range(3):                                # interval depends on the duration: iterate
+        b = a + timedelta(days=max(int(round(d)), 1)); mult_add = 0.0; mult = 0.0; reasons = []
+        for s, label, fr, m, plus in rules(lane, a, b):
+            if s != step: continue
+            k = 1.25 if sd else 1.0
+            dm = (m - 1) * fr * k; da = plus * fr * k
+            mult += dm; mult_add += da
+            if dm or da: reasons.append((label, round(b0 * dm + da, 1)))
+        for label, fr, m, plus in step_events(events, step, a, b):
+            dm = (m - 1) * fr; da = plus * fr
+            mult += dm; mult_add += da; reasons.append((label, round(b0 * dm + da, 1)))
+        d = b0 * (1 + mult) + mult_add
+    return max(d, 1.0), [r for r in reasons if abs(r[1]) >= 0.3]
+
+def estimate(rows, order, today=None, events=None, hist=None):
+    """rows: compute() rows (each has key, done, s); returns dict(step -> info) and ETA summary.
+    hist: dict step -> list of actual durations from this company's completed batches."""
+    today = today or date.today(); events = HIST_EVENTS + list(events or [])
+    lane = order['lane'] if 'lane' in order.keys() and order['lane'] in LANES else DEFAULT_LANE
+    L = LANES[lane]; base_all = L['steps']
+    learn = {}
+    for st, v in (hist or {}).items():
+        if st in base_all and v:
+            r = [x / base_all[st][0] for x in v if x]
+            if r: learn[st] = min(max((sum(r) + 3.0) / (len(r) + 3.0), 0.6), 1.8)
+    out, prev50, prev80, prev_key = {}, None, None, None
+    od = order['order_date']
+    if od: prev50 = prev80 = _d(od)
+    for r in rows:
+        k, s = r['key'], r['s']
+        info = dict(key=k, actual=False, reasons=[], note='')
+        g = lambda f: (s[f] if s and s[f] else None)
+        sd_, ed_ = g('start_date'), g('end_date')
+        if k not in base_all:                                   # custom step: no model, just carry the chain
+            if r['done'] and ed_: prev50 = prev80 = _d(ed_)
+            out[k] = None; continue
+        base = base_all[k]
+        if r['done']:
+            info.update(actual=True, s50=_d(sd_) if sd_ else None, e50=_d(ed_) if ed_ else None, e80=_d(ed_) if ed_ else None)
+            if ed_: prev50 = prev80 = _d(ed_)
+            out[k] = info; prev_key = k; continue
+        # start
+        if sd_: st50 = st80 = _d(sd_)
+        else:
+            if prev50 is None: st50 = st80 = today
+            else:
+                ov = timedelta(days=L['overlap']) if (k == 'customs' and prev_key == 'ocean') else timedelta(0)
+                st50, st80 = max(prev50 - ov, today), max(prev80 - ov, today)
+        d50, rs = duration(lane, k, st50, base, events, learn.get(k, 1.0), 0)
+        d80, _r = duration(lane, k, st80, base, events, learn.get(k, 1.0), 1)
+        e50 = st50 + timedelta(days=int(round(d50))); e80 = st80 + timedelta(days=int(round(max(d80, d50 + 1))))
+        if sd_ and e50 <= today:                                # running longer than the model expects: assume it ends soon
+            e50 = today + timedelta(days=1); e80 = max(e80, today + timedelta(days=3))
+            info['note'] = '已超过参考时长'
+        info.update(s50=st50, s80=st80, e50=e50, e80=e80, reasons=rs, learn=learn.get(k), d50=int(round(d50)), d80=int(round(d80)))
+        out[k] = info; prev50, prev80, prev_key = e50, e80, k
+    # ETA of arrival at warehouse = end of the last pre-warehouse step in the chain
+    eta50 = eta80 = None
+    chain = [out[r['key']] for r in rows if out.get(r['key']) and r['key'] != 'warehouse']
+    if chain: eta50, eta80 = chain[-1].get('e50'), chain[-1].get('e80')
+    wh = out.get('warehouse')
+    if wh and wh.get('actual') and wh.get('s50'): eta50 = eta80 = wh['s50']
+    return dict(lane=lane, lane_name=L['name'], steps=out, eta50=eta50, eta80=eta80, learn=learn)

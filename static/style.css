@@ -221,3 +221,7 @@ code.cpy{display:inline-block;background:#f3f4f6;border:1px solid var(--line);bo
 .gtip{position:fixed;z-index:80;background:#111;color:#fff;font-size:13px;line-height:1.5;padding:8px 12px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:pre-line;pointer-events:none}
 @media(max-width:700px){.gmonths,.grow,.gaxis{grid-template-columns:100px minmax(480px,1fr)}}
 .gempty{position:absolute;left:12px;top:15px;font-size:12px;color:#9aa0a6}.gempty a{color:var(--red);font-weight:600}
+
+.tlleg .lr{background:repeating-linear-gradient(135deg,#2f6fd6 0 5px,#6aa0ee 5px 10px)}
+.gr{top:38px;height:7px;background:linear-gradient(90deg,#2f6fd6,#6aa0ee);border-radius:4px}.gw{top:40px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#6aa0ee 0 4px,transparent 4px 7px);pointer-events:none}
+.etabar{border-left:4px solid #2f6fd6}.grow .gtrack{height:52px}

@@ -1,4 +1,5 @@
 import os, re, json, sqlite3, secrets, uuid, csv, io, urllib.request, urllib.parse, time, hashlib
+import eta as ETA
 from datetime import date, datetime, timedelta
 from functools import wraps
 from flask import (Flask, g, request, redirect, url_for, session, render_template, abort,
@@ -159,7 +160,7 @@ def init_company_db(path):
         tc = {r[1] for r in c.execute(f'PRAGMA table_info({tb})')}
         if 'is_test' not in tc: c.execute(f'ALTER TABLE {tb} ADD COLUMN is_test INTEGER DEFAULT 0')
     for tb, cols_ in (('steps', (('plan_start', 'TEXT'), ('plan_end', 'TEXT'), ('confirmed', 'INTEGER DEFAULT 0'))),
-                      ('orders', (('contract_no', 'TEXT'), ('warehouse_id', 'INTEGER'))),
+                      ('orders', (('contract_no', 'TEXT'), ('warehouse_id', 'INTEGER'), ('lane', 'TEXT'))),
                       ('products', tuple((k, 'REAL') for k in PDIM + PFEE) + (('amazon_sku', 'TEXT'), ('warehouse_id', 'INTEGER'))),
                       ('warehouses', (('start_date', 'TEXT'), ('promo_pct', 'REAL'), ('promo_months', 'INTEGER'), ('admin_fee', 'REAL')))):
         have_ = {r[1] for r in c.execute(f'PRAGMA table_info({tb})')}
@@ -374,6 +375,26 @@ def step_state(s, done, today=None):
         return ('due', left, _('还有 {n} 天').format(n=left)) if left <= 7 else ('plan', left, _('预计 {d}').format(d=pe))
     return ('none', None, '')
 
+def refbar(ref, key, bar, pos):
+    i_ = ref and ref['steps'].get(key)
+    if not i_ or i_.get('actual') or not i_.get('e50'): return None
+    b = bar(i_['s50'].isoformat(), i_['e50'].isoformat())
+    b.update(hi=i_['e80'].isoformat(), w80=max(pos(i_['e80'].isoformat()) - pos(i_['e50'].isoformat()), 0),
+             reasons=[(_(n), v) for n, v in i_['reasons']], note=_(i_['note']) if i_.get('note') else '')
+    return b
+
+def eta_events():
+    try: return json.loads(setting('eta_events', '[]'))
+    except Exception: return []
+
+def eta_hist(exclude_id):
+    h = {}
+    for r in q('SELECT st.key k, st.start_date a, st.end_date b FROM steps st JOIN orders o ON o.id=st.order_id '
+               'WHERE st.done=1 AND st.start_date IS NOT NULL AND st.end_date IS NOT NULL AND o.id<>? AND COALESCE(o.is_test,0)=0', exclude_id):
+        d = days_between(r['a'], r['b'])
+        if d and d > 0: h.setdefault(r['k'], []).append(d)
+    return h
+
 def compute(order):
     tpl_ = tpl(order['template'])
     steps = {s['key']: s for s in q('SELECT * FROM steps WHERE order_id=?', order['id'])}
@@ -438,7 +459,10 @@ def compute(order):
         arr_first = first or arr_plan
     arr_slip = days_between(arr_first, arrival or arr_plan) if arr_first and (arrival or arr_plan) else None
     # timeline bars
-    pts = [order['order_date']] + [v for r in rows if r['s'] for v in (r['s']['plan_start'], r['s']['plan_end'], r['s']['start_date'], r['s']['end_date'])]
+    try: ref = ETA.estimate(rows, order, events=eta_events(), hist=eta_hist(order['id']))
+    except Exception as e_: app.logger.warning('eta failed: %s', e_); ref = None
+    refd = [i_[k_].isoformat() for i_ in (ref['steps'].values() if ref else []) if i_ and not i_.get('actual') for k_ in ('s50', 'e80') if i_.get(k_)]
+    pts = [order['order_date']] + refd + [v for r in rows if r['s'] for v in (r['s']['plan_start'], r['s']['plan_end'], r['s']['start_date'], r['s']['end_date'])]
     pts = sorted(p for p in pts if p)
     tl = None
     if True:
@@ -469,9 +493,10 @@ def compute(order):
                              plan=bar(r['s']['plan_start'], r['s']['plan_end']) if r['s'] else None,
                              act=bar(r['s']['start_date'], r['s']['end_date'] or (tdy if r['s']['start_date'] and not r['done'] else None)) if r['s'] else None,
                              ongoing=bool(r['s'] and r['s']['start_date'] and not r['s']['end_date'] and not r['done']),
-                             empty=not (r['s'] and any(r['s'][k_] for k_ in ('plan_start', 'plan_end', 'start_date', 'end_date')))) for r in rows])
+                             empty=not (r['s'] and any(r['s'][k_] for k_ in ('plan_start', 'plan_end', 'start_date', 'end_date'))),
+                             ref=refbar(ref, r['key'], bar, pos)) for r in rows])
     issues = [(r, r['state']) for r in rows if r['state'][0] in ('late', 'overdue')]
-    return dict(order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing, lines=lines, qty=qty, brk=brk,
+    return dict(ref=ref, order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing, lines=lines, qty=qty, brk=brk,
                 cur_step=cur_step, outs=outs, sent=sent, stock=(qty - sent) if received else 0, files=files,
                 received=received, contract=contract, lead_days=lead_days, arrival=arrival, arr_plan=arr_plan, arr_first=arr_first, arr_slip=arr_slip,
                 tl=tl, issues=issues, orig=orig,
@@ -896,6 +921,7 @@ def order_new():
         cno = f.get('contract_no', '').strip()
         ex('UPDATE orders SET supplier_id=?, forwarder_id=?, contract_no=?, warehouse_id=? WHERE id=?', sp['id'] if sp else None, inum(f.get('forwarder_id')),
            cno or None, inum(f.get('warehouse_id')), oid_)
+        ex('UPDATE orders SET lane=? WHERE id=?', f.get('lane') if f.get('lane') in ETA.LANES else None, oid_)
         for key, _n_, _h_ in tpl(tk)['steps']:
             ex('INSERT INTO steps(order_id,key) VALUES(?,?)', oid_, key)
         if cno: ex("UPDATE steps SET ref=? WHERE order_id=? AND key='order'", cno, oid_)
@@ -913,7 +939,7 @@ def order_new():
     return render_order_new()
 
 def render_order_new(pre=None):
-    return render_template('order_new.html', templates=all_tpls(), currencies=CURRENCIES, today=date.today().isoformat(), sups=partners_of('supplier'),
+    return render_template('order_new.html', lanes=ETA.LANES, templates=all_tpls(), currencies=CURRENCIES, today=date.today().isoformat(), sups=partners_of('supplier'),
                            fwds=partners_of('forwarder'), whs=q('SELECT * FROM warehouses ORDER BY code'), pre=pre or {},
                            allp=q('SELECT id, sku, name, variant, supplier_id FROM products ORDER BY brand, id'), ocr=docs.has_ocr())
 
@@ -1016,7 +1042,7 @@ def orders():
 def order_view(oid):
     o = get_order(oid); c = compute(o)
     rates = {cur: live_rate(cur) for cur in CURRENCIES if cur != BASE}
-    return render_template('order.html', o=o, c=c, currencies=CURRENCIES, rates=rates, base=BASE,
+    return render_template('order.html', lanes=ETA.LANES, o=o, c=c, currencies=CURRENCIES, rates=rates, base=BASE,
                            custom=json.loads(o['custom_rates'] or '{}'), status_label=status_label,
                            allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), sups=partners_of('supplier'), fwds=partners_of('forwarder'), whs=q('SELECT id, code FROM warehouses ORDER BY code'),
                            recv=q('SELECT moves.*, products.sku FROM moves JOIN products ON products.id=moves.product_id WHERE order_id=? ORDER BY moves.id', oid),
@@ -1032,6 +1058,7 @@ def order_edit(oid):
     ex('UPDATE orders SET supplier_id=?, forwarder_id=?, alloc=?, supplier=COALESCE(?, supplier), contract_no=?, warehouse_id=? WHERE id=?', sp['id'] if sp else None,
        inum(f.get('forwarder_id')), 'qty' if f.get('alloc') == 'qty' else 'value', sp['name'] if sp else None, f.get('contract_no', '').strip() or None,
        inum(f.get('warehouse_id')), oid)
+    ex('UPDATE orders SET lane=? WHERE id=?', f.get('lane') if f.get('lane') in ETA.LANES else None, oid)
     return redirect(url_for('order_view', oid=oid))
 
 @app.route('/orders/<int:oid>/line', methods=['POST'])
@@ -1520,7 +1547,7 @@ def import_bundle(d, test=False):
                  'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', o['code'], o.get('template', 'snow-melt-mat'), o.get('supplier', ''), '', '', 0, 0,
                  o.get('price_currency', 'CNY'), o.get('order_date'), o.get('fx_mode', 'live'), json.dumps(o.get('custom_rates', {})), o.get('notes', ''),
                  datetime.now().isoformat(timespec='seconds'), pid_of(o.get('supplier')), pid_of(o.get('forwarder')), o.get('alloc', 'value'), T).lastrowid
-        ex('UPDATE orders SET contract_no=?, warehouse_id=? WHERE id=?', o.get('contract_no'), wid_, oid)
+        ex('UPDATE orders SET contract_no=?, warehouse_id=?, lane=? WHERE id=?', o.get('contract_no'), wid_, o.get('lane'), oid)
         stp = o.get('steps', {})
         for key, _n, _h in tpl(o.get('template', 'snow-melt-mat'))['steps']:
             x = stp.get(key, {})
@@ -1974,3 +2001,22 @@ if __name__ == '__main__':
                 print(f'{role:14s} {email:38s} {new_setup_link(u["id"])}')
     else:
         app.run(port=int(os.environ.get('PORT', 8090)))
+
+
+@app.route('/eta', methods=['GET', 'POST'])
+def eta_page():
+    if request.method == 'POST':
+        ev = eta_events(); f = request.form
+        if f.get('act') == 'del':
+            i = inum(f.get('i'));
+            if i is not None and 0 <= i < len(ev): ev.pop(i)
+        elif f.get('name') and f.get('start') and f.get('end'):
+            ev.append(dict(name=f['name'].strip(), start=f['start'], end=f['end'], steps=f.getlist('steps'),
+                           mult=num(f.get('mult'), 1) or 1, add=num(f.get('add'), 0) or 0, note=''))
+        ex("INSERT INTO settings(k,v) VALUES('eta_events',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", json.dumps(ev))
+        return redirect(url_for('eta_page'))
+    probe = {}
+    for lane in ETA.LANES:
+        a = date.today()
+        probe[lane] = [(k, ETA.duration(lane, k, a, ETA.LANES[lane]['steps'][k], eta_events())) for k in ETA.LANES[lane]['steps']]
+    return render_template('eta.html', lanes=ETA.LANES, hist=ETA.HIST_EVENTS, events=eta_events(), probe=probe, cny=ETA.CNY, year=ETA.YEAR_OCEAN)

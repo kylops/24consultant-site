@@ -3,7 +3,7 @@
 {% set ep=request.endpoint %}{% set isp = me and me.role in ('partner_admin','partner_user') %}
 {% set NAV=[('概览',[('/', 'home','看板',('dashboard',))]),
  ('业务',[('/shipments','ship','进货批次',('shipments','order_view','order_new')),('/inventory','box','库存',('inventory',)),('/warehouses','map','仓库',('warehouses',)),('/products','tag','产品',('products','product_edit','data_import')),('/partners','users','伙伴',('partners','partner_view'))]),
- ('分析',[('/pricing','tag','定价与成本',('pricing','pricing_one')),('/profit','chart','亚马逊利润',('profit',)),('/analysis','chart','分析',('analysis',)),('/roadmap','map','规划',('roadmap',))]),
+ ('分析',[('/pricing','tag','定价与成本',('pricing','pricing_one')),('/profit','chart','亚马逊利润',('profit',)),('/analysis','chart','分析',('analysis',)),('/eta','map','参考时间线',('eta_page',)),('/roadmap','map','规划',('roadmap',))]),
  ('账户',([('/companies','users','公司',('companies',))] if me and me.role=='super' else [])+([('/users','user','用户',('users',))] if me and me.role in ('admin','super') else [])+[('/password','key','密码',('password',))])] %}
 {% if isp %}{% set NAV=[('门户',[('/p','home','首页',('partner_home',))]+([('/p/team','users','团队',('partner_team',))] if me.role=='partner_admin' else [])),('账户',[('/password','key','密码',('password',))])] %}{% endif %}
 <!doctype html><html lang="{{ {'zh':'zh-CN','en':'en','fr':'fr'}[lang] }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
