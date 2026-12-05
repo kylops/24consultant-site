@@ -120,17 +120,27 @@ def duration(lane, step, a, base, events, learn=1.0, sd=0.0):
         d = b0 * (1 + mult) + mult_add
     return max(d, 1.0), [r for r in reasons if abs(r[1]) >= 0.3]
 
-def estimate(rows, order, today=None, events=None, hist=None):
+def residual(lane, step, a, b, events=None):
+    """actual days / what the seasonal model alone predicted for the same dates (so seasons are not double counted)"""
+    lane = lane if lane in LANES else DEFAULT_LANE
+    if step not in LANES[lane]['steps']: return None
+    act = (b - a).days
+    if act <= 0: return None
+    pred, _r = duration(lane, step, a, LANES[lane]['steps'][step], HIST_EVENTS + list(events or []), 1.0, 0)
+    return min(max(act / pred, 0.3), 3.0)
+
+def estimate(rows, order, today=None, events=None, hist=None, prior=None):
     """rows: compute() rows (each has key, done, s); returns dict(step -> info) and ETA summary.
     hist: dict step -> list of actual durations from this company's completed batches."""
     today = today or date.today(); events = HIST_EVENTS + list(events or [])
     lane = order['lane'] if 'lane' in order.keys() and order['lane'] in LANES else DEFAULT_LANE
     L = LANES[lane]; base_all = L['steps']
-    learn = {}
-    for st, v in (hist or {}).items():
-        if st in base_all and v:
-            r = [x / base_all[st][0] for x in v if x]
-            if r: learn[st] = min(max((sum(r) + 3.0) / (len(r) + 3.0), 0.6), 1.8)
+    learn = {}      # hist/prior hold residual ratios (actual / seasonal model); prior = all companies, hist = this company
+    for st in base_all:
+        g, ng = (prior or {}).get(st, (1.0, 0))
+        pg = (g * ng + 5.0) / (ng + 5.0)                       # global ratio shrunk toward 1
+        own = [x for x in (hist or {}).get(st, []) if x]
+        if own or ng: learn[st] = min(max((sum(own) + pg * 3.0) / (len(own) + 3.0), 0.6), 1.8)
     out, prev50, prev80, prev_key = {}, None, None, None
     od = order['order_date']
     if od: prev50 = prev80 = _d(od)

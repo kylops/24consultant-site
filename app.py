@@ -387,13 +387,44 @@ def eta_events():
     try: return json.loads(setting('eta_events', '[]'))
     except Exception: return []
 
+def _done_steps(conn, exclude_id=None):
+    """completed steps with real dates -> residual ratios per step (actual / seasonal-model prediction)"""
+    out = {}
+    try:
+        rs = conn.execute('SELECT st.key k, st.start_date a, st.end_date b, o.lane l FROM steps st JOIN orders o ON o.id=st.order_id '
+                          'WHERE st.done=1 AND st.start_date IS NOT NULL AND st.end_date IS NOT NULL AND COALESCE(o.is_test,0)=0 AND o.id<>?', (exclude_id or -1,)).fetchall()
+    except Exception: return out
+    for r in rs:
+        try: x = ETA.residual(r['l'], r['k'], date.fromisoformat(r['a']), date.fromisoformat(r['b']))
+        except Exception: x = None
+        if x: out.setdefault(r['k'], []).append(x)
+    return out
+
 def eta_hist(exclude_id):
-    h = {}
-    for r in q('SELECT st.key k, st.start_date a, st.end_date b FROM steps st JOIN orders o ON o.id=st.order_id '
-               'WHERE st.done=1 AND st.start_date IS NOT NULL AND st.end_date IS NOT NULL AND o.id<>? AND COALESCE(o.is_test,0)=0', exclude_id):
-        d = days_between(r['a'], r['b'])
-        if d and d > 0: h.setdefault(r['k'], []).append(d)
-    return h
+    return _done_steps(db(), exclude_id)
+
+def eta_calibrate():
+    """Weekly global calibration: pool the residual ratios of every company's completed steps (only aggregated numbers are stored,
+    no company can see another company's orders) and save them in the master settings."""
+    pool = {}
+    for c in mq('SELECT id FROM companies WHERE COALESCE(is_test,0)=0'):
+        p = comp_path(c['id'])
+        if not os.path.exists(p): continue
+        conn = sqlite3.connect(p); conn.row_factory = sqlite3.Row
+        try:
+            for k, v in _done_steps(conn).items(): pool.setdefault(k, []).extend(v)
+        finally: conn.close()
+    prior = {k: [round(sum(v) / len(v), 4), len(v)] for k, v in pool.items() if v}
+    mex("INSERT INTO settings(k,v) VALUES('eta_prior',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", json.dumps(dict(at=date.today().isoformat(), prior=prior)))
+    return prior
+
+def eta_prior():
+    try: d = json.loads(gsetting('eta_prior') or '{}')
+    except Exception: d = {}
+    if not d.get('at') or (date.today() - date.fromisoformat(d['at'])).days >= 7:   # weekly refresh, lazily on first view
+        try: return {k: tuple(v) for k, v in eta_calibrate().items()}
+        except Exception as e_: app.logger.warning('eta calibrate failed: %s', e_)
+    return {k: tuple(v) for k, v in (d.get('prior') or {}).items()}
 
 def compute(order):
     tpl_ = tpl(order['template'])
@@ -459,7 +490,7 @@ def compute(order):
         arr_first = first or arr_plan
     arr_slip = days_between(arr_first, arrival or arr_plan) if arr_first and (arrival or arr_plan) else None
     # timeline bars
-    try: ref = ETA.estimate(rows, order, events=eta_events(), hist=eta_hist(order['id']))
+    try: ref = ETA.estimate(rows, order, events=eta_events(), hist=eta_hist(order['id']), prior=eta_prior())
     except Exception as e_: app.logger.warning('eta failed: %s', e_); ref = None
     refd = [i_[k_].isoformat() for i_ in (ref['steps'].values() if ref else []) if i_ and not i_.get('actual') for k_ in ('s50', 'e80') if i_.get(k_)]
     pts = [order['order_date']] + refd + [v for r in rows if r['s'] for v in (r['s']['plan_start'], r['s']['plan_end'], r['s']['start_date'], r['s']['end_date'])]
@@ -2007,6 +2038,8 @@ if __name__ == '__main__':
 def eta_page():
     if request.method == 'POST':
         ev = eta_events(); f = request.form
+        if f.get('act') == 'calibrate':
+            eta_calibrate(); flash(_('已用所有公司的历史数据重新校正。')); return redirect(url_for('eta_page'))
         if f.get('act') == 'del':
             i = inum(f.get('i'));
             if i is not None and 0 <= i < len(ev): ev.pop(i)
@@ -2019,4 +2052,4 @@ def eta_page():
     for lane in ETA.LANES:
         a = date.today()
         probe[lane] = [(k, ETA.duration(lane, k, a, ETA.LANES[lane]['steps'][k], eta_events())) for k in ETA.LANES[lane]['steps']]
-    return render_template('eta.html', lanes=ETA.LANES, hist=ETA.HIST_EVENTS, events=eta_events(), probe=probe, cny=ETA.CNY, year=ETA.YEAR_OCEAN)
+    return render_template('eta.html', prior=eta_prior(), prior_at=(json.loads(gsetting('eta_prior') or '{}').get('at')), lanes=ETA.LANES, hist=ETA.HIST_EVENTS, events=eta_events(), probe=probe, cny=ETA.CNY, year=ETA.YEAR_OCEAN)

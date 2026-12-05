@@ -13,6 +13,9 @@
 <li>年份：按近年全球船期准点率调整（{% for y,v in year.items() %}{{ y }}×{{ v }}{{ '，' if not loop.last }}{% endfor %}；之后默认×1.05）。</li>
 <li>学习：你每完成一批，该步骤的实际天数会混入基准（先验权重 3 批），所以越用越准。</li>
 <li>P80 = 更保守的“80% 把握完成”日期；规则影响在 P80 里放大 25%。</li></ul></section>
+<section class="card"><h2>校正（每周自动一次）</h2><p class="sm">预估先按基准和规则算，再用“所有公司已完成批次”的实际用时校正（只保存各步骤的汇总倍数，不同公司看不到彼此的订单），最后再混入你自己公司的历史。每隔 7 天第一次打开会自动重新校正，也可以手动点。上次校正：{{ prior_at or '尚未' }}。</p>
+<table class="tbl small"><thead><tr><th>步骤</th><th class="r">全体平均倍数</th><th class="r">样本数</th></tr></thead><tbody>{% for k,v in prior.items() %}<tr><td>{{ k }}</td><td class="r">{{ '%.2f'|format(v[0]) }}</td><td class="r">{{ v[1] }}</td></tr>{% else %}<tr><td colspan="3" class="muted">还没有已完成且填了起止日期的批次，暂时只用基准和规则。</td></tr>{% endfor %}</tbody></table>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button name="act" value="calibrate" class="btn sm ghost">现在重新校正</button></form></section>
 <section class="card"><h2>历史事件（已内置，仅当步骤时间段重叠时才影响）</h2><ul class="sm">{% for e in hist %}<li>{{ e.name }}：{{ e.start }} → {{ e.end }}，{{ e.steps|join('、') }} +{{ e.add }} 天</li>{% endfor %}</ul></section>
 <section class="card"><h2>我加的事件（罢工、封港、山火封路…）</h2>
 <ul class="sm">{% for e in events %}<li>{{ e.name }}：{{ e.start }} → {{ e.end }}，{{ e.steps|join('、') }}，×{{ e.mult }} +{{ e.add }} 天 <form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="i" value="{{ loop.index0 }}"><button name="act" value="del" class="lnk red">删除</button></form></li>{% else %}<li class="muted">暂无。</li>{% endfor %}</ul>
