@@ -6,7 +6,7 @@
 <div class="acts"><a class="btn ghost" href="/orders/{{ o.id }}.csv">导出费用 CSV</a></div></div>
 <div class="kpis"><div class="kpi"><b>{{ c.qty }}</b><span>订货件数</span></div>
 <div class="kpi"><b>{{ c.contract|money }} {{ o.price_currency }}</b><span>合同货值</span></div>
-<div class="kpi"><b>${{ c.total|money }}</b><span>已记录总成本 {{ base }}{% if c.missing %} ⚠{% endif %}</span></div>
+<div class="kpi"><b>${{ c.total|money }}</b><span>已记录总成本 {{ base }}{% if c.orig.total %} {{ c.orig.total|orig }}{% endif %}{% if c.missing %} ⚠{% endif %}</span></div>
 <div class="kpi"><b>${{ c.unit|money }}</b><span>单件落地成本 {{ base }}</span></div>
 <div class="kpi"><b>{{ c.transit_days }} 天</b><span>各步骤天数合计{% if c.lead_days is not none %} · 订货到到仓 {{ c.lead_days }} 天{% endif %}</span></div></div>
 {% if c.issues or (c.arr_slip and c.arr_slip!=0) %}<div class="alertbar">{% if c.arrival or c.arr_plan %}<div>📦 到仓：{% if c.arrival %}<b>实际 {{ c.arrival }}</b>{% else %}<b>预计 {{ c.arr_plan }}</b>{% endif %}{% if c.arr_first and c.arr_first!=(c.arrival or c.arr_plan) %} · 最初预计 {{ c.arr_first }}{% endif %}{% if c.arr_slip %} · <b>{{ '推迟 %d 天'|format(c.arr_slip) if c.arr_slip>0 else '提前 %d 天'|format(-c.arr_slip) }}</b>{% endif %}</div>{% endif %}
@@ -17,7 +17,7 @@
 {% if r.plan %}<i class="tlbar" style="left:{{ r.plan.l|round(1) }}%;width:{{ r.plan.w|round(1) }}%"></i>{% endif %}{% if r.act %}<i class="tlbar act {{ 'late' if r.state[0] in ('late','overdue') }}" style="left:{{ r.act.l|round(1) }}%;width:{{ r.act.w|round(1) }}%"></i>{% endif %}
 {% if c.tl.today is not none %}<i class="tltoday" style="left:{{ c.tl.today|round(1) }}%"></i>{% endif %}</div></div>{% endfor %}
 <div class="tlleg"><span><i style="background:#b8bec6"></i>预计</span><span><i style="background:#2e9b4f"></i>实际</span><span><i style="background:var(--red)"></i>延误</span><span>{{ c.tl.start }} → {{ c.tl.end }}</span></div></div></section>{% endif %}
-<div class="card"><b>这一批的成本构成（CAD）</b><div class="brk">{% for k,l in [('goods','货款'),('freight','运费'),('duty','关税清关'),('storage','仓储')] %}<div><span class="muted sm">{{ l }}</span><b>${{ c.brk[k]|money }}</b><span class="muted sm">{{ (c.brk[k]/c.total)|pct(0) if c.total else '—' }}{% if c.qty %} · 每件 ${{ (c.brk[k]/c.qty)|money }}{% endif %}</span></div>{% endfor %}</div>
+<div class="card"><b>这一批的成本构成（CAD）</b><div class="brk">{% for k,l in [('goods','货款'),('freight','运费'),('duty','关税清关'),('storage','仓储')] %}<div><span class="muted sm">{{ l }}</span><b>${{ c.brk[k]|money }}</b>{% if c.orig[k] %}<span class="muted sm">{{ c.orig[k]|orig }}</span>{% endif %}<span class="muted sm">{{ (c.brk[k]/c.total)|pct(0) if c.total else '—' }}{% if c.qty %} · 每件 ${{ (c.brk[k]/c.qty)|money }}{% endif %}</span></div>{% endfor %}</div>
 {% if c.total %}<div class="bar">{% for k,col in [('goods','#000'),('freight','#e31937'),('duty','#f08a96'),('storage','#bbb')] %}<span style="width:{{ (c.brk[k]/c.total*100)|round(1) }}%;background:{{ col }}"></span>{% endfor %}</div>{% endif %}</div>
 
 <section class="card" id="lines"><h2>这一批的产品（SKU）</h2>
@@ -46,7 +46,7 @@
 <details class="step {{ 'done' if r.done }} {{ 'cur' if c.cur_step==r.key }}" id="s-{{ r.key }}" {{ 'open' if c.cur_step==r.key or request.args.get('o')==r.key }}>
 <summary><span class="dot">{{ '✓' if r.done else loop.index }}</span><span class="sn"><b>{{ r.name }}</b><span class="muted sm"> {{ r.hint }}</span></span>
 <span class="sm muted">{% if st and st.vendor %}{{ st.vendor }} · {% endif %}{% if st and st.start_date %}{{ st.start_date }}{% if st.end_date %} → {{ st.end_date }}{% endif %}{% endif %}{% if r.days is not none %} · {{ r.days }} 天{% endif %}</span>{% if r.state[0]!='none' %}<span class="sbadge {{ r.state[0] }}">{{ r.state[2] }}</span>{% endif %}
-<b class="amt">{{ r.sub|money }}</b></summary>
+<b class="amt">{{ r.sub|money }}</b>{% if r.costs and r.costs|selectattr("currency","ne",base)|list %}<span class="muted sm">{% set oc={} %}{% for x in r.costs if x.currency!=base %}{% if oc.update({x.currency: oc.get(x.currency,0)+x.amount}) %}{% endif %}{% endfor %}{{ oc|orig }}</span>{% endif %}</summary>
 <div class="sbody">
 <form method="post" action="/orders/{{ o.id }}/step/{{ r.key }}" class="form"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <div class="dates4"><fieldset class="pl"><legend>预计开始</legend><input type="date" name="plan_start" value="{{ st.plan_start or '' }}"></fieldset>

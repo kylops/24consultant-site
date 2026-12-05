@@ -417,6 +417,12 @@ def compute(order):
     grp = {'goods': ('order', 'production'), 'freight': ('loading', 'ocean', 'inland'), 'duty': ('customs',), 'storage': ('warehouse',)}
     brk = {g: sum(r['sub'] for r in rows if r['key'] in ks) for g, ks in grp.items()}
     brk['goods'] += sum(r['sub'] for r in rows if r['key'] not in STD_STEPS)
+    orig = {g: {} for g in list(grp) + ['total']}
+    for r in rows:
+        g_ = next((g for g, ks in grp.items() if r['key'] in ks), 'goods')
+        for x in r['costs']:
+            if x['currency'] != BASE:
+                for gg in (g_, 'total'): orig[gg][x['currency']] = orig[gg].get(x['currency'], 0.0) + (x['amount'] or 0)
     lead_days = None
     if order['order_date'] and wh and wh['start_date']:
         lead_days = days_between(order['order_date'], wh['start_date'])
@@ -449,7 +455,7 @@ def compute(order):
     return dict(order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing, lines=lines, qty=qty, brk=brk,
                 cur_step=cur_step, outs=outs, sent=sent, stock=(qty - sent) if received else 0, files=files,
                 received=received, contract=contract, lead_days=lead_days, arrival=arrival, arr_plan=arr_plan, arr_first=arr_first, arr_slip=arr_slip,
-                tl=tl, issues=issues,
+                tl=tl, issues=issues, orig=orig,
                 transit_days=sum(r['days'] or 0 for r in rows if r['key'] in ('production', 'loading', 'ocean', 'customs', 'inland', 'warehouse')))
 
 def get_order(oid):
@@ -1896,6 +1902,13 @@ def roadmap():
 @app.template_filter('pct')
 def pct(v, d=1):
     return '—' if v is None else f'{v*100:.{d}f}%'
+
+CUR_SYM = {'CNY': '¥', 'USD': 'US$', 'EUR': '€', 'GBP': '£', 'JPY': 'JP¥', 'HKD': 'HK$', 'CAD': 'CA$'}
+@app.template_filter('orig')
+def orig_filter(d):
+    """{'CNY': 17400} -> '(¥17,400)': what was really paid, shown next to the converted CAD figure."""
+    if not d: return ''
+    return '(' + ' + '.join(f"{CUR_SYM.get(c, c + ' ')}{v:,.0f}" if abs(v - round(v)) < 0.005 else f"{CUR_SYM.get(c, c + ' ')}{v:,.2f}" for c, v in d.items()) + ')'
 
 @app.template_filter('money')
 def money(v, d=2):
