@@ -2,5 +2,5 @@
 <select name="channel" onchange="var a=this.value=='amazon_fba';document.getElementById('f_dest').style.display=a?'':'none';document.getElementById('f_cust').style.display=a?'none':''"><option value="self">自发货</option><option value="amazon_fba">亚马逊 FBA</option></select>
 <input name="qty" inputmode="numeric" placeholder="数量" required><input type="date" name="date" value="{{ today }}">
 <input name="destination" id="f_dest" placeholder="FBA 仓 / 货件编号" style="display:none"><input name="customer" id="f_cust" placeholder="客户">
-<input name="tracking" placeholder="运单号（可后补）"><input name="price" inputmode="decimal" placeholder="售价（可选）"><select name="currency">{% for cu in currencies %}<option {{ 'selected' if cu=='CAD' }}>{{ cu }}</option>{% endfor %}</select>
+<input name="tracking" placeholder="运单号（可后补）">{% if fin %}<input name="price" inputmode="decimal" placeholder="售价（可选）"><select name="currency">{% for cu in currencies %}<option {{ 'selected' if cu=='CAD' }}>{{ cu }}</option>{% endfor %}</select>{% endif %}
 <select name="status"><option value="pending">待发</option><option value="shipped">已发货</option><option value="delivered">已送达</option></select><button class="btn sm">添加出货</button></form>

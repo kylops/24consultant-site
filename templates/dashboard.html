@@ -1,18 +1,18 @@
 {% extends 'base.html' %}{% block title %}看板{% endblock %}
 {% block body %}
-<div class="head"><div><h1>看板</h1><div class="muted sm">今天 {{ today }}</div></div><div class="fxbox"><span class="muted">实时汇率 → CAD</span>
+<div class="head"><div><h1>看板</h1><div class="muted sm">今天 {{ today }}</div></div>{% if fin %}<div class="fxbox"><span class="muted">实时汇率 → CAD</span>
 {% for c,(r,d,stale) in fx.items() %}<b>1 {{ c }} = {{ '%.4f'|format(r) if r else '—' }}</b>{% endfor %}
-<form method="post" action="/fx/refresh" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="next" value="/"><button class="lnk">刷新</button></form></div></div>
+<form method="post" action="/fx/refresh" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="next" value="/"><button class="lnk">刷新</button></form></div>{% endif %}</div>
 <div class="qa"><a href="/orders/new"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建批次</a><a href="/inventory#op-receive">入库</a><a href="/inventory#op-to_fba">发往 FBA</a><a href="/inventory#op-fba_sync">同步 FBA</a><a href="/inventory#op-sale">记录售出</a><a href="/products/new">添加产品</a><a href="/partners">添加伙伴</a></div>
 <div class="kpis"><a class="kpi lk" href="/shipments"><b>{{ k.open }}</b><span>未到仓批次</span></a><a class="kpi lk" href="/shipments"><b>{{ k.transit }}</b><span>在途（装柜到转运）</span></a>
 <a class="kpi lk" href="/inventory"><b>{{ k.stock }}</b><span>总库存（件）</span></a><a class="kpi lk" href="/inventory"><b>{{ k.wh }} / {{ k.fba }}</b><span>本地总仓 / 亚马逊 FBA</span></a>
-<a class="kpi lk" href="/shipments"><b>${{ k.value|money(0) }}</b><span>进货已记录成本 CAD</span></a></div>
+{% if fin %}<a class="kpi lk" href="/shipments"><b>${{ k.value|money(0) }}</b><span>进货已记录成本 CAD</span></a>{% endif %}</div>
 <h2>在售产品</h2>{% if nprod %}<div class="kpis">{% for b,s in stats.items() %}<a class="kpi lk" href="/products?brand={{ b|urlencode }}"><b>{{ b }}</b><span>{{ s.active }} 个在售 SKU · 平均毛利率 {{ s.gp|pct }}{% if s.loss %} · <em class="bad">{{ s.loss }} 个亏损</em>{% endif %}</span></a>{% endfor %}</div>
 {% if alerts %}<div class="card"><b>需要处理（{{ alerts|length }}）</b><ul class="alist">{% for p,a in alerts[:8] %}<li class="{{ a[0] }}"><a href="/products/{{ p.id }}">{{ p.sku }} {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</a>：{{ a[1] }}</li>{% endfor %}</ul>{% if alerts|length>8 %}<a href="/analysis">查看全部 →</a>{% endif %}</div>{% endif %}
 {% else %}<div class="card empty">还没有产品数据。<a href="/import">导入数据包</a> 或 <a href="/products/new">手动添加产品</a>。</div>{% endif %}
-<h2>进货批次 <a href="/shipments" class="sm">全部批次与成本 →</a></h2>
-<div class="card"><table class="tbl"><thead><tr><th>批次</th><th>工厂</th><th class="r">SKU</th><th class="r">件数</th><th>当前步骤</th><th class="r">总成本 CAD</th><th class="r">单件落地</th></tr></thead><tbody>
+<h2>进货批次 <a href="/shipments" class="sm">全部批次 →</a></h2>
+<div class="card"><table class="tbl"><thead><tr><th>批次</th><th>工厂</th><th class="r">SKU</th><th class="r">件数</th><th>当前步骤</th>{% if fin %}<th class="r">总成本 CAD</th><th class="r">单件落地</th>{% endif %}</tr></thead><tbody>
 {% for c in comps %}{% set o=c.order %}{% set s=status_label(c) %}<tr class="click"><td><a href="/orders/{{ o.id }}"><b>{{ o.code }}</b></a><div class="muted sm">{{ o.order_date }}</div></td>
 <td>{{ o.supplier or '' }}</td><td class="r">{{ c.lines|length or '—' }}</td><td class="r">{{ c.qty }}</td><td><span class="pill {{ s[1] }}">{{ s[0] }}</span></td>
-<td class="r">{{ c.total|money }}{% if c.missing %}<span title="缺少汇率"> ⚠</span>{% endif %}</td><td class="r">{{ c.unit|money }}</td></tr>
+{% if fin %}<td class="r">{{ c.total|money }}{% if c.missing %}<span title="缺少汇率"> ⚠</span>{% endif %}</td><td class="r">{{ c.unit|money }}</td>{% endif %}</tr>
 {% else %}<tr><td colspan="7" class="empty">还没有进货批次。<a href="/orders/new">新建第一个批次 →</a></td></tr>{% endfor %}</tbody></table></div>{% endblock %}

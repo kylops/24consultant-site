@@ -309,7 +309,7 @@ def inject_me():
     cs = my_companies(u) if u else []
     def qdata():
         return dict(sups=partners_of('supplier'), steps=[(k, str.__str__(n)) for k, (n, h) in STD_STEPS.items()])
-    return dict(qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
+    return dict(fin=can_fin() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
 def headers(r):
@@ -722,6 +722,18 @@ def is_admin():
     u = me(); return bool(u and u['role'] in ('admin', 'super'))
 def is_super():
     u = me(); return bool(u and u['role'] == 'super')
+def can_fin():
+    """Only owners (super) and company admins see money: costs, prices, margins, profit, FX, rents."""
+    try: u = me()
+    except Exception: return False
+    return bool(u and u['role'] in ('admin', 'super'))
+FIN_ENDPOINTS = {'order_fx', 'cost_add', 'cost_delete', 'receipt', 'receipt_attach', 'order_csv', 'storage_estimate', 'pricing', 'pricing_one',
+                 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import', 'fx_refresh', 'order_import'}
+FIN_PRODUCT_KEYS = {'notes', 'msrp', 'price', 'cost', 'ship', 'fee_pct', 'wholesale', 'wholesale_ship', 'amazon_price', 'coupon'} | set(PFEE)
+
+@app.before_request
+def _fin_guard():
+    if request.endpoint in FIN_ENDPOINTS and session.get('uid') and not can_fin(): abort(403)
 
 def my_companies(u=None):
     u = u or me()
@@ -961,7 +973,7 @@ def order_new():
         if f.get('delivery'): ex("UPDATE steps SET plan_end=? WHERE order_id=? AND key='production'", f.get('delivery'), oid_)
         ex("UPDATE steps SET start_date=? WHERE order_id=? AND key='order'", f.get('order_date') or date.today().isoformat(), oid_)
         for pid_, qv, pv in zip(f.getlist('line_pid'), f.getlist('line_qty'), f.getlist('line_price')):
-            if inum(pid_) and inum(qv): ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid_, inum(pid_), inum(qv), num(pv, 0))
+            if inum(pid_) and inum(qv): ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid_, inum(pid_), inum(qv), num(pv, 0) if can_fin() else ((q1('SELECT cost FROM products WHERE id=?', inum(pid_)) or {'cost': 0})['cost'] or 0))
         pend = session.get('pend_files', {})
         fk = f.get('pending_file')
         if fk and fk in pend:
@@ -1054,9 +1066,12 @@ def order_file(oid):
         flash(_('已存为附件。'))
     return redirect(url_for('order_view', oid=oid) + '#s-' + key)
 
+FIN_STEPS = ('order',)   # contracts / proforma invoices carry prices
+
 @app.route('/file/<int:xid>')
 def file_view(xid):
     r = q1('SELECT * FROM files WHERE id=?', xid) or abort(404)
+    if r['step_key'] in FIN_STEPS and not can_fin(): abort(403)
     return send_from_directory(UPLOADS, r['fn'], download_name=r['orig'], as_attachment=False)
 
 @app.route('/file/<int:xid>/delete', methods=['POST'])
@@ -1083,13 +1098,13 @@ def order_view(oid):
 
 @app.route('/orders/<int:oid>/edit', methods=['POST'])
 def order_edit(oid):
-    get_order(oid); f = request.form
+    o0 = get_order(oid); f = request.form; fin = can_fin()
     ex('''UPDATE orders SET code=?,supplier=?,product=?,sku=?,qty=?,unit_price=?,price_currency=?,order_date=?,notes=? WHERE id=?''',
-       f['code'].strip(), f['supplier'].strip(), f['product'].strip(), f['sku'].strip(), inum(f['qty'], 0), num(f['unit_price'], 0),
-       f['price_currency'], f['order_date'], f['notes'], oid)
+       f['code'].strip(), f['supplier'].strip(), f['product'].strip(), f['sku'].strip(), inum(f['qty'], 0),
+       num(f.get('unit_price'), 0) if fin else o0['unit_price'], f.get('price_currency') if fin else o0['price_currency'], f['order_date'], f['notes'], oid)
     sp = q1('SELECT * FROM partners WHERE id=?', inum(f.get('supplier_id')))
     ex('UPDATE orders SET supplier_id=?, forwarder_id=?, alloc=?, supplier=COALESCE(?, supplier), contract_no=?, warehouse_id=? WHERE id=?', sp['id'] if sp else None,
-       inum(f.get('forwarder_id')), 'qty' if f.get('alloc') == 'qty' else 'value', sp['name'] if sp else None, f.get('contract_no', '').strip() or None,
+       inum(f.get('forwarder_id')), ('qty' if f.get('alloc') == 'qty' else 'value') if fin else o0['alloc'], sp['name'] if sp else None, f.get('contract_no', '').strip() or None,
        inum(f.get('warehouse_id')), oid)
     ex('UPDATE orders SET lane=? WHERE id=?', f.get('lane') if f.get('lane') in ETA.LANES else None, oid)
     return redirect(url_for('order_view', oid=oid))
@@ -1099,7 +1114,7 @@ def order_line(oid):
     get_order(oid); f = request.form
     if f.get('act') == 'delete': ex('DELETE FROM order_lines WHERE id=? AND order_id=?', inum(f.get('id')), oid)
     elif inum(f.get('product_id')) and inum(f.get('qty')):
-        ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, inum(f.get('product_id')), inum(f.get('qty')), num(f.get('unit_price'), 0))
+        ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, inum(f.get('product_id')), inum(f.get('qty')), num(f.get('unit_price'), 0) if can_fin() else (q1('SELECT cost FROM products WHERE id=?', inum(f.get('product_id'))) or {'cost': 0})['cost'] or 0)
     else: flash(_('请选择产品并填写数量。'))
     return redirect(url_for('order_view', oid=oid) + '#lines')
 
@@ -1219,7 +1234,7 @@ def out_add(oid):
     ch = 'amazon_fba' if f.get('channel') == 'amazon_fba' else 'self'
     ex('''INSERT INTO outbound(order_id,channel,qty,date,destination,customer,tracking,price,currency,status,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?)''',
        oid, ch, inum(f.get('qty'), 0), f.get('date') or date.today().isoformat(), f.get('destination', '').strip(),
-       f.get('customer', '').strip(), f.get('tracking', '').strip(), num(f.get('price')), f.get('currency', 'CAD'),
+       f.get('customer', '').strip(), f.get('tracking', '').strip(), num(f.get('price')) if can_fin() else None, f.get('currency', 'CAD'),
        f.get('status', 'pending'), f.get('notes', ''))
     return redirect(request.form.get('next') or url_for('order_view', oid=oid) + '#out')
 
@@ -1289,10 +1304,11 @@ def pcalc(p, inv=None, sold=None):
     d['ws_pct'] = (d['ws_profit'] / d['wholesale']) if d['ws_profit'] is not None and d['wholesale'] else None
     d['dealer_margin'] = (1 - d['wholesale'] / price) if d['wholesale'] and price else None
     al = []
-    if d['gross'] is not None and d['gross'] < 0: al.append(('bad', _('按现价每件亏 ${v}（未扣佣金）').format(v=f"{-d['gross']:.2f}")))
-    elif d['net'] is not None and d['net'] < 0: al.append(('warn', _('扣 {f}% 佣金后每件亏 ${v}').format(f=f"{fee*100:.0f}", v=f"{-d['net']:.2f}")))
-    if d['wholesale'] and price and d['wholesale'] > price: al.append(('bad', _('批发价 ${w} 高于零售现价 ${p}').format(w=f"{d['wholesale']:.2f}", p=f"{price:.2f}")))
-    if d['ws_pct'] is not None and 0 <= d['ws_pct'] < 0.08: al.append(('warn', _('批发毛利只有 {v}%').format(v=f"{d['ws_pct']*100:.1f}")))
+    fin_ = _fin_ok()
+    if fin_ and d['gross'] is not None and d['gross'] < 0: al.append(('bad', _('按现价每件亏 ${v}（未扣佣金）').format(v=f"{-d['gross']:.2f}")))
+    elif fin_ and d['net'] is not None and d['net'] < 0: al.append(('warn', _('扣 {f}% 佣金后每件亏 ${v}').format(f=f"{fee*100:.0f}", v=f"{-d['net']:.2f}")))
+    if fin_ and d['wholesale'] and price and d['wholesale'] > price: al.append(('bad', _('批发价 ${w} 高于零售现价 ${p}').format(w=f"{d['wholesale']:.2f}", p=f"{price:.2f}")))
+    if fin_ and d['ws_pct'] is not None and 0 <= d['ws_pct'] < 0.08: al.append(('warn', _('批发毛利只有 {v}%').format(v=f"{d['ws_pct']*100:.1f}")))
     if d.get('reorder_point') is not None and d['stock'] <= d['reorder_point'] and d['status'] == 'active':
         al.append(('warn', _('总库存 {s} 已到补货点 {r}').format(s=d['stock'], r=d['reorder_point'])))
     elif d['stock'] == 0 and d['status'] == 'active': al.append(('info', _('在售但库存为 0')))
@@ -1320,6 +1336,9 @@ def brand_stats(ps):
 def save_product(f, pid=None):
     keys = PF if hasattr(f, 'getlist') and not f.get('_quick') else [k for k in PF if k in f]
     vals = []
+    keep = None
+    if not can_fin():
+        keys = [k for k in keys if k not in FIN_PRODUCT_KEYS]
     for k in keys:
         v = f.get(k)
         if k in PNUM: v = num(v) if isinstance(v, str) else v
@@ -1422,7 +1441,7 @@ def inventory():
                     elif act == 'sale':
                         ch = f.get('channel') if f.get('channel') in dict(CHANNELS) else 'other'
                         loc = 'fba' if ch == 'amazon_fba' else 'warehouse'
-                        need(loc, qty); add_move(p['id'], 'sale', qty, from_loc=loc, d=d, channel=ch, ref=ref, price=num(f.get('price')), notes=notes)
+                        need(loc, qty); add_move(p['id'], 'sale', qty, from_loc=loc, d=d, channel=ch, ref=ref, price=num(f.get('price')) if can_fin() else None, notes=notes)
                         if inum(f.get('partner_id')): ex('UPDATE moves SET partner_id=? WHERE id=(SELECT MAX(id) FROM moves)', inum(f.get('partner_id')))
                     elif act == 'adjust':
                         loc = f.get('loc') if f.get('loc') in LOCN else 'warehouse'
@@ -1447,7 +1466,7 @@ def order_receive(oid):
         p = _pid(f); qty = inum(f.get('qty'))
         if not qty or qty <= 0: raise ValueError(_('请填写入库数量。'))
         add_move(p['id'], 'receive', qty, to_loc='warehouse', d=f.get('date') or None, ref=o['code'], notes='进货订单入库', order_id=oid)
-        if f.get('setcost'):
+        if f.get('setcost') and can_fin():
             c = compute(o)
             ln = next((l for l in c['lines'] if l['product_id'] == p['id']), None)
             if ln and ln['unit_landed'] is not None:
@@ -1980,17 +1999,22 @@ def roadmap():
 
 @app.template_filter('pct')
 def pct(v, d=1):
+    if not _fin_ok(): return '—'
     return '—' if v is None else f'{v*100:.{d}f}%'
+def _fin_ok():
+    from flask import has_request_context
+    return (not has_request_context()) or can_fin()
 
 CUR_SYM = {'CNY': '¥', 'USD': 'US$', 'EUR': '€', 'GBP': '£', 'JPY': 'JP¥', 'HKD': 'HK$', 'CAD': 'CA$'}
 @app.template_filter('orig')
 def orig_filter(d):
     """{'CNY': 17400} -> '(¥17,400)': what was really paid, shown next to the converted CAD figure."""
-    if not d: return ''
+    if not d or not _fin_ok(): return ''
     return '(' + ' + '.join(f"{CUR_SYM.get(c, c + ' ')}{v:,.0f}" if abs(v - round(v)) < 0.005 else f"{CUR_SYM.get(c, c + ' ')}{v:,.2f}" for c, v in d.items()) + ')'
 
 @app.template_filter('money')
 def money(v, d=2):
+    if not _fin_ok(): return '—'
     return '—' if v is None else f'{v:,.{d}f}'
 
 @app.template_filter('chan')
