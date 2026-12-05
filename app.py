@@ -441,8 +441,10 @@ def compute(order):
     pts = [order['order_date']] + [v for r in rows if r['s'] for v in (r['s']['plan_start'], r['s']['plan_end'], r['s']['start_date'], r['s']['end_date'])]
     pts = sorted(p for p in pts if p)
     tl = None
-    if len(pts) >= 2 and days_between(pts[0], pts[-1]):
-        d0 = date.fromisoformat(pts[0]) - timedelta(days=3); d1 = date.fromisoformat(pts[-1]) + timedelta(days=3)
+    if True:
+        today_ = date.today()
+        d0 = (date.fromisoformat(pts[0]) if pts else today_) - timedelta(days=3); d1 = (date.fromisoformat(pts[-1]) if pts else today_) + timedelta(days=3)
+        if (d1 - d0).days < 45: d1 = d0 + timedelta(days=45)       # nothing filled in yet: still draw an empty chart with the axis
         span = max((d1 - d0).days, 1); t0 = d0.isoformat()
         pos = lambda s_: (date.fromisoformat(s_) - d0).days / span * 100
         def bar(a_, b_):
@@ -466,7 +468,8 @@ def compute(order):
                   rows=[dict(name=r['name'], key=r['key'], state=r['state'], done=r['done'],
                              plan=bar(r['s']['plan_start'], r['s']['plan_end']) if r['s'] else None,
                              act=bar(r['s']['start_date'], r['s']['end_date'] or (tdy if r['s']['start_date'] and not r['done'] else None)) if r['s'] else None,
-                             ongoing=bool(r['s'] and r['s']['start_date'] and not r['s']['end_date'] and not r['done'])) for r in rows])
+                             ongoing=bool(r['s'] and r['s']['start_date'] and not r['s']['end_date'] and not r['done']),
+                             empty=not (r['s'] and any(r['s'][k_] for k_ in ('plan_start', 'plan_end', 'start_date', 'end_date')))) for r in rows])
     issues = [(r, r['state']) for r in rows if r['state'][0] in ('late', 'overdue')]
     return dict(order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing, lines=lines, qty=qty, brk=brk,
                 cur_step=cur_step, outs=outs, sent=sent, stock=(qty - sent) if received else 0, files=files,
