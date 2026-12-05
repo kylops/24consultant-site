@@ -141,6 +141,7 @@ CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE, p
   last_login TEXT, partner_id INTEGER, google_sub TEXT, google_email TEXT, is_test INTEGER DEFAULT 0, company_id INTEGER);
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS companies(id INTEGER PRIMARY KEY, name TEXT, slug TEXT, is_test INTEGER DEFAULT 0, created_at TEXT);
+CREATE TABLE IF NOT EXISTS inquiries(id INTEGER PRIMARY KEY, kind TEXT, name TEXT, email TEXT, phone TEXT, company TEXT, role TEXT, message TEXT, lang TEXT, cv_fn TEXT, cv_orig TEXT, ip TEXT, at TEXT, status TEXT DEFAULT 'new');
 CREATE TABLE IF NOT EXISTS memberships(user_id INTEGER, company_id INTEGER, PRIMARY KEY(user_id, company_id));
 '''
 
@@ -265,6 +266,7 @@ app.jinja_env.globals['csrf'] = csrf_token
 
 @app.before_request
 def guard():
+    if request.endpoint in ('web_form', 'web_jobs'): return
     if request.method == 'POST' and request.endpoint != 'apple_cb':
         if not secrets.compare_digest(request.form.get('_csrf', ''), session.get('_csrf', 'x')):
             abort(400, 'CSRF')
@@ -2053,3 +2055,104 @@ def eta_page():
         a = date.today()
         probe[lane] = [(k, ETA.duration(lane, k, a, ETA.LANES[lane]['steps'][k], eta_events())) for k in ETA.LANES[lane]['steps']]
     return render_template('eta.html', sn={k: n for k, (n, h) in STD_STEPS.items()}, prior=eta_prior(), prior_at=(json.loads(gsetting('eta_prior') or '{}').get('at')), lanes=ETA.LANES, hist=ETA.HIST_EVENTS, events=eta_events(), probe=probe, cny=ETA.CNY, year=ETA.YEAR_OCEAN)
+
+
+# ---- public website forms (contact + job applications) ----
+SITE_HOSTS = ('24consultant.ca', 'www.24consultant.ca', 'deuxquatreconsultant.ca', 'www.deuxquatreconsultant.ca',
+              'deuxquatreconsultant.com', 'www.deuxquatreconsultant.com')
+INQ_DIR = os.path.join(DATA, 'inquiries'); os.makedirs(INQ_DIR, exist_ok=True)
+
+def _notify_inquiry(row):
+    """optional e-mail alert; set SMTP_HOST, SMTP_USER, SMTP_PASS (and INQUIRY_TO) in /etc/24portal.env to enable"""
+    host = os.environ.get('SMTP_HOST')
+    if not host: return
+    import smtplib
+    from email.message import EmailMessage
+    m = EmailMessage(); m['From'] = os.environ.get('SMTP_USER'); m['To'] = os.environ.get('INQUIRY_TO', 'info@24consultant.ca')
+    m['Reply-To'] = row['email']
+    m['Subject'] = ('Job application: %s — %s' % (row['role'], row['name'])) if row['kind'] == 'apply' else ('Website contact: %s' % row['name'])
+    m.set_content('\n'.join('%s: %s' % (k, row[k] or '') for k in ('name', 'email', 'phone', 'company', 'role', 'lang', 'message')) + '\n\n' + BASE_URL + '/inbox')
+    try:
+        with smtplib.SMTP(host, int(os.environ.get('SMTP_PORT', '587')), timeout=15) as s:
+            s.starttls(); s.login(os.environ.get('SMTP_USER'), os.environ.get('SMTP_PASS')); s.send_message(m)
+    except Exception as e_: app.logger.warning('inquiry mail failed: %s', e_)
+
+@app.route('/web/form', methods=['POST'])
+def web_form():
+    ref = request.headers.get('Origin') or request.headers.get('Referer') or ''
+    host = urllib.parse.urlparse(ref).hostname or ''
+    back = request.headers.get('Referer') or 'https://www.24consultant.ca/'
+    if host not in SITE_HOSTS: abort(403)
+    back = back.split('?')[0].split('#')[0]
+    bp = request.form.get('back', '')
+    if bp.startswith('/') and not bp.startswith('//') and re.fullmatch(r'[\w/.-]+', bp): back = 'https://%s%s' % (host, bp)
+    f = request.form
+    if f.get('website'): return redirect(back + '?sent=1#form')           # honeypot: bots fill it, people don't see it
+    name, email, msg = f.get('name', '').strip()[:120], f.get('email', '').strip()[:160], f.get('message', '').strip()[:5000]
+    kind = 'apply' if f.get('kind') == 'apply' else 'contact'
+    ip = (request.headers.get('X-Forwarded-For') or request.remote_addr or '').split(',')[0].strip()
+    if not name or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email) or (kind == 'contact' and not msg):
+        return redirect(back + '?err=1#form')
+    recent = mq1("SELECT COUNT(*) n FROM inquiries WHERE ip=? AND at>?", ip, (datetime.now() - timedelta(hours=1)).isoformat(timespec='seconds'))['n']
+    if recent >= 6: return redirect(back + '?err=2#form')
+    cv_fn = cv_orig = None
+    cv = request.files.get('cv')
+    if cv and cv.filename:
+        ext = os.path.splitext(cv.filename)[1].lower()
+        if ext not in ('.pdf', '.doc', '.docx'): return redirect(back + '?err=3#form')
+        cv_fn = uuid.uuid4().hex + ext; cv_orig = secure_filename(cv.filename) or ('cv' + ext)
+        cv.save(os.path.join(INQ_DIR, cv_fn))
+    elif kind == 'apply': return redirect(back + '?err=3#form')
+    row = dict(kind=kind, name=name, email=email, phone=f.get('phone', '').strip()[:60], company=f.get('company', '').strip()[:160],
+               role=f.get('role', '').strip()[:160], message=msg, lang=f.get('lang', '')[:5])
+    mex('INSERT INTO inquiries(kind,name,email,phone,company,role,message,lang,cv_fn,cv_orig,ip,at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+        row['kind'], name, email, row['phone'], row['company'], row['role'], msg, row['lang'], cv_fn, cv_orig, ip, datetime.now().isoformat(timespec='seconds'))
+    _notify_inquiry(row)
+    return redirect(back + '?sent=1#form')
+
+@app.route('/inbox', methods=['GET', 'POST'])
+def inbox():
+    if not is_super(): abort(403)
+    if request.method == 'POST':
+        i = inum(request.form.get('id')); act = request.form.get('act')
+        r = mq1('SELECT * FROM inquiries WHERE id=?', i)
+        if r and act == 'done': mex("UPDATE inquiries SET status=? WHERE id=?", 'done' if r['status'] != 'done' else 'new', i)
+        elif r and act == 'delete':
+            if r['cv_fn']:
+                try: os.remove(os.path.join(INQ_DIR, r['cv_fn']))
+                except OSError: pass
+            mex('DELETE FROM inquiries WHERE id=?', i)
+        return redirect(url_for('inbox', k=request.args.get('k', '')))
+    k = request.args.get('k', '')
+    rows = mq('SELECT * FROM inquiries' + (' WHERE kind=?' if k in ('contact', 'apply') else '') + ' ORDER BY id DESC', *([k] if k in ('contact', 'apply') else []))
+    return render_template('inbox.html', rows=rows, k=k, jobs=[(i, n, job_status()[i]) for i, n in JOB_IDS], JOB_ST=JOB_ST)
+
+@app.route('/inbox/<int:i>/cv')
+def inbox_cv(i):
+    if not is_super(): abort(403)
+    r = mq1('SELECT * FROM inquiries WHERE id=?', i)
+    if not r or not r['cv_fn']: abort(404)
+    return send_from_directory(INQ_DIR, r['cv_fn'], download_name=r['cv_orig'], as_attachment=True)
+
+JOB_IDS = [('logistics-analyst', '供应链与货运分析师'), ('customs-coordinator', '清关与贸易合规专员'), ('ecommerce-specialist', '亚马逊与电商运营专员'),
+           ('software-developer', '全栈开发工程师（物流软件）'), ('sourcing-specialist', '采购与供应商关系专员（普通话）')]
+JOB_ST = [('upcoming', '即将开放'), ('active', '正在招聘'), ('reviewing', '简历筛选中'), ('closed', '已关闭')]
+def job_status():
+    try: d = json.loads(gsetting('job_status') or '{}')
+    except Exception: d = {}
+    return {k: d.get(k, 'active') for k, _n in JOB_IDS}
+
+@app.route('/web/jobs.json')
+def web_jobs():
+    r = jsonify(job_status())
+    o = request.headers.get('Origin', '')
+    if (urllib.parse.urlparse(o).hostname or '') in SITE_HOSTS: r.headers['Access-Control-Allow-Origin'] = o
+    r.headers['Cache-Control'] = 'no-cache'; r.headers['Vary'] = 'Origin'
+    return r
+
+@app.route('/inbox/jobs', methods=['POST'])
+def inbox_jobs():
+    if not is_super(): abort(403)
+    d = {k: (request.form.get(k) if request.form.get(k) in dict(JOB_ST) else 'active') for k, _n in JOB_IDS}
+    mex("INSERT INTO settings(k,v) VALUES('job_status',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", json.dumps(d))
+    flash(_('招聘状态已更新，网站会立即显示。')); return redirect(url_for('inbox'))

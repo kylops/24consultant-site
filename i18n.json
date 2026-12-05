@@ -3818,5 +3818,101 @@
 "📦 到仓：": {
 "en": "📦 Arrival: ",
 "fr": "📦 Arrivée : "
+},
+"网站留言与求职": {
+"en": "Website messages & applications",
+"fr": "Messages et candidatures du site"
+},
+"网站上“联系我们”和“申请职位”的表单都送到这里。只有超级管理员能看到。": {
+"en": "Messages from the website’s Contact and Apply forms arrive here. Only the super admin can see them.",
+"fr": "Les formulaires Contact et Postuler du site arrivent ici. Seul le super administrateur les voit."
+},
+"联系": {
+"en": "Contact",
+"fr": "Contact"
+},
+"求职": {
+"en": "Application",
+"fr": "Candidature"
+},
+"已处理": {
+"en": "Handled",
+"fr": "Traité"
+},
+"职位：": {
+"en": "Role: ",
+"fr": "Poste : "
+},
+"下载简历（": {
+"en": "Download CV (",
+"fr": "Télécharger le CV ("
+},
+"标为未处理": {
+"en": "Mark as new",
+"fr": "Marquer comme nouveau"
+},
+"标为已处理": {
+"en": "Mark as handled",
+"fr": "Marquer comme traité"
+},
+"删除这条记录？": {
+"en": "Delete this message?",
+"fr": "Supprimer ce message ?"
+},
+"还没有收到留言。": {
+"en": "No messages yet.",
+"fr": "Aucun message pour l’instant."
+},
+"📎 下载简历（": {
+"en": "📎 Download CV (",
+"fr": "📎 Télécharger le CV ("
+},
+"网站招聘状态": {
+"en": "Website job status",
+"fr": "Statut des postes sur le site"
+},
+"即将开放": {
+"en": "Opening soon",
+"fr": "Bientôt ouvert"
+},
+"正在招聘": {
+"en": "Hiring now",
+"fr": "Nous recrutons"
+},
+"简历筛选中": {
+"en": "Reviewing applications",
+"fr": "Candidatures à l’étude"
+},
+"已关闭": {
+"en": "Closed",
+"fr": "Fermé"
+},
+"只有“正在招聘”的岗位在网站上显示申请表；其他状态会显示标签并关闭申请。": {
+"en": "Only roles marked “Hiring now” show the application form on the website; other statuses show a label and close applications.",
+"fr": "Seuls les postes « Nous recrutons » affichent le formulaire ; les autres statuts affichent une étiquette et ferment les candidatures."
+},
+"招聘状态已更新，网站会立即显示。": {
+"en": "Job status updated; the website shows it right away.",
+"fr": "Statut mis à jour ; le site l’affiche immédiatement."
+},
+"供应链与货运分析师": {
+"en": "Supply Chain and Shipment Analyst",
+"fr": "Analyste chaîne d’approvisionnement et expéditions"
+},
+"清关与贸易合规专员": {
+"en": "Customs and Trade Compliance Coordinator",
+"fr": "Coordonnateur(trice) douane et conformité"
+},
+"亚马逊与电商运营专员": {
+"en": "Amazon and E-commerce Operations Specialist",
+"fr": "Spécialiste Amazon et commerce en ligne"
+},
+"全栈开发工程师（物流软件）": {
+"en": "Full-Stack Developer, Logistics Software",
+"fr": "Développeur(se) full-stack, logiciels de logistique"
+},
+"采购与供应商关系专员（普通话）": {
+"en": "Sourcing and Supplier Relations Specialist (Mandarin)",
+"fr": "Spécialiste approvisionnement et relations fournisseurs (mandarin)"
 }
 }

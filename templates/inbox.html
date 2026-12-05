@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}网站留言与求职{% endblock %}{% block body %}
+<h1>网站留言与求职</h1>
+<p class="muted">网站上“联系我们”和“申请职位”的表单都送到这里。只有超级管理员能看到。</p>
+<section class="card"><h2>网站招聘状态</h2><form method="post" action="/inbox/jobs" class="form"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<table class="tbl small"><tbody>{% for i,n,s in jobs %}<tr><td>{{ n }}</td><td><select name="{{ i }}">{% for v,l in JOB_ST %}<option value="{{ v }}" {{ 'selected' if v==s }}>{{ l }}</option>{% endfor %}</select></td></tr>{% endfor %}</tbody></table>
+<p class="muted sm">只有“正在招聘”的岗位在网站上显示申请表；其他状态会显示标签并关闭申请。</p><button class="btn sm">保存</button></form></section>
+<p><a class="btn sm {{ '' if not k else 'ghost' }}" href="/inbox">全部</a> <a class="btn sm {{ '' if k=='contact' else 'ghost' }}" href="/inbox?k=contact">联系</a> <a class="btn sm {{ '' if k=='apply' else 'ghost' }}" href="/inbox?k=apply">求职</a></p>
+{% for r in rows %}<section class="card {{ 'muted' if r.status=='done' }}"><div class="ghead"><div><b>{{ r.name }}</b> · <a href="mailto:{{ r.email }}">{{ r.email }}</a>{% if r.phone %} · {{ r.phone }}{% endif %}{% if r.company %} · {{ r.company }}{% endif %}</div>
+<span class="muted sm">{{ '求职' if r.kind=='apply' else '联系' }} · {{ r.at.replace('T',' ') }} · {{ r.lang or '' }}{% if r.status=='done' %} · 已处理{% endif %}</span></div>
+{% if r.role %}<p><b>职位：</b>{{ r.role }}</p>{% endif %}{% if r.message %}<p style="white-space:pre-wrap">{{ r.message }}</p>{% endif %}
+{% if r.cv_fn %}<p><a href="/inbox/{{ r.id }}/cv">📎 下载简历（{{ r.cv_orig }}）</a></p>{% endif %}
+<form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ r.id }}"><button name="act" value="done" class="btn sm ghost">{{ '标为未处理' if r.status=='done' else '标为已处理' }}</button> <button name="act" value="delete" class="lnk red" onclick="return confirm('删除这条记录？')">删除</button></form></section>
+{% else %}<div class="card empty">还没有收到留言。</div>{% endfor %}{% endblock %}
