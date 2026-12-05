@@ -2426,5 +2426,1397 @@
 "Google 登录": {
 "en": "Google sign-in",
 "fr": "Connexion Google"
+},
+"+ 新建": {
+"en": "+ New",
+"fr": "+ Nouveau"
+},
+"+ 新建产品": {
+"en": "+ New product",
+"fr": "+ Nouveau produit"
+},
+"2023 BC 港口罢工": {
+"en": "2023 BC port strike",
+"fr": "Grève des ports de la C.-B. 2023"
+},
+"2024 BC/蒙特利尔港口停工": {
+"en": "2024 BC/Montreal port lockouts",
+"fr": "Lock-out des ports C.-B./Montréal 2024"
+},
+"2024 CN/CPKC 铁路停工": {
+"en": "2024 CN/CPKC rail shutdown",
+"fr": "Arrêt ferroviaire CN/CPKC 2024"
+},
+"80% 把握在": {
+"en": "80% likely by",
+"fr": "80 % de chances d’ici le"
+},
+"CBSA 抽查/查验高发（旺季）": {
+"en": "More CBSA exams (peak season)",
+"fr": "Plus d’inspections ASFC (haute saison)"
+},
+"FBA 仓储 $/m³/月（10–12 月）": {
+"en": "FBA storage $/m³/month (Oct–Dec)",
+"fr": "Entreposage FBA $/m³/mois (oct.–déc.)"
+},
+"FBA 仓储 $/m³/月（非旺季）": {
+"en": "FBA storage $/m³/month (off-peak)",
+"fr": "Entreposage FBA $/m³/mois (hors saison)"
+},
+"FBA 保本": {
+"en": "FBA break-even",
+"fr": "Seuil FBA"
+},
+"FBA 保本价": {
+"en": "FBA break-even price",
+"fr": "Prix seuil FBA"
+},
+"FBA 入仓运费 / 件 CAD": {
+"en": "FBA inbound shipping / unit CAD",
+"fr": "Envoi vers FBA / unité CAD"
+},
+"FBA 利润": {
+"en": "FBA profit",
+"fr": "Profit FBA"
+},
+"FBA 前本地存放月数": {
+"en": "Months stored locally before FBA",
+"fr": "Mois en entrepôt local avant FBA"
+},
+"FBA 平均存放月数": {
+"en": "Average months at FBA",
+"fr": "Mois moyens chez FBA"
+},
+"FBA 建议": {
+"en": "FBA suggested",
+"fr": "FBA suggéré"
+},
+"FBA 建议价（目标利润率": {
+"en": "FBA suggested price (target margin",
+"fr": "Prix FBA suggéré (marge cible"
+},
+"FBA 配送费": {
+"en": "FBA fulfilment fee",
+"fr": "Frais d’expédition FBA"
+},
+"FBA 配送费 / 件 CAD": {
+"en": "FBA fulfilment fee / unit CAD",
+"fr": "Frais d’expédition FBA / unité CAD"
+},
+"FBA 附加费 %": {
+"en": "FBA surcharge %",
+"fr": "Supplément FBA %"
+},
+"FBM 保本": {
+"en": "FBM break-even",
+"fr": "Seuil FBM"
+},
+"FBM 利润": {
+"en": "FBM profit",
+"fr": "Profit FBM"
+},
+"FBM 建议": {
+"en": "FBM suggested",
+"fr": "FBM suggéré"
+},
+"FBM 建议价": {
+"en": "FBM suggested price",
+"fr": "Prix FBM suggéré"
+},
+"FBM 自发货": {
+"en": "FBM self-ship",
+"fr": "FBM (expédition par le vendeur)"
+},
+"P80 = 更保守的“80% 把握完成”日期；规则影响在 P80 里放大 25%。": {
+"en": "P80 = the more cautious “80% likely done by” date; rule effects are enlarged by 25% for P80.",
+"fr": "P80 = la date prudente « 80 % de chances d’être terminé » ; l’effet des règles est majoré de 25 % pour P80."
+},
+"{n} 行产品": {
+"en": "{n} product lines",
+"fr": "{n} lignes de produits"
+},
+"· 你的": {
+"en": "· your",
+"fr": "· votre"
+},
+"· 参考比你的预计早": {
+"en": "· reference is earlier than your plan by",
+"fr": "· la référence devance votre prévision de"
+},
+"· 合同号": {
+"en": "· Contract no.",
+"fr": "· No de contrat"
+},
+"· 基本吻合": {
+"en": "· roughly matches",
+"fr": "· concorde à peu près"
+},
+"· 最初预计": {
+"en": "· first planned",
+"fr": "· prévu à l’origine"
+},
+"— 默认仓库 —": {
+"en": "— Default warehouse —",
+"fr": "— Entrepôt par défaut —"
+},
+"← 定价与成本": {
+"en": "← Pricing & costs",
+"fr": "← Prix et coûts"
+},
+"→ 定价与成本计算": {
+"en": "→ Pricing & cost calculator",
+"fr": "→ Calcul des prix et coûts"
+},
+"上传": {
+"en": "Upload",
+"fr": "Téléverser"
+},
+"上传工厂的合同、PI 或发票（PDF 或照片）。系统读出合同号、币种、交期、产品、数量和单价，下面的表单先帮你填好，你核对后再创建。原文件会留作这个批次的附件。": {
+"en": "Upload the factory’s contract, PI or invoice (PDF or photo). The system reads the contract no., currency, delivery date, products, quantities and unit prices and pre-fills the form below for you to check before creating. The original file is kept as an attachment of this batch.",
+"fr": "Téléversez le contrat, la facture proforma ou la facture de l’usine (PDF ou photo). Le système lit le no de contrat, la devise, la date de livraison, les produits, les quantités et les prix unitaires et préremplit le formulaire ci-dessous ; vérifiez avant de créer. Le fichier original reste joint au lot."
+},
+"下单": {
+"en": "Order",
+"fr": "Commande"
+},
+"下面已经填好能识别的部分，请逐项核对。创建批次时，这个文件会自动附在\"订货\"步骤里。": {
+"en": "What could be recognised is filled in below; please check each item. When the batch is created, this file is attached to the “Order” step.",
+"fr": "Ce qui a pu être reconnu est rempli ci-dessous ; vérifiez chaque élément. À la création du lot, ce fichier est joint à l’étape « Commande »."
+},
+"东部/魁北克山火影响铁路与高速（5月中–9月中）": {
+"en": "Eastern/Quebec wildfires affecting rail and highways (mid-May–mid-Sep)",
+"fr": "Feux de forêt dans l’Est/au Québec touchant rail et autoroutes (mi-mai–mi-sept.)"
+},
+"个月": {
+"en": "months",
+"fr": "mois"
+},
+"事件名称": {
+"en": "Event name",
+"fr": "Nom de l’événement"
+},
+"亚马逊 ASIN": {
+"en": "Amazon ASIN",
+"fr": "ASIN Amazon"
+},
+"亚马逊 SKU（多个用逗号）": {
+"en": "Amazon SKU (comma-separated)",
+"fr": "SKU Amazon (séparés par des virgules)"
+},
+"亚马逊佣金 %": {
+"en": "Amazon referral fee %",
+"fr": "Commission Amazon %"
+},
+"亚马逊利润": {
+"en": "Amazon profit",
+"fr": "Profit Amazon"
+},
+"亚马逊结算（扣费后）": {
+"en": "Amazon payout (after fees)",
+"fr": "Versement Amazon (après frais)"
+},
+"亚马逊费用": {
+"en": "Amazon fees",
+"fr": "Frais Amazon"
+},
+"亚马逊费用（FBA / FBM）": {
+"en": "Amazon fees (FBA / FBM)",
+"fr": "Frais Amazon (FBA / FBM)"
+},
+"今天开始的各步骤预估（含当前季节规则）": {
+"en": "Estimate per step if started today (current seasonal rules)",
+"fr": "Estimation par étape si elle commence aujourd’hui (règles saisonnières actuelles)"
+},
+"从文件里读到 {n} 行产品": {
+"en": "Read {n} product lines from the file",
+"fr": "{n} lignes de produits lues dans le fichier"
+},
+"仓库与仓储费": {
+"en": "Warehouses & storage fees",
+"fr": "Entrepôts et frais d’entreposage"
+},
+"件，每件实际到手": {
+"en": "units, actual net per unit",
+"fr": "unités, net réel par unité"
+},
+"优惠 %（如 50）": {
+"en": "Discount % (e.g. 50)",
+"fr": "Rabais % (ex. 50)"
+},
+"优惠券 %": {
+"en": "Coupon %",
+"fr": "Coupon %"
+},
+"优惠券兑换费 %": {
+"en": "Coupon redemption fee %",
+"fr": "Frais d’utilisation du coupon %"
+},
+"优惠券固定费 $": {
+"en": "Coupon fixed fee $",
+"fr": "Frais fixes du coupon $"
+},
+"优惠券立减 $": {
+"en": "Coupon $ off",
+"fr": "Coupon $ de rabais"
+},
+"优惠月数": {
+"en": "Discounted months",
+"fr": "Mois à tarif réduit"
+},
+"估算并记入": {
+"en": "Estimate and record",
+"fr": "Estimer et enregistrer"
+},
+"你的账号还没有加入任何公司": {
+"en": "Your account has not been added to any company yet",
+"fr": "Votre compte n’est encore lié à aucune entreprise"
+},
+"例如：2027 温哥华港罢工": {
+"en": "e.g. 2027 Vancouver port strike",
+"fr": "ex. grève du port de Vancouver 2027"
+},
+"保存并选中": {
+"en": "Save and select",
+"fr": "Enregistrer et sélectionner"
+},
+"倍数（1.2 = 慢20%）": {
+"en": "Multiplier (1.2 = 20% slower)",
+"fr": "Multiplicateur (1,2 = 20 % plus lent)"
+},
+"先在\"仓库\"页建好仓库，填上月租金和容积。": {
+"en": "First create the warehouse on the “Warehouses” page with its monthly rent and volume.",
+"fr": "Créez d’abord l’entrepôt dans la page « Entrepôts » avec son loyer mensuel et son volume."
+},
+"入仓": {
+"en": "Warehouse in",
+"fr": "Entrée en entrepôt"
+},
+"全体平均倍数": {
+"en": "All-company average ratio",
+"fr": "Ratio moyen toutes entreprises"
+},
+"全部公司": {
+"en": "All companies",
+"fr": "Toutes les entreprises"
+},
+"公司名": {
+"en": "Company",
+"fr": "Entreprise"
+},
+"公司名称": {
+"en": "Company name",
+"fr": "Nom de l’entreprise"
+},
+"公司管理员": {
+"en": "Company admin",
+"fr": "Administrateur d’entreprise"
+},
+"内置规则": {
+"en": "Built-in rules",
+"fr": "Règles intégrées"
+},
+"内陆": {
+"en": "Inland",
+"fr": "Transport intérieur"
+},
+"内陆：西部山火（7–9月）、冬季暴雪与极寒（12–3月）、东部/魁北克山火（5月中–9月中）、魁北克建筑假期、年终假期减班。": {
+"en": "Inland: western wildfires (Jul–Sep), winter storms and extreme cold (Dec–Mar), eastern/Quebec wildfires (mid-May–mid-Sep), Quebec construction holiday, reduced year-end service.",
+"fr": "Intérieur : feux de forêt dans l’Ouest (juil.–sept.), tempêtes et grand froid (déc.–mars), feux dans l’Est/au Québec (mi-mai–mi-sept.), vacances de la construction, service réduit en fin d’année."
+},
+"分摊账户费": {
+"en": "Allocated account fees",
+"fr": "Frais de compte répartis"
+},
+"创建后到\"用户\"页，用\"可以进入的公司\"给管理员或员工分配公司。一个管理员可以同时管理多家公司。": {
+"en": "After creating it, go to the “Users” page and use “Companies they can access” to assign it to admins or staff. One admin can manage several companies.",
+"fr": "Ensuite, dans la page « Utilisateurs », utilisez « Entreprises accessibles » pour l’attribuer aux administrateurs ou employés. Un administrateur peut gérer plusieurs entreprises."
+},
+"创建并进入": {
+"en": "Create and open",
+"fr": "Créer et ouvrir"
+},
+"删除仓库": {
+"en": "Delete warehouse",
+"fr": "Supprimer l’entrepôt"
+},
+"删除这个仓库？": {
+"en": "Delete this warehouse?",
+"fr": "Supprimer cet entrepôt ?"
+},
+"删除这个附件？": {
+"en": "Delete this attachment?",
+"fr": "Supprimer cette pièce jointe ?"
+},
+"利润": {
+"en": "Profit",
+"fr": "Profit"
+},
+"利润率": {
+"en": "Margin",
+"fr": "Marge"
+},
+"利润（含账户级费用 $": {
+"en": "Profit (incl. account fees $",
+"fr": "Profit (y compris frais de compte $"
+},
+"到货仓库": {
+"en": "Destination warehouse",
+"fr": "Entrepôt de destination"
+},
+"前完成": {
+"en": " ",
+"fr": " "
+},
+"前）": {
+"en": ")",
+"fr": ")"
+},
+"北太平洋冬季风暴（11月中–2月中）": {
+"en": "North Pacific winter storms (mid-Nov–mid-Feb)",
+"fr": "Tempêtes d’hiver du Pacifique Nord (mi-nov.–mi-févr.)"
+},
+"十一黄金周工厂放假": {
+"en": "Golden Week factory holiday (Oct 1–7)",
+"fr": "Congé d’usine de la Semaine d’or (1–7 oct.)"
+},
+"华南/华东台风季（7–10月中）": {
+"en": "South/East China typhoon season (Jul–mid-Oct)",
+"fr": "Saison des typhons, Chine du Sud/Est (juil.–mi-oct.)"
+},
+"单件 宽 cm": {
+"en": "Unit width cm",
+"fr": "Largeur unité cm"
+},
+"单件 重量 kg": {
+"en": "Unit weight kg",
+"fr": "Poids unité kg"
+},
+"单件 长 cm": {
+"en": "Unit length cm",
+"fr": "Longueur unité cm"
+},
+"单件 高 cm": {
+"en": "Unit height cm",
+"fr": "Hauteur unité cm"
+},
+"单件体积 m³": {
+"en": "Unit volume m³",
+"fr": "Volume unité m³"
+},
+"单件包装尺寸 cm（长 × 宽 × 高），用来算仓储和亚马逊费用": {
+"en": "Packed unit size cm (L × W × H), used for storage and Amazon fees",
+"fr": "Dimensions emballées cm (L × l × H), pour l’entreposage et les frais Amazon"
+},
+"单件重量 kg": {
+"en": "Unit weight kg",
+"fr": "Poids unité kg"
+},
+"占用 m³": {
+"en": "Used m³",
+"fr": "m³ occupés"
+},
+"历史事件（已内置，仅当步骤时间段重叠时才影响）": {
+"en": "Past events (built in; only apply when a step overlaps them)",
+"fr": "Événements passés (intégrés ; ne comptent que si une étape les chevauche)"
+},
+"去产品页补充": {
+"en": "Complete on the product page",
+"fr": "Compléter dans la fiche produit"
+},
+"去填写": {
+"en": "Fill in",
+"fr": "Remplir"
+},
+"参加活动（Deal）": {
+"en": "Run a Deal",
+"fr": "Participer à une offre (Deal)"
+},
+"参考到仓：": {
+"en": "Reference arrival: ",
+"fr": "Arrivée de référence : "
+},
+"参考时间线": {
+"en": "Reference timeline",
+"fr": "Calendrier de référence"
+},
+"参考时间线：规则与事件": {
+"en": "Reference timeline: rules and events",
+"fr": "Calendrier de référence : règles et événements"
+},
+"参考比你的预计晚": {
+"en": "Reference is later than your plan by",
+"fr": "La référence est plus tardive que votre prévision de"
+},
+"参考线是程序按“典型行业基准 + 季节/年份/天气/事件规则 + 你自己已完成批次的实际用时”算出来的预估，不是实时数据。每批的时间线上可悬停看到具体用了哪几条规则、各加了几天。": {
+"en": "The reference line is an estimate computed from typical industry baselines + season/year/weather/event rules + the actual durations of your completed batches. It is not live data. Hover a bar on any batch timeline to see which rules applied and how many days each added.",
+"fr": "La ligne de référence est une estimation calculée à partir de durées types du secteur + règles de saison/année/météo/événements + durées réelles de vos lots terminés. Ce ne sont pas des données en temps réel. Survolez une barre pour voir les règles appliquées et les jours ajoutés."
+},
+"参考（程序预估）": {
+"en": "Reference (estimate)",
+"fr": "Référence (estimation)"
+},
+"取消": {
+"en": "Cancel",
+"fr": "Annuler"
+},
+"只看当前公司": {
+"en": "Current company only",
+"fr": "Entreprise actuelle seulement"
+},
+"可以进入的公司": {
+"en": "Companies they can access",
+"fr": "Entreprises accessibles"
+},
+"可以进入的公司（管理员、员工）": {
+"en": "Companies they can access (admins, staff)",
+"fr": "Entreprises accessibles (administrateurs, employés)"
+},
+"可用容积": {
+"en": "Usable volume",
+"fr": "Volume utilisable"
+},
+"可用比例 %": {
+"en": "Usable share %",
+"fr": "Part utilisable %"
+},
+"合同号 / PI 号": {
+"en": "Contract / PI no.",
+"fr": "No de contrat / proforma"
+},
+"商品成本": {
+"en": "Cost of goods",
+"fr": "Coût des marchandises"
+},
+"圣劳伦斯河冬季结冰/破冰航行（12月–4月）": {
+"en": "St. Lawrence winter ice / icebreaker escort (Dec–Apr)",
+"fr": "Glaces hivernales du Saint-Laurent / déglaçage (déc.–avr.)"
+},
+"圣诞/年终出货高峰（11–12月）": {
+"en": "Christmas / year-end shipping peak (Nov–Dec)",
+"fr": "Pointe d’expéditions de Noël / fin d’année (nov.–déc.)"
+},
+"在卖家后台下载\"交易明细\"（Transaction / 日期范围报告，CSV），上传到这里。重复的行会自动跳过。每个 SKU 用最新批次的落地成本算利润。": {
+"en": "Download the transaction report (Date Range Report, CSV) from Seller Central and upload it here. Duplicate rows are skipped. Profit for each SKU uses the landed cost of its latest batch.",
+"fr": "Téléchargez le rapport de transactions (rapport par plage de dates, CSV) dans Seller Central et téléversez-le ici. Les lignes en double sont ignorées. Le profit de chaque SKU utilise le coût rendu de son dernier lot."
+},
+"地址": {
+"en": "Address",
+"fr": "Adresse"
+},
+"外箱 宽 cm": {
+"en": "Carton width cm",
+"fr": "Largeur carton cm"
+},
+"外箱 重量 kg": {
+"en": "Carton weight kg",
+"fr": "Poids carton kg"
+},
+"外箱 长 cm": {
+"en": "Carton length cm",
+"fr": "Longueur carton cm"
+},
+"外箱 高 cm": {
+"en": "Carton height cm",
+"fr": "Hauteur carton cm"
+},
+"大西洋飓风季（6–11月，8–10月最强）": {
+"en": "Atlantic hurricane season (Jun–Nov, strongest Aug–Oct)",
+"fr": "Saison des ouragans de l’Atlantique (juin–nov., surtout août–oct.)"
+},
+"天亚马逊实际：售出": {
+"en": "days, Amazon actual: sold",
+"fr": "jours, réel Amazon : vendu"
+},
+"天）": {
+"en": "days)",
+"fr": "jours)"
+},
+"如 DEPOTIUM-310": {
+"en": "e.g. DEPOTIUM-310",
+"fr": "ex. DEPOTIUM-310"
+},
+"存放仓库": {
+"en": "Storage warehouse",
+"fr": "Entrepôt de stockage"
+},
+"学习：你每完成一批，该步骤的实际天数会混入基准（先验权重 3 批），所以越用越准。": {
+"en": "Learning: each completed batch blends its actual step durations into the baseline (prior weight 3 batches), so it gets more accurate over time.",
+"fr": "Apprentissage : chaque lot terminé intègre ses durées réelles à la base (poids a priori de 3 lots), donc la précision s’améliore avec le temps."
+},
+"完成": {
+"en": "Done",
+"fr": "Terminé"
+},
+"定价": {
+"en": "Pricing",
+"fr": "Prix"
+},
+"定价与成本": {
+"en": "Pricing & costs",
+"fr": "Prix et coûts"
+},
+"实际": {
+"en": "Actual",
+"fr": "Réel"
+},
+"实际完成": {
+"en": "Actual end",
+"fr": "Fin réelle"
+},
+"实际完成 / 到达": {
+"en": "Actual end / arrival",
+"fr": "Fin / arrivée réelle"
+},
+"实际开始": {
+"en": "Actual start",
+"fr": "Début réel"
+},
+"容积 m³": {
+"en": "Volume m³",
+"fr": "Volume m³"
+},
+"容积 m³（或在右边填英尺）": {
+"en": "Volume m³ (or enter feet on the right)",
+"fr": "Volume m³ (ou pieds à droite)"
+},
+"容积：直接填立方米，或填英尺的长、宽、高自动换算": {
+"en": "Volume: enter cubic metres, or length, width and height in feet to convert",
+"fr": "Volume : saisissez des mètres cubes, ou longueur, largeur et hauteur en pieds pour convertir"
+},
+"宽": {
+"en": "Width",
+"fr": "Largeur"
+},
+"宽 ft": {
+"en": "Width ft",
+"fr": "Largeur pi"
+},
+"导入 {n} 行新记录（{d} 行重复已跳过）。": {
+"en": "Imported {n} new rows ({d} duplicates skipped).",
+"fr": "{n} nouvelles lignes importées ({d} doublons ignorés)."
+},
+"尚未": {
+"en": "Not yet",
+"fr": "Pas encore"
+},
+"尺寸": {
+"en": "Size",
+"fr": "Dimensions"
+},
+"尺寸与重量（算体积、仓储费用）": {
+"en": "Size and weight (for volume and storage fees)",
+"fr": "Dimensions et poids (volume et frais d’entreposage)"
+},
+"已创建公司 {n}，现在你在这家公司里。": {
+"en": "Company {n} created; you are now in it.",
+"fr": "Entreprise {n} créée ; vous y êtes maintenant."
+},
+"已占用": {
+"en": "Used",
+"fr": "Occupé"
+},
+"已存为附件。": {
+"en": "Saved as an attachment.",
+"fr": "Enregistré comme pièce jointe."
+},
+"已存为附件。没读到可以自动填写的新信息。": {
+"en": "Saved as an attachment. No new information to fill in was found.",
+"fr": "Enregistré comme pièce jointe. Aucune nouvelle information à remplir n’a été trouvée."
+},
+"已存为附件。这个文件读不出文字，请手动填写。": {
+"en": "Saved as an attachment. No text could be read from this file; please fill in manually.",
+"fr": "Enregistré comme pièce jointe. Aucun texte lisible dans ce fichier ; remplissez à la main."
+},
+"已存为附件，并读到：": {
+"en": "Saved as an attachment, and read: ",
+"fr": "Enregistré comme pièce jointe ; lu : "
+},
+"已完成，未填日期": {
+"en": "Done, no dates entered",
+"fr": "Terminé, sans dates"
+},
+"已导入": {
+"en": "Imported",
+"fr": "Importé"
+},
+"已按体积 {m} m³、每立方米每月 ${r} 估算仓储费 ${a}。": {
+"en": "Estimated storage ${a} from {m} m³ at ${r} per m³ per month.",
+"fr": "Entreposage estimé à ${a} pour {m} m³ à ${r} par m³ par mois."
+},
+"已按最新的 SKU 对照重新匹配。": {
+"en": "Re-matched using the latest SKU mapping.",
+"fr": "Réassocié selon la correspondance SKU la plus récente."
+},
+"已更新这个人可以进入的公司。": {
+"en": "Updated the companies this person can access.",
+"fr": "Entreprises accessibles mises à jour."
+},
+"已清空导入的亚马逊交易记录。": {
+"en": "Cleared the imported Amazon transactions.",
+"fr": "Transactions Amazon importées effacées."
+},
+"已用所有公司的历史数据重新校正。": {
+"en": "Recalibrated with all companies’ history.",
+"fr": "Recalibré avec l’historique de toutes les entreprises."
+},
+"已读取：": {
+"en": "Read: ",
+"fr": "Lu : "
+},
+"已超过参考时长": {
+"en": "Already longer than the reference duration",
+"fr": "Déjà plus long que la durée de référence"
+},
+"已超过预计 {n} 天": {
+"en": "{n} days past plan",
+"fr": "{n} jours de retard sur la prévision"
+},
+"巴拿马运河水位限行（4–6月旱季末）": {
+"en": "Panama Canal low-water limits (Apr–Jun, end of dry season)",
+"fr": "Restrictions de tirant d’eau au canal de Panama (avr.–juin)"
+},
+"年份：按近年全球船期准点率调整（": {
+"en": "Year: adjusted by recent global schedule reliability (",
+"fr": "Année : ajustée selon la ponctualité mondiale récente des navires ("
+},
+"年终假期（12/24–1/2）关闭和减班": {
+"en": "Year-end holidays (Dec 24–Jan 2): closures and reduced service",
+"fr": "Fêtes de fin d’année (24 déc.–2 janv.) : fermetures et service réduit"
+},
+"广告占售价 %": {
+"en": "Ads as % of price",
+"fr": "Publicité en % du prix"
+},
+"广告占售价（如 0.08，留空用默认）": {
+"en": "Ads share of price (e.g. 0.08; blank = default)",
+"fr": "Part publicité du prix (ex. 0,08 ; vide = défaut)"
+},
+"延误": {
+"en": "Delayed",
+"fr": "Retard"
+},
+"当前": {
+"en": "Current",
+"fr": "Actuel"
+},
+"当前公司里所有标记为 TESTING 的账号和数据：": {
+"en": "All accounts and data marked TESTING in the current company: ",
+"fr": "Tous les comptes et données marqués TESTING dans l’entreprise actuelle : "
+},
+"当前公司：": {
+"en": "Current company: ",
+"fr": "Entreprise actuelle : "
+},
+"当年全球船期准点率偏低": {
+"en": "Low global schedule reliability that year",
+"fr": "Faible ponctualité mondiale des navires cette année-là"
+},
+"影响的步骤": {
+"en": "Steps affected",
+"fr": "Étapes touchées"
+},
+"快线（海运快船 + 铁路/卡车，目的地蒙特利尔）": {
+"en": "Express (fast ocean service + rail/truck to Montreal)",
+"fr": "Express (service maritime rapide + rail/camion vers Montréal)"
+},
+"成本": {
+"en": "Cost",
+"fr": "Coût"
+},
+"成本（CAD）": {
+"en": "Cost (CAD)",
+"fr": "Coût (CAD)"
+},
+"我加的事件（罢工、封港、山火封路…）": {
+"en": "My events (strikes, port closures, wildfire road closures…)",
+"fr": "Mes événements (grèves, fermetures de port, routes fermées par les feux…)"
+},
+"所属伙伴 / 公司": {
+"en": "Partner / company",
+"fr": "Partenaire / entreprise"
+},
+"按体积估算仓储费：": {
+"en": "Estimate storage by volume: ",
+"fr": "Estimer l’entreposage selon le volume : "
+},
+"按后面的日期倒推": {
+"en": "Worked back from later dates",
+"fr": "Calculé à rebours depuis les dates suivantes"
+},
+"按时": {
+"en": "On time",
+"fr": "À l’heure"
+},
+"推迟 %d 天": {
+"en": "%d days later",
+"fr": "%d jours plus tard"
+},
+"提前 %d 天": {
+"en": "%d days earlier",
+"fr": "%d jours plus tôt"
+},
+"提前 {n} 天": {
+"en": "{n} days early",
+"fr": "{n} jours d’avance"
+},
+"改名": {
+"en": "Rename",
+"fr": "Renommer"
+},
+"整柜经巴拿马/苏伊士到东岸（蒙特利尔港）": {
+"en": "FCL via Panama/Suez to the East Coast (Port of Montreal)",
+"fr": "Conteneur complet via Panama/Suez vers la côte Est (port de Montréal)"
+},
+"整柜走西岸，铁路直达蒙特利尔": {
+"en": "FCL via the West Coast, rail to Montreal",
+"fr": "Conteneur complet via la côte Ouest, rail jusqu’à Montréal"
+},
+"文件里这一行：": {
+"en": "This line in the file: ",
+"fr": "Cette ligne du fichier : "
+},
+"新建产品": {
+"en": "New product",
+"fr": "Nouveau produit"
+},
+"新建仓库": {
+"en": "New warehouse",
+"fr": "Nouvel entrepôt"
+},
+"新建公司": {
+"en": "New company",
+"fr": "Nouvelle entreprise"
+},
+"新建客户": {
+"en": "New customer",
+"fr": "Nouveau client"
+},
+"新建工厂 / 供应商": {
+"en": "New factory / supplier",
+"fr": "Nouvelle usine / fournisseur"
+},
+"新建流程模板": {
+"en": "New process template",
+"fr": "Nouveau modèle de processus"
+},
+"新建经销商": {
+"en": "New distributor",
+"fr": "Nouveau distributeur"
+},
+"新建货代 / 物流": {
+"en": "New forwarder / logistics",
+"fr": "Nouveau transitaire / logistique"
+},
+"日期变更记录（": {
+"en": "Date change log (",
+"fr": "Historique des dates ("
+},
+"日期已与对方确认": {
+"en": "Date confirmed with the other party",
+"fr": "Date confirmée avec l’autre partie"
+},
+"时间线：预计 vs 实际": {
+"en": "Timeline: planned vs actual",
+"fr": "Calendrier : prévu vs réel"
+},
+"旺季港口拥堵（8月中–10月）": {
+"en": "Peak-season port congestion (mid-Aug–Oct)",
+"fr": "Congestion portuaire de haute saison (mi-août–oct.)"
+},
+"春节停工（工厂放假约3周）": {
+"en": "Chinese New Year shutdown (~3 weeks)",
+"fr": "Arrêt du Nouvel An chinois (~3 semaines)"
+},
+"春节前赶货高峰": {
+"en": "Pre-Chinese New Year rush",
+"fr": "Ruée avant le Nouvel An chinois"
+},
+"春节：工厂停工约3周（节前7天至节后21天），节前35天赶货高峰；十一黄金周、端午、中秋放假。": {
+"en": "Chinese New Year: factories stop ~3 weeks (7 days before to 21 days after), with a rush in the 35 days before; Golden Week, Dragon Boat and Mid-Autumn holidays.",
+"fr": "Nouvel An chinois : usines arrêtées ~3 semaines (7 jours avant à 21 jours après), ruée dans les 35 jours avant ; congés de la Semaine d’or, des Bateaux-dragons et de la mi-automne."
+},
+"晚了 {n} 天": {
+"en": "{n} days late",
+"fr": "{n} jours de retard"
+},
+"晚开始 {n} 天": {
+"en": "Started {n} days late",
+"fr": "Commencé avec {n} jours de retard"
+},
+"暂无。": {
+"en": "None yet.",
+"fr": "Aucun pour l’instant."
+},
+"最低利润率 %": {
+"en": "Minimum margin %",
+"fr": "Marge minimale %"
+},
+"月": {
+"en": "Month",
+"fr": "Mois"
+},
+"月租金": {
+"en": "Monthly rent",
+"fr": "Loyer mensuel"
+},
+"有外箱数据时按外箱体积算，否则按单件体积。": {
+"en": "Uses carton volume when carton data exists, otherwise unit volume.",
+"fr": "Utilise le volume du carton s’il est connu, sinon celui de l’unité."
+},
+"服务器暂时没有图片文字识别，照片和扫描件读不出来，文字版 PDF 可以。": {
+"en": "The server has no image text recognition yet: photos and scans can’t be read, text PDFs can.",
+"fr": "Le serveur n’a pas encore de reconnaissance de texte : photos et numérisations illisibles, les PDF texte fonctionnent."
+},
+"本月租金": {
+"en": "This month’s rent",
+"fr": "Loyer de ce mois"
+},
+"条款（付款、交期、MOQ）": {
+"en": "Terms (payment, lead time, MOQ)",
+"fr": "Conditions (paiement, délai, MOQ)"
+},
+"极寒期铁路限速/限长（1月中–2月中）": {
+"en": "Extreme-cold rail speed/length limits (mid-Jan–mid-Feb)",
+"fr": "Limites de vitesse/longueur des trains par grand froid (mi-janv.–mi-févr.)"
+},
+"查看规则": {
+"en": "View rules",
+"fr": "Voir les règles"
+},
+"标价 $": {
+"en": "List price $",
+"fr": "Prix affiché $"
+},
+"标准（太平洋西岸 + 铁路/卡车）": {
+"en": "Standard (Pacific West Coast + rail/truck)",
+"fr": "Standard (côte Ouest du Pacifique + rail/camion)"
+},
+"校正（每周自动一次）": {
+"en": "Calibration (automatic, weekly)",
+"fr": "Calibration (automatique, chaque semaine)"
+},
+"样本数": {
+"en": "Samples",
+"fr": "Échantillons"
+},
+"模板名称": {
+"en": "Template name",
+"fr": "Nom du modèle"
+},
+"每 m³ 每月（CAD）": {
+"en": "Per m³ per month (CAD)",
+"fr": "Par m³ par mois (CAD)"
+},
+"每个产品分别算 FBA 和自发货（FBM）的成本，并按目标利润率给出建议售价。点产品进入可调优惠券和活动的计算器。": {
+"en": "Each product’s FBA and self-ship (FBM) costs, with a suggested price for the target margin. Click a product for the calculator with coupons and deals.",
+"fr": "Coûts FBA et expédition par le vendeur (FBM) de chaque produit, avec un prix suggéré selon la marge cible. Cliquez sur un produit pour le calculateur avec coupons et offres."
+},
+"每个仓库填月租金和容积。产品填了尺寸后，按它占仓库容积的比例把月租折算成每件的仓储费，用于落地成本和定价。": {
+"en": "Enter each warehouse’s monthly rent and volume. Once products have dimensions, rent is converted into a storage fee per unit by share of volume, used in landed cost and pricing.",
+"fr": "Saisissez le loyer mensuel et le volume de chaque entrepôt. Une fois les dimensions des produits connues, le loyer est converti en frais d’entreposage par unité selon le volume occupé, pour le coût rendu et les prix."
+},
+"每件": {
+"en": "Per unit",
+"fr": "Par unité"
+},
+"每件利润：": {
+"en": "Profit per unit: ",
+"fr": "Profit par unité : "
+},
+"每件每月": {
+"en": "Per unit per month",
+"fr": "Par unité par mois"
+},
+"每家公司的产品、批次、库存、伙伴、仓库、亚马逊记录都是独立的，互相完全看不到。只有超级管理员能看到全部公司。公司管理员只能进自己被加进的公司。左上角可以切换公司。": {
+"en": "Each company’s products, batches, stock, partners, warehouses and Amazon records are separate and invisible to the others. Only the super admin sees all companies; company admins only enter the companies they were added to. Switch company at the top left.",
+"fr": "Les produits, lots, stocks, partenaires, entrepôts et données Amazon de chaque entreprise sont séparés et invisibles pour les autres. Seul le super administrateur voit toutes les entreprises ; les administrateurs n’accèdent qu’à celles où ils sont ajoutés. Changez d’entreprise en haut à gauche."
+},
+"每月仓储费": {
+"en": "Monthly storage fee",
+"fr": "Frais d’entreposage mensuels"
+},
+"每箱件数": {
+"en": "Units per carton",
+"fr": "Unités par carton"
+},
+"没找到表头。请上传亚马逊后台 报告 → 付款 → 报告存储库 里的\"日期范围报告\"（交易明细 CSV）。": {
+"en": "Header not found. Please upload the Date Range Report (transaction CSV) from Seller Central Reports → Payments → Reports Repository.",
+"fr": "En-tête introuvable. Téléversez le rapport par plage de dates (CSV des transactions) depuis Seller Central Rapports → Paiements → Référentiel de rapports."
+},
+"没有公司": {
+"en": "No company",
+"fr": "Aucune entreprise"
+},
+"活动变动费 %": {
+"en": "Deal variable fee %",
+"fr": "Frais variables de l’offre %"
+},
+"活动固定费 $/天": {
+"en": "Deal fixed fee $/day",
+"fr": "Frais fixes de l’offre $/jour"
+},
+"活动天数": {
+"en": "Deal days",
+"fr": "Jours d’offre"
+},
+"活动折扣 %": {
+"en": "Deal discount %",
+"fr": "Rabais de l’offre %"
+},
+"流程模板": {
+"en": "Process templates",
+"fr": "Modèles de processus"
+},
+"海运：台风季（7–10月中）、旺季港口拥堵（8月中–10月）、年终出货高峰（11–12月）、北太平洋冬季风暴；东岸线另含大西洋飓风、圣劳伦斯河结冰、巴拿马水位。": {
+"en": "Ocean: typhoon season (Jul–mid-Oct), peak-season port congestion (mid-Aug–Oct), year-end peak (Nov–Dec), North Pacific winter storms; the East Coast lane also has Atlantic hurricanes, St. Lawrence ice and Panama water levels.",
+"fr": "Maritime : typhons (juil.–mi-oct.), congestion de haute saison (mi-août–oct.), pointe de fin d’année (nov.–déc.), tempêtes du Pacifique Nord ; la route de la côte Est ajoute ouragans de l’Atlantique, glaces du Saint-Laurent et niveaux d’eau de Panama."
+},
+"添加事件": {
+"en": "Add event",
+"fr": "Ajouter l’événement"
+},
+"清关": {
+"en": "Customs",
+"fr": "Dédouanement"
+},
+"清关：CBSA 旺季查验概率上升、年终假期关闭。": {
+"en": "Customs: more CBSA exams in peak season, closures over the year-end holidays.",
+"fr": "Douanes : plus d’inspections ASFC en haute saison, fermetures pendant les Fêtes."
+},
+"清空": {
+"en": "Clear",
+"fr": "Effacer"
+},
+"清空已导入的亚马逊记录？": {
+"en": "Clear the imported Amazon records?",
+"fr": "Effacer les données Amazon importées ?"
+},
+"现在重新校正": {
+"en": "Recalibrate now",
+"fr": "Recalibrer maintenant"
+},
+"生产预计完成": {
+"en": "Production planned to finish",
+"fr": "Fin de production prévue"
+},
+"用到哪些标准步骤": {
+"en": "Standard steps used",
+"fr": "Étapes standard utilisées"
+},
+"用合同或形式发票自动填写": {
+"en": "Fill in from a contract or proforma invoice",
+"fr": "Remplir depuis un contrat ou une facture proforma"
+},
+"由你填的结束日期倒推": {
+"en": "Worked back from the end date you entered",
+"fr": "Calculé à rebours depuis la date de fin saisie"
+},
+"目标利润率 %": {
+"en": "Target margin %",
+"fr": "Marge cible %"
+},
+"看全部公司的账号": {
+"en": "Accounts across all companies",
+"fr": "Comptes de toutes les entreprises"
+},
+"确认": {
+"en": "Confirm",
+"fr": "Confirmer"
+},
+"空置部分成本": {
+"en": "Cost of unused space",
+"fr": "Coût de l’espace inutilisé"
+},
+"立方英尺）": {
+"en": "cu ft)",
+"fr": "pi³)"
+},
+"端午/中秋放假": {
+"en": "Dragon Boat / Mid-Autumn holidays",
+"fr": "Congés des Bateaux-dragons / de la mi-automne"
+},
+"管理公司 →": {
+"en": "Manage companies →",
+"fr": "Gérer les entreprises →"
+},
+"管理费（一次性）": {
+"en": "Admin fee (one-time)",
+"fr": "Frais d’administration (unique)"
+},
+"线路": {
+"en": "Lane",
+"fr": "Route"
+},
+"线路基准（天，P50 / P80）": {
+"en": "Lane baselines (days, P50 / P80)",
+"fr": "Durées de base par route (jours, P50 / P80)"
+},
+"线路：": {
+"en": "Lane: ",
+"fr": "Route : "
+},
+"结算": {
+"en": "Payout",
+"fr": "Versement"
+},
+"编号": {
+"en": "Code",
+"fr": "Code"
+},
+"编辑": {
+"en": "Edit",
+"fr": "Modifier"
+},
+"编辑仓库": {
+"en": "Edit warehouse",
+"fr": "Modifier l’entrepôt"
+},
+"缺少": {
+"en": "Missing",
+"fr": "Manquant"
+},
+"缺尺寸": {
+"en": "No dimensions",
+"fr": "Dimensions manquantes"
+},
+"自动读取日期、合同号、柜号": {
+"en": "Auto-read dates, contract no. and container no.",
+"fr": "Lire automatiquement dates, no de contrat et no de conteneur"
+},
+"自发货运费": {
+"en": "Self-ship shipping",
+"fr": "Frais d’expédition par le vendeur"
+},
+"自发货运费 / 件 CAD": {
+"en": "Self-ship shipping / unit CAD",
+"fr": "Expédition par le vendeur / unité CAD"
+},
+"自定义步骤（可选，用逗号或换行分开，加在最后）": {
+"en": "Custom steps (optional, separated by commas or new lines, added at the end)",
+"fr": "Étapes personnalisées (facultatif, séparées par des virgules ou des retours à la ligne, ajoutées à la fin)"
+},
+"至少选一个步骤。": {
+"en": "Choose at least one step.",
+"fr": "Choisissez au moins une étape."
+},
+"船名": {
+"en": "Vessel",
+"fr": "Navire"
+},
+"落基山/大草原暴雪与极寒（12月–3月中）": {
+"en": "Rockies/Prairies blizzards and extreme cold (Dec–mid-Mar)",
+"fr": "Blizzards et grand froid Rocheuses/Prairies (déc.–mi-mars)"
+},
+"行，": {
+"en": "lines, ",
+"fr": "lignes, "
+},
+"装柜": {
+"en": "Loading",
+"fr": "Empotage"
+},
+"西部山火影响铁路/公路（7–9月）": {
+"en": "Western wildfires affecting rail/roads (Jul–Sep)",
+"fr": "Feux de forêt dans l’Ouest touchant rail/routes (juil.–sept.)"
+},
+"规格（尺寸 / 片数 / 容量）": {
+"en": "Spec (size / pieces / capacity)",
+"fr": "Spécification (taille / pièces / capacité)"
+},
+"试算：优惠券和活动": {
+"en": "Try it: coupons and deals",
+"fr": "Simulation : coupons et offres"
+},
+"请填写产品名。": {
+"en": "Please enter a product name.",
+"fr": "Veuillez saisir un nom de produit."
+},
+"请填写仓库编号或名称。": {
+"en": "Please enter a warehouse code or name.",
+"fr": "Veuillez saisir un code ou un nom d’entrepôt."
+},
+"请填写公司名称。": {
+"en": "Please enter a company name.",
+"fr": "Veuillez saisir un nom d’entreprise."
+},
+"请填写模板名称。": {
+"en": "Please enter a template name.",
+"fr": "Veuillez saisir un nom de modèle."
+},
+"请联系管理员把你加进公司后再登录。": {
+"en": "Ask an administrator to add you to a company, then sign in again.",
+"fr": "Demandez à un administrateur de vous ajouter à une entreprise, puis reconnectez-vous."
+},
+"请选择文件。": {
+"en": "Please choose a file.",
+"fr": "Veuillez choisir un fichier."
+},
+"读不出这个文件里的文字（可能是扫描件，服务器还没装文字识别）。文件已经留作附件，请手动填写。": {
+"en": "Couldn’t read text from this file (it may be a scan; the server has no text recognition yet). The file is kept as an attachment; please fill in manually.",
+"fr": "Impossible de lire le texte de ce fichier (peut-être une numérisation ; pas encore de reconnaissance de texte). Le fichier est joint ; remplissez à la main."
+},
+"读到了文字，但没找到\"数量 × 单价 = 金额\"的产品行。已填好能识别的信息，产品请手动选择。": {
+"en": "Text was read, but no “qty × unit price = amount” product lines were found. Recognised details are filled in; please choose products manually.",
+"fr": "Le texte a été lu, mais aucune ligne « qté × prix unitaire = montant » n’a été trouvée. Les informations reconnues sont remplies ; choisissez les produits à la main."
+},
+"账号": {
+"en": "Account",
+"fr": "Compte"
+},
+"账户级费用（广告、订阅、仓储等）": {
+"en": "Account-level fees (ads, subscription, storage, etc.)",
+"fr": "Frais de compte (publicité, abonnement, entreposage, etc.)"
+},
+"费率设置": {
+"en": "Fee settings",
+"fr": "Paramètres de frais"
+},
+"费率设置已保存。": {
+"en": "Fee settings saved.",
+"fr": "Paramètres de frais enregistrés."
+},
+"起租日": {
+"en": "Lease start",
+"fr": "Début du bail"
+},
+"超级管理员": {
+"en": "Super admin",
+"fr": "Super administrateur"
+},
+"运输线路（用于参考时间线）": {
+"en": "Shipping lane (for the reference timeline)",
+"fr": "Route de transport (pour le calendrier de référence)"
+},
+"近": {
+"en": "Last",
+"fr": "Derniers"
+},
+"近 30 天": {
+"en": "Last 30 days",
+"fr": "30 derniers jours"
+},
+"近 90 天": {
+"en": "Last 90 days",
+"fr": "90 derniers jours"
+},
+"近一年": {
+"en": "Last year",
+"fr": "Dernière année"
+},
+"还有 {n} 天": {
+"en": "{n} days left",
+"fr": "Encore {n} jours"
+},
+"还没填日期": {
+"en": "No dates yet",
+"fr": "Pas encore de dates"
+},
+"还没有仓库。在下面添加。": {
+"en": "No warehouses yet. Add one below.",
+"fr": "Aucun entrepôt. Ajoutez-en un ci-dessous."
+},
+"还没有已完成且填了起止日期的批次，暂时只用基准和规则。": {
+"en": "No completed batches with start and end dates yet, so only baselines and rules are used for now.",
+"fr": "Aucun lot terminé avec dates de début et de fin pour l’instant ; seules les bases et règles sont utilisées."
+},
+"还缺：": {
+"en": "Still missing: ",
+"fr": "Il manque : "
+},
+"这一批的产品都还没填尺寸，算不出体积。请先在产品页填写外箱尺寸和每箱件数。": {
+"en": "None of this batch’s products have dimensions, so volume can’t be calculated. Enter carton size and units per carton on the product page first.",
+"fr": "Aucun produit de ce lot n’a de dimensions ; le volume est incalculable. Saisissez d’abord les dimensions du carton et les unités par carton dans la fiche produit."
+},
+"这个仓库里还没有库存。": {
+"en": "No stock in this warehouse yet.",
+"fr": "Aucun stock dans cet entrepôt."
+},
+"这个文件缺少\"type\"或\"total\"列，不是亚马逊交易明细报告。": {
+"en": "This file has no “type” or “total” column; it is not an Amazon transaction report.",
+"fr": "Ce fichier n’a pas de colonne « type » ou « total » ; ce n’est pas un rapport de transactions Amazon."
+},
+"这些 SKU 没有尺寸，没算进去：": {
+"en": "These SKUs have no dimensions and were left out: ",
+"fr": "Ces SKU n’ont pas de dimensions et sont exclus : "
+},
+"这些 SKU 还没有落地成本，没算进利润：": {
+"en": "These SKUs have no landed cost yet and are left out of profit: ",
+"fr": "Ces SKU n’ont pas encore de coût rendu et sont exclus du profit : "
+},
+"退货": {
+"en": "Returns",
+"fr": "Retours"
+},
+"退货损耗 %": {
+"en": "Return loss %",
+"fr": "Pertes sur retours %"
+},
+"退货损耗（如 0.03，留空用默认）": {
+"en": "Return loss (e.g. 0.03; blank = default)",
+"fr": "Pertes sur retours (ex. 0,03 ; vide = défaut)"
+},
+"选择 PDF 或图片，自动读取": {
+"en": "Choose a PDF or image to read automatically",
+"fr": "Choisir un PDF ou une image à lire automatiquement"
+},
+"重新匹配 SKU": {
+"en": "Re-match SKUs",
+"fr": "Réassocier les SKU"
+},
+"销售额": {
+"en": "Sales",
+"fr": "Ventes"
+},
+"长": {
+"en": "Length",
+"fr": "Longueur"
+},
+"长 ft": {
+"en": "Length ft",
+"fr": "Longueur pi"
+},
+"预估先按基准和规则算，再用“所有公司已完成批次”的实际用时校正（只保存各步骤的汇总倍数，不同公司看不到彼此的订单），最后再混入你自己公司的历史。每隔 7 天第一次打开会自动重新校正，也可以手动点。上次校正：": {
+"en": "The estimate starts from baselines and rules, is calibrated with the actual durations of all companies’ completed batches (only per-step summary ratios are stored; companies can’t see each other’s orders), then blended with your own company’s history. It recalibrates automatically the first time this is opened after 7 days, or on demand. Last calibrated: ",
+"fr": "L’estimation part des bases et des règles, est calibrée avec les durées réelles des lots terminés de toutes les entreprises (seuls des ratios résumés par étape sont conservés ; aucune entreprise ne voit les commandes des autres), puis combinée à l’historique de votre entreprise. Recalibrage automatique à la première ouverture après 7 jours, ou sur demande. Dernier calibrage : "
+},
+"预估天数": {
+"en": "Estimated days",
+"fr": "Jours estimés"
+},
+"预计": {
+"en": "Planned",
+"fr": "Prévu"
+},
+"预计 {d}": {
+"en": "Planned {d}",
+"fr": "Prévu {d}"
+},
+"预计 {d} 开始，还没开始": {
+"en": "Planned to start {d}, not started",
+"fr": "Début prévu le {d}, pas commencé"
+},
+"预计兑换件数": {
+"en": "Expected redemptions",
+"fr": "Utilisations prévues"
+},
+"预计出货 / 交货日期": {
+"en": "Planned ship / delivery date",
+"fr": "Date d’expédition / livraison prévue"
+},
+"预计完成": {
+"en": "Planned end",
+"fr": "Fin prévue"
+},
+"预计完成 / 到达": {
+"en": "Planned end / arrival",
+"fr": "Fin / arrivée prévue"
+},
+"预计开始": {
+"en": "Planned start",
+"fr": "Début prévu"
+},
+"预计日期": {
+"en": "Planned date",
+"fr": "Date prévue"
+},
+"额外天数": {
+"en": "Extra days",
+"fr": "Jours supplémentaires"
+},
+"验货, 贴标, 拍照": {
+"en": "Inspection, labelling, photos",
+"fr": "Inspection, étiquetage, photos"
+},
+"高": {
+"en": "Height",
+"fr": "Hauteur"
+},
+"高 ft": {
+"en": "Height ft",
+"fr": "Hauteur pi"
+},
+"魁北克建筑假期（7月下旬–8月初）": {
+"en": "Quebec construction holiday (late Jul–early Aug)",
+"fr": "Vacances de la construction au Québec (fin juil.–début août)"
+},
+"（80% 把握在": {
+"en": "(80% likely by",
+"fr": "(80 % de chances d’ici le"
+},
+"（前": {
+"en": "(by",
+"fr": "(avant le"
+},
+"（已扣亚马逊费用，未扣成本）。": {
+"en": "(after Amazon fees, before costs).",
+"fr": "(après frais Amazon, avant coûts)."
+},
+"（批次": {
+"en": "(batch",
+"fr": "(lot"
+},
+"（来自文件）": {
+"en": "(from file)",
+"fr": "(du fichier)"
+},
+"（没对上已有产品，请选择或新建）": {
+"en": "(no matching product; choose or create one)",
+"fr": "(aucun produit correspondant ; choisissez ou créez-en un)"
+},
+"（约": {
+"en": "(about",
+"fr": "(environ"
+},
+"（进行中）": {
+"en": "(in progress)",
+"fr": "(en cours)"
+},
+"，其中 {m} 行没对上 SKU，请选择或新建产品。": {
+"en": ", {m} of them didn’t match a SKU; choose or create products.",
+"fr": ", dont {m} sans SKU correspondant ; choisissez ou créez des produits."
+},
+"，结果会更准。": {
+"en": " for a more accurate result.",
+"fr": " pour un résultat plus précis."
+},
+"，请核对后创建。": {
+"en": "; please check, then create.",
+"fr": " ; vérifiez puis créez."
+},
+"：只能进入被分配的公司，在这些公司里有全部功能，包括用户管理、导入数据、删除。一个管理员可以同时管理多家公司。": {
+"en": ": only enters assigned companies, with full rights there, including users, imports and deletion. One admin can manage several companies.",
+"fr": " : n’accède qu’aux entreprises attribuées, avec tous les droits (utilisateurs, imports, suppression). Un administrateur peut gérer plusieurs entreprises."
+},
+"：能进入并查看所有公司，管理公司和登录设置。": {
+"en": ": can enter and view all companies and manage companies and sign-in settings.",
+"fr": " : accède à toutes les entreprises et gère les entreprises et la connexion."
+},
+"；之后默认×1.05）。": {
+"en": "; later years ×1.05 by default).",
+"fr": " ; ensuite ×1,05 par défaut)."
+},
+"｜参考预估": {
+"en": " | Reference estimate",
+"fr": " | Estimation de référence"
+},
+"｜实际": {
+"en": " | Actual",
+"fr": " | Réel"
+},
+"｜预计": {
+"en": " | Planned",
+"fr": " | Prévu"
+},
+"📎 上传 PDF / 图片": {
+"en": "📎 Upload PDF / image",
+"fr": "📎 Téléverser PDF / image"
+},
+"📎 选择 CSV": {
+"en": "📎 Choose CSV",
+"fr": "📎 Choisir un CSV"
+},
+"📦 到仓：": {
+"en": "📦 Arrival: ",
+"fr": "📦 Arrivée : "
 }
 }

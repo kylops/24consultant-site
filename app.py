@@ -2052,4 +2052,4 @@ def eta_page():
     for lane in ETA.LANES:
         a = date.today()
         probe[lane] = [(k, ETA.duration(lane, k, a, ETA.LANES[lane]['steps'][k], eta_events())) for k in ETA.LANES[lane]['steps']]
-    return render_template('eta.html', prior=eta_prior(), prior_at=(json.loads(gsetting('eta_prior') or '{}').get('at')), lanes=ETA.LANES, hist=ETA.HIST_EVENTS, events=eta_events(), probe=probe, cny=ETA.CNY, year=ETA.YEAR_OCEAN)
+    return render_template('eta.html', sn={k: n for k, (n, h) in STD_STEPS.items()}, prior=eta_prior(), prior_at=(json.loads(gsetting('eta_prior') or '{}').get('at')), lanes=ETA.LANES, hist=ETA.HIST_EVENTS, events=eta_events(), probe=probe, cny=ETA.CNY, year=ETA.YEAR_OCEAN)

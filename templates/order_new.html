@@ -13,7 +13,7 @@
 <label>合同号 / PI 号<input name="contract_no" value="{{ (pre.contract_no or '') if pre else '' }}"></label>
 <label>货代 / 物流<div class="selq"><select name="forwarder_id" id="f-forwarder" data-quick="forwarder"><option value="">— 选择 —</option>{% for p in fwds %}<option value="{{ p.id }}" {{ 'selected' if pre and pre.forwarder_id==p.id }}>{{ p.name }}</option>{% endfor %}</select><button type="button" class="qadd" data-qbtn="forwarder" data-target="#f-forwarder">+ 新建</button></div></label>
 <label>到货仓库<div class="selq"><select name="warehouse_id" id="f-warehouse" data-quick="warehouse"><option value="">— 选择 —</option>{% for w in whs %}<option value="{{ w.id }}" {{ 'selected' if loop.first }}>{{ w.code }}{% if w.name!=w.code %} · {{ w.name }}{% endif %}</option>{% endfor %}</select><button type="button" class="qadd" data-qbtn="warehouse" data-target="#f-warehouse">+ 新建</button></div></label>
-<label>运输线路（用于参考时间线）<select name="lane">{% for k,l in lanes.items() %}<option value="{{ k }}" {{ 'selected' if 'standard'==k }}>{{ l.name }}</option>{% endfor %}</select></label>
+<label>运输线路（用于参考时间线）<select name="lane">{% for k,l in lanes.items() %}<option value="{{ k }}" {{ 'selected' if 'standard'==k }}>{{ l.name|tr }}</option>{% endfor %}</select></label>
 <label>订货日期<input type="date" name="order_date" value="{{ (pre.date if pre and pre.date else today) }}"></label>
 <label>预计出货 / 交货日期<input type="date" name="delivery" value="{{ (pre.delivery or '') if pre else '' }}"></label>
 <label>货款币种<select name="price_currency">{% for c in currencies %}<option {{ 'selected' if c==((pre.currency if pre and pre.currency else 'CNY')) }}>{{ c }}</option>{% endfor %}</select></label>

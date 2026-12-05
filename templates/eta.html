@@ -2,9 +2,9 @@
 <h1>参考时间线：规则与事件</h1>
 <p class="muted">参考线是程序按“典型行业基准 + 季节/年份/天气/事件规则 + 你自己已完成批次的实际用时”算出来的预估，不是实时数据。每批的时间线上可悬停看到具体用了哪几条规则、各加了几天。</p>
 <section class="card"><h2>线路基准（天，P50 / P80）</h2><div style="overflow-x:auto"><table class="tbl small"><thead><tr><th>线路</th>{% for k,n in [('order','下单'),('production','生产'),('loading','装柜'),('ocean','海运'),('customs','清关'),('inland','内陆'),('warehouse','入仓')] %}<th class="r">{{ n }}</th>{% endfor %}</tr></thead><tbody>
-{% for k,l in lanes.items() %}<tr><td>{{ l.name }}</td>{% for s in ['order','production','loading','ocean','customs','inland','warehouse'] %}<td class="r">{{ l.steps[s][0] }} / {{ l.steps[s][1] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+{% for k,l in lanes.items() %}<tr><td>{{ l.name|tr }}</td>{% for s in ['order','production','loading','ocean','customs','inland','warehouse'] %}<td class="r">{{ l.steps[s][0] }} / {{ l.steps[s][1] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
 <section class="card"><h2>今天开始的各步骤预估（含当前季节规则）</h2><div style="overflow-x:auto"><table class="tbl small"><thead><tr><th>线路</th><th>步骤</th><th class="r">预估天数</th><th>原因</th></tr></thead><tbody>
-{% for lane,lst in probe.items() %}{% for k,(d,rs) in lst %}<tr><td>{{ lanes[lane].name if loop.first }}</td><td>{{ k }}</td><td class="r">{{ d|round(1) }}</td><td class="sm">{% for n,v in rs %}{{ n }} {{ '%+.1f'|format(v) }}天{{ '；' if not loop.last }}{% endfor %}</td></tr>{% endfor %}{% endfor %}</tbody></table></div></section>
+{% for lane,lst in probe.items() %}{% for k,(d,rs) in lst %}<tr><td>{{ lanes[lane].name|tr if loop.first }}</td><td>{{ sn[k] }}</td><td class="r">{{ d|round(1) }}</td><td class="sm">{% for n,v in rs %}{{ n|tr }} {{ '%+.1f'|format(v) }}天{{ '；' if not loop.last }}{% endfor %}</td></tr>{% endfor %}{% endfor %}</tbody></table></div></section>
 <section class="card"><h2>内置规则</h2><ul class="sm">
 <li>春节：工厂停工约3周（节前7天至节后21天），节前35天赶货高峰；十一黄金周、端午、中秋放假。</li>
 <li>海运：台风季（7–10月中）、旺季港口拥堵（8月中–10月）、年终出货高峰（11–12月）、北太平洋冬季风暴；东岸线另含大西洋飓风、圣劳伦斯河结冰、巴拿马水位。</li>
@@ -14,11 +14,11 @@
 <li>学习：你每完成一批，该步骤的实际天数会混入基准（先验权重 3 批），所以越用越准。</li>
 <li>P80 = 更保守的“80% 把握完成”日期；规则影响在 P80 里放大 25%。</li></ul></section>
 <section class="card"><h2>校正（每周自动一次）</h2><p class="sm">预估先按基准和规则算，再用“所有公司已完成批次”的实际用时校正（只保存各步骤的汇总倍数，不同公司看不到彼此的订单），最后再混入你自己公司的历史。每隔 7 天第一次打开会自动重新校正，也可以手动点。上次校正：{{ prior_at or '尚未' }}。</p>
-<table class="tbl small"><thead><tr><th>步骤</th><th class="r">全体平均倍数</th><th class="r">样本数</th></tr></thead><tbody>{% for k,v in prior.items() %}<tr><td>{{ k }}</td><td class="r">{{ '%.2f'|format(v[0]) }}</td><td class="r">{{ v[1] }}</td></tr>{% else %}<tr><td colspan="3" class="muted">还没有已完成且填了起止日期的批次，暂时只用基准和规则。</td></tr>{% endfor %}</tbody></table>
+<table class="tbl small"><thead><tr><th>步骤</th><th class="r">全体平均倍数</th><th class="r">样本数</th></tr></thead><tbody>{% for k,v in prior.items() %}<tr><td>{{ sn[k] }}</td><td class="r">{{ '%.2f'|format(v[0]) }}</td><td class="r">{{ v[1] }}</td></tr>{% else %}<tr><td colspan="3" class="muted">还没有已完成且填了起止日期的批次，暂时只用基准和规则。</td></tr>{% endfor %}</tbody></table>
 <form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button name="act" value="calibrate" class="btn sm ghost">现在重新校正</button></form></section>
-<section class="card"><h2>历史事件（已内置，仅当步骤时间段重叠时才影响）</h2><ul class="sm">{% for e in hist %}<li>{{ e.name }}：{{ e.start }} → {{ e.end }}，{{ e.steps|join('、') }} +{{ e.add }} 天</li>{% endfor %}</ul></section>
+<section class="card"><h2>历史事件（已内置，仅当步骤时间段重叠时才影响）</h2><ul class="sm">{% for e in hist %}<li>{{ e.name|tr }}：{{ e.start }} → {{ e.end }}，{% for s in e.steps %}{{ sn[s] }}{{ '、' if not loop.last }}{% endfor %} +{{ e.add }} 天</li>{% endfor %}</ul></section>
 <section class="card"><h2>我加的事件（罢工、封港、山火封路…）</h2>
-<ul class="sm">{% for e in events %}<li>{{ e.name }}：{{ e.start }} → {{ e.end }}，{{ e.steps|join('、') }}，×{{ e.mult }} +{{ e.add }} 天 <form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="i" value="{{ loop.index0 }}"><button name="act" value="del" class="lnk red">删除</button></form></li>{% else %}<li class="muted">暂无。</li>{% endfor %}</ul>
+<ul class="sm">{% for e in events %}<li>{{ e.name }}：{{ e.start }} → {{ e.end }}，{% for s in e.steps %}{{ sn[s] }}{{ '、' if not loop.last }}{% endfor %}，×{{ e.mult }} +{{ e.add }} 天 <form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="i" value="{{ loop.index0 }}"><button name="act" value="del" class="lnk red">删除</button></form></li>{% else %}<li class="muted">暂无。</li>{% endfor %}</ul>
 <form method="post" class="form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <label>事件名称<input name="name" required placeholder="例如：2027 温哥华港罢工"></label><label>开始<input type="date" name="start" required></label><label>结束<input type="date" name="end" required></label>
 <label>影响的步骤<span>{% for k,n in [('production','生产'),('loading','装柜'),('ocean','海运'),('customs','清关'),('inland','内陆'),('warehouse','入仓')] %}<label class="radio"><input type="checkbox" name="steps" value="{{ k }}"> {{ n }}</label> {% endfor %}</span></label>

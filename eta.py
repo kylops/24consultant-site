@@ -88,7 +88,7 @@ def rules(lane, a, b):
     yrs = {}
     for dd in (a, b): yrs[dd.year] = YEAR_OCEAN.get(dd.year, 1.05)
     f = sum(yrs.values()) / len(yrs)
-    if f > 1.0: out.append(('ocean', '当年全球船期准点率偏低（%d）' % a.year, 1.0, f, 0.0))
+    if f > 1.0: out.append(('ocean', '当年全球船期准点率偏低', 1.0, f, 0.0))
     return out
 
 def step_events(events, step, a, b):
