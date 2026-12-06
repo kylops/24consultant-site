@@ -180,7 +180,7 @@ def init_master():
     c = sqlite3.connect(MASTER); c.executescript(MASTER_SCHEMA)
     uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
     if 'company_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN company_id INTEGER')
-    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT'), ('perms', 'TEXT')):
+    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT'), ('perms', 'TEXT'), ('pk_ask', 'INTEGER DEFAULT 0'), ('pk_next', 'TEXT')):
         if col not in uc: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
     tc = {r[1] for r in c.execute('PRAGMA table_info(todos)')}
     for col, typ in (('urgent', 'INTEGER DEFAULT 0'), ('notify_back', 'INTEGER DEFAULT 0'), ('order_id', 'INTEGER')):
@@ -336,9 +336,9 @@ def perm(mod):
     return perms_of(u).get(mod, 0)
 
 # personal pages anyone signed in may post to, whatever their module rights
-PERSONAL_EPS = {'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'company_switch', 'imp_exit',
+PERSONAL_EPS = {'pk_later', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'company_switch', 'imp_exit',
                 'todos', 'notify_test', 'static'}
-PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'}
+PARTNER_EPS = {'partner_home', 'partner_team', 'pk_later', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'}
 ADMIN_EPS = {'users', 'data_import', 'test_data'}
 IMP_BLOCKED = {'password', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'imp_start'}
 SUPER_EPS = {'login_settings', 'companies'}
@@ -363,10 +363,18 @@ def inject_me():
             ntodo = len(my_todos(u, cid))
         if u and request.endpoint == 'dashboard': nopk = not mq1('SELECT 1 FROM passkeys WHERE user_id=?', u['id'])
     except Exception as e_: app.logger.warning('todo count failed: %s', e_)
+    # passkey nudge: right after the first sign-in, again 2 weeks after "later", then once more 6 months on, then never
+    pkask = False
+    try:
+        if u and request.method == 'GET' and not session.get('imp_from') and request.endpoint not in ('my_notify', 'login', 'setup_link', 'password') \
+                and (u['pk_ask'] or 0) < 3 and (not u['pk_next'] or u['pk_next'] <= date.today().isoformat()) \
+                and not mq1('SELECT 1 FROM passkeys WHERE user_id=?', u['id']):
+            pkask = True
+    except Exception: pass
     imp_by = mq1('SELECT id, username, display_name FROM users WHERE id=?', session['imp_from']) if u and session.get('imp_from') else None
     ep_ = request.endpoint
     ro = bool(u and u['role'] not in PARTNER_ROLES and ep_ in RO_PAGES and perms_of(u).get(write_mod(ep_), 0) < 2)
-    return dict(ro=ro, imp_by=imp_by, can_view_as=can_view_as, can_edit_perm=can_edit_perm, role_choices=role_choices, perms_of=perms_of, P=perms_of(u) if u else {}, PERM_MODS=PERM_MODS,
+    return dict(ro=ro, pkask=pkask, imp_by=imp_by, can_view_as=can_view_as, can_edit_perm=can_edit_perm, role_choices=role_choices, perms_of=perms_of, P=perms_of(u) if u else {}, PERM_MODS=PERM_MODS,
                 PERM_LV=PERM_LV, ROLE_PERMS=ROLE_PERMS, ROLE_DESC=ROLE_DESC, guide_roles={r for d in DOCS for r in d['roles']}, DOC_LANGS=DOC_LANGS, ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
@@ -375,7 +383,30 @@ def headers(r):
     r.headers['Referrer-Policy'] = 'same-origin'; r.headers['X-Robots-Tag'] = 'noindex, nofollow'
     r.headers['Cache-Control'] = 'no-store'
     if g.get('set_dv'): r.set_cookie('dv', g.set_dv, max_age=400 * 86400, httponly=True, secure=app.config['SESSION_COOKIE_SECURE'], samesite='Lax')
+    try:
+        if r.mimetype == 'text/html' and not r.direct_passthrough and has_request_context() and cur_lang() != 'zh':
+            r.set_data(_latin_spacing(r.get_data(as_text=True)))
+    except Exception as e_: app.logger.warning('spacing fix failed: %s', e_)
     return r
+
+# Translated fragments are glued together in templates; in English / French that can drop the space between words
+# ("votrePrévu", "Production :6 jours"). Fix it in visible text only, never inside tags, scripts or styles.
+_SP_WORDS = r'(?:your|our|the|of|by|in|on|at|to|from|until|before|after|and|or|votre|vos|notre|le|la|les|de|du|des|à|au|aux|et|ou|jusqu’au|avant|après|dès|par|pour|sur|dans|env\.)'
+_SP_RX = [(re.compile(r'(?<![\w’\'])(' + _SP_WORDS + r')(?=[A-ZÀ-Ý0-9$])'), r'\1 '),
+          (re.compile(r'(\d)(days?|jours?|units?|unités?|pcs|months?|mois)\b'), r'\1 \2'),
+          (re.compile(r'([A-Za-zÀ-ÿ\)]) :(?=[^\s/])'), r'\1 : '),            # French: "Production :6" -> "Production : 6"
+          (re.compile(r'([A-Za-zÀ-ÿ\)]):(?=[A-Za-zÀ-ÿ0-9])'), r'\1: ')]       # English: "Bottleneck:Inland" -> "Bottleneck: Inland"
+def _latin_spacing(html):
+    out = []; pos_ = 0
+    for m in re.finditer(r'<(script|style|textarea|pre)\b.*?</\1>|<[^>]+>', html, re.S | re.I):
+        txt = html[pos_:m.start()]
+        if txt.strip() and not txt.lstrip().startswith('http'):
+            for rx, rep in _SP_RX:
+                if 'http' in txt or '://' in txt: break
+                txt = rx.sub(rep, txt)
+        out.append(txt); out.append(m.group(0)); pos_ = m.end()
+    out.append(html[pos_:])
+    return ''.join(out)
 
 # ---- FX ----
 FX_TTL = 6 * 3600
@@ -635,12 +666,25 @@ def smart_timeline(order, rows, ref, tl, lines, plan_arrival, arrival, received)
                 cur=cur['name'] if cur else None, cur_in=cur['days_in'] if cur else None, cur_exp=cur['exp'] if cur else None, neck=next((t['name'] for t in steps if t['neck']), None))
     # holiday / seasonal bands from the same calendar the estimate uses
     bands = []
+    ORIG, SEA = ('order', 'production', 'loading'), ('loading', 'ocean')
+    DEST = ('customs', 'inland', 'warehouse')
+    def band(a, b, label, rows, kind='hol', top=True):
+        if b >= d0 and a <= d1:
+            a_, b_ = max(a, d0), min(b, d1)
+            bands.append(dict(l=pos(a_), w=max(pos(b_ + timedelta(days=1)) - pos(a_), 0.35), label=label, rows=rows, kind=kind, top=top,
+                              tip='%s：%s → %s' % (label, a, b)))
     for c in ETA.CNY:
-        a, b = date.fromisoformat(c) - timedelta(days=7), date.fromisoformat(c) + timedelta(days=21)
-        if b >= d0 and a <= d1: bands.append(dict(l=pos(max(a, d0)), w=pos(min(b, d1)) - pos(max(a, d0)), label=_('春节停工'), tip='%s → %s' % (a, b)))
-    for y in range(d0.year, d1.year + 1):
-        a, b = date(y, 10, 1), date(y, 10, 7)
-        if b >= d0 and a <= d1: bands.append(dict(l=pos(max(a, d0)), w=pos(min(b, d1)) - pos(max(a, d0)), label=_('国庆假期'), tip='%s → %s' % (a, b)))
+        c = date.fromisoformat(c); band(c - timedelta(days=7), c + timedelta(days=21), _('春节停工'), ORIG + ('ocean',))
+    lane = ETA.LANES.get(order['lane'] if 'lane' in order.keys() and order['lane'] in ETA.LANES else ETA.DEFAULT_LANE)
+    dest = lane.get('dest', 'QC')
+    for s_, e_, n_ in ETA.holidays_between('CN', d0, d1):
+        if n_ != '春节法定假': band(s_, e_, _('国内') + ' · ' + n_, ORIG, top=(e_ - s_).days >= 2)
+    for s_, e_, n_ in ETA.holidays_between(dest, d0, d1): band(s_, e_, n_, DEST, 'dhol', top=False)
+    for y in range(d0.year - 1, d1.year + 1):       # seasons that slow things down (lighter shading)
+        band(date(y, 7, 1), date(y, 10, 15), _('台风季'), SEA, 'sea', top=False)
+        band(date(y, 8, 15), date(y, 10, 31), _('旺季港口拥堵'), ('ocean', 'customs'), 'sea', top=False)
+        band(date(y, 12, 1), date(y + 1, 3, 15), _('冬季暴雪 / 极寒'), ('inland',), 'sea', top=False)
+        band(date(y, 12, 24), date(y + 1, 1, 2), _('年终假期减班'), DEST, 'hol', top=True)
     # stock-out risk: will each SKU run out before this batch arrives?
     risk = []
     if eta and not received and lines:
@@ -655,9 +699,45 @@ def smart_timeline(order, rows, ref, tl, lines, plan_arrival, arrival, received)
             gap = (avail - runout).days if runout else 0
             risk.append(dict(sku=l['sku'], name=l['name'], stock=stock, daily=round(daily, 1), runout=runout.isoformat() if runout else None,
                              gap=max(gap, 0), air=int(daily * gap + 0.999) if gap > 0 else 0, ok=gap <= 0,
-                             pr=pos(runout) if runout and d0 <= runout <= d1 else None))
+                             pr=pos(runout) if runout and d0 <= runout <= d1 else None,
+                             pt=pos(max(today, d0)) if today <= d1 else None, pe=pos(min(runout, d1)) if runout and runout >= d0 else None,
+                             pa=pos(min(avail, d1)) if avail >= d0 else None))
         risk.sort(key=lambda x: -x['gap'])
-    return dict(head=head, bands=bands, risk=risk, eta_pos=pos(eta) if eta and d0 <= eta <= d1 else None)
+    # payment milestones: money actually paid (from the costs), plus the usual ones still to come
+    pays = []; paid_steps = set()
+    contract = sum((l['qty'] or 0) * (l['unit_price'] or 0) for l in (lines or []))
+    cur_ = order['price_currency'] if 'price_currency' in order.keys() else ''
+    for r, t in zip(rows, steps):
+        for c_ in r['costs']:
+            if not c_['date']: continue
+            try: dd = date.fromisoformat(c_['date'][:10])
+            except ValueError: continue
+            paid_steps.add(r['key'])
+            pays.append(dict(p=pos(dd) if d0 <= dd <= d1 else None, d=c_['date'][:10], label=c_['label'] or r['name'], amt=c_['amount'], cur=c_['currency'],
+                             cad=c_['conv'], done=dd <= today, kind='paid', step=r['key']))
+    exp = [('order', 'start', _('定金（通常 30%）'), 0.3), ('production', 'fc', _('尾款（通常 70%，出货前）'), 0.7),
+           ('loading', 'fc', _('海运费'), None), ('customs', 'fc', _('关税和清关费'), None), ('inland', 'fc', _('内陆运费'), None)]
+    by = {t['key']: t for t in steps}
+    for k, when, lab, share in exp:
+        t = by.get(k)
+        if not t or k in paid_steps or t['status'] == 'done': continue
+        ds = t.get(when) or t.get('fc')
+        if not ds: continue
+        dd = date.fromisoformat(ds[:10])
+        pays.append(dict(p=pos(dd) if d0 <= dd <= d1 else None, d=ds[:10], label=lab, amt=contract * share if share and contract else None, cur=cur_,
+                         cad=None, done=False, kind='due', step=k))
+    pays.sort(key=lambda x: x['d'])
+    # next action for whoever runs this batch
+    ACT = {'order': _('向工厂下单，确认 PI，安排付定金'), 'production': _('跟进生产进度，确认完工日期，安排验货'),
+           'loading': _('订舱、确认装柜日期，拿到提单（B/L）'), 'ocean': _('跟踪船期，准备清关文件：商业发票、装箱单、提单'),
+           'customs': _('和报关行确认放行，安排付关税'), 'inland': _('预约提柜、送仓时间'), 'warehouse': _('收货点数，核对 SKU 和数量后入库')}
+    action = None
+    if cur and not (arrival and received):
+        due = cur.get('fc')
+        late = bool(due and due < tdy and cur['status'] == 'now')
+        action = dict(step=cur['key'], name=cur['name'], text=ACT.get(cur['key'], _('更新这一步的日期和单据')), due=due, late=late,
+                      todos=[dict(t_) for t_ in mq('SELECT * FROM todos WHERE company_id=? AND order_id=? AND done_at IS NULL ORDER BY id', g.cid, order['id'])] if has_request_context() and g.get('cid') else [])
+    return dict(head=head, bands=bands, risk=risk, pays=pays, action=action, eta_pos=pos(eta) if eta and d0 <= eta <= d1 else None)
 
 def get_order(oid):
     o = q1('SELECT * FROM orders WHERE id=?', oid)
@@ -892,6 +972,14 @@ def pk_reg_verify():
         return jsonify(ok=True)
     except Exception as e_:
         app.logger.warning('passkey registration failed: %s', e_); return jsonify(ok=False, error=_('通行密钥没有保存，请再试一次。')), 400
+
+@app.route('/passkey/later', methods=['POST'])
+def pk_later():
+    """'Not now' on the passkey prompt: ask again in 14 days, then in 6 months, then stop."""
+    u = me(); n = (u['pk_ask'] or 0) + 1
+    nxt = (date.today() + timedelta(days=14 if n == 1 else 182)).isoformat() if n < 3 else None
+    mex('UPDATE users SET pk_ask=?, pk_next=? WHERE id=?', n, nxt, u['id'])
+    return ('', 204) if request.headers.get('X-Requested-With') else redirect(request.form.get('next') or '/')
 
 @app.route('/passkey/delete', methods=['POST'])
 def pk_delete():
@@ -2124,7 +2212,50 @@ def shipments():
     comps = [compute(o) for o in q('SELECT * FROM orders ORDER BY order_date DESC, id DESC')]
     tot = dict(n=len(comps), qty=sum(c['qty'] for c in comps), total=sum(c['total'] for c in comps))
     for k in ('goods', 'freight', 'duty', 'storage'): tot[k] = sum(c['brk'][k] for c in comps)
-    return render_template('shipments.html', comps=comps, pn=pn, tot=tot, status_label=status_label)
+    return render_template('shipments.html', comps=comps, pn=pn, tot=tot, status_label=status_label, ov=batches_overview(comps))
+
+def batches_overview(comps):
+    """All batches still on the way on one shared time axis, plus stock cover per SKU against the next arrival."""
+    live = [c for c in comps if c.get('tl') and c['tl'].get('head') and not c['received']]
+    if not live: return None
+    today = date.today(); ds = [today]
+    for c in live:
+        for t in c['tl']['rows']:
+            for f in ('start', 'fc'):
+                if t.get(f):
+                    try: ds.append(date.fromisoformat(t[f][:10]))
+                    except ValueError: pass
+        if c['tl']['head'].get('eta80'): ds.append(date.fromisoformat(c['tl']['head']['eta80']))
+    d0 = min(ds) - timedelta(days=3); d1 = max(ds) + timedelta(days=5); span = max((d1 - d0).days, 1)
+    pos = lambda d: (d - d0).days / span * 100
+    rows = []
+    for c in sorted(live, key=lambda c: c['tl']['head'].get('eta') or '9999'):
+        segs = []
+        for t in c['tl']['rows']:
+            a, b = t.get('start'), t.get('fc')
+            if not (a and b): continue
+            a, b = date.fromisoformat(a[:10]), date.fromisoformat(b[:10])
+            if b < a: continue
+            segs.append(dict(l=pos(a), w=max(pos(b + timedelta(days=1)) - pos(a), 0.4), name=t['name'], st=t['status'], late=bool(t.get('own') and t['own'] > 0),
+                             tip='%s：%s → %s' % (t['name'], a, b)))
+        H = c['tl']['head']
+        rows.append(dict(o=c['order'], segs=segs, eta=H.get('eta'), eta80=H.get('eta80'), slip=H.get('slip'), cur=H.get('cur'),
+                         pe=pos(date.fromisoformat(H['eta'])) if H.get('eta') else None, risk=[x for x in c['tl']['risk'] if not x['ok']]))
+    months = []; m = d0.replace(day=1)
+    while m <= d1:
+        nm = date(m.year + (m.month == 12), m.month % 12 + 1, 1)
+        a, b = max(m, d0), min(nm, d1)
+        months.append(dict(l=pos(a), w=pos(b) - pos(a), label=m.strftime('%Y-%m'))); m = nm
+    # stock cover: each SKU against its earliest incoming batch
+    cover = {}
+    for r in rows:
+        for c in live:
+            if c['order']['id'] != r['o']['id']: continue
+            for x in c['tl']['risk']:
+                k = x['sku']
+                if k not in cover or (r['eta'] or '9999') < (cover[k]['eta'] or '9999'): cover[k] = dict(x, eta=r['eta'], code=r['o']['code'], oid=r['o']['id'])
+    cover = sorted(cover.values(), key=lambda x: -x['gap'])
+    return dict(rows=rows, months=months, today=pos(today), cover=cover)
 
 @app.route('/analysis')
 def analysis():

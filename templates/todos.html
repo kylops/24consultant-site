@@ -9,9 +9,9 @@
 <form method="post" class="card form tdform" id="tdf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add">
 <div class="full"><span class="flabel">常用事项（点一下自动填好）</span><div class="chips" id="tpl"></div></div>
 {% set fb = staff|selectattr('role','equalto','buyer')|list %}<label>派给谁<select name="target" id="tdwho">{% for s in staff if s.id != me_id %}<option value="u:{{ s.id }}" {{ 'selected' if fb and s.id==fb[0].id }}>{{ s.display_name or s.username }} · {{ ROLEN.get(s.role, s.role) }}</option>{% endfor %}<option value="r:buyer">所有采购与物流专员</option><option value="r:operator">所有员工</option><option value="u:{{ me_id }}">我自己</option></select></label>
-<label>相关批次<select name="order_id" id="tdord"><option value="">不关联批次</option>{% for b in batches %}<option value="{{ b.id }}" data-code="{{ b.code }}" data-sup="{{ b.supplier }}">{{ b.code }}{% if b.supplier %} · {{ b.supplier }}{% endif %}</option>{% endfor %}</select></label>
+<label>相关批次<select name="order_id" id="tdord"><option value="">不关联批次</option>{% for b in batches %}<option value="{{ b.id }}" {{ 'selected' if request.args.get('oid','')|int == b.id }} data-code="{{ b.code }}" data-sup="{{ b.supplier }}">{{ b.code }}{% if b.supplier %} · {{ b.supplier }}{% endif %}</option>{% endfor %}</select></label>
 <label>截止日期<input type="date" name="due" id="tddue"><span class="chips sm" id="duechips"></span></label>
-<label class="full">要做什么<input name="title" id="tdtitle" maxlength="160" required placeholder="选上面的常用事项，或直接输入"></label>
+<label class="full">要做什么<input name="title" id="tdtitle" value="{{ request.args.get('t','')[:160] }}" maxlength="160" required placeholder="选上面的常用事项，或直接输入"></label>
 <label class="full">说明（已按事项预填，可以直接改）<textarea name="body" id="tdbody" rows="3" maxlength="1000"></textarea></label>
 <div class="full opts"><label class="check"><input type="checkbox" name="urgent" value="1"> 🔴 紧急</label><label class="check"><input type="checkbox" name="notify_back" value="1" checked> 完成后通知我</label></div>
 <div class="full preview" id="tdprev" hidden><span class="flabel">对方会收到</span><div class="pvcard"><b id="pvt"></b><pre id="pvb"></pre></div></div>

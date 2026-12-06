@@ -9,3 +9,9 @@ document.querySelectorAll('.pform .prole').forEach(function (sel) {
     });
   });
 });
+document.addEventListener('click', function (e) {
+  var o = e.target.closest('[data-open]'), c = e.target.closest('[data-close]');
+  if (o) { var r = document.getElementById(o.getAttribute('data-open')); if (r) { r.hidden = !r.hidden; } var d = o.closest('details'); if (d) d.open = false; }
+  if (c) { var r2 = document.getElementById(c.getAttribute('data-close')); if (r2) r2.hidden = true; }
+  document.querySelectorAll('details.amenu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+});

@@ -33,7 +33,7 @@
  },
  "：": {
   "en": ": ",
-  "fr": " :"
+  "fr": " : "
  },
  "业务": {
   "en": "Operations",
@@ -3605,7 +3605,7 @@
  },
  "还有 {n} 天": {
   "en": "{n} days left",
-  "fr": "Encore {n} jours"
+  "fr": "encore {n} jours"
  },
  "还没填日期": {
   "en": "No dates yet",
@@ -5132,8 +5132,8 @@
   "fr": "API vendeur (SP-API) · commandes, stock, frais, retours"
  },
  "卡点：": {
-  "en": "Bottleneck:",
-  "fr": "Goulot :"
+  "en": "Bottleneck: ",
+  "fr": "Goulot : "
  },
  "原计划到仓": {
   "en": "Originally planned arrival",
@@ -5292,8 +5292,8 @@
   "fr": "puis Web Settings affiche le"
  },
  "现在：": {
-  "en": "Now:",
-  "fr": "En cours :"
+  "en": "Now: ",
+  "fr": "En cours : "
  },
  "用亚马逊卖家主账号登录 Solution Provider Portal": {
   "en": "Sign in to the Solution Provider Portal with the primary seller account",
@@ -5846,5 +5846,301 @@
  "这个时间段没有导入亚马逊交易明细，亚马逊收入为 0。到“亚马逊利润”上传，或连接亚马逊 API 后自动同步。": {
   "en": "No Amazon transaction report covers this period, so Amazon revenue is 0. Upload one in “Amazon profit”, or connect the Amazon API to sync automatically.",
   "fr": "Aucun rapport de transactions Amazon pour cette période : le chiffre d’affaires Amazon est à 0. Importez-en un dans « Profit Amazon » ou connectez l’API Amazon."
+ },
+ "✅ 够": {
+  "en": "✅ Enough",
+  "fr": "✅ Suffisant"
+ },
+ "✓ 不会把指纹发给我们，只存在你的设备里": {
+  "en": "✓ Your fingerprint never leaves your device",
+  "fr": "✓ Votre empreinte ne quitte jamais votre appareil"
+ },
+ "✓ 用 Face ID / 指纹 / 电脑密码确认": {
+  "en": "✓ Confirm with Face ID, fingerprint or your computer password",
+  "fr": "✓ Confirmez avec Face ID, l’empreinte ou le mot de passe de l’ordinateur"
+ },
+ "✓ 随时可以在“通知与手机”里删除": {
+  "en": "✓ Remove it any time in “Notifications & phone”",
+  "fr": "✓ Supprimable à tout moment dans « Notifications et téléphone »"
+ },
+ "下一批": {
+  "en": "Next batch",
+  "fr": "Prochain lot"
+ },
+ "下一步 ·": {
+  "en": "Next step ·",
+  "fr": "Prochaine étape ·"
+ },
+ "从未登录": {
+  "en": "Never signed in",
+  "fr": "Jamais connecté"
+ },
+ "付款": {
+  "en": "Payments",
+  "fr": "Paiements"
+ },
+ "以后再说": {
+  "en": "Not now",
+  "fr": "Plus tard"
+ },
+ "件，可卖到": {
+  "en": "units, lasts until",
+  "fr": "unités, tient jusqu’au"
+ },
+ "公司 / 伙伴": {
+  "en": "Company / partner",
+  "fr": "Entreprise / partenaire"
+ },
+ "单独调整": {
+  "en": "Adjusted for this person",
+  "fr": "Ajusté pour cette personne"
+ },
+ "卖完 → 这批货上架": {
+  "en": "sold out → this batch on sale",
+  "fr": "rupture → mise en vente du lot"
+ },
+ "去待办 →": {
+  "en": "Go to to-dos →",
+  "fr": "Voir les tâches →"
+ },
+ "发送": {
+  "en": "Send",
+  "fr": "Envoyer"
+ },
+ "可以进入的公司：": {
+  "en": "can access:",
+  "fr": "peut accéder à :"
+ },
+ "国内假期 / 停工": {
+  "en": "China holidays / shutdowns",
+  "fr": "Congés en Chine / arrêts"
+ },
+ "在途批次总览": {
+  "en": "All batches on the way",
+  "fr": "Tous les lots en route"
+ },
+ "已超期，原定": {
+  "en": "overdue, was due",
+  "fr": "en retard, prévu le"
+ },
+ "库存能不能撑到下一批": {
+  "en": "Will stock last until the next batch?",
+  "fr": "Le stock tiendra-t-il jusqu’au prochain lot ?"
+ },
+ "建议先空运约": {
+  "en": "Suggest air-freighting about",
+  "fr": "Envoyer d’abord par avion environ"
+ },
+ "我": {
+  "en": "me",
+  "fr": "moi"
+ },
+ "拖慢到仓": {
+  "en": "Delays arrival",
+  "fr": "Retarde l’arrivée"
+ },
+ "按每天": {
+  "en": "At",
+  "fr": "À"
+ },
+ "换身份会先套用那个身份的默认权限，再按你选的调整。“用户与权限”只有管理员有。": {
+  "en": "Changing the role applies its defaults first, then your adjustments. Only admins have “Users & permissions”.",
+  "fr": "Changer de rôle applique ses valeurs par défaut, puis vos ajustements. Seuls les administrateurs ont « Utilisateurs et autorisations »."
+ },
+ "操作": {
+  "en": "Actions",
+  "fr": "Actions"
+ },
+ "日均销量": {
+  "en": "Daily sales",
+  "fr": "Ventes / jour"
+ },
+ "更多操作": {
+  "en": "More actions",
+  "fr": "Plus d’actions"
+ },
+ "未设密码": {
+  "en": "No password",
+  "fr": "Sans mot de passe"
+ },
+ "派给同事 →": {
+  "en": "Assign to a colleague →",
+  "fr": "Confier à un collègue →"
+ },
+ "现在设置（30 秒）": {
+  "en": "Set up now (30 s)",
+  "fr": "Configurer (30 s)"
+ },
+ "现有": {
+  "en": "In stock",
+  "fr": "En stock"
+ },
+ "用指纹或面容一秒登录": {
+  "en": "Sign in with your fingerprint or face",
+  "fr": "Connectez-vous avec votre empreinte ou votre visage"
+ },
+ "目标": {
+  "en": "target",
+  "fr": "objectif"
+ },
+ "目的地假期": {
+  "en": "Destination holidays",
+  "fr": "Jours fériés à destination"
+ },
+ "结论": {
+  "en": "Verdict",
+  "fr": "Conclusion"
+ },
+ "给这台设备设置一个通行密钥，以后登录不用输密码，也不用等验证码；比密码更安全，别人拿到你的密码也登录不了。": {
+  "en": "Set up a passkey on this device: no more passwords or codes to wait for. It's safer than a password — even someone who has your password can't get in.",
+  "fr": "Configurez une clé d’accès sur cet appareil : plus de mot de passe ni de code à attendre. C’est plus sûr — même avec votre mot de passe, personne ne peut entrer."
+ },
+ "自己的权限不能改": {
+  "en": "You can't change your own permissions",
+  "fr": "Vous ne pouvez pas modifier vos propres autorisations"
+ },
+ "这是最后一次提醒。": {
+  "en": "This is the last reminder.",
+  "fr": "C’est le dernier rappel."
+ },
+ "进行中 / 预测": {
+  "en": "In progress / forecast",
+  "fr": "En cours / prévision"
+ },
+ "选“以后再说”，两周后再提醒你一次。": {
+  "en": "Choose “Not now” and we'll remind you once more in two weeks.",
+  "fr": "Avec « Plus tard », nous vous le rappellerons dans deux semaines."
+ },
+ "选“以后再说”，半年后再提醒最后一次。": {
+  "en": "Choose “Not now” and we'll remind you one last time in six months.",
+  "fr": "Avec « Plus tard », un dernier rappel dans six mois."
+ },
+ "预计到仓": {
+  "en": "Expected arrival",
+  "fr": "Arrivée prévue"
+ },
+ "预计卖完": {
+  "en": "Sells out",
+  "fr": "Rupture prévue"
+ },
+ "（已付）": {
+  "en": " (paid)",
+  "fr": " (payé)"
+ },
+ "（预计）": {
+  "en": " (expected)",
+  "fr": " (prévu)"
+ },
+ "：断货": {
+  "en": ": stock-out",
+  "fr": " : rupture"
+ },
+ "🏢 可以进入的公司": {
+  "en": "🏢 Companies they can access",
+  "fr": "🏢 Entreprises accessibles"
+ },
+ "👁 以他身份查看": {
+  "en": "👁 View as this person",
+  "fr": "👁 Voir en tant que"
+ },
+ "💰 付款节点": {
+  "en": "💰 Payments",
+  "fr": "💰 Paiements"
+ },
+ "📄 发送使用指南": {
+  "en": "📄 Send user guide",
+  "fr": "📄 Envoyer le guide"
+ },
+ "🔗 生成设置 / 重置密码链接": {
+  "en": "🔗 Create set-up / password reset link",
+  "fr": "🔗 Lien de configuration / réinitialisation"
+ },
+ "🗑 删除用户": {
+  "en": "🗑 Delete user",
+  "fr": "🗑 Supprimer l’utilisateur"
+ },
+ "国内": {
+  "en": "China",
+  "fr": "Chine"
+ },
+ "台风季": {
+  "en": "Typhoon season",
+  "fr": "Saison des typhons"
+ },
+ "旺季港口拥堵": {
+  "en": "Peak-season port congestion",
+  "fr": "Congestion portuaire (haute saison)"
+ },
+ "冬季暴雪 / 极寒": {
+  "en": "Winter storms / extreme cold",
+  "fr": "Tempêtes d’hiver / grand froid"
+ },
+ "年终假期减班": {
+  "en": "Year-end holiday slowdown",
+  "fr": "Ralentissement des fêtes de fin d’année"
+ },
+ "定金（通常 30%）": {
+  "en": "Deposit (usually 30%)",
+  "fr": "Acompte (en général 30 %)"
+ },
+ "尾款（通常 70%，出货前）": {
+  "en": "Balance (usually 70%, before shipping)",
+  "fr": "Solde (en général 70 %, avant expédition)"
+ },
+ "海运费": {
+  "en": "Ocean freight",
+  "fr": "Fret maritime"
+ },
+ "关税和清关费": {
+  "en": "Duty & customs fees",
+  "fr": "Droits et frais de dédouanement"
+ },
+ "内陆运费": {
+  "en": "Inland freight",
+  "fr": "Transport terrestre"
+ },
+ "向工厂下单，确认 PI，安排付定金": {
+  "en": "Place the order, confirm the PI and pay the deposit",
+  "fr": "Passer la commande, confirmer la facture proforma et payer l’acompte"
+ },
+ "跟进生产进度，确认完工日期，安排验货": {
+  "en": "Follow production, confirm the finish date and arrange inspection",
+  "fr": "Suivre la production, confirmer la date de fin et organiser l’inspection"
+ },
+ "订舱、确认装柜日期，拿到提单（B/L）": {
+  "en": "Book space, confirm the loading date and get the bill of lading",
+  "fr": "Réserver, confirmer la date d’empotage et obtenir le connaissement"
+ },
+ "跟踪船期，准备清关文件：商业发票、装箱单、提单": {
+  "en": "Track the vessel and prepare customs papers: invoice, packing list, B/L",
+  "fr": "Suivre le navire et préparer les documents : facture, liste de colisage, connaissement"
+ },
+ "和报关行确认放行，安排付关税": {
+  "en": "Confirm release with the broker and pay duty",
+  "fr": "Confirmer la mainlevée avec le courtier et payer les droits"
+ },
+ "预约提柜、送仓时间": {
+  "en": "Book container pick-up and warehouse delivery",
+  "fr": "Réserver l’enlèvement du conteneur et la livraison à l’entrepôt"
+ },
+ "收货点数，核对 SKU 和数量后入库": {
+  "en": "Receive, count and check SKUs before putting away",
+  "fr": "Réceptionner, compter et vérifier les SKU avant rangement"
+ },
+ "更新这一步的日期和单据": {
+  "en": "Update this step's dates and documents",
+  "fr": "Mettre à jour les dates et documents de cette étape"
+ },
+ "预计 {d} 到仓": {
+  "en": "Arrives {d}",
+  "fr": "Arrivée prévue le {d}"
+ },
+ "✅ 已于 {d} 到仓": {
+  "en": "✅ Arrived {d}",
+  "fr": "✅ Arrivé le {d}"
+ },
+ "🔐 权限": {
+  "en": "🔐 Permissions",
+  "fr": "🔐 Autorisations"
  }
 }

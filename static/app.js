@@ -97,7 +97,7 @@
 (function(){
   var tip=document.getElementById('gtip');if(!tip)return;
   document.addEventListener('mousemove',function(e){
-    var b=e.target.closest&&e.target.closest('.gbar');
+    var b=e.target.closest&&e.target.closest('[data-tip]');
     if(!b){tip.hidden=true;return}
     tip.textContent=b.getAttribute('data-tip');tip.hidden=false;
     var x=e.clientX+14,y=e.clientY+16;if(x+tip.offsetWidth>window.innerWidth-8)x=e.clientX-tip.offsetWidth-14;

@@ -23,6 +23,66 @@ DEFAULT_LANE = 'standard'
 CNY = ['2023-01-22', '2024-02-10', '2025-01-29', '2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13',
        '2030-02-03', '2031-01-23', '2032-02-11', '2033-01-31', '2034-02-19']
 
+# ---- public holidays: origin (China, factory side) and destination (Canada / Quebec / US, customs-trucking-warehouse side) ----
+DRAGON = {2023: '06-22', 2024: '06-10', 2025: '05-31', 2026: '06-19', 2027: '06-09', 2028: '05-28', 2029: '06-16', 2030: '06-05', 2031: '06-24', 2032: '06-12'}
+MIDAUT = {2023: '09-29', 2024: '09-17', 2025: '10-06', 2026: '09-25', 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19'}
+GOODFRI = {2023: '04-07', 2024: '03-29', 2025: '04-18', 2026: '04-03', 2027: '03-26', 2028: '04-14', 2029: '03-30', 2030: '04-19', 2031: '04-11', 2032: '03-26'}
+
+def _nth_wd(y, m, wd, n):
+    """n-th weekday (0=Mon) of a month; n=-1 = last"""
+    if n > 0:
+        d = date(y, m, 1); d += timedelta(days=(wd - d.weekday()) % 7); return d + timedelta(weeks=n - 1)
+    d = date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1); return d - timedelta(days=(d.weekday() - wd) % 7)
+
+def holidays(region, y):
+    """-> list of (start, end, name) public holidays for one year. region: CN, CA, QC, US"""
+    H = []
+    if region == 'CN':
+        H.append((date(y, 1, 1), date(y, 1, 1), '元旦'))
+        for c in CNY:
+            c = _d(c)
+            if c.year == y: H.append((c - timedelta(days=1), c + timedelta(days=7), '春节法定假'))
+        H.append((date(y, 4, 4), date(y, 4, 6), '清明节'))
+        H.append((date(y, 5, 1), date(y, 5, 5), '劳动节'))
+        if y in DRAGON: d = date.fromisoformat('%d-%s' % (y, DRAGON[y])); H.append((d, d + timedelta(days=2), '端午节'))
+        if y in MIDAUT: d = date.fromisoformat('%d-%s' % (y, MIDAUT[y])); H.append((d, d + timedelta(days=2), '中秋节'))
+        H.append((date(y, 10, 1), date(y, 10, 7), '国庆节'))
+        return H
+    one = lambda d, n: H.append((d, d, n))
+    one(date(y, 1, 1), 'New Year' if region == 'US' else '元旦 New Year')
+    if region in ('CA', 'QC'):
+        if y in GOODFRI: one(date.fromisoformat('%d-%s' % (y, GOODFRI[y])), '耶稣受难日 Good Friday')
+        vd = date(y, 5, 24); vd -= timedelta(days=vd.weekday()); one(vd, '维多利亚日 / 爱国者日')
+        if region == 'QC': one(date(y, 6, 24), '魁北克国庆 Fête nationale')
+        one(date(y, 7, 1), '加拿大国庆 Canada Day')
+        if region == 'CA': one(_nth_wd(y, 2, 0, 3), 'Family Day'); one(_nth_wd(y, 8, 0, 1), 'Civic Holiday')
+        one(_nth_wd(y, 9, 0, 1), '劳动节 Labour Day'); one(_nth_wd(y, 10, 0, 2), '感恩节 Thanksgiving')
+        one(date(y, 11, 11), '国殇日 Remembrance Day'); one(date(y, 12, 25), '圣诞 Christmas'); one(date(y, 12, 26), 'Boxing Day')
+    if region == 'US':
+        one(_nth_wd(y, 1, 0, 3), 'MLK Day'); one(_nth_wd(y, 2, 0, 3), "Presidents' Day"); one(_nth_wd(y, 5, 0, -1), 'Memorial Day')
+        one(date(y, 6, 19), 'Juneteenth'); one(date(y, 7, 4), 'Independence Day'); one(_nth_wd(y, 9, 0, 1), 'Labor Day')
+        one(_nth_wd(y, 10, 0, 2), 'Columbus Day'); one(date(y, 11, 11), 'Veterans Day'); tg = _nth_wd(y, 11, 3, 4)
+        H.append((tg, tg + timedelta(days=1), 'Thanksgiving')); one(date(y, 12, 25), 'Christmas')
+    return H
+
+def holidays_between(region, a, b):
+    out = []
+    for y in range(a.year, b.year + 1):
+        for s, e, n in holidays(region, y):
+            if e >= a and s <= b: out.append((max(s, a), min(e, b), n))
+    return out
+
+def _workdays_lost(region, a, b, weekends=True):
+    """holiday weekdays inside [a, b) that stop work; weekends counted separately"""
+    lost, names = 0, []
+    for s, e, n in holidays_between(region, a, b - timedelta(days=1) if b > a else b):
+        k = sum(1 for i in range((e - s).days + 1) if (s + timedelta(days=i)).weekday() < 5)
+        if k: lost += k; names.append(n)
+    return lost, names
+
+ORIGIN_STEPS = ('order', 'production', 'loading')
+DEST_STEPS = ('customs', 'inland', 'warehouse')
+
 # average ocean-schedule disruption by year (rough, from public schedule-reliability trends); later years default to 1.05
 YEAR_OCEAN = {2020: 1.15, 2021: 1.35, 2022: 1.25, 2023: 1.05, 2024: 1.10, 2025: 1.06}
 
@@ -83,7 +143,7 @@ def rules(lane, a, b):
     add(['inland', 'customs'], '东部/魁北克山火影响铁路与高速（5月中–9月中）', _yearly(a, b, 5, 15, 9, 15), 1.06 if not L['east'] else 1.03, 1)
     add(['customs', 'inland', 'warehouse'], '年终假期（12/24–1/2）关闭和减班', _yearly(a, b, 12, 24, 1, 2), 1.0, 3)
     add(['customs'], 'CBSA 抽查/查验高发（旺季）', _yearly(a, b, 9, 1, 11, 30), 1.10, 0.5)
-    add(['inland'], '魁北克建筑假期（7月下旬–8月初）', _yearly(a, b, 7, 20, 8, 4), 1.0, 1)
+    if L.get('dest', 'QC') == 'QC': add(['inland'], '魁北克建筑假期（7月下旬–8月初）', _yearly(a, b, 7, 20, 8, 4), 1.0, 1)
     # yearly ocean factor
     yrs = {}
     for dd in (a, b): yrs[dd.year] = YEAR_OCEAN.get(dd.year, 1.05)
@@ -101,6 +161,29 @@ def step_events(events, step, a, b):
             out.append((e.get('name') or '事件', max(fr, 0.34), float(e.get('mult') or 1), float(e.get('add') or 0)))
     return out
 
+def calendar_days(lane, step, a, b):
+    """Extra days from public holidays at the place this step happens, and from weekends for short office-hours steps.
+    Big closures (Lunar New Year, Golden Week) are already in rules(); only the other holidays are counted here."""
+    L = LANES[lane]; extra, why = 0.0, []
+    if step in ('production', 'loading'):
+        lost, names = 0, []
+        for s, e, n in holidays_between('CN', a, b - timedelta(days=1) if b > a else b):
+            if n in ('春节法定假', '国庆节'): continue             # already modelled as factory shutdowns in rules()
+            k = sum(1 for i in range((e - s).days + 1) if (s + timedelta(days=i)).weekday() < 5)
+            if k: lost += k; names.append(n)
+        if lost > 0: extra += lost; why.append(('国内法定假期：' + '、'.join(dict.fromkeys(names)), float(lost)))
+    if step in DEST_STEPS:
+        dest = L.get('dest', 'QC')
+        lost, names = _workdays_lost(dest, a, b)
+        if step == 'customs' and lost: lost = max(lost, 1)
+        if lost > 0: extra += lost; why.append(('目的地公众假期（%s）：' % {'QC': '魁北克', 'CA': '加拿大', 'US': '美国'}.get(dest, dest) + '、'.join(dict.fromkeys(names)), float(lost)))
+        if step in ('customs', 'warehouse'):                       # CBSA brokers and warehouses work weekdays: count the weekend days in the window
+            n = (b - a).days
+            we = sum(1 for i in range(n) if (a + timedelta(days=i)).weekday() >= 5)
+            exp = n * 2 / 7.0                                       # the baseline already assumes an average week
+            if we - exp >= 0.8: extra += round(we - exp); why.append(('周末不清关 / 不收货（%d 个周末日）' % we, float(round(we - exp))))
+    return extra, why
+
 def duration(lane, step, a, base, events, learn=1.0, sd=0.0):
     """-> (days, reasons) for a step starting at a. base = (p50,p80); sd=0 for P50, 1 for P80"""
     b0 = base[1] if sd else base[0]
@@ -108,6 +191,8 @@ def duration(lane, step, a, base, events, learn=1.0, sd=0.0):
     d = b0; reasons = []
     for _ in range(3):                                # interval depends on the duration: iterate
         b = a + timedelta(days=max(int(round(d)), 1)); mult_add = 0.0; mult = 0.0; reasons = []
+        cx, cw = calendar_days(lane, step, a, b)
+        mult_add += cx; reasons += [(n, v) for n, v in cw]
         for s, label, fr, m, plus in rules(lane, a, b):
             if s != step: continue
             k = 1.25 if sd else 1.0
