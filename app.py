@@ -1464,7 +1464,7 @@ COST_ENDPOINTS = {'order_fx', 'cost_add', 'cost_delete', 'receipt', 'receipt_att
 FIN_ENDPOINTS = {'amazon_connect', 'amazon_ads_cb','pricing', 'pricing_one', 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import'}
 FIN_PRODUCT_KEYS = {'notes', 'msrp', 'price', 'cost', 'ship', 'fee_pct', 'wholesale', 'wholesale_ship', 'amazon_price', 'coupon'} | set(PFEE)
 
-FIN_ENDPOINTS |= {'finance', 'finance_csv'}
+FIN_ENDPOINTS |= {'finance', 'finance_csv', 'amazon_calc'}
 INV_ENDPOINTS = {'products', 'product_edit', 'inventory', 'partners', 'partner_view', 'quick_add'}
 USER_ENDPOINTS = {'users', 'imp_start', 'send_guide', 'data_import', 'test_data'}
 SUPER_ONLY = {'companies', 'login_settings', 'inbox', 'inbox_cv', 'inbox_jobs'}
@@ -2802,7 +2802,24 @@ def save_wh(f):
     return ex('INSERT INTO warehouses(code,name,address,rent,currency,volume,usable,notes,start_date,promo_pct,promo_months,admin_fee,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', *vals,
               datetime.now().isoformat(timespec='seconds')).lastrowid
 
-TR_KINDS = [('truck', N_('租车 / 卡车运费')), ('labor', N_('搬运工人')), ('pallet', N_('托盘 / 包材')), ('fuel', N_('油费 / 过路费')),
+import amazon_fees as AF
+
+@app.route('/tools/amazon-calc')
+def amazon_calc():
+    """Amazon.ca revenue calculator (FBA vs your own fulfilment), prefilled from our products and costs."""
+    inv, sold = inv_map(), sold_map()
+    whs = {w['id']: w for w in q('SELECT * FROM warehouses')}
+    prods = []
+    for p in q('SELECT * FROM products ORDER BY brand, id'):
+        p = dict(p); w = wh_of(p, whs) if whs else None; rt = wh_rate(w) if w else None
+        iv = inv.get(p['id'], {})
+        prods.append(dict(id=p['id'], sku=p['sku'], name=p['name'], variant=p['variant'] or '', brand=p['brand'] or '', category=p['category'] or '',
+                          price=p['amazon_price'] or p['price'], msrp=p['msrp'], cost=landed_cached(p) if can_cost() else None,
+                          l=p['unit_l'], w=p['unit_w'], h=p['unit_h'], kg=p['unit_kg'], inbound=p['fba_inbound'], fbm_ship=p['fbm_ship'],
+                          ads=p['ads_pct'], ret=p['return_pct'], wh_rate=rt, fba=iv.get('fba', 0), local=iv.get('local', 0), sold30=sold.get(p['id'], 0)))
+    return render_template('amazon_calc.html', prods=prods, fees=AF.as_json(), pick=inum(request.args.get('pid')))
+
+TR_KINDS = [('courier', N_('快递（FedEx / UPS / Canada Post 等）')), ('truck', N_('租车 / 卡车运费')), ('labor', N_('搬运工人')), ('pallet', N_('托盘 / 包材')), ('fuel', N_('油费 / 过路费')),
             ('equip', N_('叉车 / 设备租用')), ('handling', N_('仓库进出库费')), ('other', N_('其他'))]
 
 def save_transfer(f):

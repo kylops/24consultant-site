@@ -1,0 +1,55 @@
+{% extends 'base.html' %}{% block title %}亚马逊收益计算器{% endblock %}
+{% block body %}
+<div class="head"><h1>亚马逊收益计算器</h1><div class="acts"><a class="btn ghost sm" href="/pricing">定价与成本 →</a></div></div>
+<p class="muted" style="max-width:900px">和亚马逊后台的 Revenue Calculator 一样，左边是 FBA（亚马逊配送），右边是自己发货（FBM）。选一个库存里的产品，售价、成本、尺寸、重量、仓储费会自动带入；也可以直接改任何一个数字。费率按 Amazon.ca 公布的标准（{{ fees.checked }} 核对），亚马逊改价后可以在这里手动调整。</p>
+
+<section class="card acpick">
+<label class="acsku">选产品（库存里的 SKU）<select id="acp"><option value="">— 不选，自己填 —</option>{% for p in prods %}<option value="{{ p.id }}" {{ 'selected' if pick == p.id }}>{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select></label>
+<div class="acchips" id="acchips"></div>
+<div class="acgrid">
+<label>售价 CAD<input id="price" inputmode="decimal" value="0"></label>
+<label>建议零售价 MSRP<input id="msrp" inputmode="decimal"></label>
+<label class="w2">亚马逊类目（决定佣金比例）<select id="cat">{% for r in fees.referral %}<option value="{{ r.k }}">{{ r.label }}</option>{% endfor %}</select></label>
+<label>长 cm<input id="dl" inputmode="decimal"></label><label>宽 cm<input id="dw" inputmode="decimal"></label><label>高 cm<input id="dh" inputmode="decimal"></label><label>重量 kg<input id="wt" inputmode="decimal"></label>
+<label>产品成本（落地成本）/ 件<input id="cogs" inputmode="decimal"></label>
+<label>每月预计卖出（件）<input id="sold" inputmode="numeric" value="30"></label>
+<label>平均库存（件）<input id="stored" inputmode="numeric" value="30"></label>
+<label>月份<span class="seg acseason"><button type="button" data-s="off" class="on">1–9 月</button><button type="button" data-s="peak">10–12 月</button></span></label>
+</div></section>
+
+<div class="accols">
+<section class="card accol" id="fba"><h2>亚马逊配送 FBA</h2>
+<div class="acrow"><b>售价</b><span class="acv" data-o="price"></span></div>
+<details open><summary><b>亚马逊佣金</b><span class="acv" data-o="fba_ref"></span></summary><div class="acsub"><div class="acrow">佣金比例<span class="acv" data-o="ref_pct"></span></div><div class="acrow">最低佣金<span class="acv" data-o="ref_min"></span></div></div></details>
+<details open><summary><b>配送费</b><span class="acv" data-o="fba_ful"></span></summary><div class="acsub">
+<div class="acrow">尺寸等级<span class="acv" data-o="tier"></span></div><div class="acrow">计费重量<span class="acv" data-o="shipw"></span></div>
+<div class="acrow">FBA 配送费（标准表）<span class="acv" data-o="fba_fee"></span></div>
+<label class="acrow">手动改配送费<input id="fba_fee_ov" inputmode="decimal" placeholder="自动"></label>
+<label class="acrow check"><span><input type="checkbox" id="peakful"> 节日旺季（10/15–1/14，平均每件多 ${{ fees.peak_extra }}）</span></label>
+<label class="acrow">头程 / 入仓到 FBA 每件<input id="inbound" inputmode="decimal" placeholder="0"></label></div></details>
+<details open><summary><b>仓储费</b><span class="acv" data-o="fba_sto"></span></summary><div class="acsub">
+<div class="acrow">每立方米每月<span class="acv" data-o="fba_rate"></span></div><div class="acrow">每件每月<span class="acv" data-o="fba_unit_month"></span></div>
+<div class="acrow">摊到每件卖出<span class="acv" data-o="fba_sto2"></span></div></div></details>
+<details><summary><b>其他费用</b><span class="acv" data-o="fba_other"></span></summary><div class="acsub">
+<label class="acrow">广告占售价 %<input class="ads" inputmode="decimal" placeholder="0"></label><label class="acrow">退货损耗占售价 %<input class="ret" inputmode="decimal" placeholder="0"></label><label class="acrow">其他每件<input class="misc" inputmode="decimal" placeholder="0"></label></div></details>
+<div class="acrow">产品成本<span class="acv" data-o="cogs"></span></div>
+<div class="acfoot"><div><span>每件总成本</span><b data-o="fba_cost"></b></div><div><span>每件利润</span><b data-o="fba_net"></b></div><div><span>利润率</span><b data-o="fba_margin"></b></div><div><span>30 天利润</span><b data-o="fba_month"></b></div><div><span>保本售价</span><b data-o="fba_be"></b></div><div><span>投入回报 ROI</span><b data-o="fba_roi"></b></div></div>
+</section>
+
+<section class="card accol" id="fbm"><h2>自己发货 FBM</h2>
+<div class="acrow"><b>售价</b><span class="acv" data-o="price"></span></div>
+<label class="acrow">买家付的运费<input id="shipcharge" inputmode="decimal" placeholder="0"></label>
+<details open><summary><b>亚马逊佣金</b><span class="acv" data-o="fbm_ref"></span></summary><div class="acsub"><div class="acrow">按售价 + 运费计算<span class="acv" data-o="ref_pct"></span></div></div></details>
+<details open><summary><b>发货成本</b><span class="acv" data-o="fbm_ful"></span></summary><div class="acsub">
+<label class="acrow">快递运费每件<input id="fbm_ship" inputmode="decimal" placeholder="0"></label><label class="acrow">包装材料每件<input id="fbm_pack" inputmode="decimal" placeholder="0"></label><label class="acrow">人工打包每件<input id="fbm_labor" inputmode="decimal" placeholder="0"></label></div></details>
+<details open><summary><b>自己的仓储费</b><span class="acv" data-o="fbm_sto"></span></summary><div class="acsub">
+<label class="acrow">仓库每立方米每月<input id="wh_rate" inputmode="decimal" placeholder="0"></label><div class="acrow">每件每月<span class="acv" data-o="fbm_unit_month"></span></div></div></details>
+<details><summary><b>其他费用</b><span class="acv" data-o="fbm_other"></span></summary><div class="acsub">
+<label class="acrow">广告占售价 %<input class="ads" inputmode="decimal" placeholder="0"></label><label class="acrow">退货损耗占售价 %<input class="ret" inputmode="decimal" placeholder="0"></label><label class="acrow">其他每件<input class="misc" inputmode="decimal" placeholder="0"></label></div></details>
+<div class="acrow">产品成本<span class="acv" data-o="cogs"></span></div>
+<div class="acfoot"><div><span>每件总成本</span><b data-o="fbm_cost"></b></div><div><span>每件利润</span><b data-o="fbm_net"></b></div><div><span>利润率</span><b data-o="fbm_margin"></b></div><div><span>30 天利润</span><b data-o="fbm_month"></b></div><div><span>保本售价</span><b data-o="fbm_be"></b></div><div><span>投入回报 ROI</span><b data-o="fbm_roi"></b></div></div>
+</section></div>
+<div class="card acverdict" id="acverdict"></div>
+<p class="muted sm">FBA 配送费按 Amazon.ca 的尺寸等级和计费重量算：计费重量取实际重量和体积重（长×宽×高÷{{ fees.dim_divisor }}）中较大的一个，信封类只看实际重量；售价低于 ${{ fees.low_price.under }} 的商品配送费少 ${{ fees.low_price.discount }}。仓储费按每立方米每月计（标准件 1–9 月 ${{ fees.storage.standard.off }}、10–12 月 ${{ fees.storage.standard.peak }}；大件 ${{ fees.storage.oversize.off }} / ${{ fees.storage.oversize.peak }}），库龄超过 180 天另有附加费，这里没有算进去。</p>
+<div id="acdata" hidden data-p="{{ prods|tojson|forceescape }}" data-f="{{ fees|tojson|forceescape }}" data-t="{{ {'envelope':'信封','standard':'标准件','small':'小号大件','medium':'中号大件','large':'大号大件','special':'超大件','better_fba':'FBA 每件多赚','better_fbm':'自己发货每件多赚','same':'两种方式差不多','permonth':'按每月卖出件数，每月多','stock':'库存','fba':'FBA','local':'本地','sold30':'近 30 天卖出','none':'—'}|tojson|forceescape }}"></div>
+<script src="{{ url_for('static', filename='amazon_calc.js') }}?v=1"></script>{% endblock %}
