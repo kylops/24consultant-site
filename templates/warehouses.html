@@ -1,7 +1,14 @@
 {% extends 'base.html' %}{% block title %}仓库{% endblock %}
-{% block body %}<div class="head"><h1>仓库与仓储费</h1></div>
+{% block body %}<div class="head"><h1>仓库与仓储费</h1><div class="acts"><a class="btn sm" href="/warehouses?edit=new#form">+ 新建仓库</a></div></div>
 <p class="muted">每个仓库填月租金和容积。产品填了尺寸后，按它占仓库容积的比例把月租折算成每件的仓储费，用于落地成本和定价。</p>
-{% for id,o in stats.items() %}{% set w=o.w %}{% set v=iso.get(id) %}<section class="card whc">
+{% if stats|length > 1 %}<div class="whsw" id="whsw">
+<div class="whswtop"><input id="whq" type="search" class="whq" placeholder="搜索仓库…" autocomplete="off"><span class="muted sm">{{ stats|length }} 个仓库</span></div>
+<nav class="whtabs" id="whtabs"><button type="button" data-w="all" class="on"><b>全部</b></button>{% for id,o in stats.items() %}<button type="button" data-w="{{ id }}" data-q="{{ (o.w.code ~ ' ' ~ (o.w.name or '') ~ ' ' ~ (o.w.address or ''))|lower }}"><b>{{ o.w.code }}</b>{% if o.pct is not none %}<i class="{{ 'hi' if o.pct>0.9 else 'mid' if o.pct>0.7 }}"><s style="width:{{ [[o.pct*100,100]|min,3]|max|round(0)|int }}%"></s></i><em>{{ (o.pct*100)|round(0)|int }}%</em>{% endif %}</button>{% endfor %}</nav>
+<div class="whall" id="whall">{% for id,o in stats.items() %}<a class="whmini" href="#w{{ id }}" data-w="{{ id }}" data-q="{{ (o.w.code ~ ' ' ~ (o.w.name or '') ~ ' ' ~ (o.w.address or ''))|lower }}"><div class="whmt"><b>{{ o.w.code }}</b>{% if o.w.name!=o.w.code %}<span>{{ o.w.name }}</span>{% endif %}</div>
+<p class="whma">{{ o.w.address or '—' }}</p>
+{% if o.pct is not none %}<div class="whbar sm {{ 'hi' if o.pct>0.9 else 'mid' if o.pct>0.7 }}"><span style="width:{{ [[o.pct*100,100]|min,1.5]|max|round(1) }}%"></span><b>{{ (o.pct*100)|round(0)|int }}%</b></div>{% endif %}
+<div class="whmn"><span>{{ '%.1f'|format(o.occ) }} / {{ '%.1f'|format(o.cap) }} m³</span><span>{{ ('$%.0f'|format(o.rent_cad)) if o.rent_cad else '—' }}</span></div></a>{% endfor %}<p class="muted whnone" id="whnone" hidden>没有匹配的仓库</p></div></div>{% endif %}
+{% for id,o in stats.items() %}{% set w=o.w %}{% set v=iso.get(id) %}<section class="card whc" id="wh-{{ id }}" data-w="{{ id }}">
 <div class="whhead">{% if w.photo %}<img class="whph" src="/warehouses/{{ w.id }}/photo" alt="">{% endif %}
 <div class="whinfo"><h2>{{ w.code }}{% if w.name!=w.code %}<small> · {{ w.name }}</small>{% endif %}</h2>
 {% if w.address or w.phone or w.hours or w.site_url %}<dl class="whdl">
@@ -60,4 +67,4 @@
 <label>可用比例 %<input name="usable" inputmode="decimal" value="{{ ((edit.usable or 1)*100)|round(0)|int if edit else 100 }}"></label>
 <label>起租日<input type="date" name="start_date" value="{{ edit.start_date or '' if edit else '' }}"></label><label>优惠 %（如 50）<input name="promo_pct" inputmode="decimal" value="{{ ((edit.promo_pct or 0)*100)|round(0)|int if edit and edit.promo_pct else '' }}"></label><label>优惠月数<input name="promo_months" inputmode="numeric" value="{{ edit.promo_months or '' if edit else '' }}"></label>
 <label>管理费（一次性）<input name="admin_fee" inputmode="decimal" value="{{ edit.admin_fee or '' if edit else '' }}"></label><label class="full">备注<input name="notes" value="{{ edit.notes or '' if edit else '' }}"></label>
-<div class="full"><button class="btn">保存</button></div></form></section><script src="{{ url_for('static', filename='transfer.js') }}?v=2"></script><script src="{{ url_for('static', filename='wh.js') }}?v=1"></script>{% endblock %}
+<div class="full"><button class="btn">保存</button></div></form></section><script src="{{ url_for('static', filename='transfer.js') }}?v=2"></script><script src="{{ url_for('static', filename='wh.js') }}?v=1"></script><script src="{{ url_for('static', filename='whsw.js') }}?v=1"></script>{% endblock %}

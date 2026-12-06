@@ -7550,5 +7550,29 @@
  "销量 + 库存 + 到货周期给出建议": {
   "en": "Suggestions from sales + stock + delivery lead time",
   "fr": "Suggestions selon les ventes, le stock et le délai de livraison"
+ },
+ "+ 新建仓库": {
+  "en": "+ New warehouse",
+  "fr": "+ Nouvel entrepôt"
+ },
+ "个仓库": {
+  "en": "warehouses",
+  "fr": "entrepôts"
+ },
+ "搜索仓库…": {
+  "en": "Search warehouses…",
+  "fr": "Rechercher un entrepôt…"
+ },
+ "没有匹配的仓库": {
+  "en": "No matching warehouse",
+  "fr": "Aucun entrepôt correspondant"
+ },
+ "人 1.75 m": {
+  "en": "Person 1.75 m",
+  "fr": "Personne 1,75 m"
+ },
+ "← 左右滑动看完整时间线，点色条看详情 →": {
+  "en": "← Swipe to see the whole timeline, tap a bar for details →",
+  "fr": "← Faites glisser pour voir toute la chronologie, touchez une barre pour les détails →"
  }
 }

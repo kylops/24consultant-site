@@ -2959,7 +2959,14 @@ def wh_iso(o):
           line(P(0, W, 0), P(0, W, H)), line(P(0, 0, H), P(L, 0, H)), line(P(L, 0, H), P(L, W, H)), line(P(0, W, H), P(L, W, H)), line(P(0, 0, H), P(0, W, H), 1)]
     pl, pw, ph = P(L / 2, W, 0), P(L, W / 2, 0), P(0, W, H / 2)
     s += [lab((pl[0] - 8, pl[1] + 24), ft(L)), lab((pw[0] + 14, pw[1] + 16), ft(W), 'start'), lab((ph[0] - 8, ph[1] + 4), ft(H), 'end')]
-    wd, ht = int((L + W) * c30 * k + 90), int(oy + (L + W) * s30 * k + 30)
+    # a 1.75 m person next to the near corner: the quickest way to see that the proportions are true to scale
+    if w['dim_l'] and w['dim_w'] and w['dim_h']:
+        px, py = P(L + 0.7, W * 0.12, 0); hh = 1.75 * k   # just outside the right-hand wall, near its back corner: clear of the size labels
+        s += ['<g fill="#9aa3ad" opacity=".9"><circle cx="%.1f" cy="%.1f" r="%.1f"/><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/></g>' % (
+            px, py - hh + 0.13 * k, 0.13 * k, px - 0.21 * k, py - hh + 0.3 * k, 0.42 * k, hh - 0.3 * k, 0.12 * k),
+            '<text x="%.1f" y="%.1f" font-size="11" fill="#8a9099" text-anchor="middle">%s</text>' % (px, py - hh - 6, _('人 1.75 m'))]
+    wd, ht = int((L + W) * c30 * k + 130), int(oy + (L + W) * s30 * k + 30)
+    if w['dim_l'] and w['dim_w'] and w['dim_h']: ht = max(ht, int(py + 24))
     return dict(svg=Markup('<svg viewBox="0 0 %d %d" class="whiso" role="img">%s</svg>' % (wd, ht, ''.join(s))), legend=legend, over=over)
 
 import amazon_fees as AF

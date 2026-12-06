@@ -102,4 +102,13 @@
     tip.textContent=b.getAttribute('data-tip');tip.hidden=false;
     var x=e.clientX+14,y=e.clientY+16;if(x+tip.offsetWidth>window.innerWidth-8)x=e.clientX-tip.offsetWidth-14;
     tip.style.left=x+'px';tip.style.top=y+'px'});
+  // phones: tap a bar to see its details, tap anywhere else to close; open each chart scrolled to today
+  function place(b){var r=b.getBoundingClientRect();tip.textContent=b.getAttribute('data-tip');tip.hidden=false;
+    var x=Math.max(8,Math.min(r.left+r.width/2-tip.offsetWidth/2,window.innerWidth-tip.offsetWidth-8)),y=r.bottom+8;
+    if(y+tip.offsetHeight>window.innerHeight-70)y=r.top-tip.offsetHeight-8;tip.style.left=x+'px';tip.style.top=y+'px'}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tip]');if(b&&matchMedia('(hover:none)').matches){e.preventDefault();place(b)}else if(!b)tip.hidden=true},true);
+  document.querySelectorAll('.gbox').forEach(function(g){g.addEventListener('scroll',function(){tip.hidden=true},{passive:true})});
+  window.addEventListener('scroll',function(){if(matchMedia('(hover:none)').matches)tip.hidden=true},{passive:true});
+  document.querySelectorAll('.gbox').forEach(function(g){if(g.scrollWidth<=g.clientWidth+2)return;var t=g.querySelector('.gtoday');if(!t)return;
+    var lab=g.querySelector('.gl'),lw=lab?lab.offsetWidth:0;g.scrollLeft=Math.max(0,t.getBoundingClientRect().left-g.getBoundingClientRect().left-lw-(g.clientWidth-lw)*0.4)});
 })();
