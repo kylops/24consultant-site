@@ -4734,5 +4734,101 @@
 "👁 你正在以": {
 "en": "👁 You are viewing as",
 "fr": "👁 Vous consultez en tant que"
+},
+"上传 PDF / 图片": {
+"en": "Upload PDF / image",
+"fr": "Téléverser PDF / image"
+},
+"这一批的产品": {
+"en": "Products in this batch",
+"fr": "Produits de ce lot"
+},
+"文档中心": {
+"en": "Documents",
+"fr": "Documents"
+},
+"发送使用指南": {
+"en": "Send user guide",
+"fr": "Envoyer le guide"
+},
+"语言": {
+"en": "Language",
+"fr": "Langue"
+},
+"下载": {
+"en": "Download",
+"fr": "Télécharger"
+},
+"使用指南和参考文件都放在这里，每份都有中文、English、Français 三个版本。": {
+"en": "User guides and reference files, each in Chinese, English and French.",
+"fr": "Guides et documents de référence, chacun en chinois, anglais et français."
+},
+"要发给某个同事，到“用户”页面在他那一行点“发送使用指南”。": {
+"en": "To send one to a colleague, click “Send user guide” on their row in “Users”.",
+"fr": "Pour en envoyer un à un collègue, cliquez sur « Envoyer le guide » sur sa ligne dans « Utilisateurs »."
+},
+"还没有适合你角色的文档。": {
+"en": "No documents for your role yet.",
+"fr": "Aucun document pour votre rôle pour l’instant."
+},
+"亚马逊连接": {
+"en": "Amazon connection",
+"fr": "Connexion Amazon"
+},
+"采购与物流专员使用指南": {
+"en": "Purchasing & logistics coordinator guide",
+"fr": "Guide du coordonnateur achats et logistique"
+},
+"订货、发货、海运、费用与收据；登录、微信通知、通行密钥、待办。": {
+"en": "Ordering, shipping, ocean freight, costs and receipts; sign-in, WeChat notifications, passkeys, to-dos.",
+"fr": "Commandes, expédition, fret maritime, coûts et reçus; connexion, notifications WeChat, clés d’accès, tâches."
+},
+"这个用户没有对应的使用指南，或没有邮箱。": {
+"en": "There is no guide for this user’s role, or no email.",
+"fr": "Aucun guide pour ce rôle, ou aucun courriel."
+},
+"服务器还没开通发邮件。": {
+"en": "Email sending is not enabled on the server yet.",
+"fr": "L’envoi de courriels n’est pas encore activé sur le serveur."
+},
+"已把使用指南发到 {to}。": {
+"en": "User guide sent to {to}.",
+"fr": "Guide envoyé à {to}."
+},
+"邮件没有发出去：{e}": {
+"en": "The email was not sent: {e}",
+"fr": "Le courriel n’a pas été envoyé : {e}"
+},
+"已连接亚马逊卖家账号（SP-API）。": {
+"en": "Amazon seller account connected (SP-API).",
+"fr": "Compte vendeur Amazon connecté (SP-API)."
+},
+"已保存，但连接测试没有通过：{e}": {
+"en": "Saved, but the connection test failed: {e}",
+"fr": "Enregistré, mais le test de connexion a échoué : {e}"
+},
+"亚马逊广告 API 连接正常。": {
+"en": "Amazon Ads API connection works.",
+"fr": "La connexion à l’API Amazon Ads fonctionne."
+},
+"广告 API 测试没有通过：{e}": {
+"en": "Ads API test failed: {e}",
+"fr": "Le test de l’API publicitaire a échoué : {e}"
+},
+"已删除保存的密钥。": {
+"en": "Saved keys deleted.",
+"fr": "Clés enregistrées supprimées."
+},
+"亚马逊没有授权：{e}": {
+"en": "Amazon did not authorize: {e}",
+"fr": "Amazon n’a pas autorisé : {e}"
+},
+"已连接亚马逊广告账号。": {
+"en": "Amazon Ads account connected.",
+"fr": "Compte Amazon Ads connecté."
+},
+"广告账号连接没有完成：{e}": {
+"en": "Ads account connection not completed: {e}",
+"fr": "Connexion du compte publicitaire non terminée : {e}"
 }
 }

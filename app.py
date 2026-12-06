@@ -329,7 +329,7 @@ def inject_me():
         if u and request.endpoint == 'dashboard': nopk = not mq1('SELECT 1 FROM passkeys WHERE user_id=?', u['id'])
     except Exception as e_: app.logger.warning('todo count failed: %s', e_)
     imp_by = mq1('SELECT id, username, display_name FROM users WHERE id=?', session['imp_from']) if u and session.get('imp_from') else None
-    return dict(imp_by=imp_by, can_view_as=can_view_as, ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
+    return dict(imp_by=imp_by, can_view_as=can_view_as, guide_roles={r for d in DOCS for r in d['roles']}, DOC_LANGS=DOC_LANGS, ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
 def headers(r):
@@ -1011,7 +1011,7 @@ def can_cost():
     return bool(u and u['role'] in ('admin', 'super', 'buyer'))
 COST_ENDPOINTS = {'order_fx', 'cost_add', 'cost_delete', 'receipt', 'receipt_attach', 'order_csv', 'storage_estimate', 'fx_refresh',
                   'order_import', 'receipts', 'receipts_csv', 'receipts_zip'}
-FIN_ENDPOINTS = {'pricing', 'pricing_one', 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import'}
+FIN_ENDPOINTS = {'amazon_connect', 'amazon_ads_cb','pricing', 'pricing_one', 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import'}
 FIN_PRODUCT_KEYS = {'notes', 'msrp', 'price', 'cost', 'ship', 'fee_pct', 'wholesale', 'wholesale_ship', 'amazon_price', 'coupon'} | set(PFEE)
 
 @app.before_request
@@ -1032,6 +1032,107 @@ def _can_see_user(t):
     cid = session.get('cid')
     if t['role'] in PARTNER_ROLES: return t['company_id'] == cid
     return bool(mq1('SELECT 1 FROM memberships WHERE user_id=? AND company_id=?', t['id'], cid))
+
+# ---- Amazon connection (SP-API + Ads API), per company, credentials encrypted ----
+import amazon_api as AMZ
+
+def amz_get():
+    r = q1("SELECT v FROM settings WHERE k='amazon_cred'")
+    return AMZ.unseal(app.secret_key, r['v']) if r else {}
+
+def amz_put(d):
+    ex("INSERT OR REPLACE INTO settings(k,v) VALUES('amazon_cred',?)", AMZ.seal(app.secret_key, d))
+
+@app.route('/amazon/connect', methods=['GET', 'POST'])
+def amazon_connect():
+    c = amz_get(); sp = c.get('sp', {}); ads = c.get('ads', {})
+    if request.method == 'POST':
+        f = request.form; act = f.get('act')
+        if act == 'sp_save':
+            sp = dict(client_id=f.get('client_id', '').strip() or sp.get('client_id', ''), client_secret=f.get('client_secret', '').strip() or sp.get('client_secret', ''),
+                      refresh_token=f.get('refresh_token', '').strip() or sp.get('refresh_token', ''), region=f.get('region') if f.get('region') in AMZ.SP_HOST else 'na')
+            try:
+                mk = AMZ.sp_test(sp); sp.update(ok=True, checked=datetime.now().isoformat(timespec='minutes'), markets=mk, err=None)
+                flash(_('已连接亚马逊卖家账号（SP-API）。'))
+            except Exception as e_:
+                sp.update(ok=False, checked=datetime.now().isoformat(timespec='minutes'), err=str(e_)[:300]); flash(_('已保存，但连接测试没有通过：{e}').format(e=str(e_)[:200]))
+            c['sp'] = sp; amz_put(c)
+        elif act == 'ads_save':
+            ads = dict(ads, client_id=f.get('client_id', '').strip() or ads.get('client_id', ''), client_secret=f.get('client_secret', '').strip() or ads.get('client_secret', ''),
+                       region=f.get('region') if f.get('region') in AMZ.ADS_HOST else 'na')
+            c['ads'] = ads; amz_put(c)
+            if ads.get('client_id') and ads.get('client_secret'):
+                st = secrets.token_urlsafe(16); session['amz_state'] = st
+                return redirect(AMZ.ads_auth_url(ads, BASE_URL + '/amazon/ads/callback', st))
+        elif act == 'ads_test' and ads.get('refresh_token'):
+            try: ads.update(ok=True, profiles=AMZ.ads_profiles(ads), checked=datetime.now().isoformat(timespec='minutes'), err=None); flash(_('亚马逊广告 API 连接正常。'))
+            except Exception as e_: ads.update(ok=False, err=str(e_)[:300]); flash(_('广告 API 测试没有通过：{e}').format(e=str(e_)[:200]))
+            c['ads'] = ads; amz_put(c)
+        elif act in ('sp_forget', 'ads_forget'):
+            c.pop('sp' if act == 'sp_forget' else 'ads', None); amz_put(c); flash(_('已删除保存的密钥。'))
+        return redirect(url_for('amazon_connect'))
+    view = lambda d: {k: (AMZ.mask(v) if k in ('client_secret', 'refresh_token') else v) for k, v in d.items()}
+    return render_template('amazon_connect.html', sp=view(sp), ads=view(ads), cb=BASE_URL + '/amazon/ads/callback', base=BASE_URL)
+
+@app.route('/amazon/ads/callback')
+def amazon_ads_cb():
+    if not request.args.get('state') or request.args.get('state') != session.pop('amz_state', None): abort(400)
+    c = amz_get(); ads = c.get('ads', {})
+    if request.args.get('error'): flash(_('亚马逊没有授权：{e}').format(e=request.args.get('error_description') or request.args.get('error'))); return redirect(url_for('amazon_connect'))
+    try:
+        ads['refresh_token'] = AMZ.exchange_code(ads['client_id'], ads['client_secret'], request.args.get('code', ''), BASE_URL + '/amazon/ads/callback')
+        ads.update(ok=True, profiles=AMZ.ads_profiles(ads), checked=datetime.now().isoformat(timespec='minutes'), err=None); flash(_('已连接亚马逊广告账号。'))
+    except Exception as e_:
+        ads.update(ok=False, err=str(e_)[:300]); flash(_('广告账号连接没有完成：{e}').format(e=str(e_)[:200]))
+    c['ads'] = ads; amz_put(c)
+    return redirect(url_for('amazon_connect'))
+
+# ---- document centre: role guides in zh / en / fr, downloadable and e-mailable to a user ----
+DOC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs')
+DOCS = [dict(key='buyer', roles=('buyer',), title=N_('采购与物流专员使用指南'), desc=N_('订货、发货、海运、费用与收据；登录、微信通知、通行密钥、待办。'),
+             files={'zh': ('guide-buyer-zh.pdf', '24 Portal 使用指南 - 采购与物流专员.pdf'), 'en': ('guide-buyer-en.pdf', '24 Portal guide - Purchasing and logistics.pdf'),
+                    'fr': ('guide-buyer-fr.pdf', 'Guide 24 Portal - Achats et logistique.pdf')})]
+DOC_LANGS = (('zh', '中文'), ('en', 'English'), ('fr', 'Français'))
+
+def docs_for(role):
+    return DOCS if role in ('admin', 'super') else [d for d in DOCS if role in d['roles']]
+
+@app.route('/docs')
+def docs_page():
+    return render_template('docs.html', docs=docs_for(me()['role']), langs=DOC_LANGS)
+
+@app.route('/docs/<key>/<lang>')
+def doc_file(key, lang):
+    d = next((x for x in docs_for(me()['role']) if x['key'] == key), None)
+    if not d or lang not in d['files']: abort(404)
+    fn, nice = d['files'][lang]
+    return send_from_directory(DOC_DIR, fn, as_attachment=request.args.get('dl') == '1', download_name=nice, mimetype='application/pdf')
+
+@app.route('/users/<int:uid>/send-guide', methods=['POST'])
+def send_guide(uid):
+    if not is_admin(): abort(403)
+    t = mq1('SELECT * FROM users WHERE id=?', uid)
+    if not t or not _can_see_user(t): abort(403)
+    lang = request.form.get('lang') if request.form.get('lang') in dict(DOC_LANGS) else 'zh'
+    ds = [d for d in DOCS if t['role'] in d['roles']]
+    to = t['notify_email'] or (t['username'] if '@' in t['username'] else None)
+    if not ds or not to: flash(_('这个用户没有对应的使用指南，或没有邮箱。')); return redirect(url_for('users'))
+    if not NT.has_email(): flash(_('服务器还没开通发邮件。')); return redirect(url_for('users'))
+    name = t['display_name'] or t['username']
+    subj = {'zh': '24 Portal 使用指南', 'en': '24 Portal user guide', 'fr': 'Guide d’utilisation 24 Portal'}[lang]
+    body = {'zh': '%s，你好：\n\n附件是 24 Portal 的使用指南，里面有登录、微信通知、待办、批次进度、费用和收据的图文说明。\n\n登录地址：%s\n\n有问题随时联系。\n',
+            'en': 'Hi %s,\n\nAttached is the 24 Portal user guide, with illustrated steps for signing in, WeChat notifications, to-dos, batch progress, costs and receipts.\n\nSign in at: %s\n\nLet me know if you have any questions.\n',
+            'fr': 'Bonjour %s,\n\nVous trouverez ci-joint le guide d’utilisation de 24 Portal : connexion, notifications WeChat, tâches, suivi des lots, coûts et reçus, avec illustrations.\n\nConnexion : %s\n\nN’hésitez pas si vous avez des questions.\n'}[lang] % (name, BASE_URL)
+    att = []
+    for d in ds:
+        fn, nice = d['files'][lang]
+        with open(os.path.join(DOC_DIR, fn), 'rb') as fh: att.append((nice, fh.read(), 'application/pdf'))
+    try:
+        NT.send_email(to, subj, body, attachments=att, reply_to=me()['notify_email'] or me()['username'])
+        flash(_('已把使用指南发到 {to}。').format(to=to))
+    except Exception as e_:
+        app.logger.warning('guide mail failed: %s', e_); flash(_('邮件没有发出去：{e}').format(e=str(e_)[:150]))
+    return redirect(url_for('users'))
 
 # ---- view as another user (support): super -> anyone, company admin -> staff, buyers and partners of their company ----
 def can_view_as(t):

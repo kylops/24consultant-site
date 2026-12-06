@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}文档中心{% endblock %}
+{% block body %}<h1>文档中心</h1>
+<p class="muted">使用指南和参考文件都放在这里，每份都有中文、English、Français 三个版本。{% if me.role in ('admin','super') %}要发给某个同事，到“用户”页面在他那一行点“发送使用指南”。{% endif %}</p>
+<div class="docgrid">{% for d in docs %}<div class="card doc">
+<div class="docic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg></div>
+<div class="docb"><b>{{ _(d.title) }}</b><p class="muted sm">{{ _(d.desc) }}</p>
+<div class="doclangs">{% for c,l in langs %}{% if c in d.files %}<span class="dl"><a href="/docs/{{ d.key }}/{{ c }}" target="_blank" rel="noopener">{{ l }}</a><a class="lnk sm" href="/docs/{{ d.key }}/{{ c }}?dl=1" title="下载">⬇</a></span>{% endif %}{% endfor %}</div></div></div>
+{% else %}<div class="card empty">还没有适合你角色的文档。</div>{% endfor %}</div>
+{% endblock %}

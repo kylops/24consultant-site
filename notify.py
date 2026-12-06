@@ -35,10 +35,14 @@ def _post(url, data=None, js=None, headers=None, timeout=12):
     with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=h), timeout=timeout) as r:
         return r.status, r.read(2000).decode('utf-8', 'replace')
 
-def send_email(to, subject, text):
+def send_email(to, subject, text, attachments=None, reply_to=None):
+    """attachments: list of (filename, bytes, 'type/subtype')"""
     if not (has_email() and to): return False
     m = EmailMessage(); m['From'] = env('SMTP_FROM') or env('SMTP_USER'); m['To'] = to; m['Subject'] = subject
+    if reply_to: m['Reply-To'] = reply_to
     m.set_content(text)
+    for fn, data, mime in attachments or []:
+        mt, st = mime.split('/', 1); m.add_attachment(data, maintype=mt, subtype=st, filename=fn)
     with smtplib.SMTP(env('SMTP_HOST'), int(env('SMTP_PORT', '587')), timeout=15) as s:
         s.ehlo(env('SMTP_HELO', 'portal.24consultant.ca')); s.starttls(); s.ehlo(env('SMTP_HELO', 'portal.24consultant.ca'))
         if env('SMTP_PASS'): s.login(env('SMTP_USER'), env('SMTP_PASS'))   # no password = Google Workspace SMTP relay (IP allow-list)

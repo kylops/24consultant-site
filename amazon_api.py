@@ -1,0 +1,84 @@
+"""Amazon Selling Partner API (SP-API) and Amazon Ads API: credentials, tokens and a few read calls.
+Credentials are stored per company, encrypted with a key derived from the portal's secret key."""
+import json, time, base64, hashlib, urllib.request, urllib.parse, urllib.error
+from cryptography.fernet import Fernet, InvalidToken
+
+LWA_TOKEN = 'https://api.amazon.com/auth/o2/token'
+SP_HOST = {'na': 'https://sellingpartnerapi-na.amazon.com', 'eu': 'https://sellingpartnerapi-eu.amazon.com', 'fe': 'https://sellingpartnerapi-fe.amazon.com'}
+ADS_HOST = {'na': 'https://advertising-api.amazon.com', 'eu': 'https://advertising-api-eu.amazon.com', 'fe': 'https://advertising-api-fe.amazon.com'}
+ADS_AUTH = {'na': 'https://www.amazon.com/ap/oa', 'eu': 'https://eu.account.amazon.com/ap/oa', 'fe': 'https://apac.account.amazon.com/ap/oa'}
+MARKETPLACES = {'A2EUQ1WTGCTBG2': 'Amazon.ca', 'ATVPDKIKX0DER': 'Amazon.com', 'A1AM78C64UM0Y8': 'Amazon.com.mx'}
+
+_cache = {}
+
+
+def _fernet(secret_key):
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(('amz:' + secret_key).encode()).digest()))
+
+def seal(secret_key, data): return _fernet(secret_key).encrypt(json.dumps(data).encode()).decode()
+
+def unseal(secret_key, blob):
+    try: return json.loads(_fernet(secret_key).decrypt(blob.encode()))
+    except (InvalidToken, ValueError, AttributeError): return {}
+
+def mask(s): return (s[:6] + '…' + s[-4:]) if s and len(s) > 12 else ('•••' if s else '')
+
+
+def _req(url, data=None, headers=None, method=None, timeout=20):
+    body = urllib.parse.urlencode(data).encode() if isinstance(data, dict) else data
+    h = {'User-Agent': '24Portal/1.0 (Language=Python)'}
+    if isinstance(data, dict): h['Content-Type'] = 'application/x-www-form-urlencoded'
+    h.update(headers or {})
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=h, method=method), timeout=timeout) as r:
+            return r.status, json.loads(r.read() or b'{}')
+    except urllib.error.HTTPError as e:
+        try: return e.code, json.loads(e.read() or b'{}')
+        except ValueError: return e.code, {}
+
+
+def lwa_access_token(client_id, client_secret, refresh_token):
+    key = hashlib.sha256((client_id + refresh_token).encode()).hexdigest()
+    tok = _cache.get(key)
+    if tok and tok[1] > time.time() + 60: return tok[0]
+    st, j = _req(LWA_TOKEN, {'grant_type': 'refresh_token', 'refresh_token': refresh_token, 'client_id': client_id, 'client_secret': client_secret})
+    if st != 200 or 'access_token' not in j:
+        raise RuntimeError(j.get('error_description') or j.get('error') or ('HTTP %s' % st))
+    _cache[key] = (j['access_token'], time.time() + int(j.get('expires_in', 3600)))
+    return j['access_token']
+
+def exchange_code(client_id, client_secret, code, redirect_uri):
+    st, j = _req(LWA_TOKEN, {'grant_type': 'authorization_code', 'code': code, 'redirect_uri': redirect_uri, 'client_id': client_id, 'client_secret': client_secret})
+    if st != 200 or 'refresh_token' not in j: raise RuntimeError(j.get('error_description') or j.get('error') or ('HTTP %s' % st))
+    return j['refresh_token']
+
+
+def sp_get(cred, path, params=None):
+    tok = lwa_access_token(cred['client_id'], cred['client_secret'], cred['refresh_token'])
+    url = SP_HOST.get(cred.get('region', 'na'), SP_HOST['na']) + path + ('?' + urllib.parse.urlencode(params, doseq=True) if params else '')
+    st, j = _req(url, headers={'x-amz-access-token': tok, 'Accept': 'application/json'})
+    if st >= 300:
+        errs = j.get('errors') or [{}]
+        raise RuntimeError('%s %s' % (st, errs[0].get('message') or errs[0].get('code') or ''))
+    return j
+
+def sp_test(cred):
+    """returns list of (marketplace id, name, country) the seller participates in"""
+    j = sp_get(cred, '/sellers/v1/marketplaceParticipations')
+    out = []
+    for p in j.get('payload', []):
+        m = p.get('marketplace', {})
+        if p.get('participation', {}).get('isParticipating'): out.append((m.get('id'), m.get('name') or MARKETPLACES.get(m.get('id'), ''), m.get('countryCode')))
+    return out
+
+
+def ads_auth_url(cred, redirect_uri, state):
+    return ADS_AUTH.get(cred.get('region', 'na'), ADS_AUTH['na']) + '?' + urllib.parse.urlencode(dict(
+        client_id=cred['client_id'], scope='advertising::campaign_management', response_type='code', redirect_uri=redirect_uri, state=state))
+
+def ads_profiles(cred):
+    tok = lwa_access_token(cred['client_id'], cred['client_secret'], cred['refresh_token'])
+    st, j = _req(ADS_HOST.get(cred.get('region', 'na'), ADS_HOST['na']) + '/v2/profiles',
+                 headers={'Authorization': 'Bearer ' + tok, 'Amazon-Advertising-API-ClientId': cred['client_id']})
+    if st >= 300: raise RuntimeError('%s %s' % (st, (j or {}).get('details') or (j or {}).get('message') or ''))
+    return [(p.get('profileId'), p.get('countryCode'), (p.get('accountInfo') or {}).get('name'), (p.get('accountInfo') or {}).get('type')) for p in (j or [])]

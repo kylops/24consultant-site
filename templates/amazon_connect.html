@@ -1,0 +1,90 @@
+{% extends 'base.html' %}{% block title %}亚马逊连接{% endblock %}
+{% block body %}<h1>亚马逊连接</h1>
+<p class="muted">把亚马逊卖家账号和广告账号连到 portal 后，系统就能自动拉取订单、销售、FBA 库存、费用、退货和每个产品的广告花费。需要申请两个 API：<b>卖家 API（SP-API）</b>和<b>广告 API（Ads API）</b>。按下面的步骤一步一步做，申请都是免费的。</p>
+
+<div class="kpis amzst">
+<div class="kpi {{ 'okk' if sp.ok else 'warn' if sp.client_id else '' }}"><b>{{ '✅ 已连接' if sp.ok else ('⚠ 未通过测试' if sp.client_id else '未连接') }}</b><span>卖家 API（SP-API）· 订单、库存、费用、退货{% if sp.checked %} · 检查于 {{ sp.checked|replace('T',' ') }}{% endif %}</span></div>
+<div class="kpi {{ 'okk' if ads.ok else 'warn' if ads.client_id else '' }}"><b>{{ '✅ 已连接' if ads.ok else ('⚠ 还没完成授权' if ads.client_id else '未连接') }}</b><span>广告 API（Ads API）· 广告花费、关键词、ACoS{% if ads.checked %} · 检查于 {{ ads.checked|replace('T',' ') }}{% endif %}</span></div>
+</div>
+
+<h2 id="sp">第一部分：卖家 API（SP-API）</h2>
+<div class="card amzsteps">
+<p class="muted sm" style="margin-top:0">适用于“自己的店铺自己用”（私有开发者，Private Developer），不需要发布应用，也不需要网站审核。整个过程大约 30 分钟操作，加上亚马逊审核 1–5 个工作日。</p>
+<ol class="bigsteps">
+<li><b>用亚马逊卖家主账号登录 Solution Provider Portal</b>
+ <p>打开 <a href="https://solutionproviderportal.amazon.com/" target="_blank" rel="noopener">solutionproviderportal.amazon.com</a>，用 Seller Central 的<b>主账号</b>（店铺所有者）登录。显示 “Not Authorized” 是正常的，说明还没注册。</p></li>
+<li><b>注册 Solution Provider Portal 账号</b>
+ <p>点 <b>Register</b> → <b>Acknowledge &amp; Continue</b> → 在 Program Enrollment 页面勾选并选择你的卖家账号 → <b>Enroll and Finish</b> → Solution Type 选 <b>Build applications that use SP APIs</b> → <b>Apply</b>。亚马逊可能要求做身份验证（上传证件，有时需要视频通话），按提示完成。</p></li>
+<li><b>填写开发者资料（Developer Profile）</b>
+ <p>登录后进入 <b>Settings → Developer Profile</b>，按下面填写：</p>
+ <table class="tbl small"><tr><th style="width:30%">栏目</th><th>填什么</th></tr>
+ <tr><td>Organization / 公司</td><td>Deux-Quatre Consultant Inc.，地址、电话按公司实际填写</td></tr>
+ <tr><td>Data Access</td><td><b>Private Developer: I build application(s) that integrate my own company with Amazon</b></td></tr>
+ <tr><td>Roles（权限）</td><td>勾选：<b>Product Listing、Pricing、Amazon Fulfillment、Inventory and Order Tracking、Finance and Accounting、Selling Partner Insights、Buyer Communication、Brand Analytics</b>（有品牌备案才勾）。<br><span class="muted">不要勾 Direct-to-Consumer Shipping、Tax Invoicing 这类“受限角色”：它们含买家姓名地址，审核严得多，我们暂时用不到。</span></td></tr>
+ <tr><td>Use Cases（用途说明）</td><td>直接复制下面这段英文：<button type="button" class="lnk" data-copy="uc">复制</button>
+ <pre class="copybox" id="uc">We are a Canadian seller (Deux-Quatre Consultant Inc.). We are building a private, internal application used only by our own company to manage our own Amazon seller account. It reads our own orders, sales, FBA inventory, fees, settlements and returns, and our product listings and prices, so that our internal ERP can track stock across warehouses and Amazon FBA, calculate landed cost and profit per product, plan replenishment, and send order-related messages to our buyers. Data is used only by our internal staff, is never shared or sold to third parties, and no buyer personal information is stored.</pre></td></tr>
+ <tr><td>Security controls（安全问题）</td><td>按实际情况回答：数据只存放在我们自己的服务器（加拿大 DigitalOcean，HTTPS 加密传输），密钥加密保存，只有公司管理员能访问，不保存买家个人信息。</td></tr>
+ </table>
+ <p>勾选同意 Solution Provider Portal Agreement、Acceptable Use Policy、Data Protection Policy，点 <b>Register</b>。亚马逊审核后会开一个 Case 告诉你结果，留意邮箱。</p></li>
+<li><b>审核通过后，创建应用（App client）</b>
+ <p>进入 <b>Apps</b>（或 Develop Apps）→ <b>Add new app client</b>：App name 填 <code>24 Portal</code>，API Type 选 <b>SP API</b>，勾选和上面相同的 Roles → <b>Save and exit</b>。</p></li>
+<li><b>自我授权，拿到 3 个密钥</b>
+ <p>在应用列表里找到 <b>24 Portal</b>：</p>
+ <ul><li>点 <b>View</b>（LWA credentials）→ 复制 <b>Client ID</b> 和 <b>Client Secret</b>；</li>
+ <li>点 <b>Edit App</b> 旁边的 <b>Authorize</b> → <b>Authorize app</b> → 复制出现的 <b>Refresh Token</b>（以 Atzr| 开头）。</li></ul>
+ <p class="muted sm">这三个都是密码级别的密钥：只粘贴到下面的表单里，不要发到微信、邮件或聊天里。</p></li>
+<li><b>粘贴到这里并测试</b>
+ <form method="post" class="form grid3 amzform"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="sp_save">
+ <label>LWA Client ID<input name="client_id" value="{{ sp.client_id or '' }}" placeholder="amzn1.application-oa2-client.…" autocomplete="off"></label>
+ <label>Client Secret<input name="client_secret" type="password" placeholder="{{ sp.client_secret or '粘贴 Client Secret' }}" autocomplete="new-password"></label>
+ <label>Refresh Token<input name="refresh_token" type="password" placeholder="{{ sp.refresh_token or 'Atzr|…' }}" autocomplete="new-password"></label>
+ <label>地区<select name="region"><option value="na">北美（加拿大 / 美国 / 墨西哥）</option><option value="eu" {{ 'selected' if sp.region=='eu' }}>欧洲</option><option value="fe" {{ 'selected' if sp.region=='fe' }}>远东</option></select></label>
+ <div class="full"><button class="btn">保存并测试连接</button>{% if sp.client_id %} <button class="btn ghost" name="act" value="sp_forget" onclick="return confirm('{{ '删除保存的卖家 API 密钥？' }}')">删除密钥</button>{% endif %}</div></form>
+ {% if sp.markets %}<p class="okline">✅ 已连接的站点：{% for m in sp.markets %}{{ m[1] }}（{{ m[2] }}）{{ '、' if not loop.last }}{% endfor %}</p>{% endif %}
+ {% if sp.err %}<p class="errline">⚠ {{ sp.err }}</p>{% endif %}
+ <p class="muted sm">留空的密钥栏表示保留原来保存的值。密钥加密保存在服务器上，页面上只显示前后几位。</p></li>
+</ol></div>
+
+<h2 id="ads">第二部分：广告 API（Ads API）</h2>
+<div class="card amzsteps">
+<p class="muted sm" style="margin-top:0">用来拉取每个产品的广告花费、点击、转化和关键词。广告 API 要单独申请，卖家 API 的密钥不能通用。审核通常 1 个工作日左右。</p>
+<ol class="bigsteps">
+<li><b>创建 Login with Amazon 安全档案（Security Profile）</b>
+ <p>打开 <a href="https://developer.amazon.com/loginwithamazon/console/site/lwa/overview.html" target="_blank" rel="noopener">developer.amazon.com → Login with Amazon</a>，用卖家主账号的邮箱登录（没有开发者账号就先免费注册）。点 <b>Create a New Security Profile</b>：</p>
+ <table class="tbl small"><tr><th style="width:30%">栏目</th><th>填什么</th></tr>
+ <tr><td>Security Profile Name</td><td><code>24 Portal Ads</code></td></tr>
+ <tr><td>Description</td><td><code>Internal reporting for our own Amazon advertising account</code></td></tr>
+ <tr><td>Consent Privacy Notice URL</td><td><code>https://www.24consultant.ca/privacy.html</code> <button type="button" class="lnk" data-copy="pp">复制</button><span id="pp" hidden>https://www.24consultant.ca/privacy.html</span></td></tr>
+ </table>
+ <p>保存后点这个档案的 <b>Web Settings → Edit</b>，在 <b>Allowed Return URLs</b> 填：</p>
+ <pre class="copybox" id="cb">{{ cb }}</pre><button type="button" class="lnk" data-copy="cb">复制回调地址</button>
+ <p>然后在 Web Settings 里能看到这个档案的 <b>Client ID</b> 和 <b>Client Secret</b>。</p></li>
+<li><b>申请广告 API 权限</b>
+ <p>打开 <a href="https://advertising.amazon.com/about-api" target="_blank" rel="noopener">advertising.amazon.com/about-api</a> → <b>Request API access</b>，用<b>同一个邮箱</b>登录，身份选 <b>Direct Advertiser（直接广告主，管理自己的广告）</b>。用途可以写：</p>
+ <pre class="copybox" id="ua">We are a Canadian seller managing our own Sponsored Products and Sponsored Brands campaigns. We want to download campaign, ad group, keyword and product-level performance reports into our internal ERP to allocate advertising cost to each product, track ACoS and profit, and adjust bids and budgets. The data is for internal use only.</pre><button type="button" class="lnk" data-copy="ua">复制</button></li>
+<li><b>收到批准邮件后，把权限分配给第 1 步的档案</b>
+ <p>点批准邮件里的链接（一定要用<b>申请时的同一个邮箱</b>登录），接受 Amazon Ads API 条款，选择 <b>24 Portal Ads</b> 这个 Login with Amazon 应用。</p></li>
+<li><b>在这里填 Client ID / Secret，点“连接亚马逊广告账号”</b>
+ <form method="post" class="form grid3 amzform"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="ads_save">
+ <label>Client ID<input name="client_id" value="{{ ads.client_id or '' }}" placeholder="amzn1.application-oa2-client.…" autocomplete="off"></label>
+ <label>Client Secret<input name="client_secret" type="password" placeholder="{{ ads.client_secret or '粘贴 Client Secret' }}" autocomplete="new-password"></label>
+ <label>地区<select name="region"><option value="na">北美</option><option value="eu" {{ 'selected' if ads.region=='eu' }}>欧洲</option><option value="fe" {{ 'selected' if ads.region=='fe' }}>远东</option></select></label>
+ <div class="full"><button class="btn">保存并连接亚马逊广告账号 →</button>{% if ads.refresh_token %} <button class="btn ghost" name="act" value="ads_test">重新测试</button>{% endif %}{% if ads.client_id %} <button class="btn ghost" name="act" value="ads_forget" onclick="return confirm('{{ '删除保存的广告 API 密钥？' }}')">删除密钥</button>{% endif %}</div></form>
+ <p class="muted sm">点按钮后会跳到亚马逊登录页，用广告账号登录并点“允许”，会自动回到这里。</p>
+ {% if ads.profiles %}<p class="okline">✅ 找到的广告账户：{% for p in ads.profiles %}{{ p[2] or '' }}（{{ p[1] }}，{{ p[3] }}）{{ '、' if not loop.last }}{% endfor %}</p>{% endif %}
+ {% if ads.err %}<p class="errline">⚠ {{ ads.err }}</p>{% endif %}</li>
+</ol></div>
+
+<h2>连上以后能做什么</h2>
+<div class="card"><table class="tbl small">
+<tr><th style="width:26%">功能</th><th style="width:16%">能否用 API</th><th>说明</th></tr>
+<tr><td>订单、销售额、销量</td><td>✅</td><td>每天自动同步，按产品、按天汇总。</td></tr>
+<tr><td>FBA 库存</td><td>✅</td><td>可售、在途、预留数量，自动更新总库存里的“亚马逊 FBA”。</td></tr>
+<tr><td>费用与结算</td><td>✅</td><td>佣金、FBA 配送费、仓储费、退款扣款，按产品分摊。</td></tr>
+<tr><td>退货</td><td>✅ 查看</td><td>FBA 退货报告（原因、状态、能否再售），在 portal 里统一处理和记录。</td></tr>
+<tr><td>广告花费</td><td>✅</td><td>每个产品、每个关键词的花费、点击、订单、ACoS，分摊到产品利润。</td></tr>
+<tr><td>给买家发消息</td><td>⚠ 部分</td><td>可以发亚马逊允许的模板消息（确认地址、发票、订单问题等）；<b>不能用 API 回复买家主动发来的消息</b>。买家消息会转发到你的邮箱，之后我们可以接入邮箱，在 portal 里集中回复。</td></tr>
+<tr><td>退款</td><td>⚠ 有限</td><td>亚马逊公开的卖家 API 里我没有找到给买家直接退款的接口，退款仍需在 Seller Central 完成；portal 里会给每笔退货一个直达 Seller Central 对应订单的链接。</td></tr>
+</table></div>
+<script>document.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){var t=document.getElementById(b.dataset.copy).textContent;navigator.clipboard.writeText(t).then(function(){var o=b.textContent;b.textContent='✓';setTimeout(function(){b.textContent=o},1500)})}})</script>
+{% endblock %}
