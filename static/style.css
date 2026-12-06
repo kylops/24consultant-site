@@ -277,3 +277,12 @@ input[type=date]{line-height:normal}
 .docb{flex:1;min-width:0}.docb p{margin:4px 0 10px}.doclangs{display:flex;flex-wrap:wrap;gap:8px}
 .doclangs .dl{display:inline-flex;align-items:center;gap:6px;border:1px solid #dcdfe3;border-radius:999px;padding:4px 10px 4px 12px;font-size:13px}.doclangs .dl a{text-decoration:none}
 .sgw{display:inline-flex;align-items:center;gap:6px}.sgsel{width:auto;min-height:28px;height:28px;padding:2px 28px 2px 8px;font-size:12px;background-position:right 8px center}
+.tdform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}.tdform .full{grid-column:1/-1}
+.tdform label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px}
+.flabel{display:block;font-weight:600;font-size:13px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips.sm{gap:6px;margin-top:2px}.chips.sm .chip2{font-size:12px;padding:3px 10px}
+.chip2.on{background:#111;color:#fff;border-color:#111}
+.opts{display:flex;gap:22px;flex-wrap:wrap}.opts .check{flex-direction:row!important;align-items:center;font-weight:500}
+.preview .pvcard{border:1px dashed #cfd3d8;border-radius:10px;padding:12px 14px;background:#fbfbfc}.preview pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;font-size:13px;color:#444}
+.todo.urg .tt a{color:#c8102e}.tbody{display:block;color:#555;white-space:pre-wrap;margin-bottom:2px}
+@media (max-width:800px){.tdform{grid-template-columns:1fr}}

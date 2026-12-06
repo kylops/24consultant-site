@@ -182,6 +182,9 @@ def init_master():
     if 'company_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN company_id INTEGER')
     for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT')):
         if col not in uc: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
+    tc = {r[1] for r in c.execute('PRAGMA table_info(todos)')}
+    for col, typ in (('urgent', 'INTEGER DEFAULT 0'), ('notify_back', 'INTEGER DEFAULT 0'), ('order_id', 'INTEGER')):
+        if tc and col not in tc: c.execute(f'ALTER TABLE todos ADD COLUMN {col} {typ}')
     c.commit()
     if first and os.path.exists(DB):
         # one-time move from the single-database layout: old file becomes company 1, users move to the master
@@ -857,15 +860,33 @@ def todos():
         if act == 'done':
             t_ = mq1('SELECT * FROM todos WHERE id=? AND company_id=?', inum(f.get('id')), cid) or abort(404)
             if u['role'] in ('admin', 'super') or t_['user_id'] == u['id'] or t_['role'] == u['role']:
-                mex('UPDATE todos SET done_at=?, done_by=? WHERE id=?', datetime.now().isoformat(timespec='seconds'), u['id'], t_['id'])
+                now_ = datetime.now().isoformat(timespec='seconds')
+                mex('UPDATE todos SET done_at=?, done_by=? WHERE id=?', now_, u['id'], t_['id'])
+                if t_['notify_back'] and t_['created_by'] and t_['created_by'] != u['id']:
+                    boss = mq1('SELECT * FROM users WHERE id=?', t_['created_by'])
+                    if boss: NT.deliver_async([boss], '✅ 待办已完成 · To-do done: %s' % t_['title'], '完成人 Done by: %s\n时间 Time: %s' % (u['display_name'] or u['username'], now_.replace('T', ' ')[:16]), BASE_URL + (t_['link'] or '/todos'))
         elif act == 'add' and u['role'] in ('admin', 'super') and f.get('title', '').strip():
             tgt = f.get('target', ''); uid_ = inum(tgt[2:]) if tgt.startswith('u:') else None; role_ = tgt[2:] if tgt.startswith('r:') and tgt[2:] in dict(ROLES) else None
             if uid_ and not mq1('SELECT 1 FROM memberships WHERE user_id=? AND company_id=?', uid_, cid): abort(403)
-            title = f.get('title').strip()[:200]; link = f.get('link', '').strip() if f.get('link', '').strip().startswith('/') else '/todos'
-            tid = todo_add(mdb(), cid, 'manual', secrets.token_hex(4), title, link, role=role_, user_id=uid_, body=f.get('body', '').strip()[:1000], auto=0, by=u['id'], due=f.get('due') or None)
+            o_ = q1('SELECT id, code, supplier FROM orders WHERE id=?', inum(f.get('order_id'))) if f.get('order_id') else None
+            urgent = 1 if f.get('urgent') else 0
+            title = f.get('title').strip()[:160]
+            if o_ and o_['code'] not in title: title = '%s · %s' % (title, o_['code'])
+            link = '/orders/%d' % o_['id'] if o_ else (f.get('link', '').strip() if f.get('link', '').strip().startswith('/') else '/todos')
+            body = f.get('body', '').strip()[:1000]
+            tid = todo_add(mdb(), cid, 'manual', secrets.token_hex(4), ('【紧急】' if urgent else '') + title, link, role=role_, user_id=uid_, body=body, auto=0, by=u['id'], due=f.get('due') or None)
+            if tid: mex('UPDATE todos SET urgent=?, notify_back=?, order_id=? WHERE id=?', urgent, 1 if f.get('notify_back') else 0, o_['id'] if o_ else None, tid)
             rcp = mq('SELECT u.* FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.company_id=? AND (u.id=? OR u.role=?)', cid, uid_ or 0, role_ or '-')
             rcp = [r for r in rcp if r['id'] != u['id']]
-            if tid and rcp: NT.deliver_async(rcp, '新待办 · New to-do: %s' % title, (f.get('body', '').strip()[:600] or title) + ((u'\n截止 Due: %s' % f.get('due')) if f.get('due') else ''), BASE_URL + '/todos')
+            if tid and rcp:
+                who = u['display_name'] or u['username']
+                lines = ['📌 %s' % title]
+                if o_: lines.append('批次 Batch: %s%s' % (o_['code'], (' · ' + o_['supplier']) if o_['supplier'] else ''))
+                if f.get('due'): lines.append('⏰ 截止 Due: %s' % f.get('due'))
+                lines.append('派发人 From: %s' % who)
+                if body: lines += ['', body]
+                lines += ['', '完成后请在“我的待办”点“已处理”。 Click “Handled” in My to-dos when done.']
+                NT.deliver_async(rcp, ('🔴 紧急待办 · Urgent: ' if urgent else '新待办 · New to-do: ') + title, '\n'.join(lines), BASE_URL + link)
             flash(_('已添加待办。'))
         return redirect(url_for('todos', all=request.args.get('all') or None))
     todo_sync(mdb(), db(), cid)
@@ -875,7 +896,8 @@ def todos():
     done = mq('SELECT * FROM todos WHERE company_id=? AND done_at IS NOT NULL ORDER BY done_at DESC LIMIT 15', cid) if u['role'] in ('admin', 'super') else \
         mq('SELECT * FROM todos WHERE company_id=? AND done_at IS NOT NULL AND (user_id=? OR role=?) ORDER BY done_at DESC LIMIT 15', cid, u['id'], u['role'])
     staff = mq("SELECT u.id, u.username, u.display_name, u.role FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.company_id=? ORDER BY u.id", cid)
-    return render_template('todos.html', rows=rows, done=done, names=names, staff=staff, show_all=show_all, today=date.today().isoformat())
+    batches = [dict(id=o['id'], code=o['code'], supplier=o['supplier'] or '') for o in q('SELECT id, code, supplier FROM orders ORDER BY id DESC LIMIT 60')]
+    return render_template('todos.html', rows=rows, done=done, names=names, staff=staff, show_all=show_all, today=date.today().isoformat(), batches=batches, me_id=u['id'])
 
 def _digest_loop():
     """every morning (08:00 local: China for +86 numbers, Montreal for everyone else) send each person the list of what is waiting for them"""

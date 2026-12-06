@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="24 Portal">
 <title>{% block title %}Portal{% endblock %} | 24 Consultant</title>
 <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}"><link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-180.png') }}"><link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=16"></head>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=17"></head>
 <body class="{{ ('app' ~ (' np' if isp else '')) if session.uid else 'bare' }}">
 {% if session.uid %}
 <aside class="side" id="side" aria-label="主导航"><div class="side-top"><a href="{{ '/p' if isp else '/' }}" class="brand"><img src="{{ url_for('static', filename='logo.svg') }}" alt="24 consultant"></a><span class="tagp">PORTAL</span>

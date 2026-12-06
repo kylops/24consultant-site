@@ -4830,5 +4830,49 @@
 "广告账号连接没有完成：{e}": {
 "en": "Ads account connection not completed: {e}",
 "fr": "Connexion du compte publicitaire non terminée : {e}"
+},
+"· 来自": {
+"en": "· from",
+"fr": "· de"
+},
+"不关联批次": {
+"en": "No batch",
+"fr": "Aucun lot"
+},
+"完成后通知我": {
+"en": "Notify me when done",
+"fr": "M’aviser une fois terminé"
+},
+"对方会收到": {
+"en": "They will receive",
+"fr": "Le destinataire recevra"
+},
+"常用事项（点一下自动填好）": {
+"en": "Common tasks (click to fill in)",
+"fr": "Tâches courantes (cliquez pour remplir)"
+},
+"我自己": {
+"en": "Myself",
+"fr": "Moi-même"
+},
+"截止日期": {
+"en": "Due date",
+"fr": "Échéance"
+},
+"相关批次": {
+"en": "Related batch",
+"fr": "Lot lié"
+},
+"说明（已按事项预填，可以直接改）": {
+"en": "Notes (prefilled, edit freely)",
+"fr": "Notes (préremplies, modifiables)"
+},
+"选上面的常用事项，或直接输入": {
+"en": "Pick a common task above, or type",
+"fr": "Choisissez une tâche ci-dessus, ou saisissez"
+},
+"🔴 紧急": {
+"en": "🔴 Urgent",
+"fr": "🔴 Urgent"
 }
 }

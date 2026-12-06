@@ -1,15 +1,21 @@
 {% extends 'base.html' %}{% block title %}我的待办{% endblock %}
 {% block body %}<div class="head"><div><h1>我的待办</h1><div class="muted sm">需要处理的事情都在这里，处理完点“已处理”。</div></div>
 {% if me.role in ('admin','super') %}<div><a class="btn ghost" href="{{ '/todos' if show_all else '/todos?all=1' }}">{{ '只看我的' if show_all else '看全公司的待办' }}</a></div>{% endif %}</div>
-<div class="card">{% for t in rows %}<div class="todo"><div class="tt"><a href="{{ t.link or '/todos' }}">{{ t.title }}</a>
-<div class="muted sm">{% if t.body %}{{ t.body }} · {% endif %}{% if t.user_id %}{{ names.get(t.user_id, '') }}{% elif t.role %}{{ ROLEN.get(t.role, t.role) }}{% else %}管理员{% endif %} · {{ t.created_at[:10] }}{% if t.due %} · <span class="{{ 'due' if t.due <= today }}">截止 {{ t.due }}</span>{% endif %}</div></div>
+<div class="card">{% for t in rows %}<div class="todo {{ 'urg' if t.urgent }}"><div class="tt"><a href="{{ t.link or '/todos' }}">{{ t.title }}</a>
+<div class="muted sm">{% if t.body %}<span class="tbody">{{ t.body }}</span>{% endif %}{% if t.user_id %}{{ names.get(t.user_id, '') }}{% elif t.role %}{{ ROLEN.get(t.role, t.role) }}{% else %}管理员{% endif %} · {{ t.created_at[:10] }}{% if t.created_by %} · 来自 {{ names.get(t.created_by, '') }}{% endif %}{% if t.due %} · <span class="{{ 'due' if t.due <= today }}">截止 {{ t.due }}</span>{% endif %}</div></div>
 <form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="done"><input type="hidden" name="id" value="{{ t.id }}"><button class="btn ghost">已处理</button></form></div>
 {% else %}<div class="empty">现在没有待办。</div>{% endfor %}</div>
-{% if me.role in ('admin','super') %}<h2>给同事派一个待办</h2><form method="post" class="card form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add">
-<label class="full">要做什么<input name="title" maxlength="200" required placeholder="例如：确认这批货的装柜日期"></label>
-<label>派给谁<select name="target">{% for s in staff %}<option value="u:{{ s.id }}">{{ s.display_name or s.username }}</option>{% endfor %}<option value="r:buyer">所有采购与物流专员</option><option value="r:operator">所有员工</option></select></label>
-<label>截止日期（选填）<input type="date" name="due"></label><label>相关页面（选填）<input name="link" placeholder="/orders/12"></label>
-<label class="full">说明（选填）<textarea name="body" rows="2" maxlength="1000"></textarea></label>
-<div class="full"><button class="btn">添加并通知对方</button></div></form>{% endif %}
+{% if me.role in ('admin','super') %}<h2>给同事派一个待办</h2>
+<form method="post" class="card form tdform" id="tdf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add">
+<div class="full"><span class="flabel">常用事项（点一下自动填好）</span><div class="chips" id="tpl"></div></div>
+{% set fb = staff|selectattr('role','equalto','buyer')|list %}<label>派给谁<select name="target" id="tdwho">{% for s in staff if s.id != me_id %}<option value="u:{{ s.id }}" {{ 'selected' if fb and s.id==fb[0].id }}>{{ s.display_name or s.username }} · {{ ROLEN.get(s.role, s.role) }}</option>{% endfor %}<option value="r:buyer">所有采购与物流专员</option><option value="r:operator">所有员工</option><option value="u:{{ me_id }}">我自己</option></select></label>
+<label>相关批次<select name="order_id" id="tdord"><option value="">不关联批次</option>{% for b in batches %}<option value="{{ b.id }}" data-code="{{ b.code }}" data-sup="{{ b.supplier }}">{{ b.code }}{% if b.supplier %} · {{ b.supplier }}{% endif %}</option>{% endfor %}</select></label>
+<label>截止日期<input type="date" name="due" id="tddue"><span class="chips sm" id="duechips"></span></label>
+<label class="full">要做什么<input name="title" id="tdtitle" maxlength="160" required placeholder="选上面的常用事项，或直接输入"></label>
+<label class="full">说明（已按事项预填，可以直接改）<textarea name="body" id="tdbody" rows="3" maxlength="1000"></textarea></label>
+<div class="full opts"><label class="check"><input type="checkbox" name="urgent" value="1"> 🔴 紧急</label><label class="check"><input type="checkbox" name="notify_back" value="1" checked> 完成后通知我</label></div>
+<div class="full preview" id="tdprev" hidden><span class="flabel">对方会收到</span><div class="pvcard"><b id="pvt"></b><pre id="pvb"></pre></div></div>
+<div class="full"><button class="btn">添加并通知对方</button></div></form>
+<script src="{{ url_for('static', filename='todos.js') }}?v=1"></script>{% endif %}
 {% if done %}<h2>最近处理完的</h2><div class="card">{% for t in done %}<div class="todo dn"><div class="tt">{{ t.title }}<div class="muted sm">{{ t.done_at[:16]|replace('T',' ') }} · {% if t.done_by %}{{ names.get(t.done_by, '') }}{% else %}系统自动完成{% endif %}</div></div></div>{% endfor %}</div>{% endif %}
 {% endblock %}
