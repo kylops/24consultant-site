@@ -286,3 +286,4 @@ input[type=date]{line-height:normal}
 .preview .pvcard{border:1px dashed #cfd3d8;border-radius:10px;padding:12px 14px;background:#fbfbfc}.preview pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;font-size:13px;color:#444}
 .todo.urg .tt a{color:#c8102e}.tbody{display:block;color:#555;white-space:pre-wrap;margin-bottom:2px}
 @media (max-width:800px){.tdform{grid-template-columns:1fr}}
+.pkhelp{text-align:left!important;background:#fff8e1;border:1px solid #f0d27a;border-radius:8px;padding:10px 12px;margin-top:10px!important;font-size:13px;line-height:1.55;color:#5c4a00}

@@ -4874,5 +4874,9 @@
 "🔴 紧急": {
 "en": "🔴 Urgent",
 "fr": "🔴 Urgent"
+},
+"这台设备上还没有通行密钥（所以只看到“扫码 / 安全密钥”）。请先用下面的邮箱验证码或密码登录，然后到“通知与手机”点“在这台设备上设置通行密钥”，用面容 / 指纹确认一次，以后就能一秒登录。": {
+"en": "This device has no passkey yet (that is why you only see “scan QR code / security key”). Sign in below with an email code or password first, then open “Notifications & phone”, click “Set up a passkey on this device” and confirm with Face ID / fingerprint once. After that you sign in in one second.",
+"fr": "Cet appareil n’a pas encore de clé d’accès (d’où seulement « scanner le code QR / clé de sécurité »). Connectez-vous d’abord ci-dessous par code courriel ou mot de passe, puis ouvrez « Notifications et téléphone », cliquez sur « Configurer une clé d’accès sur cet appareil » et confirmez une fois avec Face ID / empreinte. Ensuite, la connexion prend une seconde."
 }
 }

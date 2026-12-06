@@ -16,7 +16,7 @@
 <h2 id="passkeys">通行密钥（指纹 / 面容登录）</h2><div class="card"><p class="muted sm" style="margin-top:0">在常用的手机或电脑上各设置一次，以后登录不用输密码，用指纹或面容确认即可。比密码和短信更安全，在中国也能用。</p>
 {% for p in pks %}<div class="pkrow"><span><b>{{ p.name }}</b> <span class="muted sm">添加于 {{ p.created_at[:10] }}{% if p.last_used %} · 上次使用 {{ p.last_used[:10] }}{% endif %}</span></span><form method="post" action="/passkey/delete" onsubmit="return confirm('{{ '删除这个通行密钥？' }}')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ p.id }}"><button class="lnk red">删除</button></form></div>{% else %}<p class="muted">还没有通行密钥。</p>{% endfor %}
 <p style="margin-bottom:0"><button type="button" class="btn" id="pkadd" data-csrf="{{ csrf() }}" data-nosup="{{ '这个浏览器不支持通行密钥，请换 Chrome、Safari 或 Edge。' }}" data-fail="{{ '没有完成，可以再试一次。' }}">在这台设备上设置通行密钥</button> <span class="muted sm" id="pkmsg"></span></p></div>
-<script src="{{ url_for('static', filename='passkey.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='passkey.js') }}?v=2"></script>
 <h2 id="wechat">怎么在微信里收通知（免费，1 分钟）</h2><div class="card wxsteps">
 <div class="wxqr"><div id="wxqr"></div><small class="muted">电脑上打开这页时，用微信“扫一扫”扫这个码</small></div>
 <ol class="wxol">

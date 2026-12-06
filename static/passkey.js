@@ -35,7 +35,7 @@
         var nx = new URLSearchParams(location.search).get('next') || '/';
         return post('/passkey/login/verify', go.dataset.csrf, { next: nx, cred: JSON.stringify({ id: c.id, response: { clientDataJSON: e(c.response.clientDataJSON), authenticatorData: e(c.response.authenticatorData), signature: e(c.response.signature) } }) });
       }).then(function (j) { if (j.ok) location.href = j.next; else m2.textContent = j.error; })
-        .catch(function () { m2.textContent = go.dataset.fail; });
+        .catch(function () { m2.textContent = go.dataset.fail; m2.className = 'pkhelp'; });
     };
   }
 })();

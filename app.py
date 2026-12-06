@@ -776,7 +776,8 @@ def pk_reg_options():
     u = me(); ch = PK.challenge(); session['pk_reg'] = ch
     return jsonify(challenge=ch, rp=dict(name='24 Portal', id=_pk_rp()), user=dict(id=PK.b64u(b'u%d' % u['id']), name=u['username'], displayName=u['display_name'] or u['username']),
                    pubKeyCredParams=[dict(type='public-key', alg=-7), dict(type='public-key', alg=-257)], timeout=60000, attestation='none',
-                   authenticatorSelection=dict(residentKey='required', userVerification='preferred'),
+                   authenticatorSelection=dict(authenticatorAttachment='platform', residentKey='required', requireResidentKey=True, userVerification='required'),
+                   hints=['client-device'],
                    excludeCredentials=[dict(type='public-key', id=r['cred_id']) for r in mq('SELECT cred_id FROM passkeys WHERE user_id=?', u['id'])])
 
 @app.route('/passkey/reg/verify', methods=['POST'])
@@ -800,7 +801,7 @@ def pk_delete():
 @app.route('/passkey/login/options', methods=['POST'])
 def pk_login_options():
     ch = PK.challenge(); session['pk_auth'] = ch
-    return jsonify(challenge=ch, rpId=_pk_rp(), timeout=60000, userVerification='preferred')
+    return jsonify(challenge=ch, rpId=_pk_rp(), timeout=60000, userVerification='required', hints=['client-device'])
 
 @app.route('/passkey/login/verify', methods=['POST'])
 def pk_login_verify():
@@ -2536,16 +2537,10 @@ INQ_DIR = os.path.join(DATA, 'inquiries'); os.makedirs(INQ_DIR, exist_ok=True)
 def _notify_inquiry(row):
     """optional e-mail alert; set SMTP_HOST, SMTP_USER, SMTP_PASS (and INQUIRY_TO) in /etc/24portal.env to enable"""
     if not NT.has_email(): return
-    from email.message import EmailMessage
-    m = EmailMessage(); m['From'] = os.environ.get('SMTP_FROM') or os.environ.get('SMTP_USER'); m['To'] = os.environ.get('INQUIRY_TO', 'info@24consultant.ca')
-    m['Reply-To'] = row['email']
-    m['Subject'] = ('Job application: %s — %s' % (row['role'], row['name'])) if row['kind'] == 'apply' else ('Website contact: %s' % row['name'])
-    m.set_content('\n'.join('%s: %s' % (k, row[k] or '') for k in ('name', 'email', 'phone', 'company', 'role', 'lang', 'message')) + '\n\n' + BASE_URL + '/inbox')
-    try:
-        with NT.smtplib.SMTP(os.environ['SMTP_HOST'], int(os.environ.get('SMTP_PORT', '587')), timeout=15) as s:
-            s.ehlo('portal.24consultant.ca'); s.starttls(); s.ehlo('portal.24consultant.ca')
-            if os.environ.get('SMTP_PASS'): s.login(os.environ.get('SMTP_USER'), os.environ.get('SMTP_PASS'))
-            s.send_message(m)
+    subj = ('Job application: %s — %s' % (row['role'], row['name'])) if row['kind'] == 'apply' else ('Website contact: %s' % row['name'])
+    labels = dict(name='Name', email='Email', phone='Phone', company='Company', role='Position', lang='Language')
+    text = '\n'.join('%s: %s' % (labels[k], row[k]) for k in labels if row[k]) + ('\n\n' + row['message'] if row['message'] else '')
+    try: NT.send_email(os.environ.get('INQUIRY_TO', 'info@24consultant.ca'), subj, text, reply_to=row['email'], link=BASE_URL + '/inbox', button='Open inbox')
     except Exception as e_: app.logger.warning('inquiry mail failed: %s', e_)
 
 @app.route('/web/form', methods=['POST'])
