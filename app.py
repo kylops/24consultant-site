@@ -604,7 +604,7 @@ def login():
                 _fails.pop(ip, None); do_login(u)
                 return redirect(safe_next(request.args.get('next')))
             _fails[ip] = (n + 1, time.time()); flash(_('邮箱或密码不正确。'))
-    return render_template('auth.html', prov=providers(), sms=NT.has_sms())
+    return render_template('auth.html', prov=providers(), sms=NT.has_sms() or NT.has_verify())
 
 @app.route('/s/<token>', methods=['GET', 'POST'])
 def setup_link(token):
@@ -642,14 +642,14 @@ _sms_ip = {}
 
 @app.route('/login/phone', methods=['GET', 'POST'])
 def login_phone():
-    if not NT.has_sms(): flash(_('短信登录还没有开通。')); return redirect(url_for('login'))
+    if not (NT.has_sms() or NT.has_verify()): flash(_('短信登录还没有开通。')); return redirect(url_for('login'))
     ip = request.headers.get('X-Real-IP', request.remote_addr); stage = 'phone'; ph = ''
     if request.method == 'POST':
         f = request.form; ph = NT.norm_phone((f.get('cc', '') + f.get('phone', '')) if not f.get('phone', '').strip().startswith(('+', '00')) else f.get('phone'))
         if f.get('code'):
             stage = 'code'; c = _codes.get(ph)
             if not c or c[1] < time.time() or c[2] >= 5: flash(_('验证码已失效，请重新获取。')); stage = 'phone'
-            elif check_password_hash(c[0], f.get('code', '').strip()):
+            elif (NT.verify_check(ph, f.get('code', '').strip()) if c[0] == 'verify' else check_password_hash(c[0], f.get('code', '').strip())):
                 _codes.pop(ph, None); u = mq1('SELECT * FROM users WHERE phone=?', ph)
                 if u:
                     mex('UPDATE users SET phone_ok=1 WHERE id=?', u['id']); do_login(u); return redirect(safe_next(request.args.get('next')))
@@ -663,9 +663,13 @@ def login_phone():
                 _sms_ip[ip] = hits + [time.time()]; stage = 'code'
                 u = mq1('SELECT * FROM users WHERE phone=?', ph)
                 if u:
-                    code = '%06d' % secrets.randbelow(10 ** 6)
-                    _codes[ph] = [generate_password_hash(code), time.time() + 600, 0]
-                    try: NT.send_sms(ph, _('24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code))
+                    try:
+                        if NT.has_verify():
+                            NT.verify_start(ph, session.get('lang', 'zh')); _codes[ph] = ['verify', time.time() + 600, 0]
+                        else:
+                            code = '%06d' % secrets.randbelow(10 ** 6)
+                            _codes[ph] = [generate_password_hash(code), time.time() + 600, 0]
+                            NT.send_sms(ph, _('24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code))
                     except Exception as e_: app.logger.warning('sms login failed: %s', e_)
                 flash(_('如果这个号码已登记在系统里，验证码已发出。'))
     return render_template('auth_phone.html', stage=stage, ph=ph)

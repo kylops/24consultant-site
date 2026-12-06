@@ -2,13 +2,14 @@
 
 All credentials come from /etc/24portal.env — nothing is stored in the repository:
   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM   e-mail
-  TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM (or TWILIO_MSG_SID) SMS
+  TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM (or TWILIO_MSG_SID) SMS notifications
+  TWILIO_VERIFY_SID                                         SMS sign-in codes via Twilio Verify (optional)
 WeChat needs no server credential: each person pastes their own key on /me/notify
   - PushPlus token (pushplus.plus, follow the official account, copy token)  -> personal WeChat
   - ServerChan SendKey (sct.ftqq.com, starts with SCT)                        -> personal WeChat
   - WeCom group-bot webhook URL (qyapi.weixin.qq.com/...webhook/send?key=...) -> 企业微信 group
 """
-import os, re, json, threading, smtplib, base64, logging, urllib.request, urllib.parse
+import os, re, json, threading, smtplib, base64, logging, urllib.request, urllib.parse, urllib.error
 from email.message import EmailMessage
 
 log = logging.getLogger('notify')
@@ -16,6 +17,7 @@ log = logging.getLogger('notify')
 def env(k, d=None): return os.environ.get(k, d)
 
 def has_email(): return bool(env('SMTP_HOST') and env('SMTP_USER'))
+def has_verify(): return bool(env('TWILIO_SID') and env('TWILIO_TOKEN') and env('TWILIO_VERIFY_SID'))
 def has_sms(): return bool(env('TWILIO_SID') and env('TWILIO_TOKEN') and (env('TWILIO_FROM') or env('TWILIO_MSG_SID')))
 
 def norm_phone(p):
@@ -51,6 +53,21 @@ def send_sms(phone, text):
     auth = base64.b64encode(f"{sid}:{env('TWILIO_TOKEN')}".encode()).decode()
     st, _ = _post(f'https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json', d, headers={'Authorization': 'Basic ' + auth})
     return st < 300
+
+def _tw_auth():
+    return {'Authorization': 'Basic ' + base64.b64encode(f"{env('TWILIO_SID')}:{env('TWILIO_TOKEN')}".encode()).decode()}
+
+def verify_start(phone, lang='zh'):
+    """Twilio Verify sends the code itself (own sender pool, works in China / everywhere, no number needed)"""
+    loc = {'zh': 'zh-CN', 'en': 'en', 'fr': 'fr'}.get(lang, 'en')
+    st, _ = _post(f"https://verify.twilio.com/v2/Services/{env('TWILIO_VERIFY_SID')}/Verifications", {'To': phone, 'Channel': 'sms', 'Locale': loc}, headers=_tw_auth())
+    return st < 300
+
+def verify_check(phone, code):
+    try:
+        st, r = _post(f"https://verify.twilio.com/v2/Services/{env('TWILIO_VERIFY_SID')}/VerificationCheck", {'To': phone, 'Code': code}, headers=_tw_auth())
+    except urllib.error.HTTPError: return False
+    return st < 300 and '"status":"approved"' in r.replace(' ', '')
 
 def wechat_kind(key):
     key = (key or '').strip()
