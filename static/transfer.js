@@ -59,7 +59,7 @@
     });
     if (hit.length > shown) {
       var m = document.createElement('button'); m.type = 'button'; m.className = 'trpm';
-      m.textContent = (f.getAttribute('data-more') || '+{n}').replace('{n}', hit.length - shown);
+      m.textContent = (f.getAttribute('data-more') || '+') + ' (' + (hit.length - shown) + ')';
       m.addEventListener('mousedown', function (e) { e.preventDefault(); shown += STEP; render(); });
       pop.appendChild(m);
     }

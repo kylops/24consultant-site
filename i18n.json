@@ -7414,5 +7414,17 @@
  "从列表里删除": {
   "en": "Remove from the list",
   "fr": "Retirer de la liste"
+ },
+ "箱": {
+  "en": "cartons",
+  "fr": "caisses"
+ },
+ "（{n} 箱）": {
+  "en": " ({n} cartons)",
+  "fr": " ({n} caisses)"
+ },
+ "显示更多": {
+  "en": "Show more",
+  "fr": "Afficher plus"
  }
 }

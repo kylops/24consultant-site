@@ -7,9 +7,9 @@
 <div class="kpi"><b>{{ ('$%.2f'|format(o.rate)) if o.rate else '—' }}</b><span>每 m³ 每月（CAD）</span></div>
 <div class="kpi"><b>{{ ('$%.0f'|format(o.rent_cad)) if o.rent_cad else '—' }}</b><span>{{ month_label }} 租金{% if w.promo_pct and w.promo_months %}（前 {{ w.promo_months }} 个月 {{ (w.promo_pct*100)|round(0)|int }}% off）{% endif %}</span></div>
 <div class="kpi"><b>{{ ('$%.0f'|format(o.idle)) if o.idle is not none else '—' }}</b><span>空置部分成本</span></div></div>
-{% if o.pct is not none %}<div class="whbar"><span style="width:{{ [o.pct*100,100]|min|round(1) }}%"></span></div>{% endif %}
+{% if o.pct is not none %}<div class="whbar {{ 'hi' if o.pct>0.9 else 'mid' if o.pct>0.7 }}"><span style="width:{{ [[o.pct*100,100]|min,1.5]|max|round(1) }}%"></span><b>{{ (o.pct*100)|round(1) }}%</b><em>已占用 {{ '%.1f'|format(o.occ) }} / {{ '%.1f'|format(o.cap) }} m³</em></div>{% endif %}
 {% set v=iso.get(id) %}{% if v or w.address or w.photo %}<div class="whviz">
-{% if v %}<figure class="whfig">{{ v.svg }}<figcaption class="muted sm">{% if v.legend %}{% for l in v.legend %}<span class="lg"><i style="background:{{ l.color }}"></i>{{ l.sku }} · {{ '%.1f'|format(l.m3) }} m³</span>{% endfor %}{% else %}这个仓库里还没有带尺寸的库存。{% endif %}{% if v.over %}<b class="red"> 货已经装不下了</b>{% endif %}{% if not (w.dim_l and w.dim_w and w.dim_h) %}<div>没填长宽高，这张图是按容积估的形状。</div>{% endif %}</figcaption></figure>{% endif %}
+{% if v %}<figure class="whfig">{{ v.svg }}<figcaption class="muted sm">{% if v.legend %}{% for l in v.legend %}<span class="lg"><i style="background:{{ l.color }}"></i>{{ l.sku }} · {{ l.stock }} 件{% if l.per > 1 %}{{ _('（{n} 箱）')|replace('{n}', l.n|string) }}{% endif %} · {{ l.dims }} cm · {{ '%.1f'|format(l.m3) }} m³</span>{% endfor %}{% else %}这个仓库里还没有带尺寸的库存。{% endif %}{% if v.over %}<b class="red"> 货已经装不下了</b>{% endif %}{% if not (w.dim_l and w.dim_w and w.dim_h) %}<div>没填长宽高，这张图是按容积估的形状。</div>{% endif %}</figcaption></figure>{% endif %}
 {% if w.photo or w.lat or w.address %}<div class="whsite">{% if w.photo %}<img src="/warehouses/{{ w.id }}/photo" alt="">{% endif %}
 {% if w.lat %}<iframe loading="lazy" title="street view" class="svw" src="https://www.google.com/maps?layer=c&cbll={{ w.lat }},{{ w.lng }}&cbp=12,0,0,0,0&output=svembed" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
 <iframe loading="lazy" title="map" src="https://www.openstreetmap.org/export/embed.html?bbox={{ w.lng-0.004 }}%2C{{ w.lat-0.0025 }}%2C{{ w.lng+0.004 }}%2C{{ w.lat+0.0025 }}&layer=mapnik&marker={{ w.lat }}%2C{{ w.lng }}"></iframe>{% endif %}
@@ -21,7 +21,7 @@
 {% else %}<div class="card empty">还没有仓库。在下面添加。</div>{% endfor %}
 <section class="card" id="transfer"><div class="head"><h2>仓库间调拨</h2></div>
 <p class="muted sm">把货从一个仓库搬到另一个仓库（也可以和亚马逊 FBA 之间调）。可以一次调多个 SKU，并记下这次搬运的费用：租车、工人、托盘、油费等。总库存不变，只是换位置。</p>
-{% if stockp %}<form method="post" class="trform" id="trform" data-vendors='{{ vendors|tojson }}' data-del="/api/warehouse/vendor/delete" data-more="显示更多（还有 {n} 个）" data-none="没有匹配的，直接填写就会记住" data-rm="从列表里删除"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="transfer">
+{% if stockp %}<form method="post" class="trform" id="trform" data-vendors='{{ vendors|tojson }}' data-del="/api/warehouse/vendor/delete" data-more="显示更多" data-none="没有匹配的，直接填写就会记住" data-rm="从列表里删除"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="transfer">
 <div class="trtop"><label>从<select name="from_loc" id="trfrom">{% for k,l in LOCS_ %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></label><span class="trarrow">→</span>
 <label>到<select name="to_loc" id="trto">{% for k,l in LOCS_ %}<option value="{{ k }}" {{ 'selected' if loop.index == 2 }}>{{ l }}</option>{% endfor %}</select></label>
 <label>日期<input type="date" name="date" value="{{ today }}"></label></div>

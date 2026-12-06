@@ -2904,18 +2904,52 @@ def wh_iso(o):
     s = [poly([P(0, 0, 0), P(L, 0, 0), P(L, W, 0), P(0, W, 0)], '#eef0f2'),
          poly([P(0, 0, 0), P(0, W, 0), P(0, W, H), P(0, 0, H)], '#f6f7f8', '#cfd4d9'),
          poly([P(0, 0, 0), P(L, 0, 0), P(L, 0, H), P(0, 0, H)], '#f1f3f4', '#cfd4d9')]
-    a0, legend, over = 0.0, [], False
+    # every SKU becomes a compact block of its own cartons (carton shape if known, else the single item), stacked and laid out from the far wall
+    blocks, legend, over = [], [], False
     for i, it in enumerate([x for x in o['items'] if x['m3']]):
-        col = WH_COLORS[i % len(WH_COLORS)]
-        da = it['m3'] / (W * H)
-        if a0 + da > L: da = max(L - a0, 0); over = True
-        legend.append(dict(sku=it['p']['sku'], color=col, m3=it['m3'], stock=it['stock']))
-        if da <= 0: continue
-        a1 = a0 + da
-        s += [poly([P(a0, W, 0), P(a1, W, 0), P(a1, W, H), P(a0, W, H)], _shade(col, .86), 'white', .6),
-              poly([P(a1, 0, 0), P(a1, W, 0), P(a1, W, H), P(a1, 0, H)], _shade(col, .7), 'white', .6),
-              poly([P(a0, 0, H), P(a1, 0, H), P(a1, W, H), P(a0, W, H)], _shade(col, 1.15), 'white', .6)]
-        a0 = a1
+        p = dict(it['p']); col = WH_COLORS[i % len(WH_COLORS)]
+        if p.get('ctn_qty') and p.get('ctn_l') and p.get('ctn_w') and p.get('ctn_h'):
+            dims, per = sorted((p['ctn_l'], p['ctn_w'], p['ctn_h']), reverse=True), p['ctn_qty']
+        else:
+            dims, per = sorted((p['unit_l'], p['unit_w'], p['unit_h']), reverse=True), 1
+        cl, cw, ch = (d / 100.0 for d in dims)                       # carton lying down: longest side along the room, shortest is the height
+        ch, cw = min(ch, cw), max(ch, cw)
+        n = max(1, -(-int(it['stock']) // int(per)))
+        zmax, ymax, xmax = max(1, int(min(H, 2.0) / ch)), max(1, int(W / cw)), max(1, int(L / cl))
+        best = None                                                    # the most cube-like pile that holds n cartons and fits the room
+        for nz in range(1, min(zmax, n) + 1):
+            for ny in range(1, min(ymax, n) + 1):
+                nx = -(-n // (nz * ny))
+                if nx > xmax: continue
+                d = (nx * cl, ny * cw, nz * ch); sc = max(d) / min(d) + 3.0 * (nx * ny * nz - n) / n
+                if best is None or sc < best[0]: best = (sc, nx, ny, nz)
+        if best is None: best = (0, xmax, ymax, zmax); over = True
+        nx, ny, nz = best[1:]
+        blocks.append(dict(nx=nx, ny=ny, nz=nz, la=nx * cl, lb=ny * cw, lh=nz * ch, col=col, sku=p['sku'], m3=it['m3'], stock=it['stock'], dims=dims, per=per, n=n))
+        legend.append(dict(sku=p['sku'], color=col, m3=it['m3'], stock=it['stock'], n=n, per=per, dims=' × '.join('%g' % d for d in dims)))
+    placed, ra, rb, rlen, gap = [], 0.0, 0.0, 0.0, 0.03
+    for bk in blocks:
+        if rb + bk['lb'] > W + 1e-6: rb, ra, rlen = 0.0, ra + rlen + gap, 0.0
+        if ra + bk['la'] > L + 1e-6: over = True; continue
+        placed.append((ra, rb, bk)); rb += bk['lb'] + gap; rlen = max(rlen, bk['la'])
+    def grid(bk, a0, b0, a1, b1, h):
+        col, out = '#ffffff', []
+        for i in range(1, bk['nx']):
+            x = a0 + (a1 - a0) * i / bk['nx']
+            out += [line2(P(x, b1, 0), P(x, b1, h)), line2(P(x, b0, h), P(x, b1, h))]
+        for j in range(1, bk['ny']):
+            y = b0 + (b1 - b0) * j / bk['ny']
+            out += [line2(P(a1, y, 0), P(a1, y, h)), line2(P(a0, y, h), P(a1, y, h))]
+        for k_ in range(1, bk['nz']):
+            z_ = h * k_ / bk['nz']
+            out += [line2(P(a0, b1, z_), P(a1, b1, z_)), line2(P(a1, b0, z_), P(a1, b1, z_))]
+        return out
+    def line2(p1, p2): return '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/>' % (p1[0], p1[1], p2[0], p2[1])
+    for a0, b0, bk in sorted(placed, key=lambda t: (t[0] + t[2]['la']) + (t[1] + t[2]['lb'])):
+        a1, b1, h, col = a0 + bk['la'], b0 + bk['lb'], bk['lh'], bk['col']
+        s += [poly([P(a0, b1, 0), P(a1, b1, 0), P(a1, b1, h), P(a0, b1, h)], _shade(col, .88), '#fff', .8),
+              poly([P(a1, b0, 0), P(a1, b1, 0), P(a1, b1, h), P(a1, b0, h)], _shade(col, .68), '#fff', .8),
+              poly([P(a0, b0, h), P(a1, b0, h), P(a1, b1, h), P(a0, b1, h)], _shade(col, 1.14), '#fff', .8)] + grid(bk, a0, b0, a1, b1, h)
     s += [line(P(0, W, 0), P(L, W, 0)), line(P(L, 0, 0), P(L, W, 0)), line(P(0, 0, 0), P(0, 0, H), 1), line(P(L, 0, 0), P(L, 0, H)), line(P(L, W, 0), P(L, W, H)),
           line(P(0, W, 0), P(0, W, H)), line(P(0, 0, H), P(L, 0, H)), line(P(L, 0, H), P(L, W, H)), line(P(0, W, H), P(L, W, H)), line(P(0, 0, H), P(0, W, H), 1)]
     pl, pw, ph = P(L / 2, W, 0), P(L, W / 2, 0), P(0, W, H / 2)
