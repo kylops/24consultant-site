@@ -21,7 +21,7 @@ ALLOWED = {'pdf', 'png', 'jpg', 'jpeg', 'webp', 'heic', 'gif', 'xlsx', 'xls', 'c
 
 # ---- i18n: zh (source) / en / fr ----
 from flask import has_request_context
-from markupsafe import escape as _esc
+from markupsafe import escape as _esc, Markup
 LANGS = [('zh', '中文'), ('en', 'English'), ('fr', 'Français')]
 _TRF = os.path.join(os.path.dirname(__file__), 'i18n.json')
 TR = json.load(open(_TRF, encoding='utf-8')) if os.path.exists(_TRF) else {}
@@ -185,7 +185,7 @@ def init_master():
     c = sqlite3.connect(MASTER); c.executescript(MASTER_SCHEMA)
     uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
     if 'company_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN company_id INTEGER')
-    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT'), ('perms', 'TEXT'), ('pk_ask', 'INTEGER DEFAULT 0'), ('pk_next', 'TEXT'), ('lang', 'TEXT')):
+    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT'), ('perms', 'TEXT'), ('pk_ask', 'INTEGER DEFAULT 0'), ('pk_next', 'TEXT'), ('lang', 'TEXT'), ('avatar', 'TEXT')):
         if col not in uc: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
     tc = {r[1] for r in c.execute('PRAGMA table_info(todos)')}
     for col, typ in (('urgent', 'INTEGER DEFAULT 0'), ('notify_back', 'INTEGER DEFAULT 0'), ('order_id', 'INTEGER')):
@@ -290,7 +290,7 @@ def guard():
     if request.method == 'POST' and request.endpoint != 'apple_cb':
         if not secrets.compare_digest(request.form.get('_csrf', ''), session.get('_csrf', 'x')):
             abort(400, 'CSRF')
-    open_eps = {'login', 'login_phone', 'pk_login_options', 'pk_login_verify', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static', 'set_lang'}
+    open_eps = {'login', 'login_phone', 'sms_start', 'sms_firebase', 'pk_login_options', 'pk_login_verify', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static', 'set_lang'}
     if request.endpoint in open_eps: return
     if not session.get('uid'):
         return redirect(url_for('login', next=request.path))
@@ -345,11 +345,11 @@ def perm(mod):
     return perms_of(u).get(mod, 0)
 
 # personal pages anyone signed in may post to, whatever their module rights
-PERSONAL_EPS = {'pk_later', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'company_switch', 'imp_exit',
+PERSONAL_EPS = {'pk_later', 'my_account', 'avatar_file', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'company_switch', 'imp_exit',
                 'todos', 'notify_test', 'static'}
-PARTNER_EPS = {'partner_home', 'partner_team', 'pk_later', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'}
+PARTNER_EPS = {'partner_home', 'partner_team', 'pk_later', 'my_account', 'avatar_file', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'}
 ADMIN_EPS = {'users', 'data_import', 'test_data'}
-IMP_BLOCKED = {'password', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'imp_start'}
+IMP_BLOCKED = {'password', 'my_account', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'imp_start'}
 SUPER_EPS = {'login_settings', 'companies'}
 STAFF_ROLES = ('super', 'admin', 'executive', 'finance', 'operator', 'buyer')
 
@@ -688,8 +688,10 @@ def smart_timeline(order, rows, ref, tl, lines, plan_arrival, arrival, received)
     lane = ETA.LANES.get(order['lane'] if 'lane' in order.keys() and order['lane'] in ETA.LANES else ETA.DEFAULT_LANE)
     dest = lane.get('dest', 'QC')
     for s_, e_, n_ in ETA.holidays_between('CN', d0, d1):
-        if n_ != '春节法定假': band(s_, e_, _('国内') + ' · ' + n_, ORIG, top=(e_ - s_).days >= 2)
-    for s_, e_, n_ in ETA.holidays_between(dest, d0, d1): band(s_, e_, n_, DEST, 'dhol', top=False)
+        if n_ != '春节法定假': band(s_, e_, _('国内') + ' · ' + _(n_), ORIG, top=(e_ - s_).days >= 2)
+    for s_, e_, n_ in ETA.holidays_between(dest, d0, d1):
+        zh_, _sp, en_ = n_.partition(' ')               # destination names are stored as "中文 English"
+        band(s_, e_, (n_ if cur_lang() == 'zh' else (en_ if _sp and not re.search(r'[一-鿿]', en_) else _(n_))), DEST, 'dhol', top=False)
     for y in range(d0.year - 1, d1.year + 1):       # seasons that slow things down (lighter shading)
         band(date(y, 7, 1), date(y, 10, 15), _('台风季'), SEA, 'sea', top=False)
         band(date(y, 8, 15), date(y, 10, 31), _('旺季港口拥堵'), ('ocean', 'customs'), 'sea', top=False)
@@ -765,6 +767,33 @@ def setting(k, default=None):
     r = q1('SELECT v FROM settings WHERE k=?', k); return r['v'] if r and r['v'] else default
 def gsetting(k, default=None):
     r = mq1('SELECT v FROM settings WHERE k=?', k); return r['v'] if r and r['v'] else default
+
+def gput(k, v):
+    mex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', k, v)
+
+def sms_get(k):
+    return os.environ.get(k.upper()) or gsetting(k)
+
+def sms_quota_alert():
+    """the free daily SMS allowance is used up: tell the admins once a day"""
+    k = 'sms_alert:' + date.today().isoformat()
+    if gsetting(k): return
+    gput(k, '1')
+    lim = SMS.daily_limit(sms_get)
+    supers = mq("SELECT * FROM users WHERE role='super'") or mq("SELECT * FROM users WHERE role='admin'")
+    NT.deliver_async(supers, {'zh': '短信额度已用完（今天 %d 条）' % lim, 'en': 'SMS allowance used up (%d today)' % lim, 'fr': 'Quota de SMS épuisé (%d aujourd’hui)' % lim},
+                     {'zh': '今天的 %d 条免费短信已经用完。\n从现在到明天，登录验证码改用邮件发送，短信通知也改发邮件。\n要提高上限，到“登录设置”里改每日上限（超出部分按 Firebase 价格计费）。' % lim,
+                      'en': "Today's %d free text messages are used up.\nUntil tomorrow, sign-in codes and SMS notifications go out by email instead.\nTo raise the cap, change the daily limit in Sign-in settings (extra messages are billed at Firebase rates)." % lim,
+                      'fr': 'Les %d SMS gratuits du jour sont épuisés.\nJusqu’à demain, les codes de connexion et les notifications SMS partent par courriel.\nPour augmenter la limite, modifiez-la dans Paramètres de connexion (SMS supplémentaires facturés au tarif Firebase).' % lim},
+                     BASE_URL + '/settings/login')
+
+def _sms_notify_ok():
+    """a notification SMS is allowed only while today's allowance lasts; past it, alert the admins and fall back to email"""
+    try:
+        if SMS.take(sms_get, gput): return True
+        sms_quota_alert(); return False
+    except Exception: return False
+NT.sms_ok = _sms_notify_ok
 
 def google_creds():
     return (os.environ.get('GOOGLE_CLIENT_ID') or gsetting('google_client_id'),
@@ -866,7 +895,7 @@ def password():
         else:
             mex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash(_('密码已更新。'))
             return redirect('/')
-    return render_template('password.html')
+    return redirect('/me/notify#password')
 
 # ---- phone (SMS code) login & personal notification settings ----
 _codes = {}   # phone -> [code_hash, expires, tries]
@@ -876,10 +905,54 @@ def _code_user(key):
     if '@' in key: return mq1('SELECT * FROM users WHERE username=? OR notify_email=? ORDER BY username=? DESC', key, key, key)
     return mq1('SELECT * FROM users WHERE phone=?', key)
 
+def _email_code(u, key):
+    """send a sign-in code by email to this person; key = what they typed (phone or email)"""
+    code = '%06d' % secrets.randbelow(10 ** 6)
+    _codes[key] = [generate_password_hash(code), time.time() + 600, 0]
+    to = u['notify_email'] or (u['username'] if '@' in u['username'] else None)
+    lg = NT.user_lang(u)
+    msg = _in(lg, '24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code)
+    if to: NT.send_email(to, _in(lg, '24 Portal 登录验证码：{c}').format(c=code), msg + '\n\n' + _in(lg, '如果不是你本人操作，请忽略这封邮件。') + '\n' + BASE_URL, lang=lg)
+    return to
+
+@app.route('/login/sms/start', methods=['POST'])
+def sms_start():
+    """Firebase sign-in, step 1: check the number and today's free SMS allowance before the browser asks Firebase to text a code."""
+    ip = request.headers.get('X-Real-IP', request.remote_addr)
+    hits = [x for x in _sms_ip.get(ip, []) if x > time.time() - 3600]
+    if len(hits) >= 6: return jsonify(ok=False, error=_('请求太频繁，请稍后再试。')), 429
+    _sms_ip[ip] = hits + [time.time()]
+    f = request.form
+    ph = NT.norm_phone((f.get('cc', '') + f.get('phone', '')) if not f.get('phone', '').strip().startswith(('+', '00')) else f.get('phone'))
+    if not ph: return jsonify(ok=False, error=_('请输入带国家区号的手机号。')), 400
+    u = _code_user(ph)
+    if not u: return jsonify(ok=True, mode='none', phone=ph)          # don't reveal whether the number is registered, and don't spend an SMS
+    if SMS.take(sms_get, gput): return jsonify(ok=True, mode='firebase', phone=ph)
+    sms_quota_alert()                                                 # allowance used up: send the code by email instead
+    to = _email_code(u, ph)
+    return jsonify(ok=True, mode='email', phone=ph, to=(to[0] + '•••' + to[to.index('@'):]) if to else '')
+
+@app.route('/login/sms/firebase', methods=['POST'])
+def sms_firebase():
+    """Firebase sign-in, step 2: the browser hands over the Firebase ID token; we check it with Google's keys."""
+    cfg = SMS.firebase_config(sms_get)
+    if not cfg: abort(404)
+    try: ph = SMS.verify_firebase_token(request.form.get('id_token', ''), cfg['projectId'])
+    except ValueError as e_:
+        app.logger.warning('firebase token rejected: %s', e_); return jsonify(ok=False, error=_('验证没有通过，请重新获取验证码。')), 400
+    u = _code_user(NT.norm_phone(ph) or ph)
+    if not u: return jsonify(ok=False, error=_('这个号码没有登记，请用邮箱登录。')), 403
+    mex('UPDATE users SET phone_ok=1 WHERE id=?', u['id'])
+    do_login(u)
+    r = jsonify(ok=True, next=safe_next(request.form.get('next')))
+    if g.get('set_dv'): r.set_cookie('dv', g.set_dv, max_age=400 * 86400, httponly=True, secure=app.config['SESSION_COOKIE_SECURE'], samesite='Lax')
+    return r
+
 @app.route('/login/phone', methods=['GET', 'POST'])
 def login_phone():
-    """one-time code sign-in: by SMS (Twilio) or by e-mail (free, uses SMTP)"""
-    sms_on, mail_on = NT.has_sms() or NT.has_verify(), NT.has_email()
+    """one-time code sign-in: by SMS (Firebase now; Twilio-style providers later) or by e-mail (free, uses SMTP)"""
+    fb = SMS.firebase_config(sms_get)
+    sms_on, mail_on = bool(fb) or NT.has_sms() or NT.has_verify(), NT.has_email()
     if not (sms_on or mail_on): flash(_('验证码登录还没有开通。')); return redirect(url_for('login'))
     ip = request.headers.get('X-Real-IP', request.remote_addr); stage = 'phone'; ph = ''
     mode = request.values.get('by') if request.values.get('by') in ('sms', 'email') else ('sms' if sms_on else 'email')
@@ -908,7 +981,9 @@ def login_phone():
                 u = _code_user(ph)
                 if u:
                     try:
-                        if mode == 'sms' and NT.has_verify():
+                        if mode == 'sms' and not (NT.has_verify() or NT.has_sms()):
+                            _email_code(u, ph)          # no server-side SMS provider (Firebase texts from the browser): email the code
+                        elif mode == 'sms' and NT.has_verify():
                             NT.verify_start(ph, session.get('lang', 'zh')); _codes[ph] = ['verify', time.time() + 600, 0]
                         else:
                             code = '%06d' % secrets.randbelow(10 ** 6)
@@ -919,29 +994,109 @@ def login_phone():
                             else: NT.send_email(ph, _in(lg, '24 Portal 登录验证码：{c}').format(c=code), msg + '\n\n' + _in(lg, '如果不是你本人操作，请忽略这封邮件。') + '\n' + BASE_URL, lang=lg)
                     except Exception as e_: app.logger.warning('code login failed: %s', e_)
                 flash(_('如果这个邮箱已登记在系统里，验证码已发出。') if mode == 'email' else _('如果这个号码已登记在系统里，验证码已发出。'))
-    return render_template('auth_phone.html', stage=stage, ph=ph, mode=mode, sms_on=sms_on, mail_on=mail_on)
+    return render_template('auth_phone.html', stage=stage, ph=ph, mode=mode, sms_on=sms_on, mail_on=mail_on, fb=fb if mode == 'sms' and not NT.has_verify() else None)
 
 @app.route('/me/notify', methods=['GET', 'POST'])
 def my_notify():
     u = me(); res = None
     if request.method == 'POST':
-        f = request.form
-        ph_raw = f.get('phone', '').strip(); ph = NT.norm_phone(ph_raw) if ph_raw else None
-        wk = f.get('wechat_key', '').strip()
-        em = norm(f.get('notify_email'))
-        if ph_raw and not ph: flash(_('手机号格式不对：请以 + 和国家区号开头，例如 +86 13800000000。'))
-        elif wk and not NT.wechat_kind(wk): flash(_('微信推送 key 不认识：请粘贴 PushPlus token、Server酱 SendKey 或企业微信机器人 webhook 地址。'))
-        elif ph and mq1('SELECT 1 FROM users WHERE phone=? AND id!=?', ph, u['id']): flash(_('这个手机号已被其他账号使用。'))
-        else:
+        f = request.form   # notification settings only; name / email / phone change through /me/account with a code
+        if True:
             ch = ','.join(c for c in NT.CHANNELS if f.get('ch_' + c))
-            mex('UPDATE users SET notify_email=?, phone=?, wechat_key=?, notify_ch=?, display_name=?, phone_ok=CASE WHEN phone IS ? THEN phone_ok ELSE 0 END WHERE id=?',
-                em if '@' in em else None, ph, wk or None, ch, f.get('display_name', '').strip()[:60] or None, ph, u['id'])
+            mex('UPDATE users SET notify_ch=? WHERE id=?', ch, u['id'])
             if f.get('ulang') in ('zh', 'en', 'fr'): mex('UPDATE users SET lang=? WHERE id=?', f.get('ulang'), u['id'])
             if f.get('test'):
                 res = NT.deliver(mq1('SELECT * FROM users WHERE id=?', u['id']), lambda lg: _in(lg, '测试通知'), lambda lg: _in(lg, '这是一条来自 24 Portal 的测试通知。收到就说明设置成功了。'), BASE_URL + '/me/notify')
             else: flash(_('已保存。'))
     pks_ = mq('SELECT * FROM passkeys WHERE user_id=? ORDER BY id', u['id'])
-    return render_template('notify.html', pks=pks_, pk_here=passkey_here(pks_), u=mq1('SELECT * FROM users WHERE id=?', u['id']), res=res, has=dict(email=NT.has_email(), sms=NT.has_sms()), mask=NT.mask_phone)
+    return render_template('account.html', pks=pks_, pk_here=passkey_here(pks_), u=mq1('SELECT * FROM users WHERE id=?', u['id']), res=res,
+                           has=dict(email=NT.has_email(), sms=NT.has_sms()), mask=NT.mask_phone, pend=session.get('pend'), AVATARS=AVATARS)
+
+# ---- my account: profile (verified changes), avatar, password ----
+AVATARS = ['1f98a', '1f43c', '1f428', '1f981', '1f42f', '1f436', '1f431', '1f430', '1f43b', '1f427', '1f989', '1f984', '1f422', '1f42c', '1f433', '1f419',
+           '1f335', '1f33b', '1f340', '1f341', '1f30a', '26f0', '1f680', '2708', '1f6a2', '1f69a', '1f4e6', '1f3af', '1f3a8', '1f3b8', '26bd', '1f3c0',
+           '1f600', '1f60e', '1f913', '1f920', '1f469-200d-1f4bc', '1f468-200d-1f4bc', '1f9d1-200d-1f4bb', '1f9d1-200d-1f3a8']   # Twemoji (CC BY 4.0)
+AV_DIR = os.path.join(DATA, 'avatars'); os.makedirs(AV_DIR, exist_ok=True)
+
+@app.template_global()
+def avatar_html(u, size=32):
+    u = dict(u) if u else {}
+    av = u.get('avatar') or ''
+    if av.startswith('img:'): inner = '<img src="/avatar/%d?v=%s" alt="">' % (u['id'], av[4:12])
+    elif av.startswith('emo:') and av[4:] in AVATARS: inner = '<img src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/%s.svg" alt="">' % av[4:]
+    else:
+        n = (u.get('display_name') or u.get('username') or '?').strip()
+        inner = '<span>%s</span>' % _esc(n[:1].upper())
+    return Markup('<span class="av" style="width:%dpx;height:%dpx;font-size:%dpx">%s</span>' % (size, size, int(size * 0.45), inner))
+
+@app.route('/avatar/<int:uid>')
+def avatar_file(uid):
+    u = mq1('SELECT avatar FROM users WHERE id=?', uid)
+    if not u or not (u['avatar'] or '').startswith('img:'): abort(404)
+    r = send_from_directory(AV_DIR, u['avatar'][4:]); r.headers['Cache-Control'] = 'private, max-age=86400'; return r
+
+@app.route('/me/account', methods=['POST'])
+def my_account():
+    u = mq1('SELECT * FROM users WHERE id=?', session['uid']); f = request.form; act = f.get('act')
+    if act == 'avatar':
+        fl = request.files.get('photo')
+        if fl and fl.filename:
+            data = fl.read(2_500_001)
+            kind = 'jpg' if data[:3] == b'\xff\xd8\xff' else 'png' if data[:8] == b'\x89PNG\r\n\x1a\n' else 'webp' if data[8:12] == b'WEBP' else None
+            if not kind or len(data) > 2_500_000: flash(_('头像只支持 JPG、PNG、WebP，最大 2.5 MB。'))
+            else:
+                try:   # shrink to 256 px when Pillow is available
+                    from PIL import Image
+                    im = Image.open(io.BytesIO(data)); im = im.convert('RGB'); s = min(im.size)
+                    im = im.crop(((im.width - s) // 2, (im.height - s) // 2, (im.width + s) // 2, (im.height + s) // 2)).resize((256, 256))
+                    b = io.BytesIO(); im.save(b, 'JPEG', quality=86); data, kind = b.getvalue(), 'jpg'
+                except Exception: pass
+                fn = '%d_%s.%s' % (u['id'], secrets.token_hex(6), kind)
+                with open(os.path.join(AV_DIR, fn), 'wb') as fh: fh.write(data)
+                old = u['avatar'] or ''
+                if old.startswith('img:'):
+                    try: os.remove(os.path.join(AV_DIR, old[4:]))
+                    except OSError: pass
+                mex('UPDATE users SET avatar=? WHERE id=?', 'img:' + fn, u['id']); flash(_('头像已更新。'))
+        elif f.get('emoji') in AVATARS: mex('UPDATE users SET avatar=? WHERE id=?', 'emo:' + f.get('emoji'), u['id']); flash(_('头像已更新。'))
+        elif f.get('emoji') == 'none': mex('UPDATE users SET avatar=NULL WHERE id=?', u['id']); flash(_('已改回默认头像。'))
+    elif act == 'profile':
+        name = f.get('display_name', '').strip()[:60]
+        email = norm(f.get('email')); ph_raw = f.get('phone', '').strip(); ph = NT.norm_phone(ph_raw) if ph_raw else None
+        ch = {}
+        if name != (u['display_name'] or ''): ch['display_name'] = name
+        if email and email != u['username']:
+            if '@' not in email: flash(_('请输入有效的邮箱。')); return redirect('/me/notify#profile')
+            if mq1('SELECT 1 FROM users WHERE (username=? OR notify_email=?) AND id!=?', email, email, u['id']): flash(_('这个邮箱已被其他账号使用。')); return redirect('/me/notify#profile')
+            ch['username'] = email
+        if ph_raw and not ph: flash(_('手机号格式不对：请以 + 和国家区号开头。')); return redirect('/me/notify#profile')
+        if (ph or None) != (u['phone'] or None):
+            if ph and mq1('SELECT 1 FROM users WHERE phone=? AND id!=?', ph, u['id']): flash(_('这个手机号已被其他账号使用。')); return redirect('/me/notify#profile')
+            ch['phone'] = ph
+        if not ch: flash(_('没有改动。')); return redirect('/me/notify#profile')
+        to = ch.get('username') or u['notify_email'] or u['username']
+        code = '%06d' % secrets.randbelow(10 ** 6); lg = NT.user_lang(u)
+        session['pend'] = dict(ch=ch, h=generate_password_hash(code), exp=time.time() + 900, tries=0, to=to[0] + '•••' + to[to.index('@'):] if '@' in to else to)
+        try: NT.send_email(to, _in(lg, '24 Portal：确认修改个人资料'), _in(lg, '你的验证码：{c}，15 分钟内有效。如果不是你本人操作，请忽略并修改密码。').format(c=code), lang=lg)
+        except Exception as e_: app.logger.warning('profile code mail failed: %s', e_)
+    elif act == 'verify':
+        p = session.get('pend')
+        if not p or p['exp'] < time.time() or p['tries'] >= 5: session.pop('pend', None); flash(_('验证码已失效，请重新提交修改。'))
+        elif check_password_hash(p['h'], f.get('code', '').strip()):
+            ch = p['ch']; sets = ', '.join('%s=?' % k for k in ch); vals = [v or None for v in ch.values()]
+            mex('UPDATE users SET %s WHERE id=?' % sets, *vals, u['id'])
+            if 'phone' in ch: mex('UPDATE users SET phone_ok=0 WHERE id=?', u['id'])
+            if 'username' in ch: mex('UPDATE users SET notify_email=NULL WHERE id=? AND notify_email=?', u['id'], u['username'])
+            session.pop('pend', None); flash(_('个人资料已更新。'))
+        else: p['tries'] += 1; session['pend'] = p; flash(_('验证码不正确。'))
+    elif act == 'cancel': session.pop('pend', None)
+    elif act == 'password':
+        n1, n2 = f.get('new', ''), f.get('new2', '')
+        if u['pw_hash'] and not check_password_hash(u['pw_hash'], f.get('old', '')): flash(_('当前密码不正确。'))
+        elif len(n1) < 10 or n1 != n2: flash(_('新密码至少 10 位，并且两次输入一致。'))
+        else: mex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash(_('密码已更新。'))
+        return redirect('/me/notify#password')
+    return redirect('/me/notify#' + ('avatar' if act == 'avatar' else 'profile'))
 
 def notify_new_batch(oid_):
     """tell the buyers of this company that a new batch is waiting to be ordered from the factory"""
@@ -969,9 +1124,8 @@ import passkeys as PK
 RP_ID = urllib.parse.urlparse(BASE_URL).hostname
 
 def default_channels(email, phone):
-    """China -> WeChat first (e-mail as backup); everywhere else -> e-mail"""
-    cn = (phone or '').startswith('+86') or (email or '').rsplit('.', 1)[-1] == 'cn'
-    return 'wechat,email' if cn else 'email'
+    """everyone starts with email and SMS; each person can turn either off in their account"""
+    return 'email,sms'
 
 def _pk_origin(): return BASE_URL if os.environ.get('PORTAL_INSECURE') != '1' else request.host_url.rstrip('/')
 def _pk_rp(): return RP_ID if os.environ.get('PORTAL_INSECURE') != '1' else request.host.split(':')[0]
@@ -1319,6 +1473,7 @@ def _can_see_user(t):
 
 # ---- Amazon connection (SP-API + Ads API), per company, credentials encrypted ----
 import amazon_api as AMZ
+import sms as SMS
 
 def amz_get():
     r = q1("SELECT v FROM settings WHERE k='amazon_cred'")
@@ -1646,7 +1801,15 @@ def companies():
 def login_settings():
     if request.method == 'POST':
         f = request.form
-        if f.get('act') == 'clear':
+        if f.get('act') == 'sms':
+            for k in ('firebase_api_key', 'firebase_auth_domain', 'firebase_project_id'):
+                v = (f.get(k) or '').strip()
+                if v: gput(k, v[:200])
+            if (f.get('sms_daily_limit') or '').strip().isdigit(): gput('sms_daily_limit', str(min(int(f.get('sms_daily_limit')), 10000)))
+            flash(_('短信设置已保存。'))
+        elif f.get('act') == 'sms_clear':
+            mex("DELETE FROM settings WHERE k IN ('firebase_api_key','firebase_auth_domain','firebase_project_id')"); flash(_('已清除 Firebase 设置。'))
+        elif f.get('act') == 'clear':
             mex("DELETE FROM settings WHERE k IN ('google_client_id','google_client_secret')"); flash(_('已清除 Google 登录设置。'))
         else:
             cid = (f.get('client_id') or '').strip(); sec = (f.get('client_secret') or '').strip()
@@ -1656,7 +1819,10 @@ def login_settings():
         return redirect(url_for('login_settings'))
     gid, gsec = google_creds()
     return render_template('login_settings.html', gid=gid or '', has_secret=bool(gsec), redirect_uri=BASE_URL + '/auth/google/callback',
-                           from_env=bool(os.environ.get('GOOGLE_CLIENT_ID')))
+                           from_env=bool(os.environ.get('GOOGLE_CLIENT_ID')),
+                           fb=dict(api_key=gsetting('firebase_api_key') or '', auth_domain=gsetting('firebase_auth_domain') or '', project_id=gsetting('firebase_project_id') or ''),
+                           fb_on=bool(SMS.firebase_config(sms_get)), sms_limit=SMS.daily_limit(sms_get), sms_used=SMS.used_today(sms_get),
+                           sms_hist=[(r['k'][10:], r['v']) for r in mq("SELECT k, v FROM settings WHERE k LIKE 'sms_count:%' ORDER BY k DESC LIMIT 14")])
 
 @app.route('/test-data', methods=['POST'])
 def test_data():

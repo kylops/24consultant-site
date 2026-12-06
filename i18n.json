@@ -5508,8 +5508,8 @@
   "fr": " | prévision"
  },
  "春节停工": {
-  "en": "Lunar New Year shutdown",
-  "fr": "Arrêt du Nouvel An lunaire"
+  "en": "Chinese New Year shutdown",
+  "fr": "Arrêt du Nouvel An chinois"
  },
  "国庆假期": {
   "en": "Golden Week",
@@ -6482,5 +6482,313 @@
  "公司资料已保存。": {
   "en": "Company details saved.",
   "fr": "Informations enregistrées."
+ },
+ "元旦": {
+  "en": "New Year’s Day",
+  "fr": "Jour de l’An"
+ },
+ "春节法定假": {
+  "en": "Chinese New Year holiday",
+  "fr": "Congé du Nouvel An chinois"
+ },
+ "清明节": {
+  "en": "Qingming Festival",
+  "fr": "Fête de Qingming"
+ },
+ "劳动节": {
+  "en": "Labour Day (China)",
+  "fr": "Fête du Travail (Chine)"
+ },
+ "端午节": {
+  "en": "Dragon Boat Festival",
+  "fr": "Fête des bateaux-dragons"
+ },
+ "中秋节": {
+  "en": "Mid-Autumn Festival",
+  "fr": "Fête de la mi-automne"
+ },
+ "国庆节": {
+  "en": "National Day Golden Week",
+  "fr": "Semaine d’or de la fête nationale"
+ },
+ "维多利亚日 / 爱国者日": {
+  "en": "Victoria Day / National Patriots’ Day",
+  "fr": "Fête de la Reine / Journée nationale des patriotes"
+ },
+ "国内法定假期：": {
+  "en": "Public holidays in China: ",
+  "fr": "Jours fériés en Chine : "
+ },
+ "6 位验证码（在邮箱里）": {
+  "en": "6-digit code (in your email)",
+  "fr": "Code à 6 chiffres (dans vos courriels)"
+ },
+ "Blaze（按量付费）": {
+  "en": "Blaze (pay as you go)",
+  "fr": "Blaze (paiement à l’usage)"
+ },
+ "JPG / PNG / WebP，最大 2.5 MB，会自动裁成正方形": {
+  "en": "JPG / PNG / WebP, up to 2.5 MB, cropped to a square",
+  "fr": "JPG / PNG / WebP, 2,5 Mo max., recadré en carré"
+ },
+ "Project settings → General → Your apps → Web（&lt;/&gt;）": {
+  "en": "Project settings → General → Your apps → Web (&lt;/&gt;)",
+  "fr": "Project settings → General → Your apps → Web (&lt;/&gt;)"
+ },
+ "⚠ 没有发出": {
+  "en": "⚠ Not sent",
+  "fr": "⚠ Non envoyé"
+ },
+ "✅ 已验证": {
+  "en": "✅ Verified",
+  "fr": "✅ Vérifié"
+ },
+ "个人资料": {
+  "en": "Profile",
+  "fr": "Profil"
+ },
+ "为了安全，修改会先发一个验证码到你的邮箱（改邮箱时发到新邮箱），输入后才生效。": {
+  "en": "For safety, changes take effect only after you enter a code we email you (to the new address when you change your email).",
+  "fr": "Par sécurité, les modifications ne s’appliquent qu’après saisie d’un code envoyé par courriel (à la nouvelle adresse si vous la changez)."
+ },
+ "也可以直接输入完整号码，以 + 和国家区号开头。": {
+  "en": "You can also type the full number, starting with + and the country code.",
+  "fr": "Vous pouvez aussi saisir le numéro complet, avec + et l’indicatif du pays."
+ },
+ "今天已用": {
+  "en": "used today",
+  "fr": "utilisés aujourd’hui"
+ },
+ "今天的短信额度已用完，验证码已发到你的邮箱": {
+  "en": "Today's SMS allowance is used up, so the code was emailed to you",
+  "fr": "Le quota de SMS du jour est épuisé : le code vous a été envoyé par courriel"
+ },
+ "例如 Kevin": {
+  "en": "e.g. Kevin",
+  "fr": "ex. Kevin"
+ },
+ "保存修改": {
+  "en": "Save changes",
+  "fr": "Enregistrer"
+ },
+ "发送失败，请稍后再试或改用邮箱。": {
+  "en": "Couldn't send. Try again later or use email.",
+  "fr": "Échec de l’envoi. Réessayez plus tard ou utilisez le courriel."
+ },
+ "取消修改": {
+  "en": "Cancel",
+  "fr": "Annuler"
+ },
+ "台灣": {
+  "en": "Taiwan",
+  "fr": "Taïwan"
+ },
+ "同一页": {
+  "en": "On the same page,",
+  "fr": "Sur la même page,"
+ },
+ "头像": {
+  "en": "Picture",
+  "fr": "Photo"
+ },
+ "左上角齿轮": {
+  "en": "Gear icon top left:",
+  "fr": "Roue dentée en haut à gauche :"
+ },
+ "左侧": {
+  "en": "In the left menu:",
+  "fr": "Dans le menu de gauche :"
+ },
+ "怎么设置 Firebase（约 10 分钟）": {
+  "en": "How to set up Firebase (about 10 minutes)",
+  "fr": "Configurer Firebase (environ 10 minutes)"
+ },
+ "我的账户": {
+  "en": "My account",
+  "fr": "Mon compte"
+ },
+ "或者选一个图标（开源 Twemoji 图标）：": {
+  "en": "Or pick an icon (open-source Twemoji):",
+  "fr": "Ou choisissez une icône (Twemoji, open source) :"
+ },
+ "才能发短信；每天前 10 条免费，超出按 Google 价格计费，下面的“每日上限”能防止超支。": {
+  "en": "to send SMS. The first 10 per day are free, then Google's rates apply; the daily cap below prevents overspending.",
+  "fr": "pour envoyer des SMS. Les 10 premiers par jour sont gratuits, puis tarif Google ; la limite quotidienne ci-dessous évite les dépassements."
+ },
+ "收通知的方式": {
+  "en": "How you get notifications",
+  "fr": "Mode de réception"
+ },
+ "日本": {
+  "en": "Japan",
+  "fr": "Japon"
+ },
+ "最近：": {
+  "en": "Recent: ",
+  "fr": "Récents : "
+ },
+ "条": {
+  "en": "​",
+  "fr": "​"
+ },
+ "条免费；用完后当天的验证码和短信通知自动改发邮件，并给管理员发一封提醒。以后换成其他短信服务（例如 Twilio）时只改这里，不用改别的。": {
+  "en": "per day are free; after that, codes and SMS notifications go out by email for the rest of the day and the admins get an alert. Switching to another SMS service later (e.g. Twilio) only changes this page.",
+  "fr": "par jour sont gratuits ; ensuite, codes et notifications SMS partent par courriel pour le reste de la journée et les administrateurs sont avertis. Changer de service SMS plus tard (p. ex. Twilio) ne touche que cette page."
+ },
+ "正在发送…": {
+  "en": "Sending…",
+  "fr": "Envoi…"
+ },
+ "正在验证…": {
+  "en": "Checking…",
+  "fr": "Vérification…"
+ },
+ "每日短信上限（条）": {
+  "en": "Daily SMS cap",
+  "fr": "Limite quotidienne de SMS"
+ },
+ "清除 Firebase 设置？": {
+  "en": "Clear the Firebase settings?",
+  "fr": "Effacer les paramètres Firebase ?"
+ },
+ "登录邮箱": {
+  "en": "Sign-in email",
+  "fr": "Courriel de connexion"
+ },
+ "登录验证码由 Firebase 发短信。每天前": {
+  "en": "Sign-in codes are texted by Firebase. The first",
+  "fr": "Les codes de connexion sont envoyés par Firebase. Les"
+ },
+ "短信通知现在会以邮件发出（短信目前只用于登录验证码）。": {
+  "en": "SMS notifications are sent by email for now (SMS is only used for sign-in codes).",
+  "fr": "Les notifications SMS partent par courriel pour l’instant (les SMS servent seulement aux codes de connexion)."
+ },
+ "短信验证码（Google Firebase）": {
+  "en": "SMS sign-in codes (Google Firebase)",
+  "fr": "Codes de connexion par SMS (Google Firebase)"
+ },
+ "称呼": {
+  "en": "Name",
+  "fr": "Nom"
+ },
+ "粘贴到下面。": {
+  "en": "and paste them below.",
+  "fr": "et collez-les ci-dessous."
+ },
+ "请输入验证码确认修改": {
+  "en": "Enter the code to confirm",
+  "fr": "Saisissez le code pour confirmer"
+ },
+ "通知与语言": {
+  "en": "Notifications & language",
+  "fr": "Notifications et langue"
+ },
+ "通知也发到这个邮箱": {
+  "en": "Notifications go to this address too",
+  "fr": "Les notifications sont aussi envoyées ici"
+ },
+ "通行密钥": {
+  "en": "Passkeys",
+  "fr": "Clés d’accès"
+ },
+ "项目要升级到": {
+  "en": "The project must be on",
+  "fr": "Le projet doit être sur"
+ },
+ "验证码不正确或已过期。": {
+  "en": "Wrong or expired code.",
+  "fr": "Code incorrect ou expiré."
+ },
+ "验证码已发出，请查看短信。": {
+  "en": "Code sent — check your messages.",
+  "fr": "Code envoyé — consultez vos SMS."
+ },
+ "验证码已发到": {
+  "en": "Code sent to",
+  "fr": "Code envoyé à"
+ },
+ "（清空）": {
+  "en": "(cleared)",
+  "fr": "(vidé)"
+ },
+ "，15 分钟内有效。要改的内容：": {
+  "en": ", valid for 15 minutes. Changes:",
+  "fr": ", valable 15 minutes. Modifications :"
+ },
+ "，启用": {
+  "en": ", enable",
+  "fr": ", activez"
+ },
+ "，注册一个 Web 应用，复制显示的": {
+  "en": ", register a web app and copy",
+  "fr": ", enregistrez une application web et copiez"
+ },
+ "，添加": {
+  "en": ", add",
+  "fr": ", ajoutez"
+ },
+ "，用公司 Google 账号登录，新建项目（例如 24-portal），不用开 Google Analytics。": {
+  "en": ", sign in with the company Google account and create a project (e.g. 24-portal); Google Analytics isn't needed.",
+  "fr": ", connectez-vous avec le compte Google de l’entreprise et créez un projet (p. ex. 24-portal) ; Google Analytics n’est pas nécessaire."
+ },
+ "📷 上传照片": {
+  "en": "📷 Upload a photo",
+  "fr": "📷 Téléverser une photo"
+ },
+ "请输入带国家区号的手机号。": {
+  "en": "Enter a phone number with the country code.",
+  "fr": "Saisissez un numéro avec l’indicatif du pays."
+ },
+ "验证没有通过，请重新获取验证码。": {
+  "en": "Verification failed. Please get a new code.",
+  "fr": "Échec de la vérification. Demandez un nouveau code."
+ },
+ "这个号码没有登记，请用邮箱登录。": {
+  "en": "This number isn't registered. Please sign in with email.",
+  "fr": "Ce numéro n’est pas enregistré. Connectez-vous par courriel."
+ },
+ "头像只支持 JPG、PNG、WebP，最大 2.5 MB。": {
+  "en": "Pictures must be JPG, PNG or WebP, up to 2.5 MB.",
+  "fr": "Photo en JPG, PNG ou WebP, 2,5 Mo max."
+ },
+ "头像已更新。": {
+  "en": "Picture updated.",
+  "fr": "Photo mise à jour."
+ },
+ "已改回默认头像。": {
+  "en": "Back to the default picture.",
+  "fr": "Photo par défaut rétablie."
+ },
+ "手机号格式不对：请以 + 和国家区号开头。": {
+  "en": "Invalid phone number: start with + and the country code.",
+  "fr": "Numéro invalide : commencez par + et l’indicatif du pays."
+ },
+ "没有改动。": {
+  "en": "Nothing changed.",
+  "fr": "Aucune modification."
+ },
+ "验证码已失效，请重新提交修改。": {
+  "en": "The code has expired. Please submit the change again.",
+  "fr": "Le code a expiré. Soumettez à nouveau la modification."
+ },
+ "个人资料已更新。": {
+  "en": "Profile updated.",
+  "fr": "Profil mis à jour."
+ },
+ "短信设置已保存。": {
+  "en": "SMS settings saved.",
+  "fr": "Paramètres SMS enregistrés."
+ },
+ "已清除 Firebase 设置。": {
+  "en": "Firebase settings cleared.",
+  "fr": "Paramètres Firebase effacés."
+ },
+ "24 Portal：确认修改个人资料": {
+  "en": "24 Portal: confirm your profile change",
+  "fr": "24 Portal : confirmez la modification du profil"
+ },
+ "你的验证码：{c}，15 分钟内有效。如果不是你本人操作，请忽略并修改密码。": {
+  "en": "Your code: {c} (valid for 15 minutes). If this wasn't you, ignore this email and change your password.",
+  "fr": "Votre code : {c} (valable 15 minutes). Si ce n’était pas vous, ignorez ce courriel et changez votre mot de passe."
  }
 }

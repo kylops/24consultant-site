@@ -164,12 +164,17 @@ def send_wechat(key, title, text, link=None):
     return st < 300 and '"errcode":0' in r.replace(' ', '')
 
 CHANNELS = ('email', 'sms', 'wechat')
+sms_ok = lambda: True        # the app replaces this with its daily-allowance check
 
 def deliver(u, title, text, link=None):
     """u: dict with username, notify_email, phone, wechat_key, notify_ch. Returns {channel: ok/None}."""
     u = dict(u); lang = user_lang(u)
     title, text = pick(title, lang), pick(text, lang)
-    want = set((u.get('notify_ch') or 'email,sms,wechat').split(','))
+    want = set((u.get('notify_ch') or 'email,sms').split(','))
+    if 'sms' in want and not (has_sms() and sms_ok()):
+        # no SMS provider that can send free text (Firebase only sends sign-in codes), or today's SMS allowance is
+        # used up: the text goes out as an email instead, once
+        want.discard('sms'); want.add('email')
     res = {}
     jobs = [('email', lambda: send_email(u.get('notify_email') or (u.get('username') if '@' in (u.get('username') or '') else None), title, text, link=link, lang=lang)),
             ('sms', lambda: send_sms(u.get('phone'), f'{title}\n{text[:300]}' + (f'\n{link}' if link else ''))),

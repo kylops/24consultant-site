@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% block title %}我的账户{% endblock %}
+{% block body %}{% set ulg = u.lang or ('zh' if (u.phone or '').startswith('+86') else 'en') %}
+<div class="acchead">{{ avatar_html(u, 64) }}<div><h1>{{ u.display_name or u.username.split('@')[0] }}</h1><p class="muted">{{ u.username }} · {{ ROLEN.get(u.role, u.role) }}</p></div></div>
+<nav class="acctabs"><a href="#profile">个人资料</a><a href="#avatar">头像</a><a href="#notify">通知与语言</a><a href="#password">密码</a><a href="#passkeys">通行密钥</a></nav>
+
+<h2 id="profile">个人资料</h2>
+{% if pend %}<div class="card accver"><b>请输入验证码确认修改</b><p class="muted sm">验证码已发到 <b>{{ pend.to }}</b>，15 分钟内有效。要改的内容：{% for k,v in pend.ch.items() %}<span class="tag2 info">{{ {'display_name':'称呼','username':'登录邮箱','phone':'手机号'}[k] }}：{{ v or '（清空）' }}</span> {% endfor %}</p>
+<form method="post" action="/me/account" class="inlf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="verify"><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="6 位验证码" required autofocus><button class="btn">确认</button></form>
+<form method="post" action="/me/account" class="inlf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="cancel"><button class="lnk">取消修改</button></form></div>{% endif %}
+<form method="post" action="/me/account" class="card form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="profile">
+<label>称呼<input name="display_name" value="{{ u.display_name or '' }}" maxlength="60" placeholder="例如 Kevin"></label>
+<label>登录邮箱<input type="email" name="email" value="{{ u.username }}" required><small class="muted">通知也发到这个邮箱</small></label>
+<label>手机号<input name="phone" type="tel" value="{{ u.phone or '' }}" placeholder="+1 555 555 0100"><small class="muted">{% if u.phone %}{{ '✅ 已验证' if u.phone_ok else '还没验证：用这个号码短信登录一次就算验证' }}{% else %}以 + 和国家区号开头{% endif %}</small></label>
+<div class="full"><button class="btn">保存修改</button> <span class="muted sm">为了安全，修改会先发一个验证码到你的邮箱（改邮箱时发到新邮箱），输入后才生效。</span></div></form>
+
+<h2 id="avatar">头像</h2>
+<div class="card"><form method="post" action="/me/account" enctype="multipart/form-data" class="avup"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="avatar">
+{{ avatar_html(u, 56) }}<label class="filebtn">📷 上传照片<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="this.form.submit()"></label><span class="muted sm">JPG / PNG / WebP，最大 2.5 MB，会自动裁成正方形</span></form>
+<p class="muted sm" style="margin:14px 0 8px">或者选一个图标（开源 Twemoji 图标）：</p>
+<form method="post" action="/me/account" class="avgrid"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="avatar">
+{% for e in AVATARS %}<button name="emoji" value="{{ e }}" class="{{ 'on' if u.avatar == 'emo:' ~ e }}" aria-label="{{ e }}"><img src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/{{ e }}.svg" alt="" loading="lazy"></button>{% endfor %}
+<button name="emoji" value="none" class="avnone {{ 'on' if not u.avatar }}">Aa</button></form></div>
+
+<h2 id="notify">通知与语言</h2>
+{% if res is not none %}<div class="card"><b>测试结果</b><ul class="alist">{% for ch,ok in res.items() %}<li class="{{ 'ok' if ok else 'warn' }}">{{ {'email':'邮件','sms':'短信','wechat':'微信'}[ch] }}：{{ '✅ 已发出' if ok else '⚠ 没有发出' }}</li>{% else %}<li>没有勾选任何渠道。</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="card form grid2"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>我的语言（邮件、通知和默认页面语言）<select name="ulang">{% for c,l in [('zh','中文'),('en','English'),('fr','Français')] %}<option value="{{ c }}" {{ 'selected' if ulg == c }}>{{ l }}</option>{% endfor %}</select></label>
+<div><span class="muted sm">收通知的方式</span><div class="cobox inline">{% set on=(u.notify_ch or 'email,sms').split(',') %}
+<label class="check"><input type="checkbox" name="ch_email" value="1" {{ 'checked' if 'email' in on }}> 邮件{% if not has.email %} <span class="tag2 warn">服务器未开通</span>{% endif %}</label>
+<label class="check"><input type="checkbox" name="ch_sms" value="1" {{ 'checked' if 'sms' in on }}> 短信</label>
+{% if 'wechat' in on %}<input type="hidden" name="ch_wechat" value="1">{% endif %}</div>
+{% if not has.sms %}<small class="muted">短信通知现在会以邮件发出（短信目前只用于登录验证码）。</small>{% endif %}</div>
+<div class="full"><button class="btn">保存</button> <button class="btn ghost" name="test" value="1">保存并发一条测试通知</button></div></form>
+
+<h2 id="password">密码</h2>
+<form method="post" action="/me/account" class="card form grid3" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="password">
+{% if u.pw_hash %}<label>当前密码<input type="password" name="old" autocomplete="current-password" required></label>{% endif %}
+<label>新密码（至少 10 位）<input type="password" name="new" autocomplete="new-password" required minlength="10"></label>
+<label>再输入一次<input type="password" name="new2" autocomplete="new-password" required minlength="10"></label>
+<div class="full"><button class="btn">{{ '修改密码' if u.pw_hash else '设置密码' }}</button></div></form>
+
+<h2 id="passkeys">通行密钥（指纹 / 面容登录）</h2><div class="card"><p class="muted sm" style="margin-top:0">在常用的手机或电脑上各设置一次，以后登录不用输密码，用指纹或面容确认即可。比密码和验证码更安全。</p>
+{% for p in pks %}<div class="pkrow"><span><b>{{ p.name }}</b> <span class="muted sm">添加于 {{ p.created_at[:10] }}{% if p.last_used %} · 上次使用 {{ p.last_used[:10] }}{% endif %}</span></span><form method="post" action="/passkey/delete" onsubmit="return confirm('{{ '删除这个通行密钥？' }}')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ p.id }}"><button class="lnk red">删除</button></form></div>{% else %}<p class="muted">还没有通行密钥。</p>{% endfor %}
+{% if pk_here %}<p style="margin-bottom:0"><button type="button" class="btn" disabled>✓ 这台设备已设置通行密钥</button> <span class="muted sm">（{{ pk_here.name }}）要重新设置，先删除上面这一条。</span></p>{% else %}<p style="margin-bottom:0"><button type="button" class="btn" id="pkadd" data-csrf="{{ csrf() }}" data-nosup="{{ '这个浏览器不支持通行密钥，请换 Chrome、Safari 或 Edge。' }}" data-fail="{{ '没有完成，可以再试一次。' }}">在这台设备上设置通行密钥</button> <span class="muted sm" id="pkmsg"></span></p>{% endif %}</div>
+<script src="{{ url_for('static', filename='passkey.js') }}?v=2"></script>
+{% endblock %}
