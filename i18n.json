@@ -7318,5 +7318,89 @@
  "租金": {
   "en": "rent",
   "fr": "loyer"
+ },
+ "仓储公司网站": {
+  "en": "Storage company website",
+  "fr": "Site du centre de stockage"
+ },
+ "仓储公司网站（选填，有网站可以直接读出可选的尺寸）": {
+  "en": "Storage company website (optional; if it has one, we can read the unit sizes from it)",
+  "fr": "Site du centre de stockage (facultatif ; on peut y lire les tailles d'unités)"
+ },
+ "仓库照片（选填）": {
+  "en": "Warehouse photo (optional)",
+  "fr": "Photo de l'entrepôt (facultatif)"
+ },
+ "删除现有照片": {
+  "en": "Delete current photo",
+  "fr": "Supprimer la photo actuelle"
+ },
+ "在 Google 地图打开": {
+  "en": "Open in Google Maps",
+  "fr": "Ouvrir dans Google Maps"
+ },
+ "地址改了的话，重新定位地图": {
+  "en": "Address changed: locate it on the map again",
+  "fr": "Adresse modifiée : relocaliser sur la carte"
+ },
+ "搜索姓名、邮箱、手机、身份…": {
+  "en": "Search name, email, phone, role…",
+  "fr": "Rechercher nom, courriel, téléphone, rôle…"
+ },
+ "显示更多（还有 {n} 个）": {
+  "en": "Show more ({n} left)",
+  "fr": "Afficher plus ({n} restants)"
+ },
+ "没填长宽高，这张图是按容积估的形状。": {
+  "en": "No length, width or height entered, so this drawing is a shape estimated from the volume.",
+  "fr": "Dimensions non saisies : ce dessin est une forme estimée d'après le volume."
+ },
+ "没有找到匹配的用户。": {
+  "en": "No matching users.",
+  "fr": "Aucun utilisateur correspondant."
+ },
+ "没读到尺寸，可以直接在下面填长宽高。": {
+  "en": "No sizes found. You can enter length, width and height below.",
+  "fr": "Aucune taille trouvée. Saisissez longueur, largeur et hauteur ci-dessous."
+ },
+ "点一个尺寸填入长宽高（高度默认 8 ft）：": {
+  "en": "Click a size to fill in length and width (height defaults to 8 ft):",
+  "fr": "Cliquez sur une taille pour remplir longueur et largeur (hauteur 8 pi par défaut) :"
+ },
+ "街景": {
+  "en": "Street view",
+  "fr": "Street View"
+ },
+ "读取中…": {
+  "en": "Reading…",
+  "fr": "Lecture…"
+ },
+ "读取失败：": {
+  "en": "Could not read it: ",
+  "fr": "Échec de la lecture : "
+ },
+ "读取尺寸": {
+  "en": "Read sizes",
+  "fr": "Lire les tailles"
+ },
+ "货已经装不下了": {
+  "en": "The stock no longer fits",
+  "fr": "Le stock ne rentre plus"
+ },
+ "这个仓库里还没有带尺寸的库存。": {
+  "en": "No stock with dimensions in this warehouse yet.",
+  "fr": "Aucun stock avec dimensions dans cet entrepôt pour l'instant."
+ },
+ "请填写以 http 或 https 开头的网址。": {
+  "en": "Enter a web address starting with http or https.",
+  "fr": "Saisissez une adresse commençant par http ou https."
+ },
+ "这个网址不能访问。": {
+  "en": "This address cannot be opened.",
+  "fr": "Cette adresse ne peut pas être ouverte."
+ },
+ "打不开这个网页，请检查网址。": {
+  "en": "Could not open this page. Check the address.",
+  "fr": "Impossible d'ouvrir cette page. Vérifiez l'adresse."
  }
 }

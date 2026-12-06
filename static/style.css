@@ -465,3 +465,12 @@ label.acrow{font-weight:400}.acrow.check span{display:flex;gap:6px;align-items:c
 .acseason{display:inline-flex}.acseason button{padding:6px 10px;font-size:12px}
 @media(max-width:900px){.accols{grid-template-columns:1fr}.acgrid .w2{grid-column:1/-1}.acfoot{grid-template-columns:repeat(2,1fr)}}
 .acfoot b.neg,.acfoot div b.neg{color:#c8102e!important}
+.whviz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin:14px 0;align-items:start}
+.whfig{margin:0}.whiso{width:100%;max-width:520px;height:auto;display:block}
+.whfig .lg{display:inline-flex;align-items:center;gap:5px;margin:4px 12px 0 0}.whfig .lg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.whsite img{width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-bottom:8px}.whsite iframe{width:100%;height:200px;border:0;border-radius:8px;margin-bottom:6px}
+@media(max-width:760px){.whviz{grid-template-columns:1fr}}
+.usrch{padding:10px 10px 4px}.usrch input{width:100%;max-width:360px}.umorew{text-align:center;padding:10px 0 6px}
+[hidden]{display:none!important}
+.utbl td,.utbl th{padding-left:6px;padding-right:6px}.utbl .uact{padding-right:2px}
+.card.utbl.has-tbl{overflow:visible}

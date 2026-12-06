@@ -2799,10 +2799,127 @@ def save_wh(f):
     vals = (code or name, name or code, f.get('address', '').strip(), num(f.get('rent')), f.get('currency') if f.get('currency') in CURRENCIES else 'CAD',
             vol, us, f.get('notes', '').strip(), f.get('start_date') or None, pp, inum(f.get('promo_months')), num(f.get('admin_fee')))
     if inum(f.get('id')):
-        ex('UPDATE warehouses SET code=?,name=?,address=?,rent=?,currency=?,volume=?,usable=?,notes=?,start_date=?,promo_pct=?,promo_months=?,admin_fee=? WHERE id=?', *vals, inum(f.get('id')))
-        return inum(f.get('id'))
-    return ex('INSERT INTO warehouses(code,name,address,rent,currency,volume,usable,notes,start_date,promo_pct,promo_months,admin_fee,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', *vals,
-              datetime.now().isoformat(timespec='seconds')).lastrowid
+        wid = inum(f.get('id'))
+        ex('UPDATE warehouses SET code=?,name=?,address=?,rent=?,currency=?,volume=?,usable=?,notes=?,start_date=?,promo_pct=?,promo_months=?,admin_fee=? WHERE id=?', *vals, wid)
+    else:
+        wid = ex('INSERT INTO warehouses(code,name,address,rent,currency,volume,usable,notes,start_date,promo_pct,promo_months,admin_fee,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', *vals,
+                 datetime.now().isoformat(timespec='seconds')).lastrowid
+    wh_extra(wid, f)
+    return wid
+
+FT = 0.3048
+def wh_extra(wid, f):
+    """dimensions (feet), website, size list, map position and photo for a warehouse"""
+    l, w_, h = num(f.get('len')), num(f.get('wid')), num(f.get('hgt'))
+    if l and w_ and h: ex('UPDATE warehouses SET dim_l=?,dim_w=?,dim_h=? WHERE id=?', l, w_, h, wid)
+    ex('UPDATE warehouses SET site_url=? WHERE id=?', (f.get('site_url') or '').strip() or None, wid)
+    if f.get('sizes') is not None: ex('UPDATE warehouses SET sizes=? WHERE id=?', f.get('sizes') or None, wid)
+    w = q1('SELECT * FROM warehouses WHERE id=?', wid)
+    if w['address'] and (not w['lat'] or f.get('regeo') == '1'):
+        pos = geocode(w['address'])
+        if pos: ex('UPDATE warehouses SET lat=?,lng=? WHERE id=?', pos[0], pos[1], wid)
+    if not w['address']: ex('UPDATE warehouses SET lat=NULL,lng=NULL WHERE id=?', wid)
+    fl = request.files.get('photo') if has_request_context() else None
+    if fl and fl.filename and (fl.mimetype or '').startswith('image/'):
+        fn = 'wh%d_%s%s' % (wid, uuid.uuid4().hex[:8], os.path.splitext(secure_filename(fl.filename))[1].lower()[:6])
+        fl.save(os.path.join(UPLOADS, fn))
+        if w['photo']:
+            try: os.remove(os.path.join(UPLOADS, w['photo']))
+            except OSError: pass
+        ex('UPDATE warehouses SET photo=? WHERE id=?', fn, wid)
+    elif f.get('del_photo') and w['photo']:
+        try: os.remove(os.path.join(UPLOADS, w['photo']))
+        except OSError: pass
+        ex('UPDATE warehouses SET photo=NULL WHERE id=?', wid)
+
+def geocode(addr):
+    """free OpenStreetMap lookup (no key); returns (lat, lng) or None"""
+    try:
+        req = urllib.request.Request('https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(dict(q=addr, format='json', limit=1)),
+                                     headers={'User-Agent': 'consultant-portal/1.0'})
+        with urllib.request.urlopen(req, timeout=6) as r: d = json.load(r)
+        return (float(d[0]['lat']), float(d[0]['lon'])) if d else None
+    except Exception: return None
+
+def safe_fetch(url, limit=1500000):
+    import socket, ipaddress
+    u = urllib.parse.urlparse(url)
+    if u.scheme not in ('http', 'https') or not u.hostname: raise ValueError(_('请填写以 http 或 https 开头的网址。'))
+    for info in socket.getaddrinfo(u.hostname, u.port or (443 if u.scheme == 'https' else 80)):
+        ip = ipaddress.ip_address(info[4][0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved: raise ValueError(_('这个网址不能访问。'))
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; consultant-portal)', 'Accept-Language': 'en'})
+    with urllib.request.urlopen(req, timeout=10) as r: return r.read(limit).decode('utf-8', 'ignore')
+
+SIZE_RE = re.compile(r"(\d{1,2}(?:\.\d)?)\s*(?:'|ft\.?|feet|′|’)?\s*(?:x|×|X|by)\s*(\d{1,2}(?:\.\d)?)\s*(?:'|ft\.?|feet|′|’)?")
+@app.route('/api/warehouse/sizes', methods=['POST'])
+def wh_sizes():
+    """read a storage company's page and list the unit sizes (feet) it shows, with a nearby price when there is one"""
+    try: html_ = safe_fetch((request.form.get('url') or '').strip())
+    except ValueError as e_: return jsonify(ok=False, error=str(e_)), 400
+    except Exception: return jsonify(ok=False, error=_('打不开这个网页，请检查网址。')), 400
+    txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', re.sub(r'(?is)<(script|style).*?</\1>', ' ', html_)))
+    seen, out = set(), []
+    for m in SIZE_RE.finditer(txt):
+        a, b = float(m.group(1)), float(m.group(2))
+        if not (2 <= a <= 40 and 2 <= b <= 60): continue
+        k = (max(a, b), min(a, b))
+        if k in seen: continue
+        seen.add(k)
+        pr = re.search(r'\$\s?(\d{2,4}(?:\.\d\d)?)', txt[m.end():m.end() + 120])
+        out.append(dict(l=k[0], w=k[1], price=float(pr.group(1)) if pr else None))
+    out.sort(key=lambda x: x['l'] * x['w'])
+    return jsonify(ok=True, sizes=out[:40])
+
+@app.route('/warehouses/<int:wid>/photo')
+def wh_photo(wid):
+    w = q1('SELECT photo FROM warehouses WHERE id=?', wid)
+    if not w or not w['photo']: abort(404)
+    return send_from_directory(UPLOADS, w['photo'])
+
+WH_COLORS = ['#d6224a', '#2b6cb0', '#2f855a', '#b7791f', '#6b46c1', '#c05621', '#2c7a7b', '#718096']
+def _shade(hexc, k):
+    r, g_, b = (int(hexc[i:i + 2], 16) for i in (1, 3, 5))
+    return '#%02x%02x%02x' % tuple(max(0, min(255, int(c * k))) for c in (r, g_, b))
+
+def wh_iso(o):
+    """2-D drawing of the storage unit as a 3-D box (isometric), with the stock stacked inside as coloured slabs"""
+    import math
+    w = o['w']
+    if w['dim_l'] and w['dim_w'] and w['dim_h']: L, W, H = w['dim_l'] * FT, w['dim_w'] * FT, w['dim_h'] * FT
+    elif w['volume']:
+        H = 2.4; L = (w['volume'] / H * 1.5) ** 0.5; W = w['volume'] / H / L
+    else: return None
+    c30, s30 = math.cos(math.radians(30)), 0.5
+    k = min(300 / ((L + W) * c30), 210 / ((L + W) * s30 + H))
+    ox, oy = 56 + W * c30 * k, 20 + H * k
+    def P(a, b, z): return (ox + (a - b) * c30 * k, oy + (a + b) * s30 * k - z * k)
+    def poly(pts, fill, stroke='none', sw=1): return '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (' '.join('%.1f,%.1f' % p for p in pts), fill, stroke, sw)
+    def line(p1, p2, dash=''): return '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#8d96a0" stroke-width="1.3" %s/>' % (p1[0], p1[1], p2[0], p2[1], ('stroke-dasharray="3 3"' if dash else ''))
+    def lab(p, t, anc='middle'): return '<text x="%.1f" y="%.1f" font-size="12" fill="#5d6670" text-anchor="%s">%s</text>' % (p[0], p[1], anc, t)
+    ft = lambda m: '%.1f ft' % (m / FT)
+    # the viewer looks from the (a, b) = (L, W) corner: the walls at a = 0 and b = 0 are the far walls, the stock fills the room from the a = 0 end
+    s = [poly([P(0, 0, 0), P(L, 0, 0), P(L, W, 0), P(0, W, 0)], '#eef0f2'),
+         poly([P(0, 0, 0), P(0, W, 0), P(0, W, H), P(0, 0, H)], '#f6f7f8', '#cfd4d9'),
+         poly([P(0, 0, 0), P(L, 0, 0), P(L, 0, H), P(0, 0, H)], '#f1f3f4', '#cfd4d9')]
+    a0, legend, over = 0.0, [], False
+    for i, it in enumerate([x for x in o['items'] if x['m3']]):
+        col = WH_COLORS[i % len(WH_COLORS)]
+        da = it['m3'] / (W * H)
+        if a0 + da > L: da = max(L - a0, 0); over = True
+        legend.append(dict(sku=it['p']['sku'], color=col, m3=it['m3'], stock=it['stock']))
+        if da <= 0: continue
+        a1 = a0 + da
+        s += [poly([P(a0, W, 0), P(a1, W, 0), P(a1, W, H), P(a0, W, H)], _shade(col, .86), 'white', .6),
+              poly([P(a1, 0, 0), P(a1, W, 0), P(a1, W, H), P(a1, 0, H)], _shade(col, .7), 'white', .6),
+              poly([P(a0, 0, H), P(a1, 0, H), P(a1, W, H), P(a0, W, H)], _shade(col, 1.15), 'white', .6)]
+        a0 = a1
+    s += [line(P(0, W, 0), P(L, W, 0)), line(P(L, 0, 0), P(L, W, 0)), line(P(0, 0, 0), P(0, 0, H), 1), line(P(L, 0, 0), P(L, 0, H)), line(P(L, W, 0), P(L, W, H)),
+          line(P(0, W, 0), P(0, W, H)), line(P(0, 0, H), P(L, 0, H)), line(P(L, 0, H), P(L, W, H)), line(P(0, W, H), P(L, W, H)), line(P(0, 0, H), P(0, W, H), 1)]
+    pl, pw, ph = P(L / 2, W, 0), P(L, W / 2, 0), P(0, W, H / 2)
+    s += [lab((pl[0] - 8, pl[1] + 24), ft(L)), lab((pw[0] + 14, pw[1] + 16), ft(W), 'start'), lab((ph[0] - 8, ph[1] + 4), ft(H), 'end')]
+    wd, ht = int((L + W) * c30 * k + 90), int(oy + (L + W) * s30 * k + 30)
+    return dict(svg=Markup('<svg viewBox="0 0 %d %d" class="whiso" role="img">%s</svg>' % (wd, ht, ''.join(s))), legend=legend, over=over)
 
 import amazon_fees as AF
 
@@ -2900,7 +3017,8 @@ def warehouses():
     inv = inv_map()
     stockp = [dict(id=p['id'], sku=p['sku'], name=p['name'], at={k: v for k, v in inv.get(p['id'], {}).items() if v > 0 and k != 'local'})
               for p in q('SELECT id, sku, name FROM products ORDER BY brand, id')]
-    return render_template('warehouses.html', stats=st, currencies=CURRENCIES, base=BASE, whs=[o['w'] for o in st.values()], LOCS_=loc_list(), TR_KINDS=TR_KINDS,
+    iso = {i: wh_iso(o) for i, o in st.items()}
+    return render_template('warehouses.html', stats=st, iso=iso, currencies=CURRENCIES, base=BASE, whs=[o['w'] for o in st.values()], LOCS_=loc_list(), TR_KINDS=TR_KINDS,
                            trlog=transfer_log(), stockp=[s for s in stockp if s['at']], today=date.today().isoformat(),
                            month_label={'zh': date.today().strftime('%Y 年 %-m 月'), 'fr': date.today().strftime('%Y-%m')}.get(cur_lang(), date.today().strftime('%B %Y')),
                            edit=q1('SELECT * FROM warehouses WHERE id=?', inum(request.args.get('edit'))) if request.args.get('edit') else None)
