@@ -2,15 +2,16 @@
 <div class="head"><div><h1>收据与费用</h1><div class="muted sm">所有批次的每一笔费用和收据：工厂货款、海运费、清关、内陆运输、仓储……可按类别、供应商、月份、批次汇总，并按时间、金额、关键字查询。</div></div>
 <div class="acts"><a class="btn ghost" href="/receipts.csv?{{ qsx }}">导出 CSV</a><a class="btn ghost" href="/receipts.zip?{{ qsx }}">下载收据文件（ZIP）</a></div></div>
 <form method="get" class="card rcf"><input type="hidden" name="by" value="{{ by }}">
-<input class="search" name="q" value="{{ a.q or '' }}" placeholder="搜索：项目、供应商、批次号、文件名">
-<select name="cat"><option value="">全部类别</option>{% for k,n in opts.cats %}<option value="{{ k }}" {{ 'selected' if a.cat==k }}>{{ n }}</option>{% endfor %}</select>
-<select name="vendor"><option value="">全部供应商 / 公司</option>{% for v in opts.vendors %}<option {{ 'selected' if a.vendor==v }}>{{ v }}</option>{% endfor %}</select>
-<select name="oid"><option value="">全部批次</option>{% for i,cname in opts.orders %}<option value="{{ i }}" {{ 'selected' if a.oid==i|string }}>{{ cname }}</option>{% endfor %}</select>
-<select name="cur"><option value="">全部币种</option>{% for c in opts.curs %}<option {{ 'selected' if a.cur==c }}>{{ c }}</option>{% endfor %}</select>
-<label class="sm">从 <input type="date" name="from" value="{{ a['from'] or '' }}"></label><label class="sm">到 <input type="date" name="to" value="{{ a.to or '' }}"></label>
-<select name="has"><option value="">收据：全部</option><option value="yes" {{ 'selected' if a.has=='yes' }}>有收据</option><option value="no" {{ 'selected' if a.has=='no' }}>缺收据</option></select>
-<select name="sort"><option value="date">最新在前</option><option value="old" {{ 'selected' if a.sort=='old' }}>最早在前</option><option value="amount" {{ 'selected' if a.sort=='amount' }}>金额从大到小</option></select>
-<button class="btn sm">查询</button>{% if qsx %}<a class="lnk" href="/receipts?by={{ by }}">清除条件</a>{% endif %}
+<label class="f wide"><span>搜索</span><input class="search" name="q" value="{{ a.q or '' }}" placeholder="项目、供应商、批次号、文件名"></label>
+<label class="f"><span>类别</span><select name="cat"><option value="">全部类别</option>{% for k,n in opts.cats %}<option value="{{ k }}" {{ 'selected' if a.cat==k }}>{{ n }}</option>{% endfor %}</select></label>
+<label class="f"><span>供应商 / 公司</span><select name="vendor"><option value="">全部</option>{% for v in opts.vendors %}<option {{ 'selected' if a.vendor==v }}>{{ v }}</option>{% endfor %}</select></label>
+<label class="f"><span>批次</span><select name="oid"><option value="">全部批次</option>{% for i,cname in opts.orders %}<option value="{{ i }}" {{ 'selected' if a.oid==i|string }}>{{ cname }}</option>{% endfor %}</select></label>
+<label class="f"><span>币种</span><select name="cur"><option value="">全部币种</option>{% for c in opts.curs %}<option {{ 'selected' if a.cur==c }}>{{ c }}</option>{% endfor %}</select></label>
+<label class="f"><span>从</span><input type="date" name="from" value="{{ a['from'] or '' }}"></label>
+<label class="f"><span>到</span><input type="date" name="to" value="{{ a.to or '' }}"></label>
+<label class="f"><span>收据</span><select name="has"><option value="">全部</option><option value="yes" {{ 'selected' if a.has=='yes' }}>有收据</option><option value="no" {{ 'selected' if a.has=='no' }}>缺收据</option></select></label>
+<label class="f"><span>排序</span><select name="sort"><option value="date">最新在前</option><option value="old" {{ 'selected' if a.sort=='old' }}>最早在前</option><option value="amount" {{ 'selected' if a.sort=='amount' }}>金额从大到小</option></select></label>
+<div class="f fbtn"><button class="btn">查询</button>{% if qsx %}<a class="lnk" href="/receipts?by={{ by }}">清除条件</a>{% endif %}</div>
 <div class="rcp">{% for n,f,t in periods %}<a class="chip2 {{ 'on' if a['from']==f and a.to==t }}" href="/receipts?{{ qsp }}&from={{ f }}&to={{ t }}&by={{ by }}">{{ n }}</a>{% endfor %}</div></form>
 <div class="kpis"><div class="kpi"><b>{{ tot.n }}</b><span>笔费用</span></div><div class="kpi"><b>${{ tot.cad|money(0) }}</b><span>合计 CAD</span></div><div class="kpi {{ 'warn' if tot.missing }}"><b>{{ tot.missing }}</b><span>缺收据</span></div></div>
 <h2>分类汇总</h2>
