@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block title %}收据与费用{% endblock %}{% block body %}
+<div class="head"><div><h1>收据与费用</h1><div class="muted sm">所有批次的每一笔费用和收据：工厂货款、海运费、清关、内陆运输、仓储……可按类别、供应商、月份、批次汇总，并按时间、金额、关键字查询。</div></div>
+<div class="acts"><a class="btn ghost" href="/receipts.csv?{{ qsx }}">导出 CSV</a><a class="btn ghost" href="/receipts.zip?{{ qsx }}">下载收据文件（ZIP）</a></div></div>
+<form method="get" class="card rcf"><input type="hidden" name="by" value="{{ by }}">
+<input class="search" name="q" value="{{ a.q or '' }}" placeholder="搜索：项目、供应商、批次号、文件名">
+<select name="cat"><option value="">全部类别</option>{% for k,n in opts.cats %}<option value="{{ k }}" {{ 'selected' if a.cat==k }}>{{ n }}</option>{% endfor %}</select>
+<select name="vendor"><option value="">全部供应商 / 公司</option>{% for v in opts.vendors %}<option {{ 'selected' if a.vendor==v }}>{{ v }}</option>{% endfor %}</select>
+<select name="oid"><option value="">全部批次</option>{% for i,cname in opts.orders %}<option value="{{ i }}" {{ 'selected' if a.oid==i|string }}>{{ cname }}</option>{% endfor %}</select>
+<select name="cur"><option value="">全部币种</option>{% for c in opts.curs %}<option {{ 'selected' if a.cur==c }}>{{ c }}</option>{% endfor %}</select>
+<label class="sm">从 <input type="date" name="from" value="{{ a['from'] or '' }}"></label><label class="sm">到 <input type="date" name="to" value="{{ a.to or '' }}"></label>
+<select name="has"><option value="">收据：全部</option><option value="yes" {{ 'selected' if a.has=='yes' }}>有收据</option><option value="no" {{ 'selected' if a.has=='no' }}>缺收据</option></select>
+<select name="sort"><option value="date">最新在前</option><option value="old" {{ 'selected' if a.sort=='old' }}>最早在前</option><option value="amount" {{ 'selected' if a.sort=='amount' }}>金额从大到小</option></select>
+<button class="btn sm">查询</button>{% if qsx %}<a class="lnk" href="/receipts?by={{ by }}">清除条件</a>{% endif %}
+<div class="rcp">{% for n,f,t in periods %}<a class="chip2 {{ 'on' if a['from']==f and a.to==t }}" href="/receipts?{{ qsp }}&from={{ f }}&to={{ t }}&by={{ by }}">{{ n }}</a>{% endfor %}</div></form>
+<div class="kpis"><div class="kpi"><b>{{ tot.n }}</b><span>笔费用</span></div><div class="kpi"><b>${{ tot.cad|money(0) }}</b><span>合计 CAD</span></div><div class="kpi {{ 'warn' if tot.missing }}"><b>{{ tot.missing }}</b><span>缺收据</span></div></div>
+<h2>分类汇总</h2>
+<div class="tabs">{% for k,l in [('cat','按类别'),('vendor','按供应商 / 公司'),('month','按月份'),('batch','按批次')] %}<a class="{{ 'on' if by==k }}" href="/receipts?{{ qsx }}&by={{ k }}">{{ l }}</a>{% endfor %}</div>
+<div class="card"><table class="tbl small"><thead><tr><th>{{ {'cat':'类别','vendor':'供应商 / 公司','month':'月份','batch':'批次'}[by] }}</th><th class="r">笔数</th><th>原币金额</th><th class="r">合计 CAD</th><th class="r">占比</th><th class="r">缺收据</th></tr></thead><tbody>
+{% for name,g in groups %}<tr><td><b>{{ name }}</b></td><td class="r">{{ g.n }}</td><td class="sm">{% for c,v in g.cur.items() %}{{ c }} {{ v|money }}{{ '；' if not loop.last }}{% endfor %}</td><td class="r"><b>{{ g.cad|money }}</b></td><td class="r"><div class="rbar"><i style="width:{{ (g.cad/tot.cad*100 if tot.cad else 0)|round(1) }}%"></i></div>{{ (g.cad/tot.cad)|pct(0) if tot.cad else '—' }}</td><td class="r {{ 'neg' if g.missing }}">{{ g.missing or '' }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">没有符合条件的费用。</td></tr>{% endfor %}</tbody></table></div>
+<h2>明细（{{ rows|length }}）</h2>
+<div class="card"><table class="tbl small"><thead><tr><th>日期</th><th>批次</th><th>类别</th><th>项目</th><th>供应商 / 公司</th><th class="r">金额</th><th class="r">CAD</th><th>收据</th></tr></thead><tbody>
+{% for d in rows %}<tr><td>{{ d.date or '' }}</td><td><a href="/orders/{{ d.order_id }}#s-{{ d.step_key }}"><b>{{ d.ocode }}</b></a></td><td><span class="pill">{{ d.cat }}</span></td><td>{{ d.label or '' }}</td><td>{{ d.vendor or '' }}</td>
+<td class="r">{{ d.amount|money }} {{ d.currency }}</td><td class="r">{{ d.cad|money }}</td>
+<td>{% if d.receipt %}<a href="/cost/{{ d.id }}/receipt" target="_blank">📎 {{ d.receipt_orig|truncate(22, True) }}</a>{% else %}<form method="post" action="/cost/{{ d.id }}/attach" enctype="multipart/form-data" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="next" value="/receipts?{{ qsx }}&by={{ by }}"><label class="filebtn sm red">补传收据<input type="file" name="receipt" onchange="this.form.submit()"></label></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="empty">没有符合条件的费用。费用和收据在每个批次的步骤里添加。</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

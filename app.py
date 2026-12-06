@@ -728,7 +728,7 @@ def can_fin():
     except Exception: return False
     return bool(u and u['role'] in ('admin', 'super'))
 FIN_ENDPOINTS = {'order_fx', 'cost_add', 'cost_delete', 'receipt', 'receipt_attach', 'order_csv', 'storage_estimate', 'pricing', 'pricing_one',
-                 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import', 'fx_refresh', 'order_import'}
+                 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import', 'fx_refresh', 'order_import', 'receipts', 'receipts_csv', 'receipts_zip'}
 FIN_PRODUCT_KEYS = {'notes', 'msrp', 'price', 'cost', 'ship', 'fee_pct', 'wholesale', 'wholesale_ship', 'amazon_price', 'coupon'} | set(PFEE)
 
 @app.before_request
@@ -1212,6 +1212,8 @@ def receipt_attach(cid):
                 try: os.remove(os.path.join(UPLOADS, c['receipt']))
                 except OSError: pass
             ex('UPDATE costs SET receipt=?, receipt_orig=? WHERE id=?', fn, secure_filename(file.filename) or ('receipt.' + ext), cid)
+    nx = request.form.get('next', '')
+    if nx.startswith('/receipts'): return redirect(nx)
     return redirect(url_for('order_view', oid=c['order_id']) + '#s-' + c['step_key'])
 
 @app.route('/orders/<int:oid>.csv')
@@ -2181,3 +2183,81 @@ def inbox_jobs():
     d = {k: (request.form.get(k) if request.form.get(k) in dict(JOB_ST) else 'active') for k, _n in JOB_IDS}
     mex("INSERT INTO settings(k,v) VALUES('job_status',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", json.dumps(d))
     flash(_('招聘状态已更新，网站会立即显示。')); return redirect(url_for('inbox'))
+
+
+# ---- receipts & costs centre: every cost line across all batches, searchable and grouped ----
+def _rc_rows(args):
+    rows = q('SELECT c.*, o.code ocode, o.template otpl, o.supplier osup, o.order_date odate FROM costs c JOIN orders o ON o.id=c.order_id ORDER BY c.date DESC, c.id DESC')
+    orders = {o['id']: o for o in q('SELECT * FROM orders')}
+    names = {}
+    out = []
+    qs = (args.get('q') or '').strip().lower()
+    for r in rows:
+        if r['otpl'] not in names: names[r['otpl']] = {k: n for k, n, _h in tpl(r['otpl'])['steps']}
+        d = dict(r); d['cat'] = names[r['otpl']].get(r['step_key'], r['step_key'])
+        d['cad'] = to_base(orders[r['order_id']], r['amount'] or 0, r['currency'] or BASE)
+        d['month'] = (r['date'] or '')[:7]
+        out.append(d)
+    def ok(d):
+        if args.get('cat') and d['step_key'] != args['cat']: return False
+        if args.get('oid') and str(d['order_id']) != args['oid']: return False
+        if args.get('vendor') and (d['vendor'] or '') != args['vendor']: return False
+        if args.get('cur') and (d['currency'] or '') != args['cur']: return False
+        if args.get('from') and (d['date'] or '') < args['from']: return False
+        if args.get('to') and (d['date'] or '') > args['to']: return False
+        if args.get('has') == 'yes' and not d['receipt']: return False
+        if args.get('has') == 'no' and d['receipt']: return False
+        if qs and qs not in ' '.join(str(d.get(k) or '') for k in ('label', 'vendor', 'ocode', 'receipt_orig', 'cat', 'osup')).lower(): return False
+        return True
+    res = [d for d in out if ok(d)]
+    srt = args.get('sort', 'date')
+    if srt == 'amount': res.sort(key=lambda d: -(d['cad'] or 0))
+    elif srt == 'old': res.sort(key=lambda d: (d['date'] or '', d['id']))
+    return out, res
+
+@app.route('/receipts')
+def receipts():
+    a = request.args
+    allr, res = _rc_rows(a)
+    by = a.get('by', 'cat')
+    keyf = {'cat': lambda d: d['cat'], 'vendor': lambda d: d['vendor'] or _('（未填）'), 'month': lambda d: d['month'] or '—', 'batch': lambda d: d['ocode']}.get(by, lambda d: d['cat'])
+    groups = {}
+    for d in res:
+        g_ = groups.setdefault(keyf(d), dict(n=0, cad=0.0, missing=0, cur={}))
+        g_['n'] += 1; g_['cad'] += d['cad'] or 0; g_['missing'] += 0 if d['receipt'] else 1
+        g_['cur'][d['currency']] = g_['cur'].get(d['currency'], 0) + (d['amount'] or 0)
+    groups = sorted(groups.items(), key=lambda kv: (kv[0] if by == 'month' else -kv[1]['cad']), reverse=(by == 'month'))
+    today = date.today()
+    q0 = date(today.year, (today.month - 1) // 3 * 3 + 1, 1)
+    lm_end = today.replace(day=1) - timedelta(days=1)
+    periods = [(_('本月'), today.replace(day=1).isoformat(), today.isoformat()), (_('上月'), lm_end.replace(day=1).isoformat(), lm_end.isoformat()),
+               (_('本季度'), q0.isoformat(), today.isoformat()), (_('今年'), date(today.year, 1, 1).isoformat(), today.isoformat()),
+               (_('去年'), date(today.year - 1, 1, 1).isoformat(), date(today.year - 1, 12, 31).isoformat())]
+    opts = dict(cats=sorted({(d['step_key'], d['cat']) for d in allr}, key=lambda x: x[1]),
+                vendors=sorted({d['vendor'] for d in allr if d['vendor']}), curs=sorted({d['currency'] for d in allr if d['currency']}),
+                orders=sorted({(d['order_id'], d['ocode']) for d in allr}, key=lambda x: x[1]))
+    tot = dict(n=len(res), cad=sum(d['cad'] or 0 for d in res), missing=sum(1 for d in res if not d['receipt']))
+    qsx = urllib.parse.urlencode({k: v for k, v in a.items() if v and k not in ('by',)})
+    qsp = urllib.parse.urlencode({k: v for k, v in a.items() if v and k not in ('by', 'from', 'to')})
+    return render_template('receipts.html', qsp=qsp, rows=res, groups=groups, by=by, a=a, opts=opts, tot=tot, periods=periods, qsx=qsx)
+
+@app.route('/receipts.csv')
+def receipts_csv():
+    _all, res = _rc_rows(request.args); out = io.StringIO(); w = csv.writer(out)
+    w.writerow([_('日期'), _('批次'), _('类别'), _('项目'), _('供应商/公司'), _('金额'), _('币种'), _('折合') + BASE, _('收据文件')])
+    for d in res: w.writerow([d['date'], d['ocode'], d['cat'], d['label'], d['vendor'], d['amount'], d['currency'], round(d['cad'] or 0, 2), d['receipt_orig'] or ''])
+    return Response('﻿' + out.getvalue(), mimetype='text/csv', headers={'Content-Disposition': 'attachment; filename=receipts.csv'})
+
+@app.route('/receipts.zip')
+def receipts_zip():
+    import zipfile
+    _all, res = _rc_rows(request.args); buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        for d in res:
+            if not d['receipt']: continue
+            pth = os.path.join(UPLOADS, d['receipt'])
+            if os.path.exists(pth):
+                nm = '%s_%s_%s_%s_%s' % (d['date'] or '', d['ocode'], d['step_key'], secure_filename(d['vendor'] or 'x') or 'x', d['receipt_orig'] or d['receipt'])
+                z.write(pth, '%s/%s' % (d['month'] or 'nodate', nm))
+    buf.seek(0)
+    return Response(buf.getvalue(), mimetype='application/zip', headers={'Content-Disposition': 'attachment; filename=receipts.zip'})

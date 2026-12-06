@@ -229,3 +229,8 @@ code.cpy{display:inline-block;background:#f3f4f6;border:1px solid var(--line);bo
 .etabar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;line-height:1.6;padding:12px 16px;margin-bottom:14px}.etabar .red{color:var(--red)}.etabar>span{flex-basis:100%}
 .gmonths b{overflow:hidden;white-space:nowrap;text-overflow:clip}
 .tlleg{align-items:center;gap:6px 18px}.gtoday{z-index:1}
+
+.rcf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rcf .search{flex:1 1 260px}.rcf select,.rcf input[type=date]{max-width:220px}.rcp{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip2{font-size:13px;padding:4px 12px;border:1px solid var(--line,#ddd);border-radius:20px;color:inherit}.chip2.on,.chip2:hover{background:#111;color:#fff;border-color:#111;text-decoration:none}
+.rbar{display:inline-block;width:70px;height:6px;background:#eee;border-radius:3px;margin-right:8px;vertical-align:middle;overflow:hidden}.rbar i{display:block;height:100%;background:var(--red,#e31937)}
+.kpi.warn b{color:var(--red,#e31937)}.filebtn.red{color:var(--red)!important;border-color:var(--red)}

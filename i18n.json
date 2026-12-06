@@ -3914,5 +3914,165 @@
 "采购与供应商关系专员（普通话）": {
 "en": "Sourcing and Supplier Relations Specialist (Mandarin)",
 "fr": "Spécialiste approvisionnement et relations fournisseurs (mandarin)"
+},
+"收据与费用": {
+"en": "Receipts & costs",
+"fr": "Reçus et coûts"
+},
+"所有批次的每一笔费用和收据：工厂货款、海运费、清关、内陆运输、仓储……可按类别、供应商、月份、批次汇总，并按时间、金额、关键字查询。": {
+"en": "Every cost and receipt across all batches: factory payments, ocean freight, customs, inland transport, storage… Grouped by category, supplier, month or batch, and searchable by date, amount and keyword.",
+"fr": "Chaque coût et reçu de tous les lots : paiements à l’usine, fret maritime, douane, transport intérieur, entreposage… Regroupés par catégorie, fournisseur, mois ou lot, et consultables par date, montant et mot-clé."
+},
+"导出 CSV": {
+"en": "Export CSV",
+"fr": "Exporter en CSV"
+},
+"下载收据文件（ZIP）": {
+"en": "Download receipts (ZIP)",
+"fr": "Télécharger les reçus (ZIP)"
+},
+"搜索：项目、供应商、批次号、文件名": {
+"en": "Search: item, supplier, batch, file name",
+"fr": "Rechercher : poste, fournisseur, lot, fichier"
+},
+"全部类别": {
+"en": "All categories",
+"fr": "Toutes les catégories"
+},
+"全部供应商 / 公司": {
+"en": "All suppliers / companies",
+"fr": "Tous les fournisseurs / entreprises"
+},
+"全部批次": {
+"en": "All batches",
+"fr": "Tous les lots"
+},
+"全部币种": {
+"en": "All currencies",
+"fr": "Toutes les devises"
+},
+"收据：全部": {
+"en": "Receipts: all",
+"fr": "Reçus : tous"
+},
+"有收据": {
+"en": "With receipt",
+"fr": "Avec reçu"
+},
+"缺收据": {
+"en": "Missing receipt",
+"fr": "Reçu manquant"
+},
+"最新在前": {
+"en": "Newest first",
+"fr": "Plus récents"
+},
+"最早在前": {
+"en": "Oldest first",
+"fr": "Plus anciens"
+},
+"金额从大到小": {
+"en": "Largest amount first",
+"fr": "Montant décroissant"
+},
+"查询": {
+"en": "Search",
+"fr": "Rechercher"
+},
+"清除条件": {
+"en": "Clear filters",
+"fr": "Effacer les filtres"
+},
+"本月": {
+"en": "This month",
+"fr": "Ce mois-ci"
+},
+"上月": {
+"en": "Last month",
+"fr": "Mois dernier"
+},
+"本季度": {
+"en": "This quarter",
+"fr": "Ce trimestre"
+},
+"今年": {
+"en": "This year",
+"fr": "Cette année"
+},
+"去年": {
+"en": "Last year",
+"fr": "L’an dernier"
+},
+"笔费用": {
+"en": "costs",
+"fr": "coûts"
+},
+"合计 CAD": {
+"en": "Total CAD",
+"fr": "Total CAD"
+},
+"分类汇总": {
+"en": "Summary",
+"fr": "Sommaire"
+},
+"按类别": {
+"en": "By category",
+"fr": "Par catégorie"
+},
+"按供应商 / 公司": {
+"en": "By supplier / company",
+"fr": "Par fournisseur / entreprise"
+},
+"按月份": {
+"en": "By month",
+"fr": "Par mois"
+},
+"按批次": {
+"en": "By batch",
+"fr": "Par lot"
+},
+"供应商 / 公司": {
+"en": "Supplier / company",
+"fr": "Fournisseur / entreprise"
+},
+"月份": {
+"en": "Month",
+"fr": "Mois"
+},
+"笔数": {
+"en": "Count",
+"fr": "Nombre"
+},
+"原币金额": {
+"en": "Original currency",
+"fr": "Devise d’origine"
+},
+"占比": {
+"en": "Share",
+"fr": "Part"
+},
+"没有符合条件的费用。": {
+"en": "No costs match these filters.",
+"fr": "Aucun coût ne correspond à ces filtres."
+},
+"明细（": {
+"en": "Details (",
+"fr": "Détail ("
+},
+"补传收据": {
+"en": "Upload receipt",
+"fr": "Ajouter le reçu"
+},
+"没有符合条件的费用。费用和收据在每个批次的步骤里添加。": {
+"en": "No costs match. Costs and receipts are added in each batch step.",
+"fr": "Aucun coût. Les coûts et reçus s’ajoutent dans les étapes de chaque lot."
+},
+"（未填）": {
+"en": "(blank)",
+"fr": "(vide)"
+},
+"收据文件": {
+"en": "Receipt file",
+"fr": "Fichier du reçu"
 }
 }
