@@ -159,6 +159,7 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
  .tbl td{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0!important;padding:5px 0!important;text-align:left;background:none!important;white-space:normal!important;min-width:0}
  .tbl td:before{content:attr(data-label);color:var(--mut);font-size:11px;letter-spacing:.02em}
  .tbl td[data-label=""]{grid-column:1/-1;align-items:flex-end}.tbl td[data-label=""]:before{display:none}
+ .tbl.shtbl{min-width:0}.tbl.shtbl td:first-child,.tbl.shtbl td:first-child a{white-space:normal}.card.tscroll.has-tbl{overflow:visible}
  .tbl td.mh{display:none}
  .tbl td .cv{min-width:0;overflow-wrap:anywhere}
  .tbl td:first-child{grid-column:1/-1;display:block;text-align:left;font-size:16px;padding:2px 0 8px!important;margin-bottom:4px;border-bottom:1px solid var(--line2)!important}.tbl td:first-child:before{display:none}
