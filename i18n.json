@@ -6790,5 +6790,185 @@
  "你的验证码：{c}，15 分钟内有效。如果不是你本人操作，请忽略并修改密码。": {
   "en": "Your code: {c} (valid for 15 minutes). If this wasn't you, ignore this email and change your password.",
   "fr": "Votre code : {c} (valable 15 minutes). Si ce n’était pas vous, ignorez ce courriel et changez votre mot de passe."
+ },
+ "24 Portal 登录验证码": {
+  "en": "24 Portal sign-in code",
+  "fr": "Code de connexion 24 Portal"
+ },
+ "用这个验证码登录 24 Portal，请勿告诉任何人。": {
+  "en": "Use this code to sign in to 24 Portal. Never share it with anyone.",
+  "fr": "Utilisez ce code pour vous connecter à 24 Portal. Ne le communiquez à personne."
+ },
+ "确认修改个人资料": {
+  "en": "Confirm your profile change",
+  "fr": "Confirmez la modification de votre profil"
+ },
+ "在 24 Portal 的“我的账户”页面输入这个验证码，修改才会生效。": {
+  "en": "Enter this code on the My account page in 24 Portal to apply your change.",
+  "fr": "Saisissez ce code sur la page Mon compte de 24 Portal pour appliquer la modification."
+ },
+ "+ 再加一个 SKU": {
+  "en": "+ Add another SKU",
+  "fr": "+ Ajouter un SKU"
+ },
+ "+ 再加一笔费用": {
+  "en": "+ Add another cost",
+  "fr": "+ Ajouter un coût"
+ },
+ "从 → 到": {
+  "en": "From → to",
+  "fr": "De → à"
+ },
+ "仓库里还没有库存，入库后就可以在这里调拨。": {
+  "en": "No stock in any warehouse yet. Once goods are received you can move them here.",
+  "fr": "Aucun stock en entrepôt pour l’instant. Après réception, vous pourrez les déplacer ici."
+ },
+ "仓库间调拨": {
+  "en": "Transfers between warehouses",
+  "fr": "Transferts entre entrepôts"
+ },
+ "仓库间调拨（租车、人工等）": {
+  "en": "Warehouse transfers (truck, labour…)",
+  "fr": "Transferts entre entrepôts (camion, main-d’œuvre…)"
+ },
+ "例如 合并库存，退租 B 仓": {
+  "en": "e.g. consolidating stock, leaving unit B",
+  "fr": "p. ex. regroupement du stock, fin de location de l’unité B"
+ },
+ "供应商 / 人": {
+  "en": "Supplier / person",
+  "fr": "Fournisseur / personne"
+ },
+ "入哪个仓库": {
+  "en": "Which warehouse",
+  "fr": "Quel entrepôt"
+ },
+ "删除这一行": {
+  "en": "Remove this row",
+  "fr": "Supprimer cette ligne"
+ },
+ "把货从一个仓库搬到另一个仓库（也可以和亚马逊 FBA 之间调）。可以一次调多个 SKU，并记下这次搬运的费用：租车、工人、托盘、油费等。总库存不变，只是换位置。": {
+  "en": "Move goods from one warehouse to another (or to / from Amazon FBA). Move several SKUs at once and record what the move cost: truck rental, labour, pallets, fuel and so on. Total stock stays the same; only the location changes.",
+  "fr": "Déplacez des marchandises d’un entrepôt à l’autre (ou vers / depuis Amazon FBA). Plusieurs SKU à la fois, avec le coût du déplacement : location de camion, main-d’œuvre, palettes, carburant, etc. Le stock total ne change pas, seul l’emplacement change."
+ },
+ "撤销这次调拨？库存会退回原仓库，费用记录也会删除。": {
+  "en": "Undo this transfer? Stock goes back to the original warehouse and the costs are deleted.",
+  "fr": "Annuler ce transfert ? Le stock retourne à l’entrepôt d’origine et les coûts sont supprimés."
+ },
+ "每件 $": {
+  "en": "per unit $",
+  "fr": "par unité $"
+ },
+ "确认调拨": {
+  "en": "Confirm transfer",
+  "fr": "Confirmer le transfert"
+ },
+ "说明，例如 U-Haul 26 尺 1 天": {
+  "en": "Details, e.g. U-Haul 26 ft, 1 day",
+  "fr": "Détails, p. ex. U-Haul 26 pi, 1 jour"
+ },
+ "调哪些货": {
+  "en": "What to move",
+  "fr": "Quoi déplacer"
+ },
+ "调拨记录": {
+  "en": "Transfer history",
+  "fr": "Historique des transferts"
+ },
+ "货物": {
+  "en": "Goods",
+  "fr": "Marchandises"
+ },
+ "费用": {
+  "en": "Costs",
+  "fr": "Coûts"
+ },
+ "费用合计 CAD": {
+  "en": "Total cost CAD",
+  "fr": "Coût total CAD"
+ },
+ "这个仓库有": {
+  "en": "In this warehouse:",
+  "fr": "Dans cet entrepôt :"
+ },
+ "这次调拨的费用（选填）": {
+  "en": "Cost of this transfer (optional)",
+  "fr": "Coût de ce transfert (facultatif)"
+ },
+ "选择 SKU": {
+  "en": "Choose SKU",
+  "fr": "Choisir un SKU"
+ },
+ "今天的短信额度已用完，验证码已发到你的邮箱。": {
+  "en": "Today's SMS allowance is used up, so the code was emailed to you.",
+  "fr": "Le quota de SMS du jour est épuisé : le code vous a été envoyé par courriel."
+ },
+ "24 Portal 测试短信：收到说明短信已开通。": {
+  "en": "24 Portal test SMS: if you got this, texting works.",
+  "fr": "SMS de test 24 Portal : si vous le recevez, les SMS fonctionnent."
+ },
+ "测试短信已发出。": {
+  "en": "Test SMS sent.",
+  "fr": "SMS de test envoyé."
+ },
+ "测试短信没有发出，请检查 SID、Token 和发送号码。": {
+  "en": "Test SMS not sent. Check the SID, token and sender number.",
+  "fr": "SMS de test non envoyé. Vérifiez le SID, le jeton et le numéro d’envoi."
+ },
+ "已清除 Twilio 设置。": {
+  "en": "Twilio settings cleared.",
+  "fr": "Paramètres Twilio effacés."
+ },
+ "{sku} 已入库 {n} 件到 {w}。": {
+  "en": "{sku}: {n} units received into {w}.",
+  "fr": "{sku} : {n} unités reçues dans {w}."
+ },
+ "租车 / 卡车运费": {
+  "en": "Truck rental / trucking",
+  "fr": "Location de camion / camionnage"
+ },
+ "搬运工人": {
+  "en": "Movers / labour",
+  "fr": "Déménageurs / main-d’œuvre"
+ },
+ "托盘 / 包材": {
+  "en": "Pallets / packing",
+  "fr": "Palettes / emballage"
+ },
+ "油费 / 过路费": {
+  "en": "Fuel / tolls",
+  "fr": "Carburant / péages"
+ },
+ "叉车 / 设备租用": {
+  "en": "Forklift / equipment",
+  "fr": "Chariot élévateur / équipement"
+ },
+ "仓库进出库费": {
+  "en": "Warehouse in/out fees",
+  "fr": "Frais d’entrée/sortie d’entrepôt"
+ },
+ "请选择不同的调出仓库和调入仓库。": {
+  "en": "Choose two different warehouses.",
+  "fr": "Choisissez deux entrepôts différents."
+ },
+ "请至少填一个 SKU 和数量。": {
+  "en": "Add at least one SKU and quantity.",
+  "fr": "Ajoutez au moins un SKU et une quantité."
+ },
+ "{sku} 在 {loc} 只有 {h} 件，不够 {n} 件。": {
+  "en": "{sku}: only {h} at {loc}, not enough for {n}.",
+  "fr": "{sku} : seulement {h} à {loc}, insuffisant pour {n}."
+ },
+ "已调拨 {n} 个 SKU、共 {q} 件：{a} → {b}。": {
+  "en": "Moved {n} SKUs, {q} units: {a} → {b}.",
+  "fr": "{n} SKU déplacés, {q} unités : {a} → {b}."
+ },
+ "记录了 {c} 笔费用。": {
+  "en": " {c} costs recorded.",
+  "fr": " {c} coûts enregistrés."
+ },
+ "已撤销这次调拨，库存已还原。": {
+  "en": "Transfer undone; stock restored.",
+  "fr": "Transfert annulé ; stock rétabli."
  }
 }

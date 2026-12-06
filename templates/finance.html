@@ -26,7 +26,7 @@
 </tbody></table><p class="muted sm">经营利润还没有扣房租、工资、软件等公司日常开支。</p></section>
 
 <section class="card"><h2>采购付款（现金流出）</h2><table class="tbl small fpl"><tbody>
-{% for k,l in [('goods','工厂货款'),('freight','运费（装柜、海运、内陆）'),('duty','关税与清关'),('storage','仓储')] %}<tr><td>{{ l }}</td><td class="r">{{ m(c.buy[k]) }}</td><td class="r muted">{{ m(p.buy[k]) }}</td><td class="fbarc"><i style="width:{{ (c.buy[k] / c.buy_total * 100)|round(1) if c.buy_total else 0 }}%"></i></td></tr>{% endfor %}
+{% for k,l in [('goods','工厂货款'),('freight','运费（装柜、海运、内陆）'),('duty','关税与清关'),('storage','仓储'),('moving','仓库间调拨（租车、人工等）')] %}<tr><td>{{ l }}</td><td class="r">{{ m(c.buy[k]) }}</td><td class="r muted">{{ m(p.buy[k]) }}</td><td class="fbarc"><i style="width:{{ (c.buy[k] / c.buy_total * 100)|round(1) if c.buy_total else 0 }}%"></i></td></tr>{% endfor %}
 <tr class="tot"><td>合计</td><td class="r">{{ m(c.buy_total) }}</td><td class="r muted">{{ m(p.buy_total) }}</td><td></td></tr></tbody></table>
 <h2 style="margin-top:18px">按渠道</h2><table class="tbl small fpl"><thead><tr><th>渠道</th><th class="r">销售额</th><th class="r">毛利</th><th class="r">件数</th></tr></thead><tbody>
 {% for k,v in c.ch.items() if v.rev or v.units %}<tr><td>{{ '亚马逊' if k=='amazon' else k }}</td><td class="r">{{ m(v.rev) }}</td><td class="r">{{ m(v.rev + v.promo - v.cogs) }}</td><td class="r">{{ v.units }}</td></tr>{% else %}<tr><td colspan="4" class="muted">这个时间段没有销售记录</td></tr>{% endfor %}</tbody></table></section>

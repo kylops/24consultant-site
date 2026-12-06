@@ -101,9 +101,9 @@
 
 <section class="card" id="out"><h2>入库到总库存</h2>
 <p class="muted sm">货到仓后，在这里把数量记进总库存（本地总仓）。之后发 FBA、卖出、给经销商都在"库存"页操作。</p>
-{% if recv %}<table class="tbl small"><thead><tr><th>日期</th><th>SKU</th><th class="r">入库数量</th></tr></thead><tbody>{% for r in recv %}<tr><td>{{ r.date }}</td><td>{{ r.sku }}</td><td class="r">{{ r.qty }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if recv %}<table class="tbl small"><thead><tr><th>日期</th><th>SKU</th><th>仓库</th><th class="r">入库数量</th></tr></thead><tbody>{% for r in recv %}<tr><td>{{ r.date }}</td><td>{{ r.sku }}</td><td>{{ LOCN.get(r.to_loc, r.to_loc) }}</td><td class="r">{{ r.qty }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% for l in c.lines if l.received < l.qty %}<form method="post" action="/orders/{{ o.id }}/receive" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="product_id" value="{{ l.product_id }}">
-<span><b>{{ l.sku }}</b><br><span class="muted sm">还差 {{ l.qty - l.received }} 件</span></span><input name="qty" inputmode="numeric" value="{{ l.qty - l.received }}" required><input type="date" name="date" value="{{ today }}">
+<span><b>{{ l.sku }}</b><br><span class="muted sm">还差 {{ l.qty - l.received }} 件</span></span><input name="qty" inputmode="numeric" value="{{ l.qty - l.received }}" required><input type="date" name="date" value="{{ today }}">{% if whs|length > 1 %}<select name="warehouse_id" aria-label="入哪个仓库">{% for w in whs %}<option value="{{ w.id }}" {{ 'selected' if w.id == (o.warehouse_id or whs[0].id) }}>{{ w.code }}</option>{% endfor %}</select>{% endif %}
 {% if cv %}<label class="check sm"><input type="checkbox" name="setcost" checked> 产品成本更新为这一批的 ${{ l.unit_landed|money }}</label>{% endif %}<button class="btn sm">入库</button></form>{% endfor %}
 {% if not c.lines and allp %}<form method="post" action="/orders/{{ o.id }}/receive" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <select name="product_id" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>

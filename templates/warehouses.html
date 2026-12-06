@@ -13,6 +13,25 @@
 {% else %}<p class="muted sm">这个仓库里还没有库存。</p>{% endif %}
 {% if is_admin %}<form method="post" class="inl" onsubmit="return confirm('删除这个仓库？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ w.id }}"><button name="act" value="delete" class="lnk red">删除仓库</button></form>{% endif %}</section>
 {% else %}<div class="card empty">还没有仓库。在下面添加。</div>{% endfor %}
+<section class="card" id="transfer"><div class="head"><h2>仓库间调拨</h2></div>
+<p class="muted sm">把货从一个仓库搬到另一个仓库（也可以和亚马逊 FBA 之间调）。可以一次调多个 SKU，并记下这次搬运的费用：租车、工人、托盘、油费等。总库存不变，只是换位置。</p>
+{% if stockp %}<form method="post" class="trform" id="trform"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="transfer">
+<div class="trtop"><label>从<select name="from_loc" id="trfrom">{% for k,l in LOCS_ %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></label><span class="trarrow">→</span>
+<label>到<select name="to_loc" id="trto">{% for k,l in LOCS_ %}<option value="{{ k }}" {{ 'selected' if loop.index == 2 }}>{{ l }}</option>{% endfor %}</select></label>
+<label>日期<input type="date" name="date" value="{{ today }}"></label></div>
+<h3>调哪些货</h3><div id="trlines"><div class="trline"><select name="pid" class="trp" required><option value="">选择 SKU</option>{% for s in stockp %}<option value="{{ s.id }}" data-at='{{ s.at|tojson }}'>{{ s.sku }} · {{ s.name }}</option>{% endfor %}</select><input name="qty" inputmode="numeric" placeholder="件数" required><span class="trhave muted sm" data-l="这个仓库有 "></span><button type="button" class="lnk red trdel" aria-label="删除这一行">✕</button></div></div>
+<button type="button" class="btn ghost sm" id="traddline">+ 再加一个 SKU</button>
+<h3>这次调拨的费用（选填）</h3><div id="trcosts"><div class="trcost"><select name="ckind">{% for k,l in TR_KINDS %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select><input name="clabel" placeholder="说明，例如 U-Haul 26 尺 1 天"><input name="cvendor" placeholder="供应商 / 人"><input name="camount" inputmode="decimal" placeholder="金额"><select name="ccur">{% for cu in currencies %}<option {{ 'selected' if cu==base }}>{{ cu }}</option>{% endfor %}</select><button type="button" class="lnk red trdel" aria-label="删除这一行">✕</button></div></div>
+<button type="button" class="btn ghost sm" id="traddcost">+ 再加一笔费用</button>
+<label class="full trnotes">备注<input name="notes" placeholder="例如 合并库存，退租 B 仓"></label>
+<div class="trfoot"><button class="btn">确认调拨</button><span class="muted sm" id="trsum" data-u="件"></span></div></form>
+{% else %}<p class="muted">仓库里还没有库存，入库后就可以在这里调拨。</p>{% endif %}
+{% if trlog %}<h3>调拨记录</h3><div class="tscroll"><table class="tbl small"><thead><tr><th>日期</th><th>从 → 到</th><th>货物</th><th class="r">件数</th><th>费用</th><th class="r">费用合计 CAD</th><th></th></tr></thead><tbody>
+{% for r in trlog %}<tr><td class="nw">{{ r.t.date }}</td><td>{{ r.a }} → <b>{{ r.b }}</b>{% if r.t.notes %}<div class="muted sm">{{ r.t.notes }}</div>{% endif %}</td><td>{% for l in r.lines %}<div class="sm">{{ l.sku }} × {{ l.qty }}</div>{% endfor %}</td><td class="r">{{ r.qty }}</td>
+<td>{% for c in r.costs %}<div class="sm">{{ r.kinds.get(c.kind, c.kind) }}{% if c.label %} · {{ c.label }}{% endif %}{% if c.vendor %} · {{ c.vendor }}{% endif %}：{{ '{:,.2f}'.format(c.amount) }} {{ c.currency }}</div>{% else %}<span class="muted sm">—</span>{% endfor %}</td>
+<td class="r"><b>{{ ('$' ~ '{:,.2f}'.format(r.total)) if r.costs else '—' }}</b>{% if r.costs and r.qty %}<div class="muted sm">每件 ${{ '%.2f'|format(r.total / r.qty) }}</div>{% endif %}</td>
+<td>{% if is_admin %}<form method="post" onsubmit="return confirm('撤销这次调拨？库存会退回原仓库，费用记录也会删除。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="transfer_delete"><input type="hidden" name="id" value="{{ r.t.id }}"><button class="lnk red">撤销</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>
 <section class="card" id="form"><h2>{{ '编辑仓库' if edit else '新建仓库' }}</h2>
 <form method="post" class="form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}">{% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
 <label>编号<input name="code" value="{{ edit.code if edit else '' }}" placeholder="如 DEPOTIUM-310" required></label><label>名称<input name="name" value="{{ edit.name if edit else '' }}"></label><label>地址<input name="address" value="{{ edit.address if edit else '' }}"></label>
@@ -22,4 +41,4 @@
 <label>可用比例 %<input name="usable" inputmode="decimal" value="{{ ((edit.usable or 1)*100)|round(0)|int if edit else 100 }}"></label>
 <label>起租日<input type="date" name="start_date" value="{{ edit.start_date or '' if edit else '' }}"></label><label>优惠 %（如 50）<input name="promo_pct" inputmode="decimal" value="{{ ((edit.promo_pct or 0)*100)|round(0)|int if edit and edit.promo_pct else '' }}"></label><label>优惠月数<input name="promo_months" inputmode="numeric" value="{{ edit.promo_months or '' if edit else '' }}"></label>
 <label>管理费（一次性）<input name="admin_fee" inputmode="decimal" value="{{ edit.admin_fee or '' if edit else '' }}"></label><label class="full">备注<input name="notes" value="{{ edit.notes or '' if edit else '' }}"></label>
-<div class="full"><button class="btn">保存</button></div></form></section>{% endblock %}
+<div class="full"><button class="btn">保存</button></div></form></section><script src="{{ url_for('static', filename='transfer.js') }}?v=1"></script>{% endblock %}

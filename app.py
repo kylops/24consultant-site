@@ -160,6 +160,12 @@ def comp_path(cid): return os.path.join(COMP_DIR, f'{int(cid)}.db')
 
 def init_company_db(path):
     c = sqlite3.connect(path); c.executescript(SCHEMA)
+    c.executescript('''CREATE TABLE IF NOT EXISTS wh_transfers(id INTEGER PRIMARY KEY, date TEXT, from_loc TEXT, to_loc TEXT, notes TEXT, created_by INTEGER, created_at TEXT);
+        CREATE TABLE IF NOT EXISTS wh_transfer_lines(id INTEGER PRIMARY KEY, transfer_id INTEGER, product_id INTEGER, qty INTEGER);
+        CREATE TABLE IF NOT EXISTS wh_transfer_costs(id INTEGER PRIMARY KEY, transfer_id INTEGER, kind TEXT, label TEXT, vendor TEXT, amount REAL, currency TEXT);''')
+    wc = {r[1] for r in c.execute('PRAGMA table_info(warehouses)')}
+    for col, typ in (('lat', 'REAL'), ('lng', 'REAL'), ('photo', 'TEXT'), ('dim_l', 'REAL'), ('dim_w', 'REAL'), ('dim_h', 'REAL'), ('site_url', 'TEXT'), ('sizes', 'TEXT')):
+        if wc and col not in wc: c.execute(f'ALTER TABLE warehouses ADD COLUMN {col} {typ}')
     pc = {r[1] for r in c.execute('PRAGMA table_info(products)')}
     if 'reorder_point' not in pc: c.execute('ALTER TABLE products ADD COLUMN reorder_point INTEGER')
     if 'supplier_id' not in pc: c.execute('ALTER TABLE products ADD COLUMN supplier_id INTEGER')
@@ -787,12 +793,38 @@ def sms_quota_alert():
                       'fr': 'Les %d SMS gratuits du jour sont épuisés.\nJusqu’à demain, les codes de connexion et les notifications SMS partent par courriel.\nPour augmenter la limite, modifiez-la dans Paramètres de connexion (SMS supplémentaires facturés au tarif Firebase).' % lim},
                      BASE_URL + '/settings/login')
 
-def _sms_notify_ok():
-    """a notification SMS is allowed only while today's allowance lasts; past it, alert the admins and fall back to email"""
+def _setting_raw(k):
+    """settings lookup that also works in background threads (no Flask context)"""
     try:
-        if SMS.take(sms_get, gput): return True
-        sms_quota_alert(); return False
-    except Exception: return False
+        c = sqlite3.connect(MASTER, timeout=5)
+        try: r = c.execute('SELECT v FROM settings WHERE k=?', (k,)).fetchone()
+        finally: c.close()
+        if not r or not r[0]: return None
+        return AMZ.unseal(app.secret_key, r[0]).get('v') if k in SECRET_SETTINGS else r[0]
+    except Exception: return None
+SECRET_SETTINGS = {'twilio_token'}
+NT.setting = _setting_raw
+
+def _sms_take_raw():
+    """count one SMS against today's cap, from any thread. -> True if allowed"""
+    try:
+        c = sqlite3.connect(MASTER, timeout=5)
+        try:
+            k = 'sms_count:' + date.today().isoformat()
+            lim = SMS.daily_limit(lambda x: os.environ.get(x.upper()) or _setting_raw(x))
+            r = c.execute('SELECT v FROM settings WHERE k=?', (k,)).fetchone(); n = int(r[0]) if r and r[0] else 0
+            if n >= lim: return False
+            c.execute('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', (k, str(n + 1))); c.commit(); return True
+        finally: c.close()
+    except Exception: return True
+
+def _sms_notify_ok():
+    """a notification SMS is allowed only while today's cap lasts; past it, alert the admins (once a day) and send it as email"""
+    if _sms_take_raw(): return True
+    try:
+        with app.app_context(): sms_quota_alert()
+    except Exception as e_: app.logger.warning('sms cap alert failed: %s', e_)
+    return False
 NT.sms_ok = _sms_notify_ok
 
 def google_creds():
@@ -911,8 +943,7 @@ def _email_code(u, key):
     _codes[key] = [generate_password_hash(code), time.time() + 600, 0]
     to = u['notify_email'] or (u['username'] if '@' in u['username'] else None)
     lg = NT.user_lang(u)
-    msg = _in(lg, '24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code)
-    if to: NT.send_email(to, _in(lg, '24 Portal 登录验证码：{c}').format(c=code), msg + '\n\n' + _in(lg, '如果不是你本人操作，请忽略这封邮件。') + '\n' + BASE_URL, lang=lg)
+    if to: NT.send_code_email(to, _in(lg, '24 Portal 登录验证码'), code, 10, _in(lg, '用这个验证码登录 24 Portal，请勿告诉任何人。'), lg)
     return to
 
 @app.route('/login/sms/start', methods=['POST'])
@@ -983,6 +1014,9 @@ def login_phone():
                     try:
                         if mode == 'sms' and not (NT.has_verify() or NT.has_sms()):
                             _email_code(u, ph)          # no server-side SMS provider (Firebase texts from the browser): email the code
+                        elif mode == 'sms' and not _sms_take_raw():
+                            sms_quota_alert(); _email_code(u, ph)     # today's SMS cap reached: the code goes by email
+                            flash(_('今天的短信额度已用完，验证码已发到你的邮箱。'))
                         elif mode == 'sms' and NT.has_verify():
                             NT.verify_start(ph, session.get('lang', 'zh')); _codes[ph] = ['verify', time.time() + 600, 0]
                         else:
@@ -991,7 +1025,7 @@ def login_phone():
                             lg = NT.user_lang(u)
                             msg = _in(lg, '24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code)
                             if mode == 'sms': NT.send_sms(ph, msg)
-                            else: NT.send_email(ph, _in(lg, '24 Portal 登录验证码：{c}').format(c=code), msg + '\n\n' + _in(lg, '如果不是你本人操作，请忽略这封邮件。') + '\n' + BASE_URL, lang=lg)
+                            else: NT.send_code_email(ph, _in(lg, '24 Portal 登录验证码'), code, 10, _in(lg, '用这个验证码登录 24 Portal，请勿告诉任何人。'), lg)
                     except Exception as e_: app.logger.warning('code login failed: %s', e_)
                 flash(_('如果这个邮箱已登记在系统里，验证码已发出。') if mode == 'email' else _('如果这个号码已登记在系统里，验证码已发出。'))
     return render_template('auth_phone.html', stage=stage, ph=ph, mode=mode, sms_on=sms_on, mail_on=mail_on, fb=fb if mode == 'sms' and not NT.has_verify() else None)
@@ -1077,7 +1111,7 @@ def my_account():
         to = ch.get('username') or u['notify_email'] or u['username']
         code = '%06d' % secrets.randbelow(10 ** 6); lg = NT.user_lang(u)
         session['pend'] = dict(ch=ch, h=generate_password_hash(code), exp=time.time() + 900, tries=0, to=to[0] + '•••' + to[to.index('@'):] if '@' in to else to)
-        try: NT.send_email(to, _in(lg, '24 Portal：确认修改个人资料'), _in(lg, '你的验证码：{c}，15 分钟内有效。如果不是你本人操作，请忽略并修改密码。').format(c=code), lang=lg)
+        try: NT.send_code_email(to, _in(lg, '确认修改个人资料'), code, 15, _in(lg, '在 24 Portal 的“我的账户”页面输入这个验证码，修改才会生效。'), lg)
         except Exception as e_: app.logger.warning('profile code mail failed: %s', e_)
     elif act == 'verify':
         p = session.get('pend')
@@ -1801,7 +1835,22 @@ def companies():
 def login_settings():
     if request.method == 'POST':
         f = request.form
-        if f.get('act') == 'sms':
+        if f.get('act') == 'twilio':
+            for k in ('twilio_sid', 'twilio_from', 'twilio_msg_sid', 'twilio_verify_sid'):
+                v = (f.get(k) or '').strip()
+                if v: gput(k, v[:120])
+                elif f.get(k + '_clear'): mex('DELETE FROM settings WHERE k=?', k)
+            tok = (f.get('twilio_token') or '').strip()
+            if tok: gput('twilio_token', AMZ.seal(app.secret_key, {'v': tok}))
+            if (f.get('sms_daily_limit') or '').strip().isdigit(): gput('sms_daily_limit', str(min(int(f.get('sms_daily_limit')), 10000)))
+            flash(_('短信设置已保存。'))
+            if f.get('test') and me()['phone']:
+                try: ok = NT.send_sms(me()['phone'], _('24 Portal 测试短信：收到说明短信已开通。'))
+                except Exception as e_: ok = False; flash(str(e_)[:200])
+                flash(_('测试短信已发出。') if ok else _('测试短信没有发出，请检查 SID、Token 和发送号码。'))
+        elif f.get('act') == 'twilio_clear':
+            mex("DELETE FROM settings WHERE k IN ('twilio_sid','twilio_token','twilio_from','twilio_msg_sid','twilio_verify_sid')"); flash(_('已清除 Twilio 设置。'))
+        elif f.get('act') == 'sms':
             for k in ('firebase_api_key', 'firebase_auth_domain', 'firebase_project_id'):
                 v = (f.get(k) or '').strip()
                 if v: gput(k, v[:200])
@@ -1822,6 +1871,8 @@ def login_settings():
                            from_env=bool(os.environ.get('GOOGLE_CLIENT_ID')),
                            fb=dict(api_key=gsetting('firebase_api_key') or '', auth_domain=gsetting('firebase_auth_domain') or '', project_id=gsetting('firebase_project_id') or ''),
                            fb_on=bool(SMS.firebase_config(sms_get)), sms_limit=SMS.daily_limit(sms_get), sms_used=SMS.used_today(sms_get),
+                           tw=dict(sid=NT.env('TWILIO_SID') or '', has_token=bool(NT.env('TWILIO_TOKEN')), frm=NT.env('TWILIO_FROM') or '', msg=NT.env('TWILIO_MSG_SID') or '',
+                                   verify=NT.env('TWILIO_VERIFY_SID') or '', on=NT.has_sms(), env=bool(os.environ.get('TWILIO_SID'))),
                            sms_hist=[(r['k'][10:], r['v']) for r in mq("SELECT k, v FROM settings WHERE k LIKE 'sms_count:%' ORDER BY k DESC LIMIT 14")])
 
 @app.route('/test-data', methods=['POST'])
@@ -2070,7 +2121,7 @@ def order_view(oid):
     rates = {cur: live_rate(cur) for cur in CURRENCIES if cur != BASE}
     return render_template('order.html', lanes=ETA.LANES, o=o, c=c, currencies=CURRENCIES, rates=rates, base=BASE,
                            custom=json.loads(o['custom_rates'] or '{}'), status_label=status_label,
-                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), sups=partners_of('supplier'), fwds=partners_of('forwarder'), whs=q('SELECT id, code FROM warehouses ORDER BY code'),
+                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), sups=partners_of('supplier'), fwds=partners_of('forwarder'), whs=q('SELECT id, code FROM warehouses ORDER BY id'), LOCN=loc_names(),
                            recv=q('SELECT moves.*, products.sku FROM moves JOIN products ON products.id=moves.product_id WHERE order_id=? ORDER BY moves.id', oid),
                            today=date.today().isoformat())
 
@@ -2257,7 +2308,23 @@ def inv_map():
     for r in q('''SELECT product_id, loc, SUM(x) n FROM (SELECT product_id, to_loc loc, qty x FROM moves WHERE to_loc IS NOT NULL
                   UNION ALL SELECT product_id, from_loc, -qty FROM moves WHERE from_loc IS NOT NULL) GROUP BY product_id, loc'''):
         m.setdefault(r['product_id'], {})[r['loc']] = r['n'] or 0
+    for v in m.values():     # 'local' = every own warehouse together ('warehouse' is the main one, 'wh:<id>' the others)
+        v['local'] = sum(n for k, n in v.items() if k == 'warehouse' or (k or '').startswith('wh:'))
     return m
+
+def wh_loc(w):
+    """stock location key of a warehouse: the main (first) one keeps the old key 'warehouse'"""
+    if not w: return 'warehouse'
+    d = default_wh()
+    return 'warehouse' if (not d or w['id'] == d['id']) else 'wh:%d' % w['id']
+
+def loc_list(with_fba=True):
+    out = [(wh_loc(w), w['code'] + (' · ' + w['name'] if w['name'] and w['name'] != w['code'] else '')) for w in q('SELECT * FROM warehouses ORDER BY id')]
+    if not out: out = [('warehouse', _('本地总仓'))]
+    return out + ([('fba', _('亚马逊 FBA'))] if with_fba else [])
+
+def loc_names():
+    return dict(loc_list())
 
 def sold_map(days=30):
     since = date.fromordinal(date.today().toordinal() - days).isoformat()
@@ -2270,7 +2337,7 @@ def add_move(pid, typ, qty, from_loc=None, to_loc=None, d=None, channel=None, re
 def pcalc(p, inv=None, sold=None):
     d = dict(p)
     iv = (inv or {}).get(d['id'], {})
-    d['wh'] = iv.get('warehouse', 0); d['fba'] = iv.get('fba', 0); d['stock'] = d['wh'] + d['fba']
+    d['wh'] = iv.get('local', iv.get('warehouse', 0)); d['fba'] = iv.get('fba', 0); d['stock'] = d['wh'] + d['fba']
     d['sold30'] = (sold or {}).get(d['id'], 0)
     price, cost, ship = d['price'], d['cost'], d['ship'] or 0
     fee = d['fee_pct'] if d['fee_pct'] is not None else 0.15
@@ -2413,18 +2480,20 @@ def inventory():
                 else:
                     qty = inum(f.get('qty'))
                     if not qty or (qty < 0 and act != 'adjust'): raise ValueError(_('请填写数量。'))
+                    LN = loc_names()
                     def need(loc, n):
-                        if have.get(loc, 0) < n: raise ValueError(_('{loc}只有 {h} 件，不够 {n} 件。').format(loc=LOCN[loc], h=have.get(loc, 0), n=n))
-                    if act == 'receive': add_move(p['id'], 'receive', qty, to_loc='warehouse', d=d, ref=ref, notes=notes)
-                    elif act == 'to_fba': need('warehouse', qty); add_move(p['id'], 'transfer', qty, 'warehouse', 'fba', d, ref=ref, notes=notes)
-                    elif act == 'from_fba': need('fba', qty); add_move(p['id'], 'transfer', qty, 'fba', 'warehouse', d, ref=ref, notes=notes or 'FBA 移除/退回总仓')
+                        if have.get(loc, 0) < n: raise ValueError(_('{loc}只有 {h} 件，不够 {n} 件。').format(loc=LN.get(loc, loc), h=have.get(loc, 0), n=n))
+                    wl = f.get('wloc') if f.get('wloc') in LN and f.get('wloc') != 'fba' else 'warehouse'     # which own warehouse
+                    if act == 'receive': add_move(p['id'], 'receive', qty, to_loc=wl, d=d, ref=ref, notes=notes)
+                    elif act == 'to_fba': need(wl, qty); add_move(p['id'], 'transfer', qty, wl, 'fba', d, ref=ref, notes=notes)
+                    elif act == 'from_fba': need('fba', qty); add_move(p['id'], 'transfer', qty, 'fba', wl, d, ref=ref, notes=notes or 'FBA 移除/退回总仓')
                     elif act == 'sale':
                         ch = f.get('channel') if f.get('channel') in dict(CHANNELS) else 'other'
-                        loc = 'fba' if ch == 'amazon_fba' else 'warehouse'
+                        loc = 'fba' if ch == 'amazon_fba' else wl
                         need(loc, qty); add_move(p['id'], 'sale', qty, from_loc=loc, d=d, channel=ch, ref=ref, price=num(f.get('price')) if can_fin() else None, notes=notes)
                         if inum(f.get('partner_id')): ex('UPDATE moves SET partner_id=? WHERE id=(SELECT MAX(id) FROM moves)', inum(f.get('partner_id')))
                     elif act == 'adjust':
-                        loc = f.get('loc') if f.get('loc') in LOCN else 'warehouse'
+                        loc = f.get('loc') if f.get('loc') in LN else wl
                         if qty > 0: add_move(p['id'], 'adjust', qty, to_loc=loc, d=d, notes=notes or '盘点调整')
                         else: need(loc, -qty); add_move(p['id'], 'adjust', -qty, from_loc=loc, d=d, notes=notes or '盘点调整')
         except ValueError as e_:
@@ -2436,7 +2505,7 @@ def inventory():
     tot = dict(wh=sum(p['wh'] for p in ps), fba=sum(p['fba'] for p in ps), all=sum(p['stock'] for p in ps), sold=sum(p['sold30'] for p in ps),
                value=sum((p['stock'] * p['cost']) for p in ps if p['cost'] is not None))
     return render_template('inventory.html', ps=ps, log=log, tot=tot, brand=brand, brands=[r['brand'] for r in q('SELECT DISTINCT brand FROM products ORDER BY brand')],
-                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), CHANNELS=CHANNELS, LOCN=LOCN, MTYPE=MTYPE,
+                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), CHANNELS=CHANNELS, LOCN=loc_names(), WLOCS=loc_list(False), MTYPE=MTYPE,
                            CH=dict(CHANNELS), today=date.today().isoformat(), buyers=q("SELECT * FROM partners WHERE type IN ('distributor','customer') ORDER BY name"))
 
 @app.route('/orders/<int:oid>/receive', methods=['POST'])
@@ -2445,14 +2514,16 @@ def order_receive(oid):
     try:
         p = _pid(f); qty = inum(f.get('qty'))
         if not qty or qty <= 0: raise ValueError(_('请填写入库数量。'))
-        add_move(p['id'], 'receive', qty, to_loc='warehouse', d=f.get('date') or None, ref=o['code'], notes='进货订单入库', order_id=oid)
+        w = q1('SELECT * FROM warehouses WHERE id=?', inum(f.get('warehouse_id')) or o['warehouse_id'] or p['warehouse_id'] or 0) or default_wh()
+        add_move(p['id'], 'receive', qty, to_loc=wh_loc(w), d=f.get('date') or None, ref=o['code'], notes='进货订单入库', order_id=oid)
+        if w and not o['warehouse_id']: ex('UPDATE orders SET warehouse_id=? WHERE id=?', w['id'], oid)
         if f.get('setcost') and can_cost():
             c = compute(o)
             ln = next((l for l in c['lines'] if l['product_id'] == p['id']), None)
             if ln and ln['unit_landed'] is not None:
                 ex('UPDATE products SET cost=?, updated_at=? WHERE id=?', round(ln['unit_landed'], 2), datetime.now().isoformat(timespec='seconds'), p['id'])
             elif c['unit'] is not None: ex('UPDATE products SET cost=?, updated_at=? WHERE id=?', round(c['unit'], 2), datetime.now().isoformat(timespec='seconds'), p['id'])
-        flash(_('{sku} 已入库 {n} 件到本地总仓。').format(sku=p['sku'], n=qty))
+        flash(_('{sku} 已入库 {n} 件到 {w}。').format(sku=p['sku'], n=qty, w=(w['code'] if w else _('本地总仓'))))
     except ValueError as e_:
         flash(str(e_))
     return redirect(url_for('order_view', oid=oid) + '#out')
@@ -2696,15 +2767,17 @@ def wh_of(p, whs=None):
 def warehouse_stats():
     whs = {w['id']: w for w in q('SELECT * FROM warehouses ORDER BY code, id')}
     inv = inv_map()
-    out = {i: dict(w=w, rate=wh_rate(w), occ=0.0, units=0, items=[], nodim=0) for i, w in whs.items()}
-    for p in (q('SELECT * FROM products ORDER BY brand, id') if whs else []):
-        w = wh_of(p, whs); st = inv.get(p['id'], {}).get('warehouse', 0)
-        if st <= 0: continue
-        v = unit_m3(p); o = out[w['id']]; rt = o['rate']
-        o['units'] += st
-        if v is None: o['nodim'] += 1
-        else: o['occ'] += v * st
-        o['items'].append(dict(p=p, stock=st, v=v, m3=(v * st if v else None), cost=(v * st * rt if v and rt else None), per_unit=(v * rt if v and rt else None)))
+    out = {i: dict(w=w, loc=wh_loc(w), rate=wh_rate(w), occ=0.0, units=0, items=[], nodim=0) for i, w in whs.items()}
+    prods = q('SELECT * FROM products ORDER BY brand, id') if whs else []
+    for o in out.values():
+        for p in prods:
+            st = inv.get(p['id'], {}).get(o['loc'], 0)
+            if st <= 0: continue
+            v = unit_m3(p); rt = o['rate']
+            o['units'] += st
+            if v is None: o['nodim'] += 1
+            else: o['occ'] += v * st
+            o['items'].append(dict(p=p, stock=st, v=v, m3=(v * st if v else None), cost=(v * st * rt if v and rt else None), per_unit=(v * rt if v and rt else None)))
     for o in out.values():
         w = o['w']; cap = (w['volume'] or 0) * (w['usable'] or 1)
         o['cap'] = cap; o['pct'] = o['occ'] / cap if cap else None
@@ -2729,6 +2802,55 @@ def save_wh(f):
     return ex('INSERT INTO warehouses(code,name,address,rent,currency,volume,usable,notes,start_date,promo_pct,promo_months,admin_fee,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', *vals,
               datetime.now().isoformat(timespec='seconds')).lastrowid
 
+TR_KINDS = [('truck', N_('租车 / 卡车运费')), ('labor', N_('搬运工人')), ('pallet', N_('托盘 / 包材')), ('fuel', N_('油费 / 过路费')),
+            ('equip', N_('叉车 / 设备租用')), ('handling', N_('仓库进出库费')), ('other', N_('其他'))]
+
+def save_transfer(f):
+    """move goods between our warehouses (or to / from FBA), with what the move cost: truck, labour, pallets..."""
+    LN = loc_names(); a, b = f.get('from_loc'), f.get('to_loc')
+    if a not in LN or b not in LN or a == b: raise ValueError(_('请选择不同的调出仓库和调入仓库。'))
+    lines = []
+    for pid, qv in zip(f.getlist('pid'), f.getlist('qty')):
+        pid, qv = inum(pid), inum(qv)
+        if pid and qv and qv > 0: lines.append((pid, qv))
+    if not lines: raise ValueError(_('请至少填一个 SKU 和数量。'))
+    inv = inv_map()
+    for pid, qv in lines:
+        h = inv.get(pid, {}).get(a, 0)
+        if h < qv:
+            p = q1('SELECT sku FROM products WHERE id=?', pid)
+            raise ValueError(_('{sku} 在 {loc} 只有 {h} 件，不够 {n} 件。').format(sku=p['sku'] if p else pid, loc=LN[a], h=h, n=qv))
+    d = f.get('date') or date.today().isoformat()
+    tid = ex('INSERT INTO wh_transfers(date,from_loc,to_loc,notes,created_by,created_at) VALUES(?,?,?,?,?,?)', d, a, b, f.get('notes', '').strip()[:500],
+             session.get('uid'), datetime.now().isoformat(timespec='seconds')).lastrowid
+    for pid, qv in lines:
+        ex('INSERT INTO wh_transfer_lines(transfer_id,product_id,qty) VALUES(?,?,?)', tid, pid, qv)
+        add_move(pid, 'transfer', qv, a, b, d, ref='TR-%d' % tid, notes=f.get('notes', '').strip()[:200] or None)
+    n_cost = 0
+    for k, lab, ven, amt, cur in zip(f.getlist('ckind'), f.getlist('clabel'), f.getlist('cvendor'), f.getlist('camount'), f.getlist('ccur')):
+        v = num(amt)
+        if not v: continue
+        ex('INSERT INTO wh_transfer_costs(transfer_id,kind,label,vendor,amount,currency) VALUES(?,?,?,?,?,?)', tid, k if k in dict(TR_KINDS) else 'other',
+           lab.strip()[:120], ven.strip()[:120], v, cur if cur in CURRENCIES else BASE); n_cost += 1
+    return _('已调拨 {n} 个 SKU、共 {q} 件：{a} → {b}。').format(n=len(lines), q=sum(x[1] for x in lines), a=LN[a], b=LN[b]) + \
+        (_('记录了 {c} 笔费用。').format(c=n_cost) if n_cost else '')
+
+def to_cad(amount, cur):
+    if amount is None: return None
+    if (cur or BASE) == BASE: return amount
+    r = live_rate(cur)[0]
+    return amount * r if r else None
+
+def transfer_log(limit=40):
+    LN = loc_names(); out = []
+    for t in q('SELECT * FROM wh_transfers ORDER BY date DESC, id DESC LIMIT ?', limit):
+        ls = q('SELECT l.qty, p.sku, p.name FROM wh_transfer_lines l LEFT JOIN products p ON p.id=l.product_id WHERE transfer_id=?', t['id'])
+        cs = q('SELECT * FROM wh_transfer_costs WHERE transfer_id=?', t['id'])
+        cad = [to_cad(c['amount'], c['currency']) for c in cs]
+        out.append(dict(t=t, a=LN.get(t['from_loc'], t['from_loc']), b=LN.get(t['to_loc'], t['to_loc']), lines=ls, costs=cs, total=sum(x for x in cad if x is not None),
+                        qty=sum(l['qty'] or 0 for l in ls), kinds=dict(TR_KINDS)))
+    return out
+
 @app.route('/warehouses', methods=['GET', 'POST'])
 def warehouses():
     if request.method == 'POST':
@@ -2740,12 +2862,27 @@ def warehouses():
             ex('DELETE FROM warehouses WHERE id=?', wid)
         elif f.get('act') == 'assign':
             ex('UPDATE products SET warehouse_id=? WHERE id=?', inum(f.get('warehouse_id')), inum(f.get('product_id')))
+        elif f.get('act') == 'transfer':
+            try: flash(save_transfer(f))
+            except ValueError as e_: flash(str(e_))
+            return redirect('/warehouses#transfer')
+        elif f.get('act') == 'transfer_delete':
+            if not is_admin(): abort(403)
+            tid = inum(f.get('id'))
+            ex("DELETE FROM moves WHERE ref=? AND type='transfer'", 'TR-%d' % tid)
+            for tb in ('wh_transfer_lines', 'wh_transfer_costs'): ex(f'DELETE FROM {tb} WHERE transfer_id=?', tid)
+            ex('DELETE FROM wh_transfers WHERE id=?', tid); flash(_('已撤销这次调拨，库存已还原。'))
+            return redirect('/warehouses#transfer')
         else:
             try: save_wh(f)
             except ValueError as e_: flash(str(e_))
         return redirect('/warehouses')
     st = warehouse_stats()
-    return render_template('warehouses.html', stats=st, currencies=CURRENCIES, base=BASE, whs=[o['w'] for o in st.values()],
+    inv = inv_map()
+    stockp = [dict(id=p['id'], sku=p['sku'], name=p['name'], at={k: v for k, v in inv.get(p['id'], {}).items() if v > 0 and k != 'local'})
+              for p in q('SELECT id, sku, name FROM products ORDER BY brand, id')]
+    return render_template('warehouses.html', stats=st, currencies=CURRENCIES, base=BASE, whs=[o['w'] for o in st.values()], LOCS_=loc_list(), TR_KINDS=TR_KINDS,
+                           trlog=transfer_log(), stockp=[s for s in stockp if s['at']], today=date.today().isoformat(),
                            edit=q1('SELECT * FROM warehouses WHERE id=?', inum(request.args.get('edit'))) if request.args.get('edit') else None)
 
 @app.route('/orders/<int:oid>/storage', methods=['POST'])
@@ -2838,7 +2975,7 @@ def unit_model(p, cfg=None, whs=None, inv=None, sold=None):
     inv = inv if inv is not None else inv_map(); sold = sold if sold is not None else sold_map()
     v = unit_m3(p); w = wh_of(p, whs); rate = wh_rate(w)
     landed, src = latest_landed(p)
-    local, s30 = inv.get(p['id'], {}).get('warehouse', 0), sold.get(p['id'], 0)
+    local, s30 = inv.get(p['id'], {}).get('local', 0), sold.get(p['id'], 0)
     m_fbm = min(max(local / s30, 0.5), 12) if s30 else 3.0
     peak = date.today().month >= 10
     fba_rate = cfg['fba_store_peak' if peak else 'fba_store_off']
@@ -2996,7 +3133,13 @@ def finance_numbers(a, b):
     contrib = gp + fees
     # purchasing paid in the period (cash out), by kind
     grp = {'order': 'goods', 'production': 'goods', 'loading': 'freight', 'ocean': 'freight', 'inland': 'freight', 'customs': 'duty', 'warehouse': 'storage'}
-    buy = dict(goods=0.0, freight=0.0, duty=0.0, storage=0.0); buy_missing = 0
+    buy = dict(goods=0.0, freight=0.0, duty=0.0, storage=0.0, moving=0.0); buy_missing = 0
+    try:
+        for c in q('SELECT c.amount, c.currency FROM wh_transfer_costs c JOIN wh_transfers t ON t.id=c.transfer_id WHERE t.date>=? AND t.date<=?', A, B):
+            v = to_cad(c['amount'], c['currency'])
+            if v is None: buy_missing += 1
+            else: buy['moving'] += v
+    except sqlite3.Error: pass
     orders = {o['id']: o for o in q('SELECT * FROM orders')}
     for c in q('SELECT * FROM costs WHERE date>=? AND date<=?', A, B):
         o = orders.get(c['order_id'])

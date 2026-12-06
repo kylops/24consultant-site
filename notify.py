@@ -14,7 +14,13 @@ from email.message import EmailMessage
 
 log = logging.getLogger('notify')
 
-def env(k, d=None): return os.environ.get(k, d)
+setting = lambda k: None      # the app plugs in its settings table (Twilio keys entered in the portal)
+def env(k, d=None):
+    v = os.environ.get(k)
+    if v: return v
+    try: v = setting(k.lower())
+    except Exception: v = None
+    return v or d
 
 def has_email(): return bool(env('SMTP_HOST') and env('SMTP_USER'))
 def has_verify(): return bool(env('TWILIO_SID') and env('TWILIO_TOKEN') and env('TWILIO_VERIFY_SID'))
@@ -24,6 +30,8 @@ def norm_phone(p):
     """E.164: '+' and 8-15 digits. Accepts spaces, dashes, brackets, a leading 00."""
     p = re.sub(r'[\s\-().]', '', p or '')
     if p.startswith('00'): p = '+' + p[2:]
+    if re.fullmatch(r'[2-9]\d{9}', p): p = '+1' + p                 # 514 969 9517 -> North American number
+    elif re.fullmatch(r'1[2-9]\d{9}', p): p = '+' + p                # 1 514 969 9517
     return p if re.fullmatch(r'\+[1-9]\d{7,14}', p) else None
 
 def mask_phone(p): return (p[:3] + '•' * max(0, len(p) - 7) + p[-4:]) if p else ''
@@ -75,9 +83,42 @@ def email_html(title, text, link=None, button=None, lang='zh'):
             '%(f)s</td></tr>'
             '</table></td></tr></table></body></html>') % dict(r=RED, k=INK, t=e(title), tb=table, p=''.join(paras), b=btn, f=FOOT.get(lang, FOOT['en']))
 
-FOOT = {'zh': '这是系统自动发出的通知，可以在“通知与手机”里调整接收方式和语言。',
-        'en': 'Automatic notification. Change how you receive these, and their language, under “Notifications &amp; phone”.',
-        'fr': 'Notification automatique. Modifiez la réception et la langue dans « Notifications et téléphone ».'}
+FOOT = {'zh': '这是系统自动发出的通知，可以在“我的账户 → 通知与语言”里调整接收方式和语言。',
+        'en': 'Automatic notification. Change how you receive these, and their language, in My account → Notifications &amp; language.',
+        'fr': 'Notification automatique. Modifiez la réception et la langue dans Mon compte → Notifications et langue.'}
+
+CODE_TXT = {'zh': ('你的验证码', '{m} 分钟内有效', '如果不是你本人操作，请忽略这封邮件；为了安全，建议修改密码。'),
+            'en': ('Your code', 'Valid for {m} minutes', "If this wasn't you, ignore this email. To be safe, change your password."),
+            'fr': ('Votre code', 'Valable {m} minutes', 'Si ce n’était pas vous, ignorez ce courriel. Par sécurité, changez votre mot de passe.')}
+
+def code_email_html(title, intro, code, minutes, lang='zh'):
+    """A one-time code, big and centred, with how long it lasts and what to do if it wasn't you."""
+    import html as H
+    e = lambda s: H.escape(s or '')
+    lab, valid, note = CODE_TXT.get(lang, CODE_TXT['en'])
+    spaced = ' '.join([code[:3], code[3:]]) if len(code) == 6 else code
+    return ('<!doctype html><html><body style="margin:0;padding:0;background:#f3f4f6">'
+            '<div style="display:none;max-height:0;overflow:hidden">%(lab)s: %(code)s</div>'
+            '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 12px"><tr><td align="center">'
+            '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'PingFang SC\',\'Microsoft YaHei\',Arial,sans-serif">'
+            '<tr><td style="background:#000;border-top:4px solid %(r)s;padding:18px 28px"><span style="font-size:24px;font-weight:300;color:%(r)s">24</span><span style="font-size:24px;font-weight:300;color:#fff">consultant</span>'
+            '<span style="font-size:10px;color:#9ca3af;letter-spacing:3px;margin-left:10px;vertical-align:4px">PORTAL</span></td></tr>'
+            '<tr><td align="center" style="padding:34px 28px 6px"><h1 style="margin:0 0 10px;font-size:21px;line-height:1.35;color:%(k)s;text-align:center">%(t)s</h1>'
+            '%(intro)s</td></tr>'
+            '<tr><td align="center" style="padding:10px 28px 4px"><div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:%(m)s;margin-bottom:10px">%(lab)s</div>'
+            '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr><td style="background:#f8f9fb;border:1px solid #e5e7eb;border-radius:12px;padding:18px 30px;'
+            'font-family:\'SF Mono\',Menlo,Consolas,monospace;font-size:38px;font-weight:700;letter-spacing:8px;color:%(k)s;text-align:center">%(sp)s</td></tr></table>'
+            '<div style="font-size:13px;color:%(m)s;margin-top:12px">⏱ %(valid)s</div></td></tr>'
+            '<tr><td style="padding:22px 36px 30px"><div style="border-top:1px solid #f0f0f0;padding-top:18px;font-size:13px;line-height:1.65;color:%(m)s;text-align:center">%(note)s</div></td></tr>'
+            '<tr><td style="padding:14px 28px 20px;background:#fafafa;color:#9ca3af;font-size:11px;line-height:1.6;text-align:center">Deux-Quatre Consultant · portal.24consultant.ca</td></tr>'
+            '</table></td></tr></table></body></html>') % dict(r=RED, k=INK, m=MUTED, t=e(title), lab=e(lab), code=e(code), sp=e(spaced),
+                                                             valid=e(valid.format(m=minutes)), note=e(note),
+                                                             intro=('<p style="margin:0;font-size:14px;line-height:1.6;color:#444;text-align:center">%s</p>' % e(intro)) if intro else '')
+
+def send_code_email(to, title, code, minutes=10, intro='', lang='zh'):
+    lab, valid, note = CODE_TXT.get(lang, CODE_TXT['en'])
+    text = '%s\n\n%s: %s\n%s\n\n%s' % (intro or title, lab, code, valid.format(m=minutes), note)
+    return send_email(to, title, text, html=code_email_html(title, intro, code, minutes, lang), lang=lang)
 
 def user_lang(u):
     """the language a person reads notifications in: their own setting, else Chinese for +86 numbers, else English"""
