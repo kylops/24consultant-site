@@ -4074,5 +4074,361 @@
 "收据文件": {
 "en": "Receipt file",
 "fr": "Fichier du reçu"
+},
+"24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。": {
+"en": "24 Portal sign-in code: {c}. Valid for 10 minutes. Do not share it.",
+"fr": "Code de connexion 24 Portal : {c}. Valide 10 minutes. Ne le partagez pas."
+},
+"6 位验证码": {
+"en": "6-digit code",
+"fr": "Code à 6 chiffres"
+},
+"PushPlus token / Server酱 SendKey / 企业微信机器人 webhook": {
+"en": "PushPlus token / ServerChan SendKey / WeCom bot webhook",
+"fr": "Jeton PushPlus / SendKey ServerChan / webhook de robot WeCom"
+},
+"PushPlus（推荐，个人微信）": {
+"en": "PushPlus (recommended, personal WeChat)",
+"fr": "PushPlus (recommandé, WeChat personnel)"
+},
+"Server酱": {
+"en": "ServerChan",
+"fr": "ServerChan"
+},
+"key 只保存在你的账号里，只用来给你自己发通知；不需要时清空即可。": {
+"en": "The key is stored only in your account and used only to notify you. Clear it when you no longer need it.",
+"fr": "La clé est enregistrée uniquement dans votre compte et sert seulement à vous notifier. Effacez-la si vous n’en avez plus besoin."
+},
+"· 已处理": {
+"en": "· handled",
+"fr": "· traité"
+},
+"← 用邮箱登录": {
+"en": "← Sign in with email",
+"fr": "← Se connecter par courriel"
+},
+"⚠ 没有发出（检查号码 / key，或渠道还没开通）": {
+"en": "⚠ Not sent (check the number / key, or the channel is not enabled yet)",
+"fr": "⚠ Non envoyé (vérifiez le numéro / la clé, ou le canal n’est pas encore activé)"
+},
+"✅ 已发出": {
+"en": "✅ Sent",
+"fr": "✅ Envoyé"
+},
+"✅ 已通过短信验证": {
+"en": "✅ Verified by SMS",
+"fr": "✅ Vérifié par SMS"
+},
+"个 SKU ·": {
+"en": "SKUs ·",
+"fr": "SKU ·"
+},
+"中国大陆 China": {
+"en": "China (mainland)",
+"fr": "Chine (continentale)"
+},
+"也可以直接输入完整号码，例如 +86 138 0000 0000。": {
+"en": "You can also type the full number, e.g. +86 138 0000 0000.",
+"fr": "Vous pouvez aussi saisir le numéro complet, p. ex. +86 138 0000 0000."
+},
+"亚马逊与仓库": {
+"en": "Amazon & warehouse",
+"fr": "Amazon et entrepôt"
+},
+"企业微信群机器人": {
+"en": "WeCom group bot",
+"fr": "Robot de groupe WeCom"
+},
+"例如 王经理 / Kevin": {
+"en": "e.g. Mr. Wang / Kevin",
+"fr": "p. ex. M. Wang / Kevin"
+},
+"例：中国 +86…，加拿大/美国 +1…，法国 +33…": {
+"en": "e.g. China +86…, Canada/USA +1…, France +33…",
+"fr": "p. ex. Chine +86…, Canada/É.-U. +1…, France +33…"
+},
+"保存并发一条测试通知": {
+"en": "Save and send a test notification",
+"fr": "Enregistrer et envoyer une notification test"
+},
+"全部批次 →": {
+"en": "All batches →",
+"fr": "Tous les lots →"
+},
+"加拿大 / 美国 Canada / USA": {
+"en": "Canada / USA",
+"fr": "Canada / États-Unis"
+},
+"印度 India": {
+"en": "India",
+"fr": "Inde"
+},
+"发送验证码": {
+"en": "Send code",
+"fr": "Envoyer le code"
+},
+"只有在“通知与手机”里登记过的号码才能用短信登录。": {
+"en": "Only numbers registered under “Notifications & phone” can sign in by SMS.",
+"fr": "Seuls les numéros enregistrés dans « Notifications et téléphone » peuvent se connecter par SMS."
+},
+"台湾 Taiwan": {
+"en": "Taiwan",
+"fr": "Taïwan"
+},
+"国家 / 地区": {
+"en": "Country / region",
+"fr": "Pays / région"
+},
+"墨西哥 Mexico": {
+"en": "Mexico",
+"fr": "Mexique"
+},
+"如果这个号码已登记在系统里，验证码已发出。": {
+"en": "If this number is registered, a code has been sent.",
+"fr": "Si ce numéro est enregistré, un code a été envoyé."
+},
+"已通知 {n} 位采购与物流专员（邮件 / 短信 / 微信）。": {
+"en": "Notified {n} purchasing & logistics coordinator(s) (email / SMS / WeChat).",
+"fr": "{n} coordonnateur(s) achats et logistique avisé(s) (courriel / SMS / WeChat)."
+},
+"巴西 Brazil": {
+"en": "Brazil",
+"fr": "Brésil"
+},
+"待向工厂订货（": {
+"en": "To order from the factory (",
+"fr": "À commander à l’usine ("
+},
+"微信": {
+"en": "WeChat",
+"fr": "WeChat"
+},
+"微信推送 key": {
+"en": "WeChat push key",
+"fr": "Clé de notification WeChat"
+},
+"微信推送 key 不认识：请粘贴 PushPlus token、Server酱 SendKey 或企业微信机器人 webhook 地址。": {
+"en": "Unrecognized WeChat key: paste a PushPlus token, a ServerChan SendKey or a WeCom bot webhook URL.",
+"fr": "Clé WeChat non reconnue : collez un jeton PushPlus, une SendKey ServerChan ou l’URL de webhook d’un robot WeCom."
+},
+"德国 Germany": {
+"en": "Germany",
+"fr": "Allemagne"
+},
+"怎么拿到微信 key": {
+"en": "How to get a WeChat key",
+"fr": "Obtenir une clé WeChat"
+},
+"意大利 Italy": {
+"en": "Italy",
+"fr": "Italie"
+},
+"手机号": {
+"en": "Mobile number",
+"fr": "Numéro de mobile"
+},
+"手机号格式不对：请以 + 和国家区号开头，例如 +86 13800000000。": {
+"en": "Invalid mobile number: start with + and the country code, e.g. +86 13800000000.",
+"fr": "Numéro invalide : commencez par + et l’indicatif du pays, p. ex. +86 13800000000."
+},
+"手机号由你自己在“通知与手机”里登记，或由管理员代为登记。": {
+"en": "Register your number yourself under “Notifications & phone”, or ask an administrator.",
+"fr": "Enregistrez votre numéro dans « Notifications et téléphone », ou demandez à un administrateur."
+},
+"手机号（带国家区号）": {
+"en": "Mobile number (with country code)",
+"fr": "Numéro de mobile (avec indicatif)"
+},
+"手机登录": {
+"en": "Sign in with phone",
+"fr": "Connexion par téléphone"
+},
+"换一个号码 / 重新发送": {
+"en": "Use another number / resend",
+"fr": "Autre numéro / renvoyer"
+},
+"接收通知的邮箱": {
+"en": "Email for notifications",
+"fr": "Courriel pour les notifications"
+},
+"收通知的渠道": {
+"en": "Notification channels",
+"fr": "Canaux de notification"
+},
+"新加坡 Singapore": {
+"en": "Singapore",
+"fr": "Singapour"
+},
+"新建的批次，还没确认向工厂下单。打开批次 → 在“下单”步骤填上完成日期即可。": {
+"en": "New batches not yet confirmed with the factory. Open the batch and enter the completion date on the “Order” step.",
+"fr": "Nouveaux lots pas encore confirmés auprès de l’usine. Ouvrez le lot et saisissez la date de fin à l’étape « Commande »."
+},
+"新进货批次、需要你处理的事情会同时发到下面打开的渠道。手机号也可以用来短信登录。": {
+"en": "New batches and anything that needs your action are sent to every channel turned on below. Your mobile number can also be used to sign in by SMS.",
+"fr": "Les nouveaux lots et tout ce qui demande votre action sont envoyés à chaque canal activé ci-dessous. Votre numéro peut aussi servir à vous connecter par SMS."
+},
+"日本 Japan": {
+"en": "Japan",
+"fr": "Japon"
+},
+"服务器未开通": {
+"en": "not enabled on server",
+"fr": "non activé sur le serveur"
+},
+"未指定工厂": {
+"en": "No factory set",
+"fr": "Usine non précisée"
+},
+"每行一个 SKU。": {
+"en": "One SKU per line.",
+"fr": "Un SKU par ligne."
+},
+"没有勾选任何渠道。": {
+"en": "No channel selected.",
+"fr": "Aucun canal sélectionné."
+},
+"法国 France": {
+"en": "France",
+"fr": "France"
+},
+"泰国 Thailand": {
+"en": "Thailand",
+"fr": "Thaïlande"
+},
+"测试结果": {
+"en": "Test result",
+"fr": "Résultat du test"
+},
+"测试通知": {
+"en": "Test notification",
+"fr": "Notification test"
+},
+"澳大利亚 Australia": {
+"en": "Australia",
+"fr": "Australie"
+},
+"澳门 Macau": {
+"en": "Macau",
+"fr": "Macao"
+},
+"用手机号 + 短信验证码登录": {
+"en": "Sign in with mobile number + SMS code",
+"fr": "Se connecter avec un numéro de mobile + code SMS"
+},
+"留空就用登录邮箱": {
+"en": "Leave blank to use your sign-in email",
+"fr": "Laissez vide pour utiliser votre courriel de connexion"
+},
+"短信": {
+"en": "SMS",
+"fr": "SMS"
+},
+"短信登录还没有开通。": {
+"en": "SMS sign-in is not enabled yet.",
+"fr": "La connexion par SMS n’est pas encore activée."
+},
+"称呼（通知里显示）": {
+"en": "Display name (shown in notifications)",
+"fr": "Nom affiché (dans les notifications)"
+},
+"英国 UK": {
+"en": "UK",
+"fr": "Royaume-Uni"
+},
+"葡萄牙 Portugal": {
+"en": "Portugal",
+"fr": "Portugal"
+},
+"西班牙 Spain": {
+"en": "Spain",
+"fr": "Espagne"
+},
+"见下方“怎么拿到微信 key”。": {
+"en": "See “How to get a WeChat key” below.",
+"fr": "Voir « Obtenir une clé WeChat » ci-dessous."
+},
+"请求太频繁，请稍后再试。": {
+"en": "Too many requests. Please try again later.",
+"fr": "Trop de demandes. Réessayez plus tard."
+},
+"请输入带国家区号的手机号，例如 +86 138 0000 0000 或 +1 514 000 0000。": {
+"en": "Enter a mobile number with country code, e.g. +86 138 0000 0000 or +1 514 000 0000.",
+"fr": "Saisissez un numéro avec indicatif, p. ex. +86 138 0000 0000 ou +1 514 000 0000."
+},
+"越南 Vietnam": {
+"en": "Vietnam",
+"fr": "Viêt Nam"
+},
+"还没验证：用这个号码短信登录一次就算验证": {
+"en": "Not verified yet: sign in once by SMS with this number to verify it",
+"fr": "Pas encore vérifié : connectez-vous une fois par SMS avec ce numéro"
+},
+"这个手机号已被其他账号使用。": {
+"en": "This mobile number is already used by another account.",
+"fr": "Ce numéro est déjà utilisé par un autre compte."
+},
+"这是一条来自 24 Portal 的测试通知。收到就说明设置成功了。": {
+"en": "This is a test notification from 24 Portal. If you received it, your settings work.",
+"fr": "Ceci est une notification test de 24 Portal. Si vous la recevez, vos réglages fonctionnent."
+},
+"通知与手机": {
+"en": "Notifications & phone",
+"fr": "Notifications et téléphone"
+},
+"邮件": {
+"en": "Email",
+"fr": "Courriel"
+},
+"采购与物流专员": {
+"en": "Purchasing & logistics coordinator",
+"fr": "Coordonnateur achats et logistique"
+},
+"韩国 Korea": {
+"en": "South Korea",
+"fr": "Corée du Sud"
+},
+"香港 Hong Kong": {
+"en": "Hong Kong",
+"fr": "Hong Kong"
+},
+"马来西亚 Malaysia": {
+"en": "Malaysia",
+"fr": "Malaisie"
+},
+"验证码不正确。": {
+"en": "Incorrect code.",
+"fr": "Code incorrect."
+},
+"验证码已发送到": {
+"en": "Code sent to",
+"fr": "Code envoyé au"
+},
+"验证码已失效，请重新获取。": {
+"en": "The code has expired. Please request a new one.",
+"fr": "Le code a expiré. Demandez-en un nouveau."
+},
+"（10 分钟内有效）。": {
+"en": " (valid for 10 minutes).",
+"fr": " (valide 10 minutes)."
+},
+"：sct.ftqq.com 用微信扫码登录 → 复制以 SCT 开头的 SendKey。": {
+"en": ": sign in at sct.ftqq.com by scanning with WeChat → copy the SendKey starting with SCT.",
+"fr": ": connectez-vous sur sct.ftqq.com en scannant avec WeChat → copiez la SendKey qui commence par SCT."
+},
+"：在企业微信群里 → 添加群机器人 → 复制 webhook 地址（https://qyapi.weixin.qq.com/…）。整个群都会收到。": {
+"en": ": in a WeCom group → Add group bot → copy the webhook URL (https://qyapi.weixin.qq.com/…). The whole group receives it.",
+"fr": ": dans un groupe WeCom → Ajouter un robot → copiez l’URL du webhook (https://qyapi.weixin.qq.com/…). Tout le groupe la reçoit."
+},
+"：微信打开 pushplus.plus → 关注“pushplus 推送加”公众号 → 一对一推送 → 复制 32 位 token 粘贴到上面。": {
+"en": ": open pushplus.plus in WeChat → follow the “pushplus” official account → one-to-one push → copy the 32-character token and paste it above.",
+"fr": ": ouvrez pushplus.plus dans WeChat → suivez le compte officiel « pushplus » → envoi individuel → copiez le jeton de 32 caractères et collez-le ci-dessus."
+},
+"：日常操作（批次进度、库存、产品、伙伴），看不到任何成本、售价、利润和公司财务数据，不能管理用户、导入或删除。": {
+"en": ": day-to-day work (batch progress, inventory, products, partners). Cannot see any cost, selling price, profit or company financial data, and cannot manage users, import or delete.",
+"fr": ": opérations courantes (avancement des lots, stocks, produits, partenaires). Ne voit aucun coût, prix de vente, profit ni donnée financière, et ne peut pas gérer les utilisateurs, importer ou supprimer."
+},
+"：负责向工厂订货、发货和海运。能看到并编辑批次、每批的进货成本、运费和收据，能上传所有单据；看不到售价、利润、定价分析和仓库租金。老板新建批次时，他会立刻收到邮件 / 短信 / 微信通知。": {
+"en": ": orders from factories and handles shipping and ocean freight. Can see and edit batches, purchase costs, freight and receipts, and upload all documents; cannot see selling prices, profit, pricing analysis or warehouse rent. Gets an email / SMS / WeChat alert as soon as the owner creates a new batch.",
+"fr": ": commande auprès des usines et gère l’expédition et le fret maritime. Voit et modifie les lots, les coûts d’achat, le fret et les reçus, et téléverse tous les documents; ne voit pas les prix de vente, les profits, l’analyse des prix ni le loyer des entrepôts. Reçoit une alerte courriel / SMS / WeChat dès que le propriétaire crée un nouveau lot."
 }
 }

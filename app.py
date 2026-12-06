@@ -1,5 +1,6 @@
 import os, re, json, sqlite3, secrets, uuid, csv, io, urllib.request, urllib.parse, time, hashlib
 import eta as ETA
+import notify as NT
 from datetime import date, datetime, timedelta
 from functools import wraps
 from flask import (Flask, g, request, redirect, url_for, session, render_template, abort,
@@ -174,6 +175,8 @@ def init_master():
     c = sqlite3.connect(MASTER); c.executescript(MASTER_SCHEMA)
     uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
     if 'company_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN company_id INTEGER')
+    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT')):
+        if col not in uc: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
     c.commit()
     if first and os.path.exists(DB):
         # one-time move from the single-database layout: old file becomes company 1, users move to the master
@@ -270,7 +273,7 @@ def guard():
     if request.method == 'POST' and request.endpoint != 'apple_cb':
         if not secrets.compare_digest(request.form.get('_csrf', ''), session.get('_csrf', 'x')):
             abort(400, 'CSRF')
-    open_eps = {'login', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static', 'set_lang'}
+    open_eps = {'login', 'login_phone', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static', 'set_lang'}
     if request.endpoint in open_eps: return
     if not session.get('uid'):
         return redirect(url_for('login', next=request.path))
@@ -279,7 +282,7 @@ def guard():
         session.clear(); return redirect(url_for('login'))
     mine = [c['id'] for c in my_companies(u)]
     if not mine:
-        if request.endpoint in ('logout', 'password', 'set_lang', 'static'): return
+        if request.endpoint in ('logout', 'password', 'my_notify', 'set_lang', 'static'): return
         return render_template('nocompany.html'), 403
     if session.get('cid') not in mine: session['cid'] = mine[0]
     g.cid = session['cid']
@@ -291,12 +294,12 @@ def guard():
         abort(403)
     if request.endpoint in SUPER_EPS and u['role'] != 'super': abort(403)
 
-ROLES = [('super', N_('超级管理员')), ('admin', N_('公司管理员')), ('operator', N_('员工（操作员）')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
+ROLES = [('super', N_('超级管理员')), ('admin', N_('公司管理员')), ('operator', N_('员工（操作员）')), ('buyer', N_('采购与物流专员')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
 PARTNER_ROLES = ('partner_admin', 'partner_user')
-PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'set_lang', 'static'}
+PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'my_notify', 'set_lang', 'static'}
 ADMIN_EPS = {'users', 'data_import', 'test_data'}
 SUPER_EPS = {'login_settings', 'companies'}
-STAFF_ROLES = ('super', 'admin', 'operator')
+STAFF_ROLES = ('super', 'admin', 'operator', 'buyer')
 
 def me():
     if 'me' not in g:
@@ -309,7 +312,7 @@ def inject_me():
     cs = my_companies(u) if u else []
     def qdata():
         return dict(sups=partners_of('supplier'), steps=[(k, str.__str__(n)) for k, (n, h) in STD_STEPS.items()])
-    return dict(fin=can_fin() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
+    return dict(fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
 def headers(r):
@@ -601,7 +604,7 @@ def login():
                 _fails.pop(ip, None); do_login(u)
                 return redirect(safe_next(request.args.get('next')))
             _fails[ip] = (n + 1, time.time()); flash(_('邮箱或密码不正确。'))
-    return render_template('auth.html', prov=providers())
+    return render_template('auth.html', prov=providers(), sms=NT.has_sms())
 
 @app.route('/s/<token>', methods=['GET', 'POST'])
 def setup_link(token):
@@ -632,6 +635,76 @@ def password():
             mex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash(_('密码已更新。'))
             return redirect('/')
     return render_template('password.html')
+
+# ---- phone (SMS code) login & personal notification settings ----
+_codes = {}   # phone -> [code_hash, expires, tries]
+_sms_ip = {}
+
+@app.route('/login/phone', methods=['GET', 'POST'])
+def login_phone():
+    if not NT.has_sms(): flash(_('短信登录还没有开通。')); return redirect(url_for('login'))
+    ip = request.headers.get('X-Real-IP', request.remote_addr); stage = 'phone'; ph = ''
+    if request.method == 'POST':
+        f = request.form; ph = NT.norm_phone((f.get('cc', '') + f.get('phone', '')) if not f.get('phone', '').strip().startswith(('+', '00')) else f.get('phone'))
+        if f.get('code'):
+            stage = 'code'; c = _codes.get(ph)
+            if not c or c[1] < time.time() or c[2] >= 5: flash(_('验证码已失效，请重新获取。')); stage = 'phone'
+            elif check_password_hash(c[0], f.get('code', '').strip()):
+                _codes.pop(ph, None); u = mq1('SELECT * FROM users WHERE phone=?', ph)
+                if u:
+                    mex('UPDATE users SET phone_ok=1 WHERE id=?', u['id']); do_login(u); return redirect(safe_next(request.args.get('next')))
+                stage = 'phone'
+            else: c[2] += 1; flash(_('验证码不正确。'))
+        elif not ph: flash(_('请输入带国家区号的手机号，例如 +86 138 0000 0000 或 +1 514 000 0000。'))
+        else:
+            hits = [x for x in _sms_ip.get(ip, []) if x > time.time() - 3600]
+            if len(hits) >= 6 or (_codes.get(ph) and _codes[ph][1] - 540 > time.time()): flash(_('请求太频繁，请稍后再试。'))
+            else:
+                _sms_ip[ip] = hits + [time.time()]; stage = 'code'
+                u = mq1('SELECT * FROM users WHERE phone=?', ph)
+                if u:
+                    code = '%06d' % secrets.randbelow(10 ** 6)
+                    _codes[ph] = [generate_password_hash(code), time.time() + 600, 0]
+                    try: NT.send_sms(ph, _('24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code))
+                    except Exception as e_: app.logger.warning('sms login failed: %s', e_)
+                flash(_('如果这个号码已登记在系统里，验证码已发出。'))
+    return render_template('auth_phone.html', stage=stage, ph=ph)
+
+@app.route('/me/notify', methods=['GET', 'POST'])
+def my_notify():
+    u = me(); res = None
+    if request.method == 'POST':
+        f = request.form
+        ph_raw = f.get('phone', '').strip(); ph = NT.norm_phone(ph_raw) if ph_raw else None
+        wk = f.get('wechat_key', '').strip()
+        em = norm(f.get('notify_email'))
+        if ph_raw and not ph: flash(_('手机号格式不对：请以 + 和国家区号开头，例如 +86 13800000000。'))
+        elif wk and not NT.wechat_kind(wk): flash(_('微信推送 key 不认识：请粘贴 PushPlus token、Server酱 SendKey 或企业微信机器人 webhook 地址。'))
+        elif ph and mq1('SELECT 1 FROM users WHERE phone=? AND id!=?', ph, u['id']): flash(_('这个手机号已被其他账号使用。'))
+        else:
+            ch = ','.join(c for c in NT.CHANNELS if f.get('ch_' + c))
+            mex('UPDATE users SET notify_email=?, phone=?, wechat_key=?, notify_ch=?, display_name=?, phone_ok=CASE WHEN phone IS ? THEN phone_ok ELSE 0 END WHERE id=?',
+                em if '@' in em else None, ph, wk or None, ch, f.get('display_name', '').strip()[:60] or None, ph, u['id'])
+            if f.get('test'):
+                res = NT.deliver(mq1('SELECT * FROM users WHERE id=?', u['id']), _('测试通知'), _('这是一条来自 24 Portal 的测试通知。收到就说明设置成功了。'), BASE_URL + '/me/notify')
+            else: flash(_('已保存。'))
+    return render_template('notify.html', u=mq1('SELECT * FROM users WHERE id=?', u['id']), res=res, has=dict(email=NT.has_email(), sms=NT.has_sms()), mask=NT.mask_phone)
+
+def notify_new_batch(oid_):
+    """tell the buyers of this company that a new batch is waiting to be ordered from the factory"""
+    o = q1('SELECT * FROM orders WHERE id=?', oid_)
+    lines = q('SELECT l.qty, p.sku, p.name, p.variant FROM order_lines l LEFT JOIN products p ON p.id=l.product_id WHERE l.order_id=?', oid_)
+    rcp = [r for r in mq("SELECT u.* FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.company_id=? AND u.role='buyer'", g.cid) if r['id'] != session.get('uid')]
+    if not rcp: return 0
+    co = (mq1('SELECT name FROM companies WHERE id=?', g.cid) or {'name': ''})['name']
+    m_ = dict(me() or {}); who = m_.get('display_name') or m_.get('username')
+    title = '新进货批次待订货 · New batch to order: %s' % o['code']
+    body = ['%s · %s' % (co, o['code']), '工厂 Factory: %s' % (o['supplier'] or '—')]
+    body += ['- %s %s%s × %s' % (l['sku'] or '', l['name'] or '', (' / ' + l['variant']) if l['variant'] else '', l['qty']) for l in lines] or ['（产品明细见系统 / see portal）']
+    body += ['总件数 Total qty: %s' % sum(l['qty'] or 0 for l in lines), '创建人 Created by: %s' % who]
+    if o['notes']: body.append('备注 Notes: %s' % o['notes'][:300])
+    NT.deliver_async(rcp, title, '\n'.join(body), '%s/orders/%s' % (BASE_URL, oid_))
+    return len(rcp)
 
 # ---- OAuth: Google / Apple (sign-in only for emails already added by an admin) ----
 def _post_form(url, data):
@@ -727,13 +800,19 @@ def can_fin():
     try: u = me()
     except Exception: return False
     return bool(u and u['role'] in ('admin', 'super'))
-FIN_ENDPOINTS = {'order_fx', 'cost_add', 'cost_delete', 'receipt', 'receipt_attach', 'order_csv', 'storage_estimate', 'pricing', 'pricing_one',
-                 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import', 'fx_refresh', 'order_import', 'receipts', 'receipts_csv', 'receipts_zip'}
+def can_cost():
+    """Purchase-side costs (factory payments, freight, duty, receipts): owners, admins and the buyer / logistics role."""
+    try: u = me()
+    except Exception: return False
+    return bool(u and u['role'] in ('admin', 'super', 'buyer'))
+COST_ENDPOINTS = {'order_fx', 'cost_add', 'cost_delete', 'receipt', 'receipt_attach', 'order_csv', 'storage_estimate', 'fx_refresh',
+                  'order_import', 'receipts', 'receipts_csv', 'receipts_zip'}
+FIN_ENDPOINTS = {'pricing', 'pricing_one', 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import'}
 FIN_PRODUCT_KEYS = {'notes', 'msrp', 'price', 'cost', 'ship', 'fee_pct', 'wholesale', 'wholesale_ship', 'amazon_price', 'coupon'} | set(PFEE)
 
 @app.before_request
 def _fin_guard():
-    if request.endpoint in FIN_ENDPOINTS and session.get('uid') and not can_fin(): abort(403)
+    if session.get('uid') and ((request.endpoint in FIN_ENDPOINTS and not can_fin()) or (request.endpoint in COST_ENDPOINTS and not can_cost())): abort(403)
 
 def my_companies(u=None):
     u = u or me()
@@ -765,7 +844,7 @@ def users():
                 if role in PARTNER_ROLES and not pid_: raise ValueError('partner')
                 email = norm(f.get('email'))
                 old = mq1('SELECT * FROM users WHERE username=?', email)
-                if old and not (old['role'] in ('admin', 'operator') and role in ('admin', 'operator')): raise ValueError('taken')   # staff can belong to several companies; nobody else is shared
+                if old and not (old['role'] in ('admin', 'operator', 'buyer') and role in ('admin', 'operator', 'buyer')): raise ValueError('taken')   # staff can belong to several companies; nobody else is shared
                 u = create_user(email, role)
                 if not old: mex('UPDATE users SET role=? WHERE id=?', role, u['id'])
                 if role in PARTNER_ROLES: mex('UPDATE users SET partner_id=?, company_id=? WHERE id=?', pid_, cid, u['id'])
@@ -942,7 +1021,8 @@ def dashboard():
     ps = all_products()
     k['stock'] = sum(p['stock'] for p in ps); k['fba'] = sum(p['fba'] for p in ps); k['wh'] = sum(p['wh'] for p in ps)
     alerts = [(p, a) for p in ps for a in p['alerts'] if a[0] != 'info']
-    return render_template('dashboard.html', comps=comps, fx=fx, k=k, status_label=status_label, today=date.today().isoformat(), stats=brand_stats(ps), alerts=alerts, nprod=len(ps))
+    todo = [c for c in comps if not c['received'] and c['cur_step'] in (None, 'order')]
+    return render_template('dashboard.html', todo=todo, comps=comps, fx=fx, k=k, status_label=status_label, today=date.today().isoformat(), stats=brand_stats(ps), alerts=alerts, nprod=len(ps))
 
 @app.route('/fx/refresh', methods=['POST'])
 def fx_refresh():
@@ -973,13 +1053,17 @@ def order_new():
         if f.get('delivery'): ex("UPDATE steps SET plan_end=? WHERE order_id=? AND key='production'", f.get('delivery'), oid_)
         ex("UPDATE steps SET start_date=? WHERE order_id=? AND key='order'", f.get('order_date') or date.today().isoformat(), oid_)
         for pid_, qv, pv in zip(f.getlist('line_pid'), f.getlist('line_qty'), f.getlist('line_price')):
-            if inum(pid_) and inum(qv): ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid_, inum(pid_), inum(qv), num(pv, 0) if can_fin() else ((q1('SELECT cost FROM products WHERE id=?', inum(pid_)) or {'cost': 0})['cost'] or 0))
+            if inum(pid_) and inum(qv): ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid_, inum(pid_), inum(qv), num(pv, 0) if can_cost() else ((q1('SELECT cost FROM products WHERE id=?', inum(pid_)) or {'cost': 0})['cost'] or 0))
         pend = session.get('pend_files', {})
         fk = f.get('pending_file')
         if fk and fk in pend:
             p_ = pend.pop(fk); session['pend_files'] = pend
             ex('INSERT INTO files(order_id,step_key,kind,fn,orig,uploaded_at,extracted,uid) VALUES(?,?,?,?,?,?,?,?)', oid_, 'order', 'contract', fk, p_['orig'],
                datetime.now().isoformat(timespec='seconds'), p_.get('found'), session.get('uid'))
+        try:
+            nn = notify_new_batch(oid_)
+            if nn: flash(_('已通知 {n} 位采购与物流专员（邮件 / 短信 / 微信）。').format(n=nn))
+        except Exception as e_: app.logger.warning('batch notify failed: %s', e_)
         return redirect(url_for('order_view', oid=oid_))
     return render_order_new()
 
@@ -1071,7 +1155,7 @@ FIN_STEPS = ('order',)   # contracts / proforma invoices carry prices
 @app.route('/file/<int:xid>')
 def file_view(xid):
     r = q1('SELECT * FROM files WHERE id=?', xid) or abort(404)
-    if r['step_key'] in FIN_STEPS and not can_fin(): abort(403)
+    if r['step_key'] in FIN_STEPS and not can_cost(): abort(403)
     return send_from_directory(UPLOADS, r['fn'], download_name=r['orig'], as_attachment=False)
 
 @app.route('/file/<int:xid>/delete', methods=['POST'])
@@ -1098,7 +1182,7 @@ def order_view(oid):
 
 @app.route('/orders/<int:oid>/edit', methods=['POST'])
 def order_edit(oid):
-    o0 = get_order(oid); f = request.form; fin = can_fin()
+    o0 = get_order(oid); f = request.form; fin = can_cost()
     ex('''UPDATE orders SET code=?,supplier=?,product=?,sku=?,qty=?,unit_price=?,price_currency=?,order_date=?,notes=? WHERE id=?''',
        f['code'].strip(), f['supplier'].strip(), f['product'].strip(), f['sku'].strip(), inum(f['qty'], 0),
        num(f.get('unit_price'), 0) if fin else o0['unit_price'], f.get('price_currency') if fin else o0['price_currency'], f['order_date'], f['notes'], oid)
@@ -1114,7 +1198,7 @@ def order_line(oid):
     get_order(oid); f = request.form
     if f.get('act') == 'delete': ex('DELETE FROM order_lines WHERE id=? AND order_id=?', inum(f.get('id')), oid)
     elif inum(f.get('product_id')) and inum(f.get('qty')):
-        ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, inum(f.get('product_id')), inum(f.get('qty')), num(f.get('unit_price'), 0) if can_fin() else (q1('SELECT cost FROM products WHERE id=?', inum(f.get('product_id'))) or {'cost': 0})['cost'] or 0)
+        ex('INSERT INTO order_lines(order_id,product_id,qty,unit_price) VALUES(?,?,?,?)', oid, inum(f.get('product_id')), inum(f.get('qty')), num(f.get('unit_price'), 0) if can_cost() else (q1('SELECT cost FROM products WHERE id=?', inum(f.get('product_id'))) or {'cost': 0})['cost'] or 0)
     else: flash(_('请选择产品并填写数量。'))
     return redirect(url_for('order_view', oid=oid) + '#lines')
 
@@ -1306,7 +1390,7 @@ def pcalc(p, inv=None, sold=None):
     d['ws_pct'] = (d['ws_profit'] / d['wholesale']) if d['ws_profit'] is not None and d['wholesale'] else None
     d['dealer_margin'] = (1 - d['wholesale'] / price) if d['wholesale'] and price else None
     al = []
-    fin_ = _fin_ok()
+    fin_ = (not has_request_context()) or can_fin()
     if fin_ and d['gross'] is not None and d['gross'] < 0: al.append(('bad', _('按现价每件亏 ${v}（未扣佣金）').format(v=f"{-d['gross']:.2f}")))
     elif fin_ and d['net'] is not None and d['net'] < 0: al.append(('warn', _('扣 {f}% 佣金后每件亏 ${v}').format(f=f"{fee*100:.0f}", v=f"{-d['net']:.2f}")))
     if fin_ and d['wholesale'] and price and d['wholesale'] > price: al.append(('bad', _('批发价 ${w} 高于零售现价 ${p}').format(w=f"{d['wholesale']:.2f}", p=f"{price:.2f}")))
@@ -1468,7 +1552,7 @@ def order_receive(oid):
         p = _pid(f); qty = inum(f.get('qty'))
         if not qty or qty <= 0: raise ValueError(_('请填写入库数量。'))
         add_move(p['id'], 'receive', qty, to_loc='warehouse', d=f.get('date') or None, ref=o['code'], notes='进货订单入库', order_id=oid)
-        if f.get('setcost') and can_fin():
+        if f.get('setcost') and can_cost():
             c = compute(o)
             ln = next((l for l in c['lines'] if l['product_id'] == p['id']), None)
             if ln and ln['unit_landed'] is not None:
@@ -2005,7 +2089,7 @@ def pct(v, d=1):
     return '—' if v is None else f'{v*100:.{d}f}%'
 def _fin_ok():
     from flask import has_request_context
-    return (not has_request_context()) or can_fin()
+    return (not has_request_context()) or can_cost()
 
 CUR_SYM = {'CNY': '¥', 'USD': 'US$', 'EUR': '€', 'GBP': '£', 'JPY': 'JP¥', 'HKD': 'HK$', 'CAD': 'CA$'}
 @app.template_filter('orig')

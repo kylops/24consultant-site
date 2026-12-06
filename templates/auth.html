@@ -8,4 +8,4 @@
 <form method="post" class="form authform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <label>邮箱<input type="email" name="email" autocomplete="username" required autofocus></label>
 <label>密码<input type="password" name="password" autocomplete="current-password" required></label>
-<button class="btn wide">登录</button></form>{% endif %}{% endblock %}
+<button class="btn wide">登录</button></form>{% if sms %}<p class="muted sm" style="text-align:center;margin-top:14px"><a href="/login/phone">用手机号 + 短信验证码登录</a></p>{% endif %}{% endif %}{% endblock %}
