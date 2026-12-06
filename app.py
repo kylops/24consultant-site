@@ -553,11 +553,76 @@ def compute(order):
                              empty=not (r['s'] and any(r['s'][k_] for k_ in ('plan_start', 'plan_end', 'start_date', 'end_date'))),
                              ref=refbar(ref, r['key'], bar, pos)) for r in rows])
     issues = [(r, r['state']) for r in rows if r['state'][0] in ('late', 'overdue')]
+    if tl:
+        try: tl.update(smart_timeline(order, rows, ref, tl, lines, arr_first or arr_plan, arrival, received))
+        except Exception as e_: app.logger.warning('smart timeline failed: %s', e_)
     return dict(ref=ref, order=order, rows=rows, total=total, unit=(total / qty if qty else None), missing=missing, lines=lines, qty=qty, brk=brk,
                 cur_step=cur_step, outs=outs, sent=sent, stock=(qty - sent) if received else 0, files=files,
                 received=received, contract=contract, lead_days=lead_days, arrival=arrival, arr_plan=arr_plan, arr_first=arr_first, arr_slip=arr_slip,
                 tl=tl, issues=issues, orig=orig,
                 transit_days=sum(r['days'] or 0 for r in rows if r['key'] in ('production', 'loading', 'ocean', 'customs', 'inland', 'warehouse')))
+
+def smart_timeline(order, rows, ref, tl, lines, plan_arrival, arrival, received):
+    """The one-line answer (when will it arrive, how sure, how late), the delay each step adds,
+    the bottleneck, holiday bands, and stock-out risk per SKU."""
+    today = date.today(); tdy = today.isoformat()
+    d0, d1 = date.fromisoformat(tl['start']), date.fromisoformat(tl['end']); span = max((d1 - d0).days, 1)
+    pos = lambda d: (d - d0).days / span * 100
+    R = (ref or {}).get('steps') or {}
+    eta50 = (ref or {}).get('eta50'); eta80 = (ref or {}).get('eta80')
+    eta = date.fromisoformat(arrival) if arrival else (eta50 or (date.fromisoformat(plan_arrival) if plan_arrival else None))
+    # per step: forecast end and slip against the plan
+    steps, prev_slip = [], 0
+    for r, tr in zip(rows, tl['rows']):
+        s = dict(r['s']) if r['s'] else {}
+        if r['done'] and s.get('end_date'): fc = s['end_date']; kind = 'actual'
+        elif R.get(r['key']) and R[r['key']].get('e50') and not R[r['key']].get('actual'): fc = R[r['key']]['e50'].isoformat(); kind = 'forecast'
+        else: fc = s.get('end_date') or s.get('plan_end'); kind = 'plan'
+        pe = s.get('plan_end')
+        slip = days_between(pe, fc) if pe and fc else None
+        own = (slip - prev_slip) if slip is not None else None      # delay this step adds on top of earlier ones
+        if slip is not None: prev_slip = slip
+        st = 'done' if r['done'] else ('now' if s.get('start_date') else 'next')
+        days_in = days_between(s['start_date'], tdy) if st == 'now' and s.get('start_date') else None
+        exp = None
+        if st == 'now' and R.get(r['key']) and R[r['key']].get('e50') and s.get('start_date'): exp = days_between(s['start_date'], R[r['key']]['e50'].isoformat())
+        elif st == 'now' and s.get('plan_start') and s.get('plan_end'): exp = days_between(s['plan_start'], s['plan_end'])
+        start = s.get('start_date') or s.get('plan_start') or (R[r['key']]['s50'].isoformat() if R.get(r['key']) and R[r['key']].get('s50') else None)
+        tr.update(fc=fc, fc_kind=kind, slip=slip, own=own, status=st, days_in=days_in, exp=exp, start=start)
+        steps.append(tr)
+    open_ = [t for t in steps if t['status'] != 'done' and t['own'] and t['own'] > 0]
+    neck = max(open_, key=lambda t: t['own'])['key'] if open_ else None
+    for t in steps: t['neck'] = t['key'] == neck
+    cur = next((t for t in steps if t['status'] == 'now'), None) or next((t for t in steps if t['status'] == 'next'), None)
+    slip_total = days_between(plan_arrival, eta.isoformat()) if (plan_arrival and eta) else None
+    head = dict(eta=eta.isoformat() if eta else None, eta80=eta80.isoformat() if eta80 and not arrival else None, arrived=bool(arrival and received),
+                plan=plan_arrival, slip=slip_total, left=(eta - today).days if eta else None,
+                cur=cur['name'] if cur else None, cur_in=cur['days_in'] if cur else None, cur_exp=cur['exp'] if cur else None, neck=next((t['name'] for t in steps if t['neck']), None))
+    # holiday / seasonal bands from the same calendar the estimate uses
+    bands = []
+    for c in ETA.CNY:
+        a, b = date.fromisoformat(c) - timedelta(days=7), date.fromisoformat(c) + timedelta(days=21)
+        if b >= d0 and a <= d1: bands.append(dict(l=pos(max(a, d0)), w=pos(min(b, d1)) - pos(max(a, d0)), label=_('春节停工'), tip='%s → %s' % (a, b)))
+    for y in range(d0.year, d1.year + 1):
+        a, b = date(y, 10, 1), date(y, 10, 7)
+        if b >= d0 and a <= d1: bands.append(dict(l=pos(max(a, d0)), w=pos(min(b, d1)) - pos(max(a, d0)), label=_('国庆假期'), tip='%s → %s' % (a, b)))
+    # stock-out risk: will each SKU run out before this batch arrives?
+    risk = []
+    if eta and not received and lines:
+        pm = {p['id']: p for p in all_products()}
+        avail = eta + timedelta(days=3)          # unpacked and sellable a few days after reaching the warehouse
+        for l in lines:
+            l = dict(l); p = pm.get(l.get('product_id'))
+            p = dict(p) if p else None
+            if not p or not p.get('sold30'): continue
+            daily = abs(p['sold30']) / 30.0; stock = max(p.get('stock') or 0, 0)
+            runout = today + timedelta(days=int(stock / daily)) if daily else None
+            gap = (avail - runout).days if runout else 0
+            risk.append(dict(sku=l['sku'], name=l['name'], stock=stock, daily=round(daily, 1), runout=runout.isoformat() if runout else None,
+                             gap=max(gap, 0), air=int(daily * gap + 0.999) if gap > 0 else 0, ok=gap <= 0,
+                             pr=pos(runout) if runout and d0 <= runout <= d1 else None))
+        risk.sort(key=lambda x: -x['gap'])
+    return dict(head=head, bands=bands, risk=risk, eta_pos=pos(eta) if eta and d0 <= eta <= d1 else None)
 
 def get_order(oid):
     o = q1('SELECT * FROM orders WHERE id=?', oid)

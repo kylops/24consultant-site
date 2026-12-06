@@ -287,3 +287,36 @@ input[type=date]{line-height:normal}
 .todo.urg .tt a{color:#c8102e}.tbody{display:block;color:#555;white-space:pre-wrap;margin-bottom:2px}
 @media (max-width:800px){.tdform{grid-template-columns:1fr}}
 .pkhelp{text-align:left!important;background:#fff8e1;border:1px solid #f0d27a;border-radius:8px;padding:10px 12px;margin-top:10px!important;font-size:13px;line-height:1.55;color:#5c4a00}
+/* smart timeline */
+.tlhead{display:flex;flex-direction:column;gap:6px;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid #eef0f2}
+.tlmain{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.tlbig{font-size:22px;font-weight:300;color:var(--ink)}.tlbig b{font-weight:800}.tlbig.ok{color:#2e7d43;font-weight:600}.tlbig.mute{font-size:15px;color:var(--mut)}
+.tlchip{font-size:12px;font-weight:600;background:#111;color:#fff;border-radius:999px;padding:3px 10px}.tlchip.mute{background:#eef1f6;color:#3b5b9a}
+.tlslip{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}.tlslip.bad{background:#fdecee;color:#c8102e}.tlslip.good{background:#e8f6ec;color:#2e7d43}.tlslip.ok{background:#f1f2f4;color:#444}
+.tlsub{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#444}.tlneck{color:#c8102e;font-weight:700}
+.tlrisk{border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;line-height:1.55}.tlrisk.bad{background:#fff4f5;border:1px solid #f6c6cd}.tlrisk.ok{background:#f2faf4;border:1px solid #cfe8d6}
+.tlrisk .rk{margin-top:4px}.tlrisk .red{color:#c8102e}
+.grow.g1 .gtrack{height:40px}.grow.g1{min-height:40px}
+.gp1{top:12px;height:16px;background:transparent;border:1.5px dashed #aeb5be;border-radius:8px;box-sizing:border-box}
+.ga1{top:15px;height:10px;background:linear-gradient(90deg,#2e9b4f,#47b86a);border-radius:6px}.ga1.gl2{background:linear-gradient(90deg,#c8102e,#e31937)}
+.ga1.gon{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 6px,transparent 6px 12px),linear-gradient(90deg,#2e9b4f,#47b86a)}
+.gr1{top:17px;height:6px;border-radius:4px;background:repeating-linear-gradient(90deg,#7fa8ea 0 5px,transparent 5px 8px)}.gr1 span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2f6fd6,#6aa0ee)}
+.gband{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(240,170,0,.10) 0 6px,rgba(240,170,0,.04) 6px 12px);pointer-events:none}
+.gbandl{position:absolute;top:24px;font-style:normal;font-size:10px;font-weight:700;color:#a86b00;white-space:nowrap;overflow:hidden;padding-left:4px}
+.gmonths .gtrack{height:38px}
+.geta{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #2f6fd6;opacity:.6;pointer-events:none}
+.gaxis em.etam{background:#2f6fd6}.gaxis em.rkm{background:#fff;color:#c8102e;border:1px solid #c8102e}
+.gslip{font-size:10px;font-weight:700;border-radius:999px;padding:1px 6px;margin-left:auto}.gslip.bad{background:#fdecee;color:#c8102e}.gslip.good{background:#e8f6ec;color:#2e7d43}
+.gneck{background:#fff8f8}.gneck .gname{color:#c8102e}
+.gl .gname{overflow:hidden;text-overflow:ellipsis}
+.lp1{display:inline-block;width:18px;height:10px;border:1.5px dashed #aeb5be;border-radius:6px;vertical-align:-1px;margin-right:5px}
+.lr1{display:inline-block;width:18px;height:6px;border-radius:4px;background:linear-gradient(90deg,#2f6fd6,#6aa0ee);vertical-align:1px;margin-right:5px}
+.lb{display:inline-block;width:14px;height:10px;background:rgba(240,170,0,.25);vertical-align:-1px;margin-right:5px;border-radius:2px}
+.tlv{display:none;list-style:none;margin:0;padding:0}
+@media (max-width:700px){
+ .gantt .gbox,.gantt .ghead{display:none}.tlv{display:block}.tlbig{font-size:19px}
+ .tlv li{display:flex;gap:12px;position:relative;padding:0 0 16px 0}.tlv li:not(:last-child):before{content:"";position:absolute;left:7px;top:18px;bottom:0;width:2px;background:#e5e7eb}
+ .tlv .vdot{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #c4cad2;background:#fff;margin-top:2px;z-index:1}
+ .tlv li.done .vdot{background:#2e9b4f;border-color:#2e9b4f}.tlv li.now .vdot{border-color:#e31937;box-shadow:0 0 0 4px rgba(227,25,55,.15)}
+ .tlv li.done b{color:var(--mut)}.tlv li.neck b{color:#c8102e}
+}
+.tlrisk .rk{font-weight:400;color:#333}.tlrisk .rk b{color:var(--ink)}.tlrisk .rk b.red{color:#c8102e}
