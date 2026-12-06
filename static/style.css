@@ -512,3 +512,20 @@ label.acrow{font-weight:400}.acrow.check span{display:flex;gap:6px;align-items:c
 .catnote{font-weight:400;min-height:15px}
 @media(max-width:900px){.accols{grid-template-columns:1fr;grid-template-rows:none}.accol{grid-row:auto;display:flex;flex-direction:column;margin-bottom:14px}}
 .accol .acrow.check{justify-content:flex-start}.accol .acrow.check span{gap:8px}.accol .acrow.check input{width:auto;max-width:none}
+
+/* roadmap */
+.rmlead{max-width:860px;line-height:1.75}
+.rmq{list-style:none;margin:0 0 8px;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rmq li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 20px}.rmq li+li{border-top:1px solid #eef0f2}
+.rmq li div{min-width:0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.rmq li div b{font-size:15px}.rmq li div span{color:var(--mut);font-size:14px}
+.rmq.next li{grid-template-columns:34px minmax(0,1fr)}
+.rmn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#f1f3f5;color:#444;font-weight:700;font-size:13px;flex:none}
+.rm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.rmc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;min-width:0;border-top:4px solid #dfe3e8}
+.rmc.done{border-top-color:#2e9b4f}.rmc.part{border-top-color:#e0a21a}
+.rmc header{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}.rmc header h3{margin:0;font-size:16.5px;flex:1;min-width:0;overflow-wrap:anywhere}
+.rmc ul{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14px;line-height:1.55;color:#3a4048;overflow-wrap:anywhere}
+.rmc:last-child{grid-column:1/-1}.rmc:last-child ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.st{white-space:nowrap;flex:none}.st.later{background:#eef0f2;color:var(--mut)}
+@media(max-width:1100px){.rm{grid-template-columns:repeat(2,minmax(0,1fr))}.rmc:last-child{grid-column:auto}.rmc:last-child ul{grid-template-columns:1fr}}
+@media(max-width:700px){.rm{grid-template-columns:1fr}.rmq li{grid-template-columns:30px minmax(0,1fr);}.rmq li>.st{grid-column:2;justify-self:start}}

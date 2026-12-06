@@ -7490,5 +7490,65 @@
  "输入类目搜索…": {
   "en": "Type to search categories…",
   "fr": "Saisir pour chercher une catégorie…"
+ },
+ "下一步": {
+  "en": "Next",
+  "fr": "Prochaine étape"
+ },
+ "亚马逊、网站、经销商的销售和回款": {
+  "en": "Sales and payments from Amazon, the website and dealers",
+  "fr": "Ventes et encaissements Amazon, site web et revendeurs"
+ },
+ "产品、价格、成本、利润": {
+  "en": "Products, prices, costs, profit",
+  "fr": "Produits, prix, coûts, profit"
+ },
+ "产品与利润分析": {
+  "en": "Products and profit analysis",
+  "fr": "Produits et analyse des profits"
+ },
+ "出货与库存": {
+  "en": "Shipping and inventory",
+  "fr": "Expédition et inventaire"
+ },
+ "已有": {
+  "en": "Done",
+  "fr": "Fait"
+ },
+ "用实际订单的费用算每个 SKU 的落地成本，替换估算": {
+  "en": "Compute each SKU’s landed cost from real order expenses, replacing estimates",
+  "fr": "Calculer le coût rendu de chaque SKU avec les frais réels des commandes, à la place des estimations"
+ },
+ "第 2、3 阶段": {
+  "en": "Phases 2–3",
+  "fr": "Phases 2 et 3"
+ },
+ "经销商与批发": {
+  "en": "Dealers and wholesale",
+  "fr": "Revendeurs et vente en gros"
+ },
+ "自动化与对外": {
+  "en": "Automation and external access",
+  "fr": "Automatisation et accès externe"
+ },
+ "财务与决策": {
+  "en": "Finance and decisions",
+  "fr": "Finances et décisions"
+ },
+ "进货与物流": {
+  "en": "Purchasing and logistics",
+  "fr": "Achats et logistique"
+ },
+ "进货订单每一步的日期、公司、费用、收据": {
+  "en": "Date, company, cost and receipt for every step of a purchase order",
+  "fr": "Date, entreprise, frais et reçu pour chaque étape d’une commande"
+ },
+ "销售订单": {
+  "en": "Sales orders",
+  "fr": "Commandes de vente"
+ },
+ "销量 + 库存 + 到货周期给出建议": {
+  "en": "Suggestions from sales + stock + delivery lead time",
+  "fr": "Suggestions selon les ventes, le stock et le délai de livraison"
  }
 }
