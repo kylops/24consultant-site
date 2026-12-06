@@ -2890,7 +2890,7 @@ def wh_iso(o):
     elif w['volume']:
         H = 2.4; L = (w['volume'] / H * 1.5) ** 0.5; W = w['volume'] / H / L
     else: return None
-    c30, s30 = math.cos(math.radians(30)), 0.5
+    c30, s30 = 0.92, 0.3      # a lower camera: looks into the room from the front, so the stock inside is easy to see
     k = min(300 / ((L + W) * c30), 210 / ((L + W) * s30 + H))
     ox, oy = 56 + W * c30 * k, 20 + H * k
     def P(a, b, z): return (ox + (a - b) * c30 * k, oy + (a + b) * s30 * k - z * k)
