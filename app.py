@@ -145,6 +145,7 @@ CREATE TABLE IF NOT EXISTS companies(id INTEGER PRIMARY KEY, name TEXT, slug TEX
 CREATE TABLE IF NOT EXISTS inquiries(id INTEGER PRIMARY KEY, kind TEXT, name TEXT, email TEXT, phone TEXT, company TEXT, role TEXT, message TEXT, lang TEXT, cv_fn TEXT, cv_orig TEXT, ip TEXT, at TEXT, status TEXT DEFAULT 'new');
 CREATE TABLE IF NOT EXISTS memberships(user_id INTEGER, company_id INTEGER, PRIMARY KEY(user_id, company_id));
 CREATE TABLE IF NOT EXISTS passkeys(id INTEGER PRIMARY KEY, user_id INTEGER, cred_id TEXT UNIQUE, pem TEXT, alg INTEGER, sign_count INTEGER DEFAULT 0, name TEXT, created_at TEXT, last_used TEXT);
+CREATE TABLE IF NOT EXISTS imp_log(id INTEGER PRIMARY KEY, admin_id INTEGER, user_id INTEGER, started_at TEXT, ended_at TEXT, ip TEXT);
 CREATE TABLE IF NOT EXISTS devices(user_id INTEGER, dv TEXT, ua TEXT, ip TEXT, first_seen TEXT, last_seen TEXT, PRIMARY KEY(user_id, dv));
 CREATE TABLE IF NOT EXISTS todos(id INTEGER PRIMARY KEY, company_id INTEGER, user_id INTEGER, role TEXT, kind TEXT, ref TEXT, title TEXT, body TEXT, link TEXT, due TEXT,
   created_at TEXT, created_by INTEGER, done_at TEXT, done_by INTEGER, auto INTEGER DEFAULT 0);
@@ -284,6 +285,8 @@ def guard():
     u = me()
     if not u:
         session.clear(); return redirect(url_for('login'))
+    if request.endpoint == 'imp_exit': return
+    if session.get('imp_from') and request.endpoint in IMP_BLOCKED: abort(403)   # never change someone else's sign-in while viewing as them
     mine = [c['id'] for c in my_companies(u)]
     if not mine:
         if request.endpoint in ('logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'): return
@@ -302,6 +305,7 @@ ROLES = [('super', N_('超级管理员')), ('admin', N_('公司管理员')), ('o
 PARTNER_ROLES = ('partner_admin', 'partner_user')
 PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'}
 ADMIN_EPS = {'users', 'data_import', 'test_data'}
+IMP_BLOCKED = {'password', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'imp_start'}
 SUPER_EPS = {'login_settings', 'companies'}
 STAFF_ROLES = ('super', 'admin', 'operator', 'buyer')
 
@@ -324,7 +328,8 @@ def inject_me():
             ntodo = len(my_todos(u, cid))
         if u and request.endpoint == 'dashboard': nopk = not mq1('SELECT 1 FROM passkeys WHERE user_id=?', u['id'])
     except Exception as e_: app.logger.warning('todo count failed: %s', e_)
-    return dict(ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
+    imp_by = mq1('SELECT id, username, display_name FROM users WHERE id=?', session['imp_from']) if u and session.get('imp_from') else None
+    return dict(imp_by=imp_by, can_view_as=can_view_as, ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
 def headers(r):
@@ -1027,6 +1032,35 @@ def _can_see_user(t):
     cid = session.get('cid')
     if t['role'] in PARTNER_ROLES: return t['company_id'] == cid
     return bool(mq1('SELECT 1 FROM memberships WHERE user_id=? AND company_id=?', t['id'], cid))
+
+# ---- view as another user (support): super -> anyone, company admin -> staff, buyers and partners of their company ----
+def can_view_as(t):
+    u = me()
+    if not u or not t or t['id'] == u['id'] or session.get('imp_from'): return False
+    if u['role'] == 'super': return True
+    return u['role'] == 'admin' and t['role'] in ('operator', 'buyer') + PARTNER_ROLES and _can_see_user(t)
+
+@app.route('/users/<int:uid>/view-as', methods=['POST'])
+def imp_start(uid):
+    t = mq1('SELECT * FROM users WHERE id=?', uid)
+    if not can_view_as(t): abort(403)
+    orig = me(); cid = session.get('cid'); keep = {k: session[k] for k in ('_csrf', 'lang') if k in session}
+    mex('INSERT INTO imp_log(admin_id,user_id,started_at,ip) VALUES(?,?,?,?)', orig['id'], t['id'], datetime.now().isoformat(timespec='seconds'), request.headers.get('X-Real-IP', request.remote_addr))
+    session.clear(); session.update(keep); session.permanent = True
+    session['uid'] = t['id']; session['imp_from'] = orig['id']; session['imp_cid'] = cid
+    if t['role'] in PARTNER_ROLES: session['cid'] = t['company_id']; return redirect(url_for('partner_home'))
+    session['cid'] = cid
+    return redirect('/')
+
+@app.route('/view-as/exit', methods=['POST'])
+def imp_exit():
+    orig = session.get('imp_from')
+    if not orig: return redirect('/')
+    who = session.get('uid'); cid = session.get('imp_cid'); keep = {k: session[k] for k in ('_csrf', 'lang') if k in session}
+    mex('UPDATE imp_log SET ended_at=? WHERE id=(SELECT MAX(id) FROM imp_log WHERE admin_id=? AND user_id=?)', datetime.now().isoformat(timespec='seconds'), orig, who)
+    session.clear(); session.update(keep); session.permanent = True; session['uid'] = orig
+    if cid: session['cid'] = cid
+    return redirect(url_for('users'))
 
 @app.route('/users', methods=['GET', 'POST'])
 def users():

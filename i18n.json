@@ -4706,5 +4706,33 @@
 "已添加待办。": {
 "en": "To-do added.",
 "fr": "Tâche ajoutée."
+},
+"个在售 SKU": {
+"en": " SKUs on sale",
+"fr": " SKU en vente"
+},
+"以他身份查看": {
+"en": "View as this user",
+"fr": "Voir en tant que cet utilisateur"
+},
+"排序": {
+"en": "Sort",
+"fr": "Tri"
+},
+"返回我的账户": {
+"en": "Back to my account",
+"fr": "Revenir à mon compte"
+},
+"项目、供应商、批次号、文件名": {
+"en": "Item, supplier, batch, file name",
+"fr": "Article, fournisseur, lot, nom de fichier"
+},
+"）的身份查看，看到的就是他的后台。你的改动会记在他的账号下。": {
+"en": ") and see exactly their portal. Your changes are recorded under their account.",
+"fr": ") et voyez exactement son portail. Vos modifications sont enregistrées sous son compte."
+},
+"👁 你正在以": {
+"en": "👁 You are viewing as",
+"fr": "👁 Vous consultez en tant que"
 }
 }
