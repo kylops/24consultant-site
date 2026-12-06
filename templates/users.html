@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% block title %}用户<script src="{{ url_for('static', filename='perms.js') }}?v=3"></script>{% endblock %}
+{% extends 'base.html' %}{% block title %}用户{% endblock %}
 {% block body %}<h1>用户与权限</h1><p class="muted">当前公司：<b>{{ cur_co.name }}</b>。{% if me.role=='super' %}{% if show_all %}<a href="/users">只看当前公司</a>{% else %}<a href="/users?all=1">看全部公司的账号</a>{% endif %}{% endif %}</p>
 <div class="card"><b>身份与权限</b><p class="muted sm">每个身份有一套默认权限（像亚马逊的用户权限一样分“无 / 查看 / 编辑”）。需要时可以在下面单独给某个人加或减一个模块。任何人都不能改自己的身份和权限；公司管理员不能改其他管理员。</p>
 <div class="tscroll"><table class="tbl small pmx"><thead><tr><th>身份</th>{% for k,l,d in PERM_MODS %}<th title="{{ d }}">{{ l }}</th>{% endfor %}</tr></thead><tbody>
@@ -39,4 +39,4 @@
 {% if cos|length>1 %}<div class="full"><span class="muted sm">可以进入的公司（管理员、员工）</span><div class="cobox inline">{% for c in cos %}<label class="check"><input type="checkbox" name="cos" value="{{ c.id }}" {{ 'checked' if c.id==cur_co.id }}> {{ c.name }}</label>{% endfor %}</div></div>{% endif %}<div class="full"><button class="btn sm">添加并生成链接</button></div></form>
 <h2>测试数据</h2><div class="card"><p>当前公司里所有标记为 TESTING 的账号和数据：{{ tcount.users }} 个账号、{{ tcount.partners }} 个伙伴、{{ tcount.products }} 个产品、{{ tcount.orders }} 个进货批次、{{ tcount.moves }} 条库存流水、{{ tcount.analyses }} 份分析。</p>
 <p class="muted sm">正式上线前点下面的按钮，一次删除全部测试数据，真实数据不受影响。删除后不能恢复。</p>
-<form method="post" action="/test-data" onsubmit="return confirm('确定删除全部测试账号和测试数据？此操作不能撤销。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger" {{ 'disabled' if not tcount.values()|sum }}>删除全部测试数据</button></form></div><script src="{{ url_for('static', filename='perms.js') }}?v=3"></script>{% endblock %}
+<form method="post" action="/test-data" onsubmit="return confirm('确定删除全部测试账号和测试数据？此操作不能撤销。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger" {{ 'disabled' if not tcount.values()|sum }}>删除全部测试数据</button></form></div><script src="{{ url_for('static', filename='perms.js') }}?v=4"></script>{% endblock %}
