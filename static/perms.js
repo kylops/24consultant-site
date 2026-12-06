@@ -5,7 +5,7 @@ document.querySelectorAll('.pform .prole').forEach(function (sel) {
     try { p = JSON.parse(o.getAttribute('data-p')); } catch (e) {}
     sel.form.querySelectorAll('select[data-m]').forEach(function (s) {
       var v = p[s.getAttribute('data-m')]; if (v !== undefined) s.value = String(v);
-      s.disabled = (sel.value === 'admin');
+      s.disabled = (sel.value === 'admin' || sel.value === 'super');
     });
   });
 });

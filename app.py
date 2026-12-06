@@ -366,7 +366,7 @@ def inject_me():
     imp_by = mq1('SELECT id, username, display_name FROM users WHERE id=?', session['imp_from']) if u and session.get('imp_from') else None
     ep_ = request.endpoint
     ro = bool(u and u['role'] not in PARTNER_ROLES and ep_ in RO_PAGES and perms_of(u).get(write_mod(ep_), 0) < 2)
-    return dict(ro=ro, imp_by=imp_by, can_view_as=can_view_as, can_edit_perm=can_edit_perm, perms_of=perms_of, P=perms_of(u) if u else {}, PERM_MODS=PERM_MODS,
+    return dict(ro=ro, imp_by=imp_by, can_view_as=can_view_as, can_edit_perm=can_edit_perm, role_choices=role_choices, perms_of=perms_of, P=perms_of(u) if u else {}, PERM_MODS=PERM_MODS,
                 PERM_LV=PERM_LV, ROLE_PERMS=ROLE_PERMS, ROLE_DESC=ROLE_DESC, guide_roles={r for d in DOCS for r in d['roles']}, DOC_LANGS=DOC_LANGS, ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
@@ -1285,9 +1285,15 @@ def can_edit_perm(t):
     """Nobody changes their own role or permissions; only admins change others; only the super admin changes admins."""
     u = me()
     if not u or not t or t['id'] == u['id'] or not can_users() or session.get('imp_from'): return False
-    if t['role'] == 'super' or t['role'] in PARTNER_ROLES: return False
-    if t['role'] == 'admin' and u['role'] != 'super': return False
+    if u['role'] == 'super': return True                       # the super admin can change anyone else
+    if t['role'] in ('super', 'admin'): return False           # a company admin changes everyone else in the company, not other admins
     return _can_see_user(t)
+
+def role_choices(t):
+    """Roles this person may be switched to by the current user."""
+    u = me()
+    if t['role'] in PARTNER_ROLES: return [r for r in ROLES if r[0] in PARTNER_ROLES]
+    return [r for r in ROLES if r[0] not in PARTNER_ROLES and (r[0] != 'super' or u['role'] == 'super')]
 
 # ---- view as another user (support): super -> anyone, company admin -> staff, buyers and partners of their company ----
 def can_view_as(t):
@@ -1349,13 +1355,14 @@ def users():
             elif act == 'perm':
                 uid = inum(f.get('uid')); t = mq1('SELECT * FROM users WHERE id=?', uid) or abort(404)
                 if not can_edit_perm(t): abort(403)
-                role = f.get('role') if f.get('role') in ROLE_PERMS and f.get('role') != 'super' else t['role']
-                if role == 'admin' and not is_admin(): abort(403)
-                base = ROLE_PERMS[role]; extra = {}
+                role = f.get('role') if f.get('role') in dict(role_choices(t)) else t['role']
+                base = ROLE_PERMS.get(role, {}); extra = {}
                 for k, _l, _d in PERM_MODS:
                     v = inum(f.get('p_' + k))
-                    if k != 'users' and v in (0, 1, 2) and v != base[k]: extra[k] = v
+                    if base and k != 'users' and v in (0, 1, 2) and v != base[k]: extra[k] = v
                 mex('UPDATE users SET role=?, perms=? WHERE id=?', role, json.dumps(extra) if extra and role not in ('admin', 'super') else None, uid)
+                if role == 'super': mex('DELETE FROM memberships WHERE user_id=?', uid)
+                elif t['role'] == 'super': mex('INSERT OR IGNORE INTO memberships VALUES(?,?)', uid, cid)
                 app.logger.info('perm change by %s on user %s: %s %s', me_['id'], uid, role, json.dumps(extra))
                 flash(_('已更新 {who} 的身份和权限。').format(who=t['display_name'] or t['username']))
             elif act == 'memb' and is_super():
