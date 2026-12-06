@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% block title %}财务分析{% endblock %}
+{% macro m(v) %}{% if v is none %}—{% else %}{{ '-' if v < 0 }}${{ '{:,.0f}'.format(v|abs) }}{% endif %}{% endmacro %}
+{% macro dl(a, b, inv=false) %}{% if b and a is not none %}{% set r = (a - b) / (b|abs) %}<span class="fdl {{ 'up' if (r > 0) != inv else 'dn' }}">{{ '▲' if r > 0 else '▼' }} {% if r|abs >= 10 %}{{ '%.0f'|format((a / b)|abs) }} 倍{% else %}{{ '%.0f'|format((r*100)|abs) }}%{% endif %}</span>{% elif a and not b %}<span class="fdl muted">{{ '新' }}</span>{% endif %}{% endmacro %}
+{% block body %}{% set c = R.cur %}{% set p = R.prev %}
+<div class="head"><h1>财务分析</h1><div class="acts"><a class="btn ghost sm" href="/finance.csv?p={{ R.key }}&start={{ R.a }}&end={{ R.b }}">导出 CSV</a></div></div>
+<form method="get" class="fper"><div class="seg">{% for k,l in [('month','本月'),('last_month','上月'),('quarter','本季'),('ytd','今年'),('12m','近 12 个月')] %}<button name="p" value="{{ k }}" class="{{ 'on' if R.key==k }}">{{ l }}</button>{% endfor %}</div>
+<span class="fcus"><input type="date" name="start" value="{{ R.a }}"><span>→</span><input type="date" name="end" value="{{ R.b }}"><button name="p" value="custom" class="btn ghost sm">自选</button></span></form>
+<p class="muted sm">{{ R.a }} → {{ R.b }}（{{ c.days }} 天），对比上一期 {{ R.pa }} → {{ R.pb }}。金额为 CAD，亚马逊数据来自导入的交易明细，其他渠道来自库存流水里填了售价的出库，成本用每个 SKU 最新批次的落地成本。</p>
+
+<div class="fkpi">
+<div><span>净销售额</span><b>{{ m(c.net_sales) }}</b>{{ dl(c.net_sales, p.net_sales) }}<em>{{ c.units }} 件</em></div>
+<div><span>毛利</span><b class="{{ 'neg' if c.gp < 0 }}">{{ m(c.gp) }}</b>{{ dl(c.gp, p.gp) }}<em>毛利率 {{ '%.1f%%'|format(c.gpm*100) if c.gpm is not none else '—' }}</em></div>
+<div><span>平台费用</span><b>{{ m(-c.fees) }}</b>{{ dl(-c.fees, -p.fees, true) }}<em>占销售额 {{ '%.1f%%'|format(c.fee_pct*100) if c.fee_pct is not none else '—' }}</em></div>
+<div class="hl"><span>经营利润</span><b class="{{ 'neg' if c.contrib < 0 }}">{{ m(c.contrib) }}</b>{{ dl(c.contrib, p.contrib) }}<em>利润率 {{ '%.1f%%'|format(c.cm*100) if c.cm is not none else '—' }}</em></div>
+<div><span>采购付款</span><b>{{ m(c.buy_total) }}</b>{{ dl(c.buy_total, p.buy_total, true) }}<em>货款 · 运费 · 关税 · 仓储</em></div>
+<div><span>库存价值</span><b>{{ m(R.inv_val) }}</b><em>{{ R.inv_units }} 件{% if R.doi %} · 约可卖 {{ R.doi|round|int }} 天{% endif %}</em></div>
+</div>
+
+{% if R.notes %}<div class="fnote"><b>数据提醒</b>{% for n in R.notes %}<div>· {{ n }}</div>{% endfor %}</div>{% endif %}
+
+<div class="fgrid">
+<section class="card"><h2>利润表</h2><table class="tbl small fpl"><thead><tr><th></th><th class="r">本期</th><th class="r">上一期</th><th class="r">变化</th></tr></thead><tbody>
+{% for lab,k,cls,inv in [('销售额（含退款冲减）','gross_sales','',false),('促销折扣','promo','sub',true),('净销售额','net_sales','tot',false),('销货成本（落地成本 × 件数）','cogs','sub',true),('毛利','gp','tot',false),('亚马逊佣金、FBA 费、广告与账户费','fees','sub',true),('经营利润','contrib','grand',false)] %}
+<tr class="{{ cls }}"><td>{{ lab }}</td><td class="r">{{ m(-c[k] if k=='cogs' else c[k]) }}</td><td class="r muted">{{ m(-p[k] if k=='cogs' else p[k]) }}</td><td class="r">{{ dl(c[k]|abs if inv else c[k], p[k]|abs if inv else p[k], inv) }}</td></tr>{% endfor %}
+<tr class="pct"><td>毛利率 / 经营利润率</td><td class="r">{{ '%.1f%%'|format(c.gpm*100) if c.gpm is not none else '—' }} / {{ '%.1f%%'|format(c.cm*100) if c.cm is not none else '—' }}</td><td class="r muted">{{ '%.1f%%'|format(p.gpm*100) if p.gpm is not none else '—' }} / {{ '%.1f%%'|format(p.cm*100) if p.cm is not none else '—' }}</td><td></td></tr>
+</tbody></table><p class="muted sm">经营利润还没有扣房租、工资、软件等公司日常开支。</p></section>
+
+<section class="card"><h2>采购付款（现金流出）</h2><table class="tbl small fpl"><tbody>
+{% for k,l in [('goods','工厂货款'),('freight','运费（装柜、海运、内陆）'),('duty','关税与清关'),('storage','仓储')] %}<tr><td>{{ l }}</td><td class="r">{{ m(c.buy[k]) }}</td><td class="r muted">{{ m(p.buy[k]) }}</td><td class="fbarc"><i style="width:{{ (c.buy[k] / c.buy_total * 100)|round(1) if c.buy_total else 0 }}%"></i></td></tr>{% endfor %}
+<tr class="tot"><td>合计</td><td class="r">{{ m(c.buy_total) }}</td><td class="r muted">{{ m(p.buy_total) }}</td><td></td></tr></tbody></table>
+<h2 style="margin-top:18px">按渠道</h2><table class="tbl small fpl"><thead><tr><th>渠道</th><th class="r">销售额</th><th class="r">毛利</th><th class="r">件数</th></tr></thead><tbody>
+{% for k,v in c.ch.items() if v.rev or v.units %}<tr><td>{{ '亚马逊' if k=='amazon' else k }}</td><td class="r">{{ m(v.rev) }}</td><td class="r">{{ m(v.rev + v.promo - v.cogs) }}</td><td class="r">{{ v.units }}</td></tr>{% else %}<tr><td colspan="4" class="muted">这个时间段没有销售记录</td></tr>{% endfor %}</tbody></table></section>
+</div>
+
+<section class="card"><div class="ghead"><h2>近 12 个月</h2><div class="tlleg"><span><i class="fl1"></i>净销售额</span><span><i class="fl2"></i>经营利润</span><span><i class="fl3"></i>采购付款</span></div></div>
+<div class="ftrend">{% for t in R.trend %}<div class="fcol" title="{{ t.m }}&#10;净销售额 {{ m(t.rev) }}&#10;经营利润 {{ m(t.contrib) }}&#10;采购付款 {{ m(t.buy) }}"><div class="fbars"><i class="b1" style="height:{{ t.hr|round(1) }}%"></i><i class="b2 {{ 'neg' if t.contrib < 0 }}" style="height:{{ t.hc|round(1) }}%"></i><i class="b3" style="height:{{ t.hb|round(1) }}%"></i></div><span>{{ t.m[2:4] }}/{{ t.m[5:] }}</span></div>{% endfor %}</div></section>
+
+<div class="fgrid">
+<section class="card"><h2>最赚钱的产品</h2><table class="tbl small fpl"><thead><tr><th>产品</th><th class="r">件数</th><th class="r">销售额</th><th class="r">利润</th><th class="r">利润率</th></tr></thead><tbody>
+{% for d in R.best %}<tr><td><a href="/pricing/{{ d.p.id }}">{{ d.p.sku }}</a><div class="muted sm">{{ d.p.name }}</div></td><td class="r">{{ d.units }}</td><td class="r">{{ m(d.rev) }}</td><td class="r"><b class="{{ 'neg' if d.profit < 0 }}">{{ m(d.profit) }}</b></td><td class="r">{{ '%.0f%%'|format(d.m*100) if d.m is not none else '—' }}</td></tr>{% else %}<tr><td colspan="5" class="muted">还没有数据</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2>亏钱的产品</h2>{% if R.worst %}<table class="tbl small fpl"><thead><tr><th>产品</th><th class="r">件数</th><th class="r">销售额</th><th class="r">亏损</th></tr></thead><tbody>
+{% for d in R.worst %}<tr><td><a href="/pricing/{{ d.p.id }}">{{ d.p.sku }}</a><div class="muted sm">{{ d.p.name }}</div></td><td class="r">{{ d.units }}</td><td class="r">{{ m(d.rev) }}</td><td class="r"><b class="neg">{{ m(d.profit) }}</b></td></tr>{% endfor %}</tbody></table><p class="muted sm">点产品看定价与成本，调整售价、优惠券或广告。</p>{% else %}<p class="muted">✅ 这个时间段没有亏钱的产品。</p>{% endif %}
+{% if c.acct %}<details><summary class="lnk">亚马逊账户级费用明细</summary><table class="tbl small">{% for k,v in c.acct %}<tr><td>{{ k }}</td><td class="r">{{ m(v) }}</td></tr>{% endfor %}</table></details>{% endif %}</section>
+</div>{% endblock %}

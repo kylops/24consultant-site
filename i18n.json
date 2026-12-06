@@ -5514,5 +5514,337 @@
  "国庆假期": {
   "en": "Golden Week",
   "fr": "Semaine d’or (Chine)"
+ },
+ "&#10;净销售额": {
+  "en": "&#10;Net sales",
+  "fr": "&#10;Ventes nettes"
+ },
+ "&#10;经营利润": {
+  "en": "&#10;Operating profit",
+  "fr": "&#10;Bénéfice d’exploitation"
+ },
+ "&#10;采购付款": {
+  "en": "&#10;Purchasing paid",
+  "fr": "&#10;Achats payés"
+ },
+ "· 约可卖": {
+  "en": "· lasts about",
+  "fr": "· dure env."
+ },
+ "✅ 这个时间段没有亏钱的产品。": {
+  "en": "✅ No product lost money in this period.",
+  "fr": "✅ Aucun produit à perte sur cette période."
+ },
+ "。金额为 CAD，亚马逊数据来自导入的交易明细，其他渠道来自库存流水里填了售价的出库，成本用每个 SKU 最新批次的落地成本。": {
+  "en": ". Amounts in CAD. Amazon figures come from imported transaction reports, other channels from stock moves with a sale price, and costs use each SKU's latest landed cost.",
+  "fr": ". Montants en CAD. Les chiffres Amazon proviennent des rapports de transactions importés, les autres canaux des sorties de stock avec prix de vente, et les coûts du dernier coût rendu de chaque SKU."
+ },
+ "上一期": {
+  "en": "Previous",
+  "fr": "Période préc."
+ },
+ "亏损": {
+  "en": "Loss",
+  "fr": "Perte"
+ },
+ "亏钱的产品": {
+  "en": "Products losing money",
+  "fr": "Produits à perte"
+ },
+ "亚马逊佣金、FBA 费、广告与账户费": {
+  "en": "Amazon referral, FBA, ads and account fees",
+  "fr": "Commissions Amazon, frais FBA, publicité et compte"
+ },
+ "亚马逊账户级费用明细": {
+  "en": "Amazon account-level fees",
+  "fr": "Frais Amazon au niveau du compte"
+ },
+ "促销折扣": {
+  "en": "Promotions",
+  "fr": "Promotions"
+ },
+ "倍": {
+  "en": "×",
+  "fr": "×"
+ },
+ "关税与清关": {
+  "en": "Duty & customs",
+  "fr": "Droits et dédouanement"
+ },
+ "净销售额": {
+  "en": "Net sales",
+  "fr": "Ventes nettes"
+ },
+ "利润表": {
+  "en": "Profit & loss",
+  "fr": "Compte de résultat"
+ },
+ "占销售额": {
+  "en": "of sales",
+  "fr": "des ventes"
+ },
+ "变化": {
+  "en": "Change",
+  "fr": "Variation"
+ },
+ "只进伙伴门户：只看到和自己公司有关的采购、批次和产品": {
+  "en": "Partner portal only: sees only purchases, batches and products related to their own company",
+  "fr": "Portail partenaire uniquement : ne voit que les achats, lots et produits liés à sa propre entreprise"
+ },
+ "天），对比上一期": {
+  "en": "days), compared with",
+  "fr": "jours), comparé à"
+ },
+ "工厂货款": {
+  "en": "Factory payments",
+  "fr": "Paiements usine"
+ },
+ "平台费用": {
+  "en": "Platform fees",
+  "fr": "Frais de plateforme"
+ },
+ "库存价值": {
+  "en": "Inventory value",
+  "fr": "Valeur du stock"
+ },
+ "按渠道": {
+  "en": "By channel",
+  "fr": "Par canal"
+ },
+ "换身份会先套用那个身份的默认权限，再按你选的调整。“用户与权限”只有公司管理员有。": {
+  "en": "Changing the role applies that role's defaults first, then your adjustments. Only company admins have “Users & permissions”.",
+  "fr": "Changer de rôle applique d’abord ses valeurs par défaut, puis vos ajustements. Seuls les administrateurs ont « Utilisateurs et autorisations »."
+ },
+ "改身份 / 权限": {
+  "en": "Change role / permissions",
+  "fr": "Modifier rôle / autorisations"
+ },
+ "数据提醒": {
+  "en": "Data notes",
+  "fr": "Remarques sur les données"
+ },
+ "新": {
+  "en": "new",
+  "fr": "nouveau"
+ },
+ "无": {
+  "en": "None",
+  "fr": "Aucun"
+ },
+ "最赚钱的产品": {
+  "en": "Most profitable products",
+  "fr": "Produits les plus rentables"
+ },
+ "本季": {
+  "en": "This quarter",
+  "fr": "Ce trimestre"
+ },
+ "本期": {
+  "en": "This period",
+  "fr": "Période"
+ },
+ "查看": {
+  "en": "View",
+  "fr": "Lecture"
+ },
+ "每个身份有一套默认权限（像亚马逊的用户权限一样分“无 / 查看 / 编辑”）。需要时可以在下面单独给某个人加或减一个模块。任何人都不能改自己的身份和权限；公司管理员不能改其他管理员。": {
+  "en": "Each role has default permissions (None / View / Edit, like Amazon user permissions). You can raise or lower a module for one person below. Nobody can change their own role or permissions, and company admins can't change other admins.",
+  "fr": "Chaque rôle a des autorisations par défaut (Aucun / Lecture / Modification, comme sur Amazon). Vous pouvez ajuster un module pour une personne ci-dessous. Personne ne peut modifier son propre rôle ni ses autorisations, et un administrateur ne peut pas modifier un autre administrateur."
+ },
+ "毛利率 / 经营利润率": {
+  "en": "Gross / operating margin",
+  "fr": "Marge brute / d’exploitation"
+ },
+ "点产品看定价与成本，调整售价、优惠券或广告。": {
+  "en": "Open a product's pricing & costs to adjust price, coupons or ads.",
+  "fr": "Ouvrez la fiche prix et coûts d’un produit pour ajuster prix, coupons ou publicité."
+ },
+ "经营利润": {
+  "en": "Operating profit",
+  "fr": "Bénéfice d’exploitation"
+ },
+ "经营利润还没有扣房租、工资、软件等公司日常开支。": {
+  "en": "Operating profit is before overheads such as rent, salaries and software.",
+  "fr": "Le bénéfice d’exploitation est avant frais généraux (loyer, salaires, logiciels)."
+ },
+ "自选": {
+  "en": "Custom",
+  "fr": "Personnalisé"
+ },
+ "财务分析": {
+  "en": "Financial analysis",
+  "fr": "Analyse financière"
+ },
+ "货款 · 运费 · 关税 · 仓储": {
+  "en": "Goods · freight · duty · storage",
+  "fr": "Marchandises · fret · droits · entreposage"
+ },
+ "身份": {
+  "en": "Role",
+  "fr": "Rôle"
+ },
+ "身份与权限": {
+  "en": "Roles & permissions",
+  "fr": "Rôles et autorisations"
+ },
+ "运费（装柜、海运、内陆）": {
+  "en": "Freight (loading, ocean, inland)",
+  "fr": "Fret (chargement, maritime, terrestre)"
+ },
+ "近 12 个月": {
+  "en": "Last 12 months",
+  "fr": "12 derniers mois"
+ },
+ "还没有数据": {
+  "en": "No data yet",
+  "fr": "Pas encore de données"
+ },
+ "这个时间段没有销售记录": {
+  "en": "No sales in this period",
+  "fr": "Aucune vente sur cette période"
+ },
+ "采购付款": {
+  "en": "Purchasing paid",
+  "fr": "Achats payés"
+ },
+ "采购付款（现金流出）": {
+  "en": "Purchasing paid (cash out)",
+  "fr": "Achats payés (sorties de trésorerie)"
+ },
+ "销售额（含退款冲减）": {
+  "en": "Sales (net of refunds)",
+  "fr": "Ventes (nettes des remboursements)"
+ },
+ "销货成本（落地成本 × 件数）": {
+  "en": "Cost of goods (landed cost × units)",
+  "fr": "Coût des marchandises (coût rendu × unités)"
+ },
+ "（自己的权限不能改）": {
+  "en": "(you can't change your own permissions)",
+  "fr": "(vous ne pouvez pas modifier vos propres autorisations)"
+ },
+ "，可以添加自己团队的账号": {
+  "en": ", and can add their own team's accounts",
+  "fr": ", et peut ajouter les comptes de son équipe"
+ },
+ "：单独调整": {
+  "en": ": adjusted for this person",
+  "fr": " : ajusté pour cette personne"
+ },
+ "👁 这一页你是“只看”权限，看得到全部内容，但不能修改。需要改动请找公司管理员。": {
+  "en": "👁 You have view-only access here: you can see everything but not change it. Ask a company admin for changes.",
+  "fr": "👁 Accès en lecture seule : vous voyez tout mais ne pouvez rien modifier. Demandez à un administrateur."
+ },
+ "公司高管（CEO）": {
+  "en": "Executive (CEO)",
+  "fr": "Direction (PDG)"
+ },
+ "财务 / 会计": {
+  "en": "Finance / accounting",
+  "fr": "Finances / comptabilité"
+ },
+ "员工（运营）": {
+  "en": "Staff (operations)",
+  "fr": "Employé (opérations)"
+ },
+ "所有公司、所有功能": {
+  "en": "All companies, all features",
+  "fr": "Toutes les entreprises, toutes les fonctions"
+ },
+ "本公司所有功能，包括用户和权限": {
+  "en": "Everything in this company, including users and permissions",
+  "fr": "Tout dans cette entreprise, y compris utilisateurs et autorisations"
+ },
+ "能看到所有业务和财务，只看不改": {
+  "en": "Sees all operations and finances, view only",
+  "fr": "Voit toutes les opérations et finances, en lecture seule"
+ },
+ "管成本、收据、价格和财务报表；业务只看": {
+  "en": "Manages costs, receipts, prices and financial reports; views operations",
+  "fr": "Gère coûts, reçus, prix et rapports financiers ; consulte les opérations"
+ },
+ "管批次、库存、产品；看不到成本和利润": {
+  "en": "Manages batches, stock and products; no costs or profit",
+  "fr": "Gère lots, stock et produits ; sans coûts ni profits"
+ },
+ "管订货、物流、费用和收据；看不到售价利润": {
+  "en": "Manages ordering, logistics, costs and receipts; no selling prices or profit",
+  "fr": "Gère commandes, logistique, coûts et reçus ; sans prix de vente ni profits"
+ },
+ "只进伙伴门户，可管理自己团队": {
+  "en": "Partner portal only; manages own team",
+  "fr": "Portail partenaire uniquement ; gère son équipe"
+ },
+ "只进伙伴门户": {
+  "en": "Partner portal only",
+  "fr": "Portail partenaire uniquement"
+ },
+ "批次与物流": {
+  "en": "Batches & logistics",
+  "fr": "Lots et logistique"
+ },
+ "进货批次、时间线、仓库、出库": {
+  "en": "Batches, timeline, warehouses, outbound",
+  "fr": "Lots, chronologie, entrepôts, sorties"
+ },
+ "库存与产品": {
+  "en": "Inventory & products",
+  "fr": "Stock et produits"
+ },
+ "库存数量、产品资料、伙伴": {
+  "en": "Stock levels, product data, partners",
+  "fr": "Niveaux de stock, fiches produits, partenaires"
+ },
+ "采购成本与收据": {
+  "en": "Purchase costs & receipts",
+  "fr": "Coûts d’achat et reçus"
+ },
+ "工厂货款、运费、关税、收据、汇率": {
+  "en": "Factory payments, freight, duty, receipts, FX",
+  "fr": "Paiements usine, fret, droits, reçus, change"
+ },
+ "价格、利润与财务": {
+  "en": "Prices, profit & finance",
+  "fr": "Prix, profits et finances"
+ },
+ "售价、毛利、亚马逊利润、财务分析": {
+  "en": "Selling prices, margins, Amazon profit, financial analysis",
+  "fr": "Prix de vente, marges, profit Amazon, analyse financière"
+ },
+ "卖家和广告 API 密钥": {
+  "en": "Seller and Ads API keys",
+  "fr": "Clés API vendeur et publicité"
+ },
+ "添加用户、改身份和权限、导入数据": {
+  "en": "Add users, change roles and permissions, import data",
+  "fr": "Ajouter des utilisateurs, modifier rôles et autorisations, importer des données"
+ },
+ "已更新 {who} 的身份和权限。": {
+  "en": "Updated {who}'s role and permissions.",
+  "fr": "Rôle et autorisations de {who} mis à jour."
+ },
+ "其他渠道": {
+  "en": "Other channels",
+  "fr": "Autres canaux"
+ },
+ "这些 SKU 没有成本，销货成本按 0 算，利润偏高：": {
+  "en": "These SKUs have no cost, so COGS counts them as 0 and profit is overstated: ",
+  "fr": "Ces SKU n’ont pas de coût ; le coût des marchandises est compté à 0 et le profit est surestimé : "
+ },
+ "{n} 个亚马逊 SKU 没对上产品，没算进按产品的利润，去“亚马逊利润”重新匹配。": {
+  "en": "{n} Amazon SKUs aren't matched to a product and are left out of per-product profit; re-match them in “Amazon profit”.",
+  "fr": "{n} SKU Amazon ne sont associés à aucun produit et sont exclus du profit par produit ; réassociez-les dans « Profit Amazon »."
+ },
+ "{n} 条其他渠道的出库没有填售价，没算进收入。": {
+  "en": "{n} other-channel sales have no price and aren't counted in revenue.",
+  "fr": "{n} ventes d’autres canaux n’ont pas de prix et ne sont pas comptées dans le chiffre d’affaires."
+ },
+ "{n} 笔采购费用缺汇率，没算进采购付款。": {
+  "en": "{n} purchase costs lack an exchange rate and aren't counted.",
+  "fr": "{n} coûts d’achat sans taux de change ne sont pas comptés."
+ },
+ "这个时间段没有导入亚马逊交易明细，亚马逊收入为 0。到“亚马逊利润”上传，或连接亚马逊 API 后自动同步。": {
+  "en": "No Amazon transaction report covers this period, so Amazon revenue is 0. Upload one in “Amazon profit”, or connect the Amazon API to sync automatically.",
+  "fr": "Aucun rapport de transactions Amazon pour cette période : le chiffre d’affaires Amazon est à 0. Importez-en un dans « Profit Amazon » ou connectez l’API Amazon."
  }
 }

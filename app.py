@@ -180,7 +180,7 @@ def init_master():
     c = sqlite3.connect(MASTER); c.executescript(MASTER_SCHEMA)
     uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
     if 'company_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN company_id INTEGER')
-    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT')):
+    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT'), ('perms', 'TEXT')):
         if col not in uc: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
     tc = {r[1] for r in c.execute('PRAGMA table_info(todos)')}
     for col, typ in (('urgent', 'INTEGER DEFAULT 0'), ('notify_back', 'INTEGER DEFAULT 0'), ('order_id', 'INTEGER')):
@@ -304,13 +304,45 @@ def guard():
         abort(403)
     if request.endpoint in SUPER_EPS and u['role'] != 'super': abort(403)
 
-ROLES = [('super', N_('超级管理员')), ('admin', N_('公司管理员')), ('operator', N_('员工（操作员）')), ('buyer', N_('采购与物流专员')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
+ROLES = [('super', N_('超级管理员')), ('admin', N_('公司管理员')), ('executive', N_('公司高管（CEO）')), ('finance', N_('财务 / 会计')),
+         ('operator', N_('员工（运营）')), ('buyer', N_('采购与物流专员')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
+ROLE_DESC = {'super': N_('所有公司、所有功能'), 'admin': N_('本公司所有功能，包括用户和权限'), 'executive': N_('能看到所有业务和财务，只看不改'),
+             'finance': N_('管成本、收据、价格和财务报表；业务只看'), 'operator': N_('管批次、库存、产品；看不到成本和利润'),
+             'buyer': N_('管订货、物流、费用和收据；看不到售价利润'), 'partner_admin': N_('只进伙伴门户，可管理自己团队'), 'partner_user': N_('只进伙伴门户')}
 PARTNER_ROLES = ('partner_admin', 'partner_user')
+# Amazon-style permissions: each module is 0 none / 1 view / 2 edit. The role sets the defaults; an admin can adjust one person.
+PERM_MODS = [('ops', N_('批次与物流'), N_('进货批次、时间线、仓库、出库')), ('inv', N_('库存与产品'), N_('库存数量、产品资料、伙伴')),
+             ('cost', N_('采购成本与收据'), N_('工厂货款、运费、关税、收据、汇率')), ('fin', N_('价格、利润与财务'), N_('售价、毛利、亚马逊利润、财务分析')),
+             ('amz', N_('亚马逊连接'), N_('卖家和广告 API 密钥')), ('users', N_('用户与权限'), N_('添加用户、改身份和权限、导入数据'))]
+PERM_LV = [(0, N_('无')), (1, N_('查看')), (2, N_('编辑'))]
+ROLE_PERMS = {'super': dict(ops=2, inv=2, cost=2, fin=2, amz=2, users=2), 'admin': dict(ops=2, inv=2, cost=2, fin=2, amz=2, users=2),
+              'executive': dict(ops=1, inv=1, cost=1, fin=1, amz=0, users=0), 'finance': dict(ops=1, inv=1, cost=2, fin=2, amz=0, users=0),
+              'operator': dict(ops=2, inv=2, cost=0, fin=0, amz=0, users=0), 'buyer': dict(ops=2, inv=2, cost=2, fin=0, amz=0, users=0)}
+MOD_RANK = {'ops': 0, 'inv': 1, 'cost': 2, 'fin': 3, 'amz': 4, 'users': 5}
+
+def perms_of(u):
+    if not u: return {}
+    base = dict(ROLE_PERMS.get(u['role'], {}))
+    if u['role'] in ('super', 'admin'): return base          # admins always keep everything, so nobody can lock the company out
+    try: extra = json.loads(u['perms'] or '{}') if 'perms' in u.keys() else {}
+    except Exception: extra = {}
+    for k, v in extra.items():
+        if k in base and k != 'users' and v in (0, 1, 2): base[k] = v
+    return base
+
+def perm(mod):
+    try: u = me()
+    except Exception: return 0
+    return perms_of(u).get(mod, 0)
+
+# personal pages anyone signed in may post to, whatever their module rights
+PERSONAL_EPS = {'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'company_switch', 'imp_exit',
+                'todos', 'notify_test', 'static'}
 PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'}
 ADMIN_EPS = {'users', 'data_import', 'test_data'}
 IMP_BLOCKED = {'password', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'imp_start'}
 SUPER_EPS = {'login_settings', 'companies'}
-STAFF_ROLES = ('super', 'admin', 'operator', 'buyer')
+STAFF_ROLES = ('super', 'admin', 'executive', 'finance', 'operator', 'buyer')
 
 def me():
     if 'me' not in g:
@@ -332,7 +364,10 @@ def inject_me():
         if u and request.endpoint == 'dashboard': nopk = not mq1('SELECT 1 FROM passkeys WHERE user_id=?', u['id'])
     except Exception as e_: app.logger.warning('todo count failed: %s', e_)
     imp_by = mq1('SELECT id, username, display_name FROM users WHERE id=?', session['imp_from']) if u and session.get('imp_from') else None
-    return dict(imp_by=imp_by, can_view_as=can_view_as, guide_roles={r for d in DOCS for r in d['roles']}, DOC_LANGS=DOC_LANGS, ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
+    ep_ = request.endpoint
+    ro = bool(u and u['role'] not in PARTNER_ROLES and ep_ in RO_PAGES and perms_of(u).get(write_mod(ep_), 0) < 2)
+    return dict(ro=ro, imp_by=imp_by, can_view_as=can_view_as, can_edit_perm=can_edit_perm, perms_of=perms_of, P=perms_of(u) if u else {}, PERM_MODS=PERM_MODS,
+                PERM_LV=PERM_LV, ROLE_PERMS=ROLE_PERMS, ROLE_DESC=ROLE_DESC, guide_roles={r for d in DOCS for r in d['roles']}, DOC_LANGS=DOC_LANGS, ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
 def headers(r):
@@ -1091,20 +1126,44 @@ def can_fin():
     """Only owners (super) and company admins see money: costs, prices, margins, profit, FX, rents."""
     try: u = me()
     except Exception: return False
-    return bool(u and u['role'] in ('admin', 'super'))
+    return bool(u and perms_of(u).get('fin', 0) >= 1)
 def can_cost():
-    """Purchase-side costs (factory payments, freight, duty, receipts): owners, admins and the buyer / logistics role."""
+    """Purchase-side costs (factory payments, freight, duty, receipts): anyone with at least view on the cost module."""
     try: u = me()
     except Exception: return False
-    return bool(u and u['role'] in ('admin', 'super', 'buyer'))
+    return bool(u and perms_of(u).get('cost', 0) >= 1)
+def can_users():
+    u = me(); return bool(u and perms_of(u).get('users', 0) >= 2)
 COST_ENDPOINTS = {'order_fx', 'cost_add', 'cost_delete', 'receipt', 'receipt_attach', 'order_csv', 'storage_estimate', 'fx_refresh',
                   'order_import', 'receipts', 'receipts_csv', 'receipts_zip'}
 FIN_ENDPOINTS = {'amazon_connect', 'amazon_ads_cb','pricing', 'pricing_one', 'profit', 'analysis', 'analysis_note', 'warehouses', 'data_import'}
 FIN_PRODUCT_KEYS = {'notes', 'msrp', 'price', 'cost', 'ship', 'fee_pct', 'wholesale', 'wholesale_ship', 'amazon_price', 'coupon'} | set(PFEE)
 
+FIN_ENDPOINTS |= {'finance', 'finance_csv'}
+INV_ENDPOINTS = {'products', 'product_edit', 'inventory', 'partners', 'partner_view', 'quick_add'}
+USER_ENDPOINTS = {'users', 'imp_start', 'send_guide', 'data_import', 'test_data'}
+SUPER_ONLY = {'companies', 'login_settings', 'inbox', 'inbox_cv', 'inbox_jobs'}
+RO_PAGES = {'shipments', 'order_view', 'order_new', 'products', 'product_edit', 'inventory', 'partners', 'partner_view', 'warehouses',
+            'receipts', 'pricing', 'profit', 'analysis', 'outbound', 'amazon_connect'}
+def write_mod(ep):
+    """Which permission module a change on this page needs."""
+    if ep in ('amazon_connect', 'amazon_ads_cb'): return 'amz'
+    if ep in USER_ENDPOINTS: return 'users'
+    if ep in COST_ENDPOINTS: return 'cost'
+    if ep in FIN_ENDPOINTS: return 'fin'
+    if ep in INV_ENDPOINTS: return 'inv'
+    return 'ops'
+
 @app.before_request
 def _fin_guard():
-    if session.get('uid') and ((request.endpoint in FIN_ENDPOINTS and not can_fin()) or (request.endpoint in COST_ENDPOINTS and not can_cost())): abort(403)
+    if not session.get('uid'): return
+    u = me()
+    if not u or u['role'] in PARTNER_ROLES: return
+    ep = request.endpoint
+    if (ep in FIN_ENDPOINTS and not can_fin()) or (ep in COST_ENDPOINTS and not can_cost()): abort(403)
+    if ep in ('amazon_connect', 'amazon_ads_cb') and perm('amz') < 1: abort(403)
+    if request.method == 'POST' and ep not in PERSONAL_EPS and ep not in SUPER_ONLY and ep not in ('eta_page', 'web_form', 'login', 'login_phone', 'setup_link', 'apple_cb', 'pk_login_options', 'pk_login_verify'):
+        if perm(write_mod(ep)) < 2: abort(403)
 
 def my_companies(u=None):
     u = u or me()
@@ -1222,12 +1281,20 @@ def send_guide(uid):
         app.logger.warning('guide mail failed: %s', e_); flash(_('邮件没有发出去：{e}').format(e=str(e_)[:150]))
     return redirect(url_for('users'))
 
+def can_edit_perm(t):
+    """Nobody changes their own role or permissions; only admins change others; only the super admin changes admins."""
+    u = me()
+    if not u or not t or t['id'] == u['id'] or not can_users() or session.get('imp_from'): return False
+    if t['role'] == 'super' or t['role'] in PARTNER_ROLES: return False
+    if t['role'] == 'admin' and u['role'] != 'super': return False
+    return _can_see_user(t)
+
 # ---- view as another user (support): super -> anyone, company admin -> staff, buyers and partners of their company ----
 def can_view_as(t):
     u = me()
     if not u or not t or t['id'] == u['id'] or session.get('imp_from'): return False
     if u['role'] == 'super': return True
-    return u['role'] == 'admin' and t['role'] in ('operator', 'buyer') + PARTNER_ROLES and _can_see_user(t)
+    return u['role'] == 'admin' and t['role'] in ('executive', 'finance', 'operator', 'buyer') + PARTNER_ROLES and _can_see_user(t)
 
 @app.route('/users/<int:uid>/view-as', methods=['POST'])
 def imp_start(uid):
@@ -1266,7 +1333,7 @@ def users():
                 if role in PARTNER_ROLES and not pid_: raise ValueError('partner')
                 email = norm(f.get('email'))
                 old = mq1('SELECT * FROM users WHERE username=?', email)
-                if old and not (old['role'] in ('admin', 'operator', 'buyer') and role in ('admin', 'operator', 'buyer')): raise ValueError('taken')   # staff can belong to several companies; nobody else is shared
+                if old and not (old['role'] in STAFF_ROLES[1:] and role in STAFF_ROLES[1:]): raise ValueError('taken')   # staff can belong to several companies; nobody else is shared
                 u = create_user(email, role)
                 if not old: mex('UPDATE users SET role=? WHERE id=?', role, u['id'])
                 if role in PARTNER_ROLES: mex('UPDATE users SET partner_id=?, company_id=? WHERE id=?', pid_, cid, u['id'])
@@ -1279,6 +1346,18 @@ def users():
                 if f.get('display_name', '').strip(): mex('UPDATE users SET display_name=? WHERE id=?', f.get('display_name').strip()[:60], u['id'])
                 if not old: mex('UPDATE users SET notify_ch=? WHERE id=?', default_channels(email, ph_), u['id'])
                 link = (u['username'], new_setup_link(u['id']))
+            elif act == 'perm':
+                uid = inum(f.get('uid')); t = mq1('SELECT * FROM users WHERE id=?', uid) or abort(404)
+                if not can_edit_perm(t): abort(403)
+                role = f.get('role') if f.get('role') in ROLE_PERMS and f.get('role') != 'super' else t['role']
+                if role == 'admin' and not is_admin(): abort(403)
+                base = ROLE_PERMS[role]; extra = {}
+                for k, _l, _d in PERM_MODS:
+                    v = inum(f.get('p_' + k))
+                    if k != 'users' and v in (0, 1, 2) and v != base[k]: extra[k] = v
+                mex('UPDATE users SET role=?, perms=? WHERE id=?', role, json.dumps(extra) if extra and role not in ('admin', 'super') else None, uid)
+                app.logger.info('perm change by %s on user %s: %s %s', me_['id'], uid, role, json.dumps(extra))
+                flash(_('已更新 {who} 的身份和权限。').format(who=t['display_name'] or t['username']))
             elif act == 'memb' and is_super():
                 uid = inum(f.get('uid')); t = mq1('SELECT * FROM users WHERE id=?', uid) or abort(404)
                 if t['role'] not in PARTNER_ROLES and t['role'] != 'super':
@@ -2430,6 +2509,127 @@ def parse_amz(text):
                         tax=sum(AMZ_NUM(g_(r, i)) for i in tax_c), total=AMZ_NUM(g_(r, ix['total'])), descr=g_(r, ix['desc'])[:200]))
     return out
 
+def landed_cached(p):
+    """Latest landed unit cost, cached for the request (finance pages ask for it many times)."""
+    if not p: return None
+    c = g.setdefault('_landed', {}) if has_request_context() else {}
+    if p['id'] not in c: c[p['id']] = latest_landed(p)[0]
+    return c[p['id']]
+
+def _month_add(d, n):
+    y, m = d.year + (d.month - 1 + n) // 12, (d.month - 1 + n) % 12 + 1
+    return date(y, m, 1)
+
+def finance_period(key, start=None, end=None):
+    t = date.today(); m0 = t.replace(day=1)
+    if key == 'last_month': a = _month_add(m0, -1); b = m0 - timedelta(days=1)
+    elif key == 'quarter': a = date(t.year, (t.month - 1) // 3 * 3 + 1, 1); b = t
+    elif key == 'ytd': a = date(t.year, 1, 1); b = t
+    elif key == '12m': a = _month_add(m0, -11); b = t
+    elif key == 'custom' and start and end:
+        try: a, b = date.fromisoformat(start), date.fromisoformat(end)
+        except ValueError: a, b = m0, t
+    else: key = 'month'; a, b = m0, t
+    n = (b - a).days + 1
+    return key, a, b, b - timedelta(days=n), a - timedelta(days=1)   # same length just before, for comparison
+
+def finance_numbers(a, b):
+    """Management P&L for [a, b]: Amazon settlements + other channel sales, cost of goods, fees, purchasing cash out."""
+    A, B = a.isoformat(), b.isoformat()
+    rows, acct, unk, T, n = profit_report(A, B)
+    prods = {p['id']: p for p in q('SELECT * FROM products')}
+    per = {}      # product id -> revenue / cogs / profit across all channels
+    for p, x in rows:
+        if not p: continue
+        d = per.setdefault(p['id'], dict(p=p, rev=0.0, cogs=0.0, profit=0.0, units=0, ch={}))
+        d['rev'] += x['sales']; d['cogs'] += x['cogs'] or 0; d['profit'] += x['profit'] or 0; d['units'] += x['units'] - x['refunds']
+        d['ch']['amazon'] = d['ch'].get('amazon', 0) + x['sales']
+    ch = {'amazon': dict(rev=T['sales'], cogs=T['cogs'], fees=T['fees'] + T['acct'] + sum(x['other'] for _p, x in rows), promo=T['promo'], units=T['units'] - T['refunds'])}
+    other_rev = other_cogs = 0.0; nocost = set(T['nocost']); noprice = 0
+    for m in q("SELECT * FROM moves WHERE type='sale' AND date>=? AND date<=? AND COALESCE(lower(channel),'') NOT LIKE 'amazon%' AND COALESCE(is_test,0)=0", A, B):
+        qty = abs(m['qty'] or 0); p = prods.get(m['product_id'])
+        if m['price'] is None: noprice += 1; continue
+        rev = qty * m['price']; uc = landed_cached(p)
+        if uc is None: nocost.add(p['sku'] if p else '?')
+        cg = qty * (uc or 0); k = (m['channel'] or _('其他渠道')).strip()
+        c = ch.setdefault(k, dict(rev=0.0, cogs=0.0, fees=0.0, promo=0.0, units=0)); c['rev'] += rev; c['cogs'] += cg; c['units'] += qty
+        other_rev += rev; other_cogs += cg
+        if p:
+            d = per.setdefault(p['id'], dict(p=p, rev=0.0, cogs=0.0, profit=0.0, units=0, ch={}))
+            d['rev'] += rev; d['cogs'] += cg; d['profit'] += rev - cg; d['units'] += qty; d['ch'][k] = d['ch'].get(k, 0) + rev
+    fees = sum(x['fees'] + x['other'] for _p, x in rows) + T['acct']       # negative numbers, as Amazon reports them
+    gross_sales = T['sales'] + other_rev
+    net_sales = gross_sales + T['promo']
+    cogs = T['cogs'] + other_cogs
+    gp = net_sales - cogs
+    contrib = gp + fees
+    # purchasing paid in the period (cash out), by kind
+    grp = {'order': 'goods', 'production': 'goods', 'loading': 'freight', 'ocean': 'freight', 'inland': 'freight', 'customs': 'duty', 'warehouse': 'storage'}
+    buy = dict(goods=0.0, freight=0.0, duty=0.0, storage=0.0); buy_missing = 0
+    orders = {o['id']: o for o in q('SELECT * FROM orders')}
+    for c in q('SELECT * FROM costs WHERE date>=? AND date<=?', A, B):
+        o = orders.get(c['order_id'])
+        v = to_base(o, c['amount'], c['currency']) if o else None
+        if v is None: buy_missing += 1; continue
+        buy[grp.get(c['step_key'], 'goods')] += v
+    out = dict(gross_sales=gross_sales, promo=T['promo'], net_sales=net_sales, cogs=cogs, gp=gp, gpm=gp / net_sales if net_sales else None,
+               fees=fees, fee_pct=-fees / gross_sales if gross_sales else None, contrib=contrib, cm=contrib / net_sales if net_sales else None,
+               units=sum(c['units'] for c in ch.values()), buy=buy, buy_total=sum(buy.values()), ch=ch, per=per, acct=acct,
+               nocost=sorted(nocost), unk=unk, noprice=noprice, buy_missing=buy_missing, ntx=n, days=(b - a).days + 1)
+    return out
+
+def finance_report(key, start=None, end=None):
+    key, a, b, pa, pb = finance_period(key, start, end)
+    cur, prev = finance_numbers(a, b), finance_numbers(pa, pb)
+    # stock on hand at landed cost, and how long it lasts at the period's pace
+    inv = inv_map(); inv_val = 0.0; inv_units = 0
+    for p in q("SELECT * FROM products WHERE COALESCE(is_test,0)=0"):
+        st = sum(max(v, 0) for v in inv.get(p['id'], {}).values()); uc = landed_cached(p)
+        if st and uc: inv_val += st * uc; inv_units += st
+    daily_cogs = cur['cogs'] / cur['days'] if cur['days'] else 0
+    # 12-month trend
+    m0 = date.today().replace(day=1); trend = []
+    for i in range(11, -1, -1):
+        ma = _month_add(m0, -i); mb = min(_month_add(ma, 1) - timedelta(days=1), date.today())
+        x = finance_numbers(ma, mb)
+        trend.append(dict(m=ma.strftime('%Y-%m'), rev=x['net_sales'], gp=x['gp'], contrib=x['contrib'], buy=x['buy_total']))
+    top = max([max(t['rev'], t['buy'], 0) for t in trend] + [1])
+    for t in trend:
+        t['hr'] = t['rev'] / top * 100 if t['rev'] > 0 else 0; t['hb'] = t['buy'] / top * 100 if t['buy'] > 0 else 0
+        t['hc'] = abs(t['contrib']) / top * 100
+    prods = sorted(cur['per'].values(), key=lambda d: -d['profit'])
+    for d in prods: d['m'] = d['profit'] / d['rev'] if d['rev'] else None
+    notes = []
+    if cur['nocost']: notes.append(_('这些 SKU 没有成本，销货成本按 0 算，利润偏高：') + '、'.join(cur['nocost'][:8]))
+    if cur['unk']: notes.append(_('{n} 个亚马逊 SKU 没对上产品，没算进按产品的利润，去“亚马逊利润”重新匹配。').format(n=len(cur['unk'])))
+    if cur['noprice']: notes.append(_('{n} 条其他渠道的出库没有填售价，没算进收入。').format(n=cur['noprice']))
+    if cur['buy_missing']: notes.append(_('{n} 笔采购费用缺汇率，没算进采购付款。').format(n=cur['buy_missing']))
+    if not cur['ntx']: notes.append(_('这个时间段没有导入亚马逊交易明细，亚马逊收入为 0。到“亚马逊利润”上传，或连接亚马逊 API 后自动同步。'))
+    return dict(key=key, a=a, b=b, pa=pa, pb=pb, cur=cur, prev=prev, inv_val=inv_val, inv_units=inv_units,
+                doi=inv_val / daily_cogs if daily_cogs else None, trend=trend, best=prods[:8], worst=[d for d in reversed(prods) if d['profit'] < 0][:5], notes=notes)
+
+@app.route('/finance')
+def finance():
+    k = request.args.get('p', 'month')
+    R = finance_report(k, request.args.get('start'), request.args.get('end'))
+    return render_template('finance.html', R=R)
+
+@app.route('/finance.csv')
+def finance_csv():
+    R = finance_report(request.args.get('p', 'month'), request.args.get('start'), request.args.get('end'))
+    c, p = R['cur'], R['prev']; buf = io.StringIO(); w = csv.writer(buf)
+    w.writerow(['', '%s → %s' % (R['a'], R['b']), '%s → %s' % (R['pa'], R['pb'])])
+    for lab, k in (('Gross sales', 'gross_sales'), ('Promotions', 'promo'), ('Net sales', 'net_sales'), ('Cost of goods sold', 'cogs'), ('Gross profit', 'gp'),
+                   ('Platform fees (Amazon)', 'fees'), ('Contribution profit', 'contrib'), ('Purchasing paid', 'buy_total'), ('Units sold', 'units')):
+        w.writerow([lab, round(c[k], 2), round(p[k], 2)])
+    w.writerow([]); w.writerow(['Purchasing', 'CAD'])
+    for k, v in c['buy'].items(): w.writerow([k, round(v, 2)])
+    w.writerow([]); w.writerow(['Channel', 'Revenue', 'COGS', 'Fees', 'Units'])
+    for k, v in c['ch'].items(): w.writerow([k, round(v['rev'], 2), round(v['cogs'], 2), round(v['fees'], 2), v['units']])
+    w.writerow([]); w.writerow(['SKU', 'Name', 'Units', 'Revenue', 'COGS', 'Profit'])
+    for d in sorted(c['per'].values(), key=lambda d: -d['profit']): w.writerow([d['p']['sku'], d['p']['name'], d['units'], round(d['rev'], 2), round(d['cogs'], 2), round(d['profit'], 2)])
+    return Response('﻿' + buf.getvalue(), mimetype='text/csv', headers={'Content-Disposition': 'attachment; filename=finance_%s_%s.csv' % (R['a'], R['b'])})
+
 def profit_report(start, end):
     rows = q('SELECT * FROM amz_tx WHERE date>=? AND date<=? ORDER BY date', start, end)
     prods = {p['id']: p for p in q('SELECT * FROM products')}
@@ -2454,7 +2654,7 @@ def profit_report(start, end):
     out = []
     for pid, a in per.items():
         p = prods.get(pid)
-        if pid not in cost_cache: cost_cache[pid] = latest_landed(p)[0] if p else None
+        if pid not in cost_cache: cost_cache[pid] = landed_cached(p)
         uc = cost_cache[pid]; nu = a['units'] - a['refunds']
         a['cogs'] = uc * nu if uc is not None else None
         a['alloc'] = acct_total * (a['sales'] / tot_sales) if tot_sales else 0.0
