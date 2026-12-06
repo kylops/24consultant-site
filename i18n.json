@@ -7450,5 +7450,17 @@
  "例如 周一至周五 9:00–17:00，周六 9:00–12:00": {
   "en": "e.g. Mon–Fri 9:00–17:00, Sat 9:00–12:00",
   "fr": "p. ex. lun–ven 9 h–17 h, sam 9 h–12 h"
+ },
+ "每月短信上限（条）": {
+  "en": "Monthly SMS cap (messages)",
+  "fr": "Limite mensuelle de SMS (messages)"
+ },
+ "本月已用": {
+  "en": "Used this month",
+  "fr": "Utilisés ce mois-ci"
+ },
+ "条；每日和每月任何一个用完，就改发邮件。": {
+  "en": "messages; when either the daily or monthly cap is used up, messages go out by email instead.",
+  "fr": "messages ; dès que la limite quotidienne ou mensuelle est atteinte, l’envoi se fait par courriel."
  }
 }

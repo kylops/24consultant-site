@@ -30,6 +30,16 @@ def daily_limit(get):
     try: return max(int(get('sms_daily_limit') or 10), 0)
     except ValueError: return 10
 
+def monthly_limit(get):
+    try: return max(int(get('sms_monthly_limit') or 200), 0)
+    except ValueError: return 200
+
+def month_key(): return 'sms_month:' + date.today().strftime('%Y-%m')
+
+def used_month(get):
+    try: return int(get(month_key()) or 0)
+    except ValueError: return 0
+
 # ---- daily counter (stored in the settings table so every worker sees the same number) ----
 def _key(): return 'sms_count:' + date.today().isoformat()
 
@@ -39,9 +49,9 @@ def used_today(get):
 
 def take(get, put):
     """reserve one SMS for today. -> True if still inside the daily allowance."""
-    n = used_today(get)
-    if n >= daily_limit(get): return False
-    put(_key(), str(n + 1)); return True
+    n, m = used_today(get), used_month(get)
+    if n >= daily_limit(get) or m >= monthly_limit(get): return False
+    put(_key(), str(n + 1)); put(month_key(), str(m + 1)); return True
 
 # ---- Firebase ID token check (RS256, Google's public certificates) ----
 _CERT_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'

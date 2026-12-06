@@ -815,8 +815,10 @@ def _sms_take_raw():
             k = 'sms_count:' + date.today().isoformat()
             lim = SMS.daily_limit(lambda x: os.environ.get(x.upper()) or _setting_raw(x))
             r = c.execute('SELECT v FROM settings WHERE k=?', (k,)).fetchone(); n = int(r[0]) if r and r[0] else 0
-            if n >= lim: return False
-            c.execute('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', (k, str(n + 1))); c.commit(); return True
+            mk = SMS.month_key(); r2 = c.execute('SELECT v FROM settings WHERE k=?', (mk,)).fetchone(); m = int(r2[0]) if r2 and r2[0] else 0
+            mlim = SMS.monthly_limit(lambda x: os.environ.get(x.upper()) or _setting_raw(x))
+            if n >= lim or m >= mlim: return False
+            c.execute('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', (k, str(n + 1))); c.execute('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', (mk, str(m + 1))); c.commit(); return True
         finally: c.close()
     except Exception: return True
 
@@ -1847,6 +1849,7 @@ def login_settings():
             tok = (f.get('twilio_token') or '').strip()
             if tok: gput('twilio_token', AMZ.seal(app.secret_key, {'v': tok}))
             if (f.get('sms_daily_limit') or '').strip().isdigit(): gput('sms_daily_limit', str(min(int(f.get('sms_daily_limit')), 10000)))
+            if (f.get('sms_monthly_limit') or '').strip().isdigit(): gput('sms_monthly_limit', str(min(int(f.get('sms_monthly_limit')), 100000)))
             flash(_('短信设置已保存。'))
             if f.get('test') and me()['phone']:
                 try: ok = NT.send_sms(me()['phone'], _('24 Portal 测试短信：收到说明短信已开通。'))
@@ -1874,7 +1877,7 @@ def login_settings():
     return render_template('login_settings.html', gid=gid or '', has_secret=bool(gsec), redirect_uri=BASE_URL + '/auth/google/callback',
                            from_env=bool(os.environ.get('GOOGLE_CLIENT_ID')),
                            fb=dict(api_key=gsetting('firebase_api_key') or '', auth_domain=gsetting('firebase_auth_domain') or '', project_id=gsetting('firebase_project_id') or ''),
-                           fb_on=bool(SMS.firebase_config(sms_get)), sms_limit=SMS.daily_limit(sms_get), sms_used=SMS.used_today(sms_get),
+                           fb_on=bool(SMS.firebase_config(sms_get)), sms_limit=SMS.daily_limit(sms_get), sms_used=SMS.used_today(sms_get), sms_mlimit=SMS.monthly_limit(sms_get), sms_mused=SMS.used_month(sms_get),
                            tw=dict(sid=NT.env('TWILIO_SID') or '', has_token=bool(NT.env('TWILIO_TOKEN')), frm=NT.env('TWILIO_FROM') or '', msg=NT.env('TWILIO_MSG_SID') or '',
                                    verify=NT.env('TWILIO_VERIFY_SID') or '', on=NT.has_sms(), env=bool(os.environ.get('TWILIO_SID'))),
                            sms_hist=[(r['k'][10:], r['v']) for r in mq("SELECT k, v FROM settings WHERE k LIKE 'sms_count:%' ORDER BY k DESC LIMIT 14")])
