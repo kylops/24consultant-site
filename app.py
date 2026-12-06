@@ -162,7 +162,9 @@ def init_company_db(path):
     c = sqlite3.connect(path); c.executescript(SCHEMA)
     c.executescript('''CREATE TABLE IF NOT EXISTS wh_transfers(id INTEGER PRIMARY KEY, date TEXT, from_loc TEXT, to_loc TEXT, notes TEXT, created_by INTEGER, created_at TEXT);
         CREATE TABLE IF NOT EXISTS wh_transfer_lines(id INTEGER PRIMARY KEY, transfer_id INTEGER, product_id INTEGER, qty INTEGER);
-        CREATE TABLE IF NOT EXISTS wh_transfer_costs(id INTEGER PRIMARY KEY, transfer_id INTEGER, kind TEXT, label TEXT, vendor TEXT, amount REAL, currency TEXT);''')
+        CREATE TABLE IF NOT EXISTS wh_transfer_costs(id INTEGER PRIMARY KEY, transfer_id INTEGER, kind TEXT, label TEXT, vendor TEXT, amount REAL, currency TEXT);
+        CREATE TABLE IF NOT EXISTS wh_vendors(id INTEGER PRIMARY KEY, name TEXT UNIQUE, last_used TEXT);
+        CREATE TABLE IF NOT EXISTS wh_vendor_use(user_id INTEGER, vendor_id INTEGER, last_used TEXT, PRIMARY KEY(user_id, vendor_id));''')
     wc = {r[1] for r in c.execute('PRAGMA table_info(warehouses)')}
     for col, typ in (('lat', 'REAL'), ('lng', 'REAL'), ('photo', 'TEXT'), ('dim_l', 'REAL'), ('dim_w', 'REAL'), ('dim_h', 'REAL'), ('site_url', 'TEXT'), ('sizes', 'TEXT')):
         if wc and col not in wc: c.execute(f'ALTER TABLE warehouses ADD COLUMN {col} {typ}')
@@ -2968,8 +2970,36 @@ def save_transfer(f):
         if not v: continue
         ex('INSERT INTO wh_transfer_costs(transfer_id,kind,label,vendor,amount,currency) VALUES(?,?,?,?,?,?)', tid, k if k in dict(TR_KINDS) else 'other',
            lab.strip()[:120], ven.strip()[:120], v, cur if cur in CURRENCIES else BASE); n_cost += 1
+        remember_vendor(ven)
     return _('已调拨 {n} 个 SKU、共 {q} 件：{a} → {b}。').format(n=len(lines), q=sum(x[1] for x in lines), a=LN[a], b=LN[b]) + \
         (_('记录了 {c} 笔费用。').format(c=n_cost) if n_cost else '')
+
+VENDOR_DEFAULTS = ['FedEx', 'UPS', 'Canada Post', 'Purolator', 'DHL', 'Canpar', 'Loomis', 'Intelcom', 'U-Haul', 'Budget Truck Rental']
+
+def remember_vendor(name):
+    """a carrier / truck rental / helper used on a transfer is remembered for this company, so next time it is one click away"""
+    name = (name or '').strip()[:120]
+    if not name: return
+    now = datetime.now().isoformat(timespec='seconds')
+    r = q1('SELECT id FROM wh_vendors WHERE name=? COLLATE NOCASE', name)
+    vid = r['id'] if r else ex('INSERT INTO wh_vendors(name,last_used) VALUES(?,?)', name, now).lastrowid
+    ex('UPDATE wh_vendors SET last_used=? WHERE id=?', now, vid)
+    ex('INSERT INTO wh_vendor_use(user_id,vendor_id,last_used) VALUES(?,?,?) ON CONFLICT(user_id,vendor_id) DO UPDATE SET last_used=excluded.last_used', session.get('uid') or 0, vid, now)
+
+def vendor_list():
+    """this company's saved names, the ones this user used most recently first (each company keeps its own list)"""
+    if not q1('SELECT 1 FROM wh_vendors LIMIT 1') and not setting('wh_vendors_seeded'):
+        for n in VENDOR_DEFAULTS: ex('INSERT OR IGNORE INTO wh_vendors(name) VALUES(?)', n)
+        ex("INSERT OR REPLACE INTO settings(k,v) VALUES('wh_vendors_seeded','1')")
+    return [dict(id=r['id'], name=r['name']) for r in q(
+        'SELECT v.id, v.name FROM wh_vendors v LEFT JOIN wh_vendor_use u ON u.vendor_id=v.id AND u.user_id=? '
+        'ORDER BY (u.last_used IS NULL), u.last_used DESC, (v.last_used IS NULL), v.last_used DESC, v.name COLLATE NOCASE', session.get('uid') or 0)]
+
+@app.route('/api/warehouse/vendor/delete', methods=['POST'])
+def wh_vendor_delete():
+    vid = inum(request.form.get('id'))
+    ex('DELETE FROM wh_vendor_use WHERE vendor_id=?', vid); ex('DELETE FROM wh_vendors WHERE id=?', vid)
+    return jsonify(ok=True)
 
 def to_cad(amount, cur):
     if amount is None: return None
@@ -3018,7 +3048,8 @@ def warehouses():
     stockp = [dict(id=p['id'], sku=p['sku'], name=p['name'], at={k: v for k, v in inv.get(p['id'], {}).items() if v > 0 and k != 'local'})
               for p in q('SELECT id, sku, name FROM products ORDER BY brand, id')]
     iso = {i: wh_iso(o) for i, o in st.items()}
-    return render_template('warehouses.html', stats=st, iso=iso, currencies=CURRENCIES, base=BASE, whs=[o['w'] for o in st.values()], LOCS_=loc_list(), TR_KINDS=TR_KINDS,
+    vendors = vendor_list()
+    return render_template('warehouses.html', stats=st, iso=iso, vendors=vendors, currencies=CURRENCIES, base=BASE, whs=[o['w'] for o in st.values()], LOCS_=loc_list(), TR_KINDS=TR_KINDS,
                            trlog=transfer_log(), stockp=[s for s in stockp if s['at']], today=date.today().isoformat(),
                            month_label={'zh': date.today().strftime('%Y 年 %-m 月'), 'fr': date.today().strftime('%Y-%m')}.get(cur_lang(), date.today().strftime('%B %Y')),
                            edit=q1('SELECT * FROM warehouses WHERE id=?', inum(request.args.get('edit'))) if request.args.get('edit') else None)

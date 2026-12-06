@@ -7406,5 +7406,13 @@
  "登录设置 →": {
   "en": "Sign-in settings →",
   "fr": "Réglages de connexion →"
+ },
+ "没有匹配的，直接填写就会记住": {
+  "en": "No match. Just type it and it will be remembered.",
+  "fr": "Aucun résultat. Saisissez-le et il sera mémorisé."
+ },
+ "从列表里删除": {
+  "en": "Remove from the list",
+  "fr": "Retirer de la liste"
  }
 }
