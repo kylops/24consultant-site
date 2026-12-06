@@ -7402,5 +7402,9 @@
  "打不开这个网页，请检查网址。": {
   "en": "Could not open this page. Check the address.",
   "fr": "Impossible d'ouvrir cette page. Vérifiez l'adresse."
+ },
+ "登录设置 →": {
+  "en": "Sign-in settings →",
+  "fr": "Réglages de connexion →"
  }
 }
