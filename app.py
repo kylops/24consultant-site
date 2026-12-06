@@ -33,6 +33,11 @@ def cur_lang():
         g.lang = c if c in ('zh', 'en', 'fr') else (request.accept_languages.best_match(['zh', 'en', 'fr']) or 'zh')
     return g.lang
 
+def _in(lang, s):
+    """translate for someone else's language (emails, notifications), independent of the page language"""
+    if lang == 'zh': return s
+    tr_ = TR.get(s); return (tr_.get(lang) or s) if tr_ else s
+
 def _(s):
     s = str.__str__(s) if isinstance(s, str) else s
     lg = cur_lang()
@@ -180,11 +185,15 @@ def init_master():
     c = sqlite3.connect(MASTER); c.executescript(MASTER_SCHEMA)
     uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
     if 'company_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN company_id INTEGER')
-    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT'), ('perms', 'TEXT'), ('pk_ask', 'INTEGER DEFAULT 0'), ('pk_next', 'TEXT')):
+    for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT'), ('perms', 'TEXT'), ('pk_ask', 'INTEGER DEFAULT 0'), ('pk_next', 'TEXT'), ('lang', 'TEXT')):
         if col not in uc: c.execute(f'ALTER TABLE users ADD COLUMN {col} {typ}')
     tc = {r[1] for r in c.execute('PRAGMA table_info(todos)')}
     for col, typ in (('urgent', 'INTEGER DEFAULT 0'), ('notify_back', 'INTEGER DEFAULT 0'), ('order_id', 'INTEGER')):
         if tc and col not in tc: c.execute(f'ALTER TABLE todos ADD COLUMN {col} {typ}')
+    kc = {r[1] for r in c.execute('PRAGMA table_info(passkeys)')}
+    if kc and 'dv' not in kc: c.execute('ALTER TABLE passkeys ADD COLUMN dv TEXT')
+    cc = {r[1] for r in c.execute('PRAGMA table_info(companies)')}
+    if cc and 'profile' not in cc: c.execute('ALTER TABLE companies ADD COLUMN profile TEXT')
     c.commit()
     if first and os.path.exists(DB):
         # one-time move from the single-database layout: old file becomes company 1, users move to the master
@@ -383,6 +392,7 @@ def headers(r):
     r.headers['Referrer-Policy'] = 'same-origin'; r.headers['X-Robots-Tag'] = 'noindex, nofollow'
     r.headers['Cache-Control'] = 'no-store'
     if g.get('set_dv'): r.set_cookie('dv', g.set_dv, max_age=400 * 86400, httponly=True, secure=app.config['SESSION_COOKIE_SECURE'], samesite='Lax')
+    if g.get('set_lang'): r.set_cookie('lang', g.set_lang, max_age=365 * 86400, samesite='Lax', secure=request.is_secure)
     try:
         if r.mimetype == 'text/html' and not r.direct_passthrough and has_request_context() and cur_lang() != 'zh':
             r.set_data(_latin_spacing(r.get_data(as_text=True)))
@@ -789,6 +799,9 @@ def do_login(u, how=''):
     session.clear(); session['uid'] = u['id']; session.permanent = True
     now = datetime.now().isoformat(timespec='seconds')
     mex('UPDATE users SET last_login=? WHERE id=?', now, u['id'])
+    try:   # the person's own language becomes the page language when they sign in (they can still switch the page any time)
+        if u['lang'] in ('zh', 'en', 'fr'): g.set_lang = u['lang']
+    except (IndexError, KeyError): pass
     try:   # remember this browser; warn the owner when a browser we have never seen signs in
         dv = request.cookies.get('dv') or ''
         ip = request.headers.get('X-Real-IP', request.remote_addr); ua = (request.headers.get('User-Agent') or '')[:200]
@@ -798,7 +811,12 @@ def do_login(u, how=''):
             dv = secrets.token_urlsafe(24); g.set_dv = dv
             mex('INSERT OR REPLACE INTO devices VALUES(?,?,?,?,?,?)', u['id'], hashlib.sha256(dv.encode()).hexdigest(), ua, ip, now, now)
             if had:
-                NT.deliver_async([u], '24 Portal: 新设备登录 · New sign-in', '账号 Account: %s\n时间 Time: %s (server)\nIP: %s\n设备 Device: %s\n\n如果不是你本人，请立即修改密码并联系管理员。\nIf this was not you, change your password and contact your administrator.' % (u['username'], now, ip, ua[:120]), BASE_URL + '/me/notify')
+                a_ = (u['username'], now.replace('T', ' ')[:16], ip, ua[:120])
+                NT.deliver_async([u], {'zh': '24 Portal：新设备登录', 'en': '24 Portal: new sign-in', 'fr': '24 Portal : nouvelle connexion'},
+                                 {'zh': '账号: %s\n时间: %s\nIP: %s\n设备: %s\n\n如果不是你本人，请立即修改密码并联系管理员。' % a_,
+                                  'en': 'Account: %s\nTime: %s\nIP: %s\nDevice: %s\n\nIf this was not you, change your password now and contact your administrator.' % a_,
+                                  'fr': 'Compte: %s\nHeure: %s\nIP: %s\nAppareil: %s\n\nSi ce n’était pas vous, changez votre mot de passe et contactez votre administrateur.' % a_},
+                                 BASE_URL + '/me/notify')
         else: mex('UPDATE devices SET last_seen=?, ip=? WHERE user_id=? AND dv=?', now, ip, u['id'], hashlib.sha256(dv.encode()).hexdigest())
     except Exception as e_: app.logger.warning('device check failed: %s', e_)
 
@@ -895,9 +913,10 @@ def login_phone():
                         else:
                             code = '%06d' % secrets.randbelow(10 ** 6)
                             _codes[ph] = [generate_password_hash(code), time.time() + 600, 0]
-                            msg = _('24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code)
+                            lg = NT.user_lang(u)
+                            msg = _in(lg, '24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code)
                             if mode == 'sms': NT.send_sms(ph, msg)
-                            else: NT.send_email(ph, _('24 Portal 登录验证码：{c}').format(c=code), msg + '\n\n' + _('如果不是你本人操作，请忽略这封邮件。') + '\n' + BASE_URL)
+                            else: NT.send_email(ph, _in(lg, '24 Portal 登录验证码：{c}').format(c=code), msg + '\n\n' + _in(lg, '如果不是你本人操作，请忽略这封邮件。') + '\n' + BASE_URL, lang=lg)
                     except Exception as e_: app.logger.warning('code login failed: %s', e_)
                 flash(_('如果这个邮箱已登记在系统里，验证码已发出。') if mode == 'email' else _('如果这个号码已登记在系统里，验证码已发出。'))
     return render_template('auth_phone.html', stage=stage, ph=ph, mode=mode, sms_on=sms_on, mail_on=mail_on)
@@ -917,10 +936,12 @@ def my_notify():
             ch = ','.join(c for c in NT.CHANNELS if f.get('ch_' + c))
             mex('UPDATE users SET notify_email=?, phone=?, wechat_key=?, notify_ch=?, display_name=?, phone_ok=CASE WHEN phone IS ? THEN phone_ok ELSE 0 END WHERE id=?',
                 em if '@' in em else None, ph, wk or None, ch, f.get('display_name', '').strip()[:60] or None, ph, u['id'])
+            if f.get('ulang') in ('zh', 'en', 'fr'): mex('UPDATE users SET lang=? WHERE id=?', f.get('ulang'), u['id'])
             if f.get('test'):
-                res = NT.deliver(mq1('SELECT * FROM users WHERE id=?', u['id']), _('测试通知'), _('这是一条来自 24 Portal 的测试通知。收到就说明设置成功了。'), BASE_URL + '/me/notify')
+                res = NT.deliver(mq1('SELECT * FROM users WHERE id=?', u['id']), lambda lg: _in(lg, '测试通知'), lambda lg: _in(lg, '这是一条来自 24 Portal 的测试通知。收到就说明设置成功了。'), BASE_URL + '/me/notify')
             else: flash(_('已保存。'))
-    return render_template('notify.html', pks=mq('SELECT * FROM passkeys WHERE user_id=? ORDER BY id', u['id']), u=mq1('SELECT * FROM users WHERE id=?', u['id']), res=res, has=dict(email=NT.has_email(), sms=NT.has_sms()), mask=NT.mask_phone)
+    pks_ = mq('SELECT * FROM passkeys WHERE user_id=? ORDER BY id', u['id'])
+    return render_template('notify.html', pks=pks_, pk_here=passkey_here(pks_), u=mq1('SELECT * FROM users WHERE id=?', u['id']), res=res, has=dict(email=NT.has_email(), sms=NT.has_sms()), mask=NT.mask_phone)
 
 def notify_new_batch(oid_):
     """tell the buyers of this company that a new batch is waiting to be ordered from the factory"""
@@ -931,12 +952,16 @@ def notify_new_batch(oid_):
     if not rcp: return 0
     co = (mq1('SELECT name FROM companies WHERE id=?', g.cid) or {'name': ''})['name']
     m_ = dict(me() or {}); who = m_.get('display_name') or m_.get('username')
-    title = '新进货批次待订货 · New batch to order: %s' % o['code']
-    body = ['%s · %s' % (co, o['code']), '工厂 Factory: %s' % (o['supplier'] or '—')]
-    body += ['- %s %s%s × %s' % (l['sku'] or '', l['name'] or '', (' / ' + l['variant']) if l['variant'] else '', l['qty']) for l in lines] or ['（产品明细见系统 / see portal）']
-    body += ['总件数 Total qty: %s' % sum(l['qty'] or 0 for l in lines), '创建人 Created by: %s' % who]
-    if o['notes']: body.append('备注 Notes: %s' % o['notes'][:300])
-    NT.deliver_async(rcp, title, '\n'.join(body), '%s/orders/%s' % (BASE_URL, oid_))
+    W = {'zh': ('新进货批次待订货：%s', '工厂', '产品明细见系统', '总件数', '创建人', '备注'),
+         'en': ('New batch to order: %s', 'Factory', 'See the portal for the products', 'Total qty', 'Created by', 'Notes'),
+         'fr': ('Nouveau lot à commander : %s', 'Usine', 'Voir les produits dans le portail', 'Quantité totale', 'Créé par', 'Remarques')}
+    def body(lg):
+        w = W[lg]; b = ['%s · %s' % (co, o['code']), '%s: %s' % (w[1], o['supplier'] or '—')]
+        b += ['- %s %s%s × %s' % (l['sku'] or '', l['name'] or '', (' / ' + l['variant']) if l['variant'] else '', l['qty']) for l in lines] or [w[2]]
+        b += ['%s: %s' % (w[3], sum(l['qty'] or 0 for l in lines)), '%s: %s' % (w[4], who)]
+        if o['notes']: b.append('%s: %s' % (w[5], o['notes'][:300]))
+        return '\n'.join(b)
+    NT.deliver_async(rcp, lambda lg: W[lg][0] % o['code'], body, '%s/orders/%s' % (BASE_URL, oid_))
     return len(rcp)
 
 # ---- passkeys (WebAuthn) ----
@@ -960,6 +985,21 @@ def pk_reg_options():
                    hints=['client-device'],
                    excludeCredentials=[dict(type='public-key', id=r['cred_id']) for r in mq('SELECT cred_id FROM passkeys WHERE user_id=?', u['id'])])
 
+def _ua_device(ua):
+    return next((n for k, n in (('iPhone', 'iPhone'), ('iPad', 'iPad'), ('Android', 'Android'), ('Macintosh', 'Mac'), ('Windows', 'Windows')) if k in (ua or '')), 'Passkey')
+
+def _dv_hash():
+    dv = request.cookies.get('dv') or g.get('set_dv') or ''
+    return hashlib.sha256(dv.encode()).hexdigest() if dv else None
+
+def passkey_here(pks):
+    """has this browser/device already got a passkey? (same device cookie; older keys: same kind of device)"""
+    h = _dv_hash(); dev = _ua_device(request.headers.get('User-Agent', ''))
+    for p in pks:
+        pd = p['dv'] if 'dv' in p.keys() else None
+        if (pd and h and pd == h) or (not pd and p['name'] == dev): return p
+    return None
+
 @app.route('/passkey/reg/verify', methods=['POST'])
 def pk_reg_verify():
     u = me(); ch = session.pop('pk_reg', None)
@@ -967,8 +1007,9 @@ def pk_reg_verify():
         if not ch: raise ValueError('no challenge')
         r = PK.verify_registration(json.loads(request.form['cred']), ch, _pk_origin(), _pk_rp())
         ua = request.headers.get('User-Agent', '')
-        name = request.form.get('name', '').strip()[:40] or next((n for k, n in (('iPhone', 'iPhone'), ('iPad', 'iPad'), ('Android', 'Android'), ('Macintosh', 'Mac'), ('Windows', 'Windows')) if k in ua), 'Passkey')
-        mex('INSERT INTO passkeys(user_id,cred_id,pem,alg,sign_count,name,created_at) VALUES(?,?,?,?,?,?,?)', u['id'], r['cred_id'], r['pem'], r['alg'], r['sign_count'], name, datetime.now().isoformat(timespec='seconds'))
+        name = request.form.get('name', '').strip()[:40] or _ua_device(ua)
+        mex('INSERT INTO passkeys(user_id,cred_id,pem,alg,sign_count,name,created_at,dv) VALUES(?,?,?,?,?,?,?,?)', u['id'], r['cred_id'], r['pem'], r['alg'], r['sign_count'], name,
+            datetime.now().isoformat(timespec='seconds'), _dv_hash())
         return jsonify(ok=True)
     except Exception as e_:
         app.logger.warning('passkey registration failed: %s', e_); return jsonify(ok=False, error=_('通行密钥没有保存，请再试一次。')), 400
@@ -1053,7 +1094,9 @@ def todos():
                 mex('UPDATE todos SET done_at=?, done_by=? WHERE id=?', now_, u['id'], t_['id'])
                 if t_['notify_back'] and t_['created_by'] and t_['created_by'] != u['id']:
                     boss = mq1('SELECT * FROM users WHERE id=?', t_['created_by'])
-                    if boss: NT.deliver_async([boss], '✅ 待办已完成 · To-do done: %s' % t_['title'], '完成人 Done by: %s\n时间 Time: %s' % (u['display_name'] or u['username'], now_.replace('T', ' ')[:16]), BASE_URL + (t_['link'] or '/todos'))
+                    a_ = (u['display_name'] or u['username'], now_.replace('T', ' ')[:16])
+                    if boss: NT.deliver_async([boss], {'zh': '✅ 待办已完成：%s' % t_['title'], 'en': '✅ To-do done: %s' % t_['title'], 'fr': '✅ Tâche terminée : %s' % t_['title']},
+                                              {'zh': '完成人: %s\n时间: %s' % a_, 'en': 'Done by: %s\nTime: %s' % a_, 'fr': 'Fait par: %s\nHeure: %s' % a_}, BASE_URL + (t_['link'] or '/todos'))
         elif act == 'add' and u['role'] in ('admin', 'super') and f.get('title', '').strip():
             tgt = f.get('target', ''); uid_ = inum(tgt[2:]) if tgt.startswith('u:') else None; role_ = tgt[2:] if tgt.startswith('r:') and tgt[2:] in dict(ROLES) else None
             if uid_ and not mq1('SELECT 1 FROM memberships WHERE user_id=? AND company_id=?', uid_, cid): abort(403)
@@ -1068,14 +1111,18 @@ def todos():
             rcp = mq('SELECT u.* FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.company_id=? AND (u.id=? OR u.role=?)', cid, uid_ or 0, role_ or '-')
             rcp = [r for r in rcp if r['id'] != u['id']]
             if tid and rcp:
-                who = u['display_name'] or u['username']
-                lines = ['📌 %s' % title]
-                if o_: lines.append('批次 Batch: %s%s' % (o_['code'], (' · ' + o_['supplier']) if o_['supplier'] else ''))
-                if f.get('due'): lines.append('⏰ 截止 Due: %s' % f.get('due'))
-                lines.append('派发人 From: %s' % who)
-                if body: lines += ['', body]
-                lines += ['', '完成后请在“我的待办”点“已处理”。 Click “Handled” in My to-dos when done.']
-                NT.deliver_async(rcp, ('🔴 紧急待办 · Urgent: ' if urgent else '新待办 · New to-do: ') + title, '\n'.join(lines), BASE_URL + link)
+                who = u['display_name'] or u['username']; due_ = f.get('due')
+                W = {'zh': ('批次', '⏰ 截止', '派发人', '完成后请在“我的待办”点“已处理”。', '🔴 紧急待办：', '新待办：'),
+                     'en': ('Batch', '⏰ Due', 'From', 'When it is done, click “Handled” in My to-dos.', '🔴 Urgent to-do: ', 'New to-do: '),
+                     'fr': ('Lot', '⏰ Échéance', 'De', 'Une fois terminé, cliquez sur « Traité » dans Mes tâches.', '🔴 Tâche urgente : ', 'Nouvelle tâche : ')}
+                def tbody(lg):
+                    w = W[lg]; ls = ['📌 %s' % title]
+                    if o_: ls.append('%s: %s%s' % (w[0], o_['code'], (' · ' + o_['supplier']) if o_['supplier'] else ''))
+                    if due_: ls.append('%s: %s' % (w[1], due_))
+                    ls.append('%s: %s' % (w[2], who))
+                    if body: ls += ['', body]
+                    return '\n'.join(ls + ['', w[3]])
+                NT.deliver_async(rcp, lambda lg: W[lg][4 if urgent else 5] + title, tbody, BASE_URL + link)
             flash(_('已添加待办。'))
         return redirect(url_for('todos', all=request.args.get('all') or None))
     todo_sync(mdb(), db(), cid)
@@ -1112,8 +1159,10 @@ def _digest_loop():
                     for co in m.execute('SELECT c.id, c.name FROM companies c ' + ('' if u['role'] == 'super' else 'JOIN memberships mb ON mb.company_id=c.id AND mb.user_id=%d' % u['id'])).fetchall():
                         ts = [t_ for t_ in m.execute('SELECT * FROM todos WHERE company_id=? AND done_at IS NULL ORDER BY id', (co['id'],)).fetchall()
                               if t_['user_id'] == u['id'] or (t_['role'] and t_['role'] == u['role'])]
-                        if ts: lines += ['【%s】' % co['name']] + ['- %s%s' % (t_['title'], (' (截止 due %s)' % t_['due']) if t_['due'] else '') for t_ in ts[:15]]
-                    if lines: NT.deliver(u, '今日待办 · Today\'s to-dos (%d)' % sum(1 for l in lines if l.startswith('- ')), '\n'.join(lines), BASE_URL + '/todos')
+                        lg = NT.user_lang(u); dw = {'zh': '截止', 'en': 'due', 'fr': 'échéance'}[lg]
+                        if ts: lines += ['【%s】' % co['name']] + ['- %s%s' % (t_['title'], (' (%s %s)' % (dw, t_['due'])) if t_['due'] else '') for t_ in ts[:15]]
+                    n_ = sum(1 for l in lines if l.startswith('- '))
+                    if lines: NT.deliver(u, {'zh': '今日待办（%d）' % n_, 'en': "Today's to-dos (%d)" % n_, 'fr': 'Tâches du jour (%d)' % n_}, '\n'.join(lines), BASE_URL + '/todos')
             m.close()
         except Exception as e_: app.logger.warning('digest failed: %s', e_)
 
@@ -1439,6 +1488,7 @@ def users():
                 elif f.get('phone', '').strip(): flash(_('手机号没有保存：格式不对或已被其他账号使用。'))
                 if f.get('display_name', '').strip(): mex('UPDATE users SET display_name=? WHERE id=?', f.get('display_name').strip()[:60], u['id'])
                 if not old: mex('UPDATE users SET notify_ch=? WHERE id=?', default_channels(email, ph_), u['id'])
+                if not old: mex('UPDATE users SET lang=? WHERE id=?', f.get('ulang') if f.get('ulang') in ('zh', 'en', 'fr') else ('zh' if (ph_ or '').startswith('+86') else 'en'), u['id'])
                 link = (u['username'], new_setup_link(u['id']))
             elif act == 'perm':
                 uid = inum(f.get('uid')); t = mq1('SELECT * FROM users WHERE id=?', uid) or abort(404)
@@ -1449,6 +1499,7 @@ def users():
                     v = inum(f.get('p_' + k))
                     if base and k != 'users' and v in (0, 1, 2) and v != base[k]: extra[k] = v
                 mex('UPDATE users SET role=?, perms=? WHERE id=?', role, json.dumps(extra) if extra and role not in ('admin', 'super') else None, uid)
+                if f.get('ulang') in ('zh', 'en', 'fr'): mex('UPDATE users SET lang=? WHERE id=?', f.get('ulang'), uid)
                 if role == 'super': mex('DELETE FROM memberships WHERE user_id=?', uid)
                 elif t['role'] == 'super': mex('INSERT OR IGNORE INTO memberships VALUES(?,?)', uid, cid)
                 app.logger.info('perm change by %s on user %s: %s %s', me_['id'], uid, role, json.dumps(extra))
@@ -1492,6 +1543,80 @@ def company_switch():
     if cid in {c['id'] for c in my_companies()}: session['cid'] = cid
     return redirect(safe_next(request.form.get('next') or '/'))
 
+# Company profile: everything a bank, a marketplace, a carrier or customs asks for when opening an account.
+# (key, label, kind, regions) - regions: '' = everyone, 'CA' / 'QC' / 'US' / 'CN' = only shown for that country
+CO_GROUPS = [
+    (N_('基本信息'), [('legal_name', N_('法定名称（注册全称）'), 'text', ''), ('name_local', N_('中文名 / 其他语言名称'), 'text', ''),
+                   ('dba', N_('经营名称 / 品牌（DBA）'), 'text', ''), ('country', N_('注册国家 / 地区'), 'country', ''),
+                   ('entity', N_('公司类型'), 'entity', ''), ('incorporated', N_('成立日期'), 'date', ''),
+                   ('industry', N_('行业类别'), 'industry', ''), ('employees', N_('员工人数'), 'text', ''),
+                   ('scope', N_('经营范围 / 主营产品（做什么）'), 'area', ''), ('website', N_('网站'), 'text', '')]),
+    (N_('地址'), [('addr', N_('注册地址（街道、门牌号）'), 'text', ''), ('addr2', N_('单元 / 楼层'), 'text', ''), ('city', N_('城市'), 'text', ''),
+               ('region', N_('省 / 州'), 'text', ''), ('postal', N_('邮编'), 'text', ''),
+               ('ship_addr', N_('经营 / 收货地址（和注册地址不同时填写）'), 'area', ''), ('return_addr', N_('退货地址'), 'area', '')]),
+    (N_('联系人'), [('phone', N_('公司电话'), 'text', ''), ('email', N_('公司邮箱'), 'text', ''), ('contact', N_('负责人 / 联系人'), 'text', ''),
+                 ('contact_title', N_('职位'), 'text', ''), ('contact_phone', N_('联系人电话'), 'text', ''), ('ap_email', N_('财务 / 发票邮箱'), 'text', '')]),
+    (N_('税号与登记号'), [('bn', N_('Business Number（BN，9 位）'), 'text', 'CA'), ('gst', N_('GST/HST 号（BN + RT0001）'), 'text', 'CA'),
+                     ('qst', N_('QST 号（魁北克销售税）'), 'text', 'QC'), ('neq', N_('NEQ（魁北克企业号）'), 'text', 'QC'),
+                     ('corp_no', N_('公司注册号（联邦 / 省）'), 'text', 'CA'), ('rm', N_('进出口账号（BN + RM0001）'), 'text', 'CA'),
+                     ('ein', N_('EIN（联邦税号）'), 'text', 'US'), ('state_id', N_('州税号 / 销售税许可证'), 'text', 'US'),
+                     ('reseller', N_('转售证书（Resale certificate）'), 'text', 'US'), ('cbp', N_('CBP 进口商号'), 'text', 'US'),
+                     ('uscc', N_('统一社会信用代码（18 位）'), 'text', 'CN'), ('vat_type', N_('增值税纳税人类型'), 'vat', 'CN'),
+                     ('customs_code', N_('海关编码（10 位）'), 'text', 'CN'), ('legal_rep', N_('法定代表人'), 'text', 'CN'),
+                     ('reg_capital', N_('注册资本'), 'text', 'CN'), ('duns', N_('邓白氏编码（D-U-N-S）'), 'text', ''),
+                     ('eori', N_('EORI（发往欧洲时）'), 'text', ''), ('vat_other', N_('其他税号'), 'text', '')]),
+    (N_('银行（收付款）'), [('bank', N_('银行名称'), 'text', ''), ('bank_holder', N_('账户名'), 'text', ''), ('bank_branch', N_('分行 / 网点'), 'text', ''),
+                        ('bank_inst', N_('机构号 + 分行号（Institution / Transit）'), 'text', 'CA'), ('bank_aba', N_('ABA 路由号'), 'text', 'US'),
+                        ('bank_cnaps', N_('联行号（CNAPS）'), 'text', 'CN'), ('swift', N_('SWIFT / BIC'), 'text', ''),
+                        ('bank_acct', N_('账号（加密保存，只显示后 4 位）'), 'secret', ''), ('bank_cur', N_('账户币种'), 'text', '')]),
+]
+CO_COUNTRY = [('CA', N_('加拿大')), ('QC', N_('加拿大 · 魁北克')), ('US', N_('美国')), ('CN', N_('中国大陆')), ('HK', N_('中国香港')),
+              ('OT', N_('其他'))]
+CO_ENTITY = {'CA': ['Inc. / Corp. / Ltée', 'Sole proprietorship', 'Partnership', 'Non-profit'], 'QC': ['Inc. / Corp. / Ltée', 'Entreprise individuelle', 'Société en nom collectif', 'OBNL'],
+             'US': ['LLC', 'C-Corp', 'S-Corp', 'Sole proprietorship', 'Partnership'], 'CN': ['有限责任公司', '股份有限公司', '个人独资企业', '合伙企业', '个体工商户'],
+             'HK': ['Private Limited Company', 'Sole proprietorship', 'Partnership'], 'OT': ['Company', 'Sole proprietorship', 'Partnership']}
+CO_INDUSTRY = [N_('电商零售'), N_('批发 / 分销'), N_('品牌商'), N_('制造 / 工厂'), N_('进出口贸易'), N_('物流 / 货代'), N_('咨询服务'), N_('其他')]
+CO_VAT = [N_('一般纳税人'), N_('小规模纳税人')]
+
+app.jinja_env.globals.update(CO_GROUPS=CO_GROUPS, CO_COUNTRY=CO_COUNTRY, CO_ENTITY=CO_ENTITY, CO_INDUSTRY=CO_INDUSTRY, CO_VAT=CO_VAT)
+
+def co_profile(c):
+    try: p = json.loads(c['profile'] or '{}') if c and 'profile' in c.keys() else {}
+    except Exception: p = {}
+    if p.get('bank_acct_sealed'):
+        try: p['bank_acct_mask'] = '•••• ' + AMZ.unseal(app.secret_key, p['bank_acct_sealed']).get('n', '')[-4:]
+        except Exception: p['bank_acct_mask'] = '••••'
+    return p
+
+def co_profile_from_form(f, old=None):
+    p = dict(old or {}); p.pop('bank_acct_mask', None)
+    for _g, fields in CO_GROUPS:
+        for k, _l, kind, _r in fields:
+            if kind == 'secret':
+                v = f.get(k, '').strip().replace(' ', '')
+                if v: p['bank_acct_sealed'] = AMZ.seal(app.secret_key, {'n': v[:40]})
+                elif f.get(k + '_clear'): p.pop('bank_acct_sealed', None)
+                continue
+            if k in f: p[k] = f.get(k, '').strip()[:2000 if kind == 'area' else 200]
+    return p
+
+def can_edit_company(cid):
+    u = me()
+    return bool(u and (u['role'] == 'super' or (u['role'] == 'admin' and cid in {c['id'] for c in my_companies()})))
+
+@app.route('/company/profile', methods=['GET', 'POST'])
+def company_profile():
+    cid = inum(request.values.get('id')) or session.get('cid')
+    c = mq1('SELECT * FROM companies WHERE id=?', cid) or abort(404)
+    if cid not in {x['id'] for x in my_companies()}: abort(403)
+    edit = can_edit_company(cid)
+    if request.method == 'POST':
+        if not edit: abort(403)
+        name = request.form.get('name', '').strip() or c['name']
+        mex('UPDATE companies SET name=?, profile=? WHERE id=?', name[:120], json.dumps(co_profile_from_form(request.form, co_profile(c)), ensure_ascii=False), cid)
+        flash(_('公司资料已保存。')); return redirect(url_for('company_profile', id=cid))
+    return render_template('company_profile.html', c=c, p=co_profile(c), edit=edit, new=False)
+
 @app.route('/companies', methods=['GET', 'POST'])
 def companies():
     if request.method == 'POST':
@@ -1501,11 +1626,13 @@ def companies():
             if not name: flash(_('请填写公司名称。'))
             else:
                 slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-') or 'co'
-                nid = mex('INSERT INTO companies(name,slug,created_at) VALUES(?,?,?)', name, slug, datetime.now().isoformat(timespec='seconds')).lastrowid
+                nid = mex('INSERT INTO companies(name,slug,created_at,profile) VALUES(?,?,?,?)', name, slug, datetime.now().isoformat(timespec='seconds'),
+                          json.dumps(co_profile_from_form(f), ensure_ascii=False)).lastrowid
                 init_company_db(comp_path(nid)); _inited.add(nid)
                 session['cid'] = nid; flash(_('已创建公司 {n}，现在你在这家公司里。').format(n=name))
                 return redirect('/')
         return redirect('/companies')
+    if request.args.get('new'): return render_template('company_profile.html', c=None, p={}, edit=True, new=True)
     rows = []
     for c in mq('SELECT * FROM companies ORDER BY id'):
         n_users = mq1('SELECT COUNT(*) n FROM memberships WHERE company_id=?', c['id'])['n'] + mq1('SELECT COUNT(*) n FROM users WHERE company_id=?', c['id'])['n']

@@ -6142,5 +6142,345 @@
  "🔐 权限": {
   "en": "🔐 Permissions",
   "fr": "🔐 Autorisations"
+ },
+ "+ 新建公司（填写完整资料）": {
+  "en": "+ New company (full details)",
+  "fr": "+ Nouvelle entreprise (informations complètes)"
+ },
+ "✓ 这台设备已设置通行密钥": {
+  "en": "✓ This device already has a passkey",
+  "fr": "✓ Cet appareil a déjà une clé d’accès"
+ },
+ "中文": {
+  "en": "中文",
+  "fr": "中文"
+ },
+ "以 + 和国家区号开头": {
+  "en": "Start with + and the country code",
+  "fr": "Commencez par + et l’indicatif du pays"
+ },
+ "保存公司资料": {
+  "en": "Save company details",
+  "fr": "Enregistrer les informations"
+ },
+ "公司名称（系统里显示）": {
+  "en": "Company name (shown in the portal)",
+  "fr": "Nom de l’entreprise (affiché dans le portail)"
+ },
+ "公司资料": {
+  "en": "Company details",
+  "fr": "Informations de l’entreprise"
+ },
+ "创建公司并进入": {
+  "en": "Create company and open it",
+  "fr": "Créer l’entreprise et l’ouvrir"
+ },
+ "创建后到“用户”页给管理员或员工分配这家公司。": {
+  "en": "Then give admins or staff access on the “Users” page.",
+  "fr": "Ensuite, donnez l’accès aux administrateurs ou employés dans « Utilisateurs »."
+ },
+ "删除已保存的账号": {
+  "en": "Delete the saved account number",
+  "fr": "Supprimer le numéro enregistré"
+ },
+ "在常用的手机或电脑上各设置一次，以后登录不用输密码，用指纹或面容确认即可。比密码和验证码更安全。": {
+  "en": "Set it up once on each phone or computer you use. Then sign in with your fingerprint or face, no password. Safer than passwords and codes.",
+  "fr": "Configurez-la une fois sur chaque téléphone ou ordinateur. Ensuite, connectez-vous avec votre empreinte ou votre visage, sans mot de passe. Plus sûr que les mots de passe et les codes."
+ },
+ "开银行账户、亚马逊 / 零售商供应商账户、货代和报关时要用到的信息都放在这里，填一次以后都能直接复制。只有名称是必填，其他可以以后再补。选好国家后只显示那个国家需要的税号和银行字段。": {
+  "en": "Everything banks, Amazon and retailer vendor accounts, forwarders and customs brokers ask for, in one place: fill it once, copy it any time. Only the name is required. Pick the country to see only its tax and bank fields.",
+  "fr": "Tout ce que demandent les banques, Amazon et les détaillants, les transitaires et les courtiers en douane, au même endroit : remplissez une fois, copiez à volonté. Seul le nom est obligatoire. Choisissez le pays pour n’afficher que ses champs fiscaux et bancaires."
+ },
+ "我的语言（邮件、通知和默认页面语言）": {
+  "en": "My language (emails, notifications and default page language)",
+  "fr": "Ma langue (courriels, notifications et langue des pages par défaut)"
+ },
+ "所有公司": {
+  "en": "All companies",
+  "fr": "Toutes les entreprises"
+ },
+ "按手机号自动（+86 中文，其他英文）": {
+  "en": "Automatic from the phone number",
+  "fr": "Automatique selon le numéro"
+ },
+ "新进货批次、需要你处理的事情会发到下面打开的渠道，用你选的语言。": {
+  "en": "New batches and things waiting for you are sent through the channels below, in your language.",
+  "fr": "Les nouveaux lots et ce qui vous attend sont envoyés par les canaux ci-dessous, dans votre langue."
+ },
+ "语言（邮件和通知）": {
+  "en": "Language (emails and notifications)",
+  "fr": "Langue (courriels et notifications)"
+ },
+ "这台设备已经设置过通行密钥": {
+  "en": "This device already has a passkey",
+  "fr": "Cet appareil a déjà une clé d’accès"
+ },
+ "）要重新设置，先删除上面这一条。": {
+  "en": ") To set it up again, delete it above first.",
+  "fr": ") Pour la reconfigurer, supprimez-la d’abord ci-dessus."
+ },
+ "法定名称（注册全称）": {
+  "en": "Legal name",
+  "fr": "Dénomination légale"
+ },
+ "中文名 / 其他语言名称": {
+  "en": "Name in another language",
+  "fr": "Nom dans une autre langue"
+ },
+ "经营名称 / 品牌（DBA）": {
+  "en": "Trade name / brand (DBA)",
+  "fr": "Nom commercial / marque"
+ },
+ "注册国家 / 地区": {
+  "en": "Country of registration",
+  "fr": "Pays d’immatriculation"
+ },
+ "公司类型": {
+  "en": "Legal form",
+  "fr": "Forme juridique"
+ },
+ "成立日期": {
+  "en": "Date of incorporation",
+  "fr": "Date de constitution"
+ },
+ "行业类别": {
+  "en": "Industry",
+  "fr": "Secteur"
+ },
+ "员工人数": {
+  "en": "Employees",
+  "fr": "Employés"
+ },
+ "经营范围 / 主营产品（做什么）": {
+  "en": "What the company does / main products",
+  "fr": "Activité / principaux produits"
+ },
+ "注册地址（街道、门牌号）": {
+  "en": "Registered address (street)",
+  "fr": "Adresse du siège (rue)"
+ },
+ "单元 / 楼层": {
+  "en": "Unit / floor",
+  "fr": "Bureau / étage"
+ },
+ "城市": {
+  "en": "City",
+  "fr": "Ville"
+ },
+ "省 / 州": {
+  "en": "Province / state",
+  "fr": "Province / État"
+ },
+ "邮编": {
+  "en": "Postal / ZIP code",
+  "fr": "Code postal"
+ },
+ "经营 / 收货地址（和注册地址不同时填写）": {
+  "en": "Operating / shipping address (if different)",
+  "fr": "Adresse d’exploitation / de livraison (si différente)"
+ },
+ "退货地址": {
+  "en": "Returns address",
+  "fr": "Adresse de retour"
+ },
+ "公司电话": {
+  "en": "Company phone",
+  "fr": "Téléphone de l’entreprise"
+ },
+ "公司邮箱": {
+  "en": "Company email",
+  "fr": "Courriel de l’entreprise"
+ },
+ "负责人 / 联系人": {
+  "en": "Main contact",
+  "fr": "Personne-ressource"
+ },
+ "职位": {
+  "en": "Title",
+  "fr": "Fonction"
+ },
+ "联系人电话": {
+  "en": "Contact phone",
+  "fr": "Téléphone du contact"
+ },
+ "财务 / 发票邮箱": {
+  "en": "Accounts / invoices email",
+  "fr": "Courriel comptabilité / factures"
+ },
+ "税号与登记号": {
+  "en": "Tax and registration numbers",
+  "fr": "Numéros fiscaux et d’immatriculation"
+ },
+ "Business Number（BN，9 位）": {
+  "en": "Business Number (BN, 9 digits)",
+  "fr": "Numéro d’entreprise (NE, 9 chiffres)"
+ },
+ "GST/HST 号（BN + RT0001）": {
+  "en": "GST/HST number (BN + RT0001)",
+  "fr": "No de TPS/TVH (NE + RT0001)"
+ },
+ "QST 号（魁北克销售税）": {
+  "en": "QST number (Quebec sales tax)",
+  "fr": "No de TVQ"
+ },
+ "NEQ（魁北克企业号）": {
+  "en": "NEQ (Quebec enterprise number)",
+  "fr": "NEQ"
+ },
+ "公司注册号（联邦 / 省）": {
+  "en": "Corporation number (federal / provincial)",
+  "fr": "Numéro de société (fédéral / provincial)"
+ },
+ "进出口账号（BN + RM0001）": {
+  "en": "Import/export account (BN + RM0001)",
+  "fr": "Compte d’importation-exportation (NE + RM0001)"
+ },
+ "EIN（联邦税号）": {
+  "en": "EIN (federal tax ID)",
+  "fr": "EIN (numéro fiscal fédéral)"
+ },
+ "州税号 / 销售税许可证": {
+  "en": "State tax ID / sales tax permit",
+  "fr": "Numéro fiscal d’État / permis de taxe de vente"
+ },
+ "转售证书（Resale certificate）": {
+  "en": "Resale certificate",
+  "fr": "Certificat de revente"
+ },
+ "CBP 进口商号": {
+  "en": "CBP importer number",
+  "fr": "Numéro d’importateur CBP"
+ },
+ "统一社会信用代码（18 位）": {
+  "en": "Unified social credit code (18 digits)",
+  "fr": "Code de crédit social unifié (18 caractères)"
+ },
+ "增值税纳税人类型": {
+  "en": "VAT taxpayer type",
+  "fr": "Type de contribuable TVA"
+ },
+ "海关编码（10 位）": {
+  "en": "Customs code (10 digits)",
+  "fr": "Code douanier (10 chiffres)"
+ },
+ "法定代表人": {
+  "en": "Legal representative",
+  "fr": "Représentant légal"
+ },
+ "注册资本": {
+  "en": "Registered capital",
+  "fr": "Capital social"
+ },
+ "邓白氏编码（D-U-N-S）": {
+  "en": "D-U-N-S number",
+  "fr": "Numéro D-U-N-S"
+ },
+ "EORI（发往欧洲时）": {
+  "en": "EORI (for shipments to Europe)",
+  "fr": "EORI (envois vers l’Europe)"
+ },
+ "其他税号": {
+  "en": "Other tax numbers",
+  "fr": "Autres numéros fiscaux"
+ },
+ "银行（收付款）": {
+  "en": "Bank (payments)",
+  "fr": "Banque (paiements)"
+ },
+ "银行名称": {
+  "en": "Bank",
+  "fr": "Banque"
+ },
+ "账户名": {
+  "en": "Account holder",
+  "fr": "Titulaire du compte"
+ },
+ "分行 / 网点": {
+  "en": "Branch",
+  "fr": "Succursale"
+ },
+ "机构号 + 分行号（Institution / Transit）": {
+  "en": "Institution + transit number",
+  "fr": "No d’institution + no de transit"
+ },
+ "ABA 路由号": {
+  "en": "ABA routing number",
+  "fr": "Numéro de routage ABA"
+ },
+ "联行号（CNAPS）": {
+  "en": "CNAPS code",
+  "fr": "Code CNAPS"
+ },
+ "SWIFT / BIC": {
+  "en": "SWIFT / BIC",
+  "fr": "SWIFT / BIC"
+ },
+ "账号（加密保存，只显示后 4 位）": {
+  "en": "Account number (stored encrypted, last 4 shown)",
+  "fr": "Numéro de compte (chiffré, 4 derniers chiffres affichés)"
+ },
+ "账户币种": {
+  "en": "Account currency",
+  "fr": "Devise du compte"
+ },
+ "加拿大": {
+  "en": "Canada",
+  "fr": "Canada"
+ },
+ "加拿大 · 魁北克": {
+  "en": "Canada · Quebec",
+  "fr": "Canada · Québec"
+ },
+ "美国": {
+  "en": "United States",
+  "fr": "États-Unis"
+ },
+ "中国大陆": {
+  "en": "Mainland China",
+  "fr": "Chine continentale"
+ },
+ "中国香港": {
+  "en": "Hong Kong",
+  "fr": "Hong Kong"
+ },
+ "电商零售": {
+  "en": "E-commerce retail",
+  "fr": "Commerce électronique"
+ },
+ "批发 / 分销": {
+  "en": "Wholesale / distribution",
+  "fr": "Gros / distribution"
+ },
+ "品牌商": {
+  "en": "Brand owner",
+  "fr": "Propriétaire de marque"
+ },
+ "制造 / 工厂": {
+  "en": "Manufacturing",
+  "fr": "Fabrication"
+ },
+ "进出口贸易": {
+  "en": "Import / export",
+  "fr": "Import / export"
+ },
+ "物流 / 货代": {
+  "en": "Logistics / forwarding",
+  "fr": "Logistique / transit"
+ },
+ "咨询服务": {
+  "en": "Consulting",
+  "fr": "Conseil"
+ },
+ "一般纳税人": {
+  "en": "General taxpayer",
+  "fr": "Contribuable général"
+ },
+ "小规模纳税人": {
+  "en": "Small-scale taxpayer",
+  "fr": "Petit contribuable"
+ },
+ "公司资料已保存。": {
+  "en": "Company details saved.",
+  "fr": "Informations enregistrées."
  }
 }

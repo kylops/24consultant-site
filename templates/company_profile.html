@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}公司资料{% endblock %}
+{% block body %}{% set ctry = p.country or 'CA' %}
+<div class="head"><h1>{{ '新建公司' if new else '公司资料' }}</h1>{% if not new and me.role == 'super' %}<div class="acts"><a class="btn ghost sm" href="/companies">所有公司</a></div>{% endif %}</div>
+<p class="muted" style="max-width:860px">开银行账户、亚马逊 / 零售商供应商账户、货代和报关时要用到的信息都放在这里，填一次以后都能直接复制。只有名称是必填，其他可以以后再补。选好国家后只显示那个国家需要的税号和银行字段。</p>
+<form method="post" class="coform" id="coform" data-country="{{ ctry }}" {% if new %}action="/companies"{% endif %}><input type="hidden" name="_csrf" value="{{ csrf() }}">{% if new %}<input type="hidden" name="act" value="add">{% else %}<input type="hidden" name="id" value="{{ c.id }}">{% endif %}
+<section class="card cogrp"><h2>名称</h2><div class="cogrid"><label class="wide">公司名称（系统里显示）<input name="name" value="{{ c.name if c else '' }}" required maxlength="120" {{ 'disabled' if not edit }}></label></div></section>
+{% for gname, fields in CO_GROUPS %}<section class="card cogrp"><h2>{{ _(gname) }}</h2><div class="cogrid">
+{% for k, lab, kind, reg in fields %}<label class="{{ 'wide' if kind == 'area' }} {{ 'reg reg-' ~ reg if reg }}" {% if reg %}data-reg="{{ reg }}"{% endif %}>{{ _(lab) }}
+{% if kind == 'area' %}<textarea name="{{ k }}" rows="2" {{ 'disabled' if not edit }}>{{ p.get(k, '') }}</textarea>
+{% elif kind == 'country' %}<select name="country" id="coctry" {{ 'disabled' if not edit }}>{% for v, l in CO_COUNTRY %}<option value="{{ v }}" {{ 'selected' if ctry == v }}>{{ _(l) }}</option>{% endfor %}</select>
+{% elif kind == 'entity' %}<input name="entity" list="coent" value="{{ p.get('entity', '') }}" {{ 'disabled' if not edit }}><datalist id="coent">{% for v in CO_ENTITY.get(ctry, CO_ENTITY['OT']) %}<option value="{{ v }}">{% endfor %}</datalist>
+{% elif kind == 'industry' %}<select name="industry" {{ 'disabled' if not edit }}><option value="">—</option>{% for v in CO_INDUSTRY %}<option value="{{ v }}" {{ 'selected' if p.get('industry') == v }}>{{ _(v) }}</option>{% endfor %}</select>
+{% elif kind == 'vat' %}<select name="vat_type" {{ 'disabled' if not edit }}><option value="">—</option>{% for v in CO_VAT %}<option value="{{ v }}" {{ 'selected' if p.get('vat_type') == v }}>{{ _(v) }}</option>{% endfor %}</select>
+{% elif kind == 'secret' %}<input name="{{ k }}" autocomplete="off" inputmode="numeric" placeholder="{{ p.get('bank_acct_mask') or '' }}" {{ 'disabled' if not edit }}>{% if p.get('bank_acct_mask') and edit %}<span class="check sm"><input type="checkbox" name="{{ k }}_clear" value="1"> 删除已保存的账号</span>{% endif %}
+{% else %}<span class="cpw"><input name="{{ k }}" type="{{ 'date' if kind == 'date' else 'text' }}" value="{{ p.get(k, '') }}" {{ 'disabled' if not edit }}>{% if p.get(k) and kind != 'date' %}<button type="button" class="cpy" data-copy="{{ p.get(k) }}" title="复制">⧉</button>{% endif %}</span>{% endif %}
+</label>{% endfor %}</div></section>{% endfor %}
+{% if edit %}<div class="cosave"><button class="btn">{{ '创建公司并进入' if new else '保存公司资料' }}</button>{% if new %}<span class="muted sm">创建后到“用户”页给管理员或员工分配这家公司。</span>{% endif %}</div>{% endif %}
+</form>
+<script src="{{ url_for('static', filename='company.js') }}?v=1"></script>{% endblock %}

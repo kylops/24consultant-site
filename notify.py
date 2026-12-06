@@ -37,7 +37,7 @@ def _post(url, data=None, js=None, headers=None, timeout=12):
 
 RED, INK, MUTED = '#e31937', '#111111', '#6b7280'
 
-def email_html(title, text, link=None, button=None):
+def email_html(title, text, link=None, button=None, lang='zh'):
     """Branded HTML version of a notification: black header with the 24consultant wordmark, red accent,
     'Label: value' lines as a neat table, '- ' lines as a list, and a red button to the portal."""
     import html as H
@@ -64,7 +64,7 @@ def email_html(title, text, link=None, button=None):
     flush()
     table, paras = '', out
     btn = ('<a href="%s" style="display:inline-block;background:%s;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 22px;border-radius:8px">%s</a>'
-           % (e(link), RED, e(button or '打开 Portal · Open portal'))) if link else ''
+           % (e(link), RED, e(button or {'zh': '打开 Portal', 'en': 'Open the portal', 'fr': 'Ouvrir le portail'}.get(lang, 'Open the portal')))) if link else ''
     return ('<!doctype html><html><body style="margin:0;padding:0;background:#f3f4f6">'
             '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 12px"><tr><td align="center">'
             '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'PingFang SC\',\'Microsoft YaHei\',Arial,sans-serif">'
@@ -72,16 +72,31 @@ def email_html(title, text, link=None, button=None):
             '<span style="font-size:10px;color:#9ca3af;letter-spacing:3px;margin-left:10px;vertical-align:4px">PORTAL</span></td></tr>'
             '<tr><td style="padding:26px 28px 8px"><h1 style="margin:0 0 14px;font-size:20px;line-height:1.35;color:%(k)s">%(t)s</h1>%(tb)s%(p)s<div style="margin:18px 0 8px">%(b)s</div></td></tr>'
             '<tr><td style="padding:16px 28px 22px;border-top:1px solid #f0f0f0;color:#9ca3af;font-size:11px;line-height:1.6">Deux-Quatre Consultant · portal.24consultant.ca<br>'
-            '这是系统自动发出的通知，可以在“通知与手机”里调整接收方式。 · Automatic notification; change channels under “Notifications &amp; phone”.</td></tr>'
-            '</table></td></tr></table></body></html>') % dict(r=RED, k=INK, t=e(title), tb=table, p=''.join(paras), b=btn)
+            '%(f)s</td></tr>'
+            '</table></td></tr></table></body></html>') % dict(r=RED, k=INK, t=e(title), tb=table, p=''.join(paras), b=btn, f=FOOT.get(lang, FOOT['en']))
 
-def send_email(to, subject, text, attachments=None, reply_to=None, html=None, link=None, button=None):
+FOOT = {'zh': '这是系统自动发出的通知，可以在“通知与手机”里调整接收方式和语言。',
+        'en': 'Automatic notification. Change how you receive these, and their language, under “Notifications &amp; phone”.',
+        'fr': 'Notification automatique. Modifiez la réception et la langue dans « Notifications et téléphone ».'}
+
+def user_lang(u):
+    """the language a person reads notifications in: their own setting, else Chinese for +86 numbers, else English"""
+    u = dict(u) if u else {}
+    return u.get('lang') if u.get('lang') in ('zh', 'en', 'fr') else ('zh' if (u.get('phone') or '').startswith('+86') else 'en')
+
+def pick(v, lang):
+    """a message part may be one string, {'zh':..,'en':..,'fr':..}, or a function of the language"""
+    if callable(v): return v(lang)
+    if isinstance(v, dict): return v.get(lang) or v.get('en') or v.get('zh') or ''
+    return v
+
+def send_email(to, subject, text, attachments=None, reply_to=None, html=None, link=None, button=None, lang='zh'):
     """attachments: list of (filename, bytes, 'type/subtype'); an HTML version is always added"""
     if not (has_email() and to): return False
     m = EmailMessage(); m['From'] = env('SMTP_FROM') or env('SMTP_USER'); m['To'] = to; m['Subject'] = subject
     if reply_to: m['Reply-To'] = reply_to
     m.set_content(text + (f'\n\n{link}' if link else ''))
-    m.add_alternative(html or email_html(subject, text, link, button), subtype='html')
+    m.add_alternative(html or email_html(subject, text, link, button, lang), subtype='html')
     for fn, data, mime in attachments or []:
         mt, st = mime.split('/', 1); m.add_attachment(data, maintype=mt, subtype=st, filename=fn)
     with smtplib.SMTP(env('SMTP_HOST'), int(env('SMTP_PORT', '587')), timeout=15) as s:
@@ -152,10 +167,11 @@ CHANNELS = ('email', 'sms', 'wechat')
 
 def deliver(u, title, text, link=None):
     """u: dict with username, notify_email, phone, wechat_key, notify_ch. Returns {channel: ok/None}."""
-    u = dict(u)
+    u = dict(u); lang = user_lang(u)
+    title, text = pick(title, lang), pick(text, lang)
     want = set((u.get('notify_ch') or 'email,sms,wechat').split(','))
     res = {}
-    jobs = [('email', lambda: send_email(u.get('notify_email') or (u.get('username') if '@' in (u.get('username') or '') else None), title, text, link=link)),
+    jobs = [('email', lambda: send_email(u.get('notify_email') or (u.get('username') if '@' in (u.get('username') or '') else None), title, text, link=link, lang=lang)),
             ('sms', lambda: send_sms(u.get('phone'), f'{title}\n{text[:300]}' + (f'\n{link}' if link else ''))),
             ('wechat', lambda: send_wechat(u.get('wechat_key'), title, text, link))]
     for ch, fn in jobs:
