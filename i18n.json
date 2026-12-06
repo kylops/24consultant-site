@@ -4490,5 +4490,77 @@
 "重新发送": {
 "en": "Resend",
 "fr": "Renvoyer"
+},
+"点这里打开 pushplus.plus": {
+"en": "tap here to open pushplus.plus",
+"fr": "touchez ici pour ouvrir pushplus.plus"
+},
+"（一串字母数字），点复制。": {
+"en": " (a string of letters and numbers) and copy it.",
+"fr": " (une suite de lettres et de chiffres) et copiez-le."
+},
+"：sct.ftqq.com 用微信扫码登录，复制 SendKey（以 SCT 或 sctp 开头）粘贴到上面。": {
+"en": ": sign in at sct.ftqq.com by scanning with WeChat, copy the SendKey (starts with SCT or sctp) and paste it above.",
+"fr": ": connectez-vous sur sct.ftqq.com en scannant avec WeChat, copiez la SendKey (commence par SCT ou sctp) et collez-la ci-dessus."
+},
+"还没设置。按下方 3 步拿到 token，1 分钟就好。": {
+"en": "Not set yet. Follow the 3 steps below to get a token; it takes about a minute.",
+"fr": "Pas encore configuré. Suivez les 3 étapes ci-dessous pour obtenir un jeton; cela prend environ une minute."
+},
+"✅ 已设置。点下面“保存并发一条测试通知”，看微信有没有收到。": {
+"en": "✅ Set. Click “Save and send a test notification” below and check WeChat.",
+"fr": "✅ Configuré. Cliquez sur « Enregistrer et envoyer une notification test » ci-dessous et vérifiez WeChat."
+},
+"：用微信扫左边的码；在手机上的话，直接": {
+"en": ": scan the code on the left with WeChat; on a phone, ",
+"fr": ": scannez le code à gauche avec WeChat; sur un téléphone, "
+},
+"打开 PushPlus": {
+"en": "Open PushPlus",
+"fr": "Ouvrir PushPlus"
+},
+"粘贴并测试": {
+"en": "Paste and test",
+"fr": "Coller et tester"
+},
+"：粘贴到上面的“微信推送 key”，勾选“微信”，点“保存并发一条测试通知”。几秒内微信会收到“pushplus 推送加”发来的测试消息。": {
+"en": ": paste it into “WeChat push key” above, tick “WeChat” and click “Save and send a test notification”. Within seconds WeChat shows a test message from “pushplus”.",
+"fr": ": collez-le dans « Clé de notification WeChat » ci-dessus, cochez « WeChat » et cliquez sur « Enregistrer et envoyer une notification test ». En quelques secondes, WeChat affiche un message test de « pushplus »."
+},
+"token 只保存在你的账号里，只用来给你自己发通知；不想收了就清空。收不到时先看一下有没有关注“pushplus 推送加”公众号。": {
+"en": "The token is stored only in your account and used only to notify you; clear it to stop. If nothing arrives, check that you follow the “pushplus” official account.",
+"fr": "Le jeton est enregistré uniquement dans votre compte et sert seulement à vous notifier; effacez-le pour arrêter. Si rien n’arrive, vérifiez que vous suivez le compte officiel « pushplus »."
+},
+"电脑上打开这页时，用微信“扫一扫”扫这个码": {
+"en": "On a computer, scan this code with WeChat “Scan”",
+"fr": "Sur un ordinateur, scannez ce code avec « Scanner » dans WeChat"
+},
+"粘贴 PushPlus token": {
+"en": "Paste PushPlus token",
+"fr": "Collez le jeton PushPlus"
+},
+"，用微信登录。第一次会让你关注“pushplus 推送加”公众号，点关注（通知就是这个公众号发给你的）。": {
+"en": " and sign in with WeChat. The first time, you will be asked to follow the “pushplus” official account; follow it (notifications come from this account).",
+"fr": " et connectez-vous avec WeChat. La première fois, suivez le compte officiel « pushplus » (les notifications viennent de ce compte)."
+},
+"复制 token": {
+"en": "Copy the token",
+"fr": "Copier le jeton"
+},
+"怎么在微信里收通知（免费，1 分钟）": {
+"en": "Get notifications in WeChat (free, 1 minute)",
+"fr": "Recevoir les notifications dans WeChat (gratuit, 1 minute)"
+},
+"：登录后在首页或“一对一消息”里能看到你的": {
+"en": ": after signing in, the home page or “One-to-one messages” shows your",
+"fr": ": après la connexion, la page d’accueil ou « Messages individuels » affiche votre"
+},
+"：企业微信群 → 添加群机器人 → 复制 webhook 地址（https://qyapi.weixin.qq.com/…）。整个群都会收到。": {
+"en": ": in a WeCom group → Add group bot → copy the webhook URL (https://qyapi.weixin.qq.com/…). The whole group receives it.",
+"fr": ": dans un groupe WeCom → Ajouter un robot → copiez l’URL du webhook (https://qyapi.weixin.qq.com/…). Tout le groupe la reçoit."
+},
+"其他方式：Server酱 / 企业微信群": {
+"en": "Other options: ServerChan / WeCom group",
+"fr": "Autres options : ServerChan / groupe WeCom"
 }
 }

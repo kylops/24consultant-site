@@ -74,21 +74,33 @@ def verify_check(phone, code):
 def wechat_kind(key):
     key = (key or '').strip()
     if key.startswith('https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key='): return 'wecom'
+    if re.fullmatch(r'sctp\d+t\w{6,}', key): return 'serverchan3'
     if re.fullmatch(r'SCT\w{10,}', key): return 'serverchan'
-    if re.fullmatch(r'[0-9a-fA-F]{32}', key): return 'pushplus'
+    if re.fullmatch(r'[0-9a-zA-Z]{24,40}', key): return 'pushplus'
     return None
 
 def send_wechat(key, title, text, link=None):
+    """returns True when the WeChat service accepted the message"""
+    import html as _h
     key = (key or '').strip(); k = wechat_kind(key)
     if not k: return False
-    body = text + (f'\n\n{link}' if link else '')
     if k == 'pushplus':
-        st, r = _post('https://www.pushplus.plus/send', js={'token': key, 'title': title, 'content': body.replace('\n', '<br>'), 'template': 'html'})
-        return st < 300 and '"code":200' in r.replace(' ', '')
+        body = '<div style="font-size:15px;line-height:1.6">' + _h.escape(text).replace('\n', '<br>') + '</div>'
+        if link: body += '<p><a href="%s">%s</a></p>' % (_h.escape(link, quote=True), _h.escape(link))
+        st, r = _post('https://www.pushplus.plus/send', js={'token': key, 'title': title[:100], 'content': body, 'template': 'html', 'channel': 'wechat'})
+        try: return st < 300 and json.loads(r).get('code') == 200
+        except ValueError: return False
+    md = text.replace('\n', '\n\n') + (f'\n\n[{link}]({link})' if link else '')
+    if k == 'serverchan3':
+        uid = re.match(r'sctp(\d+)t', key).group(1)
+        st, r = _post(f'https://{uid}.push.ft07.com/send/{key}.send', js={'title': title[:32], 'desp': md})
+        try: return st < 300 and json.loads(r).get('code') == 0
+        except ValueError: return False
     if k == 'serverchan':
-        st, _ = _post(f'https://sctapi.ftqq.com/{key}.send', {'title': title[:32], 'desp': body.replace('\n', '\n\n')})
-        return st < 300
-    st, r = _post(key, js={'msgtype': 'text', 'text': {'content': f'{title}\n{body}'}})
+        st, r = _post(f'https://sctapi.ftqq.com/{key}.send', {'title': title[:32], 'desp': md})
+        try: return st < 300 and json.loads(r).get('code') == 0
+        except ValueError: return st < 300
+    st, r = _post(key, js={'msgtype': 'text', 'text': {'content': f'{title}\n{text}' + (f'\n{link}' if link else '')}})
     return st < 300 and '"errcode":0' in r.replace(' ', '')
 
 CHANNELS = ('email', 'sms', 'wechat')

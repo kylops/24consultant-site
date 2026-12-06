@@ -106,7 +106,7 @@ if not os.path.exists(kf):
 app.secret_key = open(kf).read().strip()
 app.config.update(MAX_CONTENT_LENGTH=20 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SAMESITE='Lax', SESSION_COOKIE_SECURE=os.environ.get('PORTAL_INSECURE') != '1',
-                  PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 14)
+                  PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 30)
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS fx(currency TEXT PRIMARY KEY, rate REAL, fetched_at REAL, rate_date TEXT);
@@ -144,6 +144,10 @@ CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS companies(id INTEGER PRIMARY KEY, name TEXT, slug TEXT, is_test INTEGER DEFAULT 0, created_at TEXT);
 CREATE TABLE IF NOT EXISTS inquiries(id INTEGER PRIMARY KEY, kind TEXT, name TEXT, email TEXT, phone TEXT, company TEXT, role TEXT, message TEXT, lang TEXT, cv_fn TEXT, cv_orig TEXT, ip TEXT, at TEXT, status TEXT DEFAULT 'new');
 CREATE TABLE IF NOT EXISTS memberships(user_id INTEGER, company_id INTEGER, PRIMARY KEY(user_id, company_id));
+CREATE TABLE IF NOT EXISTS passkeys(id INTEGER PRIMARY KEY, user_id INTEGER, cred_id TEXT UNIQUE, pem TEXT, alg INTEGER, sign_count INTEGER DEFAULT 0, name TEXT, created_at TEXT, last_used TEXT);
+CREATE TABLE IF NOT EXISTS devices(user_id INTEGER, dv TEXT, ua TEXT, ip TEXT, first_seen TEXT, last_seen TEXT, PRIMARY KEY(user_id, dv));
+CREATE TABLE IF NOT EXISTS todos(id INTEGER PRIMARY KEY, company_id INTEGER, user_id INTEGER, role TEXT, kind TEXT, ref TEXT, title TEXT, body TEXT, link TEXT, due TEXT,
+  created_at TEXT, created_by INTEGER, done_at TEXT, done_by INTEGER, auto INTEGER DEFAULT 0);
 '''
 
 def comp_path(cid): return os.path.join(COMP_DIR, f'{int(cid)}.db')
@@ -273,7 +277,7 @@ def guard():
     if request.method == 'POST' and request.endpoint != 'apple_cb':
         if not secrets.compare_digest(request.form.get('_csrf', ''), session.get('_csrf', 'x')):
             abort(400, 'CSRF')
-    open_eps = {'login', 'login_phone', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static', 'set_lang'}
+    open_eps = {'login', 'login_phone', 'pk_login_options', 'pk_login_verify', 'setup_link', 'google_start', 'google_cb', 'apple_start', 'apple_cb', 'static', 'set_lang'}
     if request.endpoint in open_eps: return
     if not session.get('uid'):
         return redirect(url_for('login', next=request.path))
@@ -282,7 +286,7 @@ def guard():
         session.clear(); return redirect(url_for('login'))
     mine = [c['id'] for c in my_companies(u)]
     if not mine:
-        if request.endpoint in ('logout', 'password', 'my_notify', 'set_lang', 'static'): return
+        if request.endpoint in ('logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'): return
         return render_template('nocompany.html'), 403
     if session.get('cid') not in mine: session['cid'] = mine[0]
     g.cid = session['cid']
@@ -296,7 +300,7 @@ def guard():
 
 ROLES = [('super', N_('超级管理员')), ('admin', N_('公司管理员')), ('operator', N_('员工（操作员）')), ('buyer', N_('采购与物流专员')), ('partner_admin', N_('伙伴管理员')), ('partner_user', N_('伙伴员工'))]
 PARTNER_ROLES = ('partner_admin', 'partner_user')
-PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'my_notify', 'set_lang', 'static'}
+PARTNER_EPS = {'partner_home', 'partner_team', 'logout', 'password', 'my_notify', 'pk_reg_options', 'pk_reg_verify', 'pk_delete', 'set_lang', 'static'}
 ADMIN_EPS = {'users', 'data_import', 'test_data'}
 SUPER_EPS = {'login_settings', 'companies'}
 STAFF_ROLES = ('super', 'admin', 'operator', 'buyer')
@@ -312,13 +316,18 @@ def inject_me():
     cs = my_companies(u) if u else []
     def qdata():
         return dict(sups=partners_of('supplier'), steps=[(k, str.__str__(n)) for k, (n, h) in STD_STEPS.items()])
-    return dict(fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
+    ntodo = 0
+    try:
+        if u and session.get('cid') and u['role'] not in PARTNER_ROLES: ntodo = len(my_todos(u, session['cid']))
+    except Exception: pass
+    return dict(ntodo=ntodo, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
 def headers(r):
     r.headers['X-Frame-Options'] = 'DENY'; r.headers['X-Content-Type-Options'] = 'nosniff'
     r.headers['Referrer-Policy'] = 'same-origin'; r.headers['X-Robots-Tag'] = 'noindex, nofollow'
     r.headers['Cache-Control'] = 'no-store'
+    if g.get('set_dv'): r.set_cookie('dv', g.set_dv, max_age=400 * 86400, httponly=True, secure=app.config['SESSION_COOKIE_SECURE'], samesite='Lax')
     return r
 
 # ---- FX ----
@@ -584,9 +593,22 @@ def create_user(email, role='admin'):
         u = mq1('SELECT * FROM users WHERE username=?', email)
     return u
 
-def do_login(u):
+def do_login(u, how=''):
     session.clear(); session['uid'] = u['id']; session.permanent = True
-    mex('UPDATE users SET last_login=? WHERE id=?', datetime.now().isoformat(timespec='seconds'), u['id'])
+    now = datetime.now().isoformat(timespec='seconds')
+    mex('UPDATE users SET last_login=? WHERE id=?', now, u['id'])
+    try:   # remember this browser; warn the owner when a browser we have never seen signs in
+        dv = request.cookies.get('dv') or ''
+        ip = request.headers.get('X-Real-IP', request.remote_addr); ua = (request.headers.get('User-Agent') or '')[:200]
+        known = bool(dv) and mq1('SELECT 1 FROM devices WHERE user_id=? AND dv=?', u['id'], hashlib.sha256(dv.encode()).hexdigest())
+        if not known:
+            had = mq1('SELECT 1 FROM devices WHERE user_id=?', u['id'])
+            dv = secrets.token_urlsafe(24); g.set_dv = dv
+            mex('INSERT OR REPLACE INTO devices VALUES(?,?,?,?,?,?)', u['id'], hashlib.sha256(dv.encode()).hexdigest(), ua, ip, now, now)
+            if had:
+                NT.deliver_async([u], '24 Portal: 新设备登录 · New sign-in', '账号 Account: %s\n时间 Time: %s (server)\nIP: %s\n设备 Device: %s\n\n如果不是你本人，请立即修改密码并联系管理员。\nIf this was not you, change your password and contact your administrator.' % (u['username'], now, ip, ua[:120]), BASE_URL + '/me/notify')
+        else: mex('UPDATE devices SET last_seen=?, ip=? WHERE user_id=? AND dv=?', now, ip, u['id'], hashlib.sha256(dv.encode()).hexdigest())
+    except Exception as e_: app.logger.warning('device check failed: %s', e_)
 
 def safe_next(nx): return nx if nx and nx.startswith('/') and not nx.startswith('//') else '/'
 
@@ -706,12 +728,13 @@ def my_notify():
             if f.get('test'):
                 res = NT.deliver(mq1('SELECT * FROM users WHERE id=?', u['id']), _('测试通知'), _('这是一条来自 24 Portal 的测试通知。收到就说明设置成功了。'), BASE_URL + '/me/notify')
             else: flash(_('已保存。'))
-    return render_template('notify.html', u=mq1('SELECT * FROM users WHERE id=?', u['id']), res=res, has=dict(email=NT.has_email(), sms=NT.has_sms()), mask=NT.mask_phone)
+    return render_template('notify.html', pks=mq('SELECT * FROM passkeys WHERE user_id=? ORDER BY id', u['id']), u=mq1('SELECT * FROM users WHERE id=?', u['id']), res=res, has=dict(email=NT.has_email(), sms=NT.has_sms()), mask=NT.mask_phone)
 
 def notify_new_batch(oid_):
     """tell the buyers of this company that a new batch is waiting to be ordered from the factory"""
     o = q1('SELECT * FROM orders WHERE id=?', oid_)
     lines = q('SELECT l.qty, p.sku, p.name, p.variant FROM order_lines l LEFT JOIN products p ON p.id=l.product_id WHERE l.order_id=?', oid_)
+    todo_add(mdb(), g.cid, 'order_batch', oid_, '向工厂订货 · Order from factory: %s' % o['code'], '/orders/%d' % oid_, role='buyer', body=o['supplier'] or '')
     rcp = [r for r in mq("SELECT u.* FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.company_id=? AND u.role='buyer'", g.cid) if r['id'] != session.get('uid')]
     if not rcp: return 0
     co = (mq1('SELECT name FROM companies WHERE id=?', g.cid) or {'name': ''})['name']
@@ -723,6 +746,156 @@ def notify_new_batch(oid_):
     if o['notes']: body.append('备注 Notes: %s' % o['notes'][:300])
     NT.deliver_async(rcp, title, '\n'.join(body), '%s/orders/%s' % (BASE_URL, oid_))
     return len(rcp)
+
+# ---- passkeys (WebAuthn) ----
+import passkeys as PK
+RP_ID = urllib.parse.urlparse(BASE_URL).hostname
+
+def default_channels(email, phone):
+    """China -> WeChat first (e-mail as backup); everywhere else -> e-mail"""
+    cn = (phone or '').startswith('+86') or (email or '').rsplit('.', 1)[-1] == 'cn'
+    return 'wechat,email' if cn else 'email'
+
+def _pk_origin(): return BASE_URL if os.environ.get('PORTAL_INSECURE') != '1' else request.host_url.rstrip('/')
+def _pk_rp(): return RP_ID if os.environ.get('PORTAL_INSECURE') != '1' else request.host.split(':')[0]
+
+@app.route('/passkey/reg/options', methods=['POST'])
+def pk_reg_options():
+    u = me(); ch = PK.challenge(); session['pk_reg'] = ch
+    return jsonify(challenge=ch, rp=dict(name='24 Portal', id=_pk_rp()), user=dict(id=PK.b64u(b'u%d' % u['id']), name=u['username'], displayName=u['display_name'] or u['username']),
+                   pubKeyCredParams=[dict(type='public-key', alg=-7), dict(type='public-key', alg=-257)], timeout=60000, attestation='none',
+                   authenticatorSelection=dict(residentKey='required', userVerification='preferred'),
+                   excludeCredentials=[dict(type='public-key', id=r['cred_id']) for r in mq('SELECT cred_id FROM passkeys WHERE user_id=?', u['id'])])
+
+@app.route('/passkey/reg/verify', methods=['POST'])
+def pk_reg_verify():
+    u = me(); ch = session.pop('pk_reg', None)
+    try:
+        if not ch: raise ValueError('no challenge')
+        r = PK.verify_registration(json.loads(request.form['cred']), ch, _pk_origin(), _pk_rp())
+        ua = request.headers.get('User-Agent', '')
+        name = request.form.get('name', '').strip()[:40] or next((n for k, n in (('iPhone', 'iPhone'), ('iPad', 'iPad'), ('Android', 'Android'), ('Macintosh', 'Mac'), ('Windows', 'Windows')) if k in ua), 'Passkey')
+        mex('INSERT INTO passkeys(user_id,cred_id,pem,alg,sign_count,name,created_at) VALUES(?,?,?,?,?,?,?)', u['id'], r['cred_id'], r['pem'], r['alg'], r['sign_count'], name, datetime.now().isoformat(timespec='seconds'))
+        return jsonify(ok=True)
+    except Exception as e_:
+        app.logger.warning('passkey registration failed: %s', e_); return jsonify(ok=False, error=_('通行密钥没有保存，请再试一次。')), 400
+
+@app.route('/passkey/delete', methods=['POST'])
+def pk_delete():
+    mex('DELETE FROM passkeys WHERE id=? AND user_id=?', inum(request.form.get('id')), session['uid']); flash(_('已删除这个通行密钥。'))
+    return redirect(url_for('my_notify'))
+
+@app.route('/passkey/login/options', methods=['POST'])
+def pk_login_options():
+    ch = PK.challenge(); session['pk_auth'] = ch
+    return jsonify(challenge=ch, rpId=_pk_rp(), timeout=60000, userVerification='preferred')
+
+@app.route('/passkey/login/verify', methods=['POST'])
+def pk_login_verify():
+    ch = session.pop('pk_auth', None)
+    try:
+        if not ch: raise ValueError('no challenge')
+        cred = json.loads(request.form['cred'])
+        pk = mq1('SELECT * FROM passkeys WHERE cred_id=?', cred.get('id')) or abort(400)
+        cnt = PK.verify_assertion(cred, ch, _pk_origin(), _pk_rp(), pk['pem'], pk['alg'], pk['sign_count'])
+        u = mq1('SELECT * FROM users WHERE id=?', pk['user_id'])
+        if not u: raise ValueError('user gone')
+        mex('UPDATE passkeys SET sign_count=?, last_used=? WHERE id=?', cnt, datetime.now().isoformat(timespec='seconds'), pk['id'])
+        do_login(u); return jsonify(ok=True, next=safe_next(request.form.get('next')))
+    except Exception as e_:
+        app.logger.warning('passkey login failed: %s', e_); return jsonify(ok=False, error=_('这个通行密钥不能登录。请用邮箱验证码或密码登录。')), 400
+
+# ---- to-do centre ----
+def _raw(path):
+    c = sqlite3.connect(path); c.row_factory = sqlite3.Row; return c
+
+def todo_add(m, cid, kind, ref, title, link, role=None, user_id=None, body='', auto=1, by=None, due=None):
+    """one open to-do per (company, kind, ref, target); returns id when it was created"""
+    if m.execute('SELECT 1 FROM todos WHERE company_id=? AND kind=? AND ref=? AND done_at IS NULL AND COALESCE(role,\'\')=? AND COALESCE(user_id,0)=?', (cid, kind, str(ref), role or '', user_id or 0)).fetchone(): return None
+    cur = m.execute('INSERT INTO todos(company_id,user_id,role,kind,ref,title,body,link,due,created_at,created_by,auto) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                    (cid, user_id, role, kind, str(ref), title, body, link, due, datetime.now().isoformat(timespec='seconds'), by, auto))
+    m.commit(); return cur.lastrowid
+
+def todo_sync(m, c, cid):
+    """keep the automatic to-dos in step with the batches: order from factory, missing receipts"""
+    now = datetime.now().isoformat(timespec='seconds')
+    orders = {o['id']: o for o in c.execute('SELECT id, code, supplier FROM orders')}
+    ordered = {r['order_id'] for r in c.execute("SELECT order_id FROM steps WHERE key='order' AND end_date IS NOT NULL AND end_date!=''")}
+    miss = {r['order_id']: r['n'] for r in c.execute("SELECT order_id, COUNT(*) n FROM costs WHERE receipt IS NULL OR receipt='' GROUP BY order_id")}
+    for oid, o in orders.items():
+        if oid not in ordered: todo_add(m, cid, 'order_batch', oid, '向工厂订货 · Order from factory: %s' % o['code'], '/orders/%d' % oid, role='buyer', body=o['supplier'] or '')
+        if miss.get(oid): todo_add(m, cid, 'receipt', oid, '补传收据 · Upload missing receipts: %s (%d)' % (o['code'], miss[oid]), '/receipts?oid=%d&has=no' % oid, role='buyer')
+    for t_ in m.execute("SELECT id, kind, ref FROM todos WHERE company_id=? AND done_at IS NULL AND auto=1", (cid,)).fetchall():
+        oid = inum(t_['ref'])
+        gone = oid not in orders or (t_['kind'] == 'order_batch' and oid in ordered) or (t_['kind'] == 'receipt' and not miss.get(oid))
+        if gone: m.execute('UPDATE todos SET done_at=?, done_by=0 WHERE id=?', (now, t_['id']))
+    m.commit()
+
+def my_todos(u, cid, all_=False):
+    rows = mq('SELECT * FROM todos WHERE company_id=? AND done_at IS NULL ORDER BY COALESCE(due, \'9999\'), id DESC', cid)
+    mine = [r for r in rows if r['user_id'] == u['id'] or (r['role'] and r['role'] == u['role']) or (not r['user_id'] and not r['role'] and u['role'] in ('admin', 'super'))]
+    return rows if (all_ and u['role'] in ('admin', 'super')) else mine
+
+@app.route('/todos', methods=['GET', 'POST'])
+def todos():
+    u = me(); cid = session['cid']
+    if request.method == 'POST':
+        f = request.form; act = f.get('act')
+        if act == 'done':
+            t_ = mq1('SELECT * FROM todos WHERE id=? AND company_id=?', inum(f.get('id')), cid) or abort(404)
+            if u['role'] in ('admin', 'super') or t_['user_id'] == u['id'] or t_['role'] == u['role']:
+                mex('UPDATE todos SET done_at=?, done_by=? WHERE id=?', datetime.now().isoformat(timespec='seconds'), u['id'], t_['id'])
+        elif act == 'add' and u['role'] in ('admin', 'super') and f.get('title', '').strip():
+            tgt = f.get('target', ''); uid_ = inum(tgt[2:]) if tgt.startswith('u:') else None; role_ = tgt[2:] if tgt.startswith('r:') and tgt[2:] in dict(ROLES) else None
+            if uid_ and not mq1('SELECT 1 FROM memberships WHERE user_id=? AND company_id=?', uid_, cid): abort(403)
+            title = f.get('title').strip()[:200]; link = f.get('link', '').strip() if f.get('link', '').strip().startswith('/') else '/todos'
+            tid = todo_add(mdb(), cid, 'manual', secrets.token_hex(4), title, link, role=role_, user_id=uid_, body=f.get('body', '').strip()[:1000], auto=0, by=u['id'], due=f.get('due') or None)
+            rcp = mq('SELECT u.* FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.company_id=? AND (u.id=? OR u.role=?)', cid, uid_ or 0, role_ or '-')
+            rcp = [r for r in rcp if r['id'] != u['id']]
+            if tid and rcp: NT.deliver_async(rcp, '新待办 · New to-do: %s' % title, (f.get('body', '').strip()[:600] or title) + ((u'\n截止 Due: %s' % f.get('due')) if f.get('due') else ''), BASE_URL + '/todos')
+            flash(_('已添加待办。'))
+        return redirect(url_for('todos', all=request.args.get('all') or None))
+    todo_sync(mdb(), db(), cid)
+    show_all = bool(request.args.get('all')) and u['role'] in ('admin', 'super')
+    rows = my_todos(u, cid, show_all)
+    names = {r['id']: (r['display_name'] or r['username']) for r in mq('SELECT id, username, display_name FROM users')}
+    done = mq('SELECT * FROM todos WHERE company_id=? AND done_at IS NOT NULL ORDER BY done_at DESC LIMIT 15', cid) if u['role'] in ('admin', 'super') else \
+        mq('SELECT * FROM todos WHERE company_id=? AND done_at IS NOT NULL AND (user_id=? OR role=?) ORDER BY done_at DESC LIMIT 15', cid, u['id'], u['role'])
+    staff = mq("SELECT u.id, u.username, u.display_name, u.role FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.company_id=? ORDER BY u.id", cid)
+    return render_template('todos.html', rows=rows, done=done, names=names, staff=staff, show_all=show_all, today=date.today().isoformat())
+
+def _digest_loop():
+    """every morning (08:00 local: China for +86 numbers, Montreal for everyone else) send each person the list of what is waiting for them"""
+    from zoneinfo import ZoneInfo
+    while True:
+        time.sleep(600)
+        try:
+            m = _raw(MASTER)
+            for tz, cn in (('Asia/Shanghai', True), ('America/Toronto', False)):
+                now = datetime.now(ZoneInfo(tz))
+                if now.hour < 8 or now.hour >= 11 or now.weekday() == 6: continue
+                key = 'digest:%s:%s' % (tz, now.date().isoformat())
+                if m.execute('INSERT OR IGNORE INTO settings(k,v) VALUES(?,?)', (key, '1')).rowcount != 1: m.commit(); continue
+                m.commit()
+                for co in m.execute('SELECT id, name FROM companies').fetchall():
+                    if os.path.exists(comp_path(co['id'])):
+                        c = _raw(comp_path(co['id']))
+                        try: todo_sync(m, c, co['id'])
+                        finally: c.close()
+                for u in m.execute("SELECT * FROM users WHERE role NOT IN ('partner_admin','partner_user')").fetchall():
+                    if ((u['phone'] or '').startswith('+86')) != cn: continue
+                    lines = []
+                    for co in m.execute('SELECT c.id, c.name FROM companies c ' + ('' if u['role'] == 'super' else 'JOIN memberships mb ON mb.company_id=c.id AND mb.user_id=%d' % u['id'])).fetchall():
+                        ts = [t_ for t_ in m.execute('SELECT * FROM todos WHERE company_id=? AND done_at IS NULL ORDER BY id', (co['id'],)).fetchall()
+                              if t_['user_id'] == u['id'] or (t_['role'] and t_['role'] == u['role'])]
+                        if ts: lines += ['【%s】' % co['name']] + ['- %s%s' % (t_['title'], (' (截止 due %s)' % t_['due']) if t_['due'] else '') for t_ in ts[:15]]
+                    if lines: NT.deliver(u, '今日待办 · Today\'s to-dos (%d)' % sum(1 for l in lines if l.startswith('- ')), '\n'.join(lines), BASE_URL + '/todos')
+            m.close()
+        except Exception as e_: app.logger.warning('digest failed: %s', e_)
+
+if os.environ.get('PORTAL_DIGEST') == '1':   # off until the to-do centre is finished
+    import threading
+    threading.Thread(target=_digest_loop, daemon=True).start()
 
 # ---- OAuth: Google / Apple (sign-in only for emails already added by an admin) ----
 def _post_form(url, data):
@@ -873,6 +1046,7 @@ def users():
                 if ph_ and not mq1('SELECT 1 FROM users WHERE phone=? AND id!=?', ph_, u['id']): mex('UPDATE users SET phone=? WHERE id=?', ph_, u['id'])
                 elif f.get('phone', '').strip(): flash(_('手机号没有保存：格式不对或已被其他账号使用。'))
                 if f.get('display_name', '').strip(): mex('UPDATE users SET display_name=? WHERE id=?', f.get('display_name').strip()[:60], u['id'])
+                if not old: mex('UPDATE users SET notify_ch=? WHERE id=?', default_channels(email, ph_), u['id'])
                 link = (u['username'], new_setup_link(u['id']))
             elif act == 'memb' and is_super():
                 uid = inum(f.get('uid')); t = mq1('SELECT * FROM users WHERE id=?', uid) or abort(404)
