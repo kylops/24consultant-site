@@ -7462,5 +7462,13 @@
  "条；每日和每月任何一个用完，就改发邮件。": {
   "en": "messages; when either the daily or monthly cap is used up, messages go out by email instead.",
   "fr": "messages ; dès que la limite quotidienne ou mensuelle est atteinte, l’envoi se fait par courriel."
+ },
+ "没有匹配的产品": {
+  "en": "No matching product",
+  "fr": "Aucun produit correspondant"
+ },
+ "输入 SKU 或名称搜索…": {
+  "en": "Type a SKU or name to search…",
+  "fr": "Saisir un SKU ou un nom…"
  }
 }

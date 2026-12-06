@@ -8,7 +8,7 @@
 <label>Client ID<input name="client_id" value="{{ gid }}" placeholder="xxxx.apps.googleusercontent.com" spellcheck="false"></label>
 <label>Client secret<input type="password" name="client_secret" placeholder="{{ '已保存（留空则不改）' if has_secret else '粘贴 Client secret' }}" autocomplete="new-password" spellcheck="false"></label>
 <div class="full formbar"><button class="btn">保存</button>{% if gid or has_secret %}<button class="btn danger" name="act" value="clear" onclick="return confirm('清除 Google 登录设置？')">清除</button>{% endif %}</div></form></div>
-<div class="card" id="sms"><h2 style="margin-top:0">短信（Twilio）{% if tw.on %}<span class="pill ok">已启用</span>{% else %}<span class="pill">未启用</span>{% endif %}</h2>
+{% if show_twilio %}<div class="card" id="sms"><h2 style="margin-top:0">短信（Twilio）{% if tw.on %}<span class="pill ok">已启用</span>{% else %}<span class="pill">未启用</span>{% endif %}</h2>
 <p class="muted">登录验证码和短信通知都通过 Twilio 发送。为了控制费用，每天最多发“每日上限”这么多条；超出后当天改发邮件，并给管理员发一封提醒。</p>
 <div class="smsq"><div><b>{{ sms_used }}</b> / {{ sms_limit }}<span>今天已用</span></div><div class="smsbar"><i style="width:{{ [sms_used / sms_limit * 100 if sms_limit else 100, 100]|min }}%" class="{{ 'full' if sms_used >= sms_limit }}"></i></div></div>
 <p class="muted sm">本月已用 <b>{{ sms_mused }}</b> / {{ sms_mlimit }} 条；每日和每月任何一个用完，就改发邮件。</p>
@@ -26,5 +26,5 @@
 <label>每日短信上限（条）<input name="sms_daily_limit" type="number" min="0" max="10000" value="{{ sms_limit }}"></label>
 <label>每月短信上限（条）<input name="sms_monthly_limit" type="number" min="0" max="100000" value="{{ sms_mlimit }}"></label>
 <div class="full formbar"><button class="btn">保存</button> <button class="btn ghost" name="test" value="1">保存并给我的手机发一条测试短信</button>{% if tw.on or tw.sid %}<button class="btn danger" name="act" value="twilio_clear" onclick="return confirm('清除 Twilio 设置？')">清除</button>{% endif %}</div></form>
-<p class="muted sm">Auth Token 加密保存在服务器上，页面上不会再显示。测试短信发到“我的账户”里填的手机号。</p></div>
+<p class="muted sm">Auth Token 加密保存在服务器上，页面上不会再显示。测试短信发到“我的账户”里填的手机号。</p></div>{% endif %}
 {% endblock %}

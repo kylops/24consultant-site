@@ -4,7 +4,7 @@
 <p class="muted" style="max-width:900px">和亚马逊后台的 Revenue Calculator 一样，左边是 FBA（亚马逊配送），右边是自己发货（FBM）。选一个库存里的产品，售价、成本、尺寸、重量、仓储费会自动带入；也可以直接改任何一个数字。费率按 Amazon.ca 公布的标准（{{ fees.checked }} 核对），亚马逊改价后可以在这里手动调整。</p>
 
 <section class="card acpick">
-<label class="acsku">选产品（库存里的 SKU）<select id="acp"><option value="">— 不选，自己填 —</option>{% for p in prods %}<option value="{{ p.id }}" {{ 'selected' if pick == p.id }}>{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select></label>
+<label class="acsku">选产品（库存里的 SKU）<select id="acp" data-combo data-ph="输入 SKU 或名称搜索…" data-none="没有匹配的产品"><option value="">— 不选，自己填 —</option>{% for p in prods %}<option value="{{ p.id }}" {{ 'selected' if pick == p.id }}>{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select></label>
 <div class="acchips" id="acchips"></div>
 <div class="acgrid">
 <label>售价 CAD<input id="price" inputmode="decimal" value="0"></label>
@@ -52,4 +52,4 @@
 <div class="card acverdict" id="acverdict"></div>
 <p class="muted sm">FBA 配送费按 Amazon.ca 的尺寸等级和计费重量算：计费重量取实际重量和体积重（长×宽×高÷{{ fees.dim_divisor }}）中较大的一个，信封类只看实际重量；售价低于 ${{ fees.low_price.under }} 的商品配送费少 ${{ fees.low_price.discount }}。仓储费按每立方米每月计（标准件 1–9 月 ${{ fees.storage.standard.off }}、10–12 月 ${{ fees.storage.standard.peak }}；大件 ${{ fees.storage.oversize.off }} / ${{ fees.storage.oversize.peak }}），库龄超过 180 天另有附加费，这里没有算进去。</p>
 <div id="acdata" hidden data-p="{{ prods|tojson|forceescape }}" data-f="{{ fees|tojson|forceescape }}" data-t="{{ {'envelope':'信封','standard':'标准件','small':'小号大件','medium':'中号大件','large':'大号大件','special':'超大件','better_fba':'FBA 每件多赚','better_fbm':'自己发货每件多赚','same':'两种方式差不多','permonth':'按每月卖出件数，每月多','stock':'库存','fba':'FBA','local':'本地','sold30':'近 30 天卖出','none':'—'}|tojson|forceescape }}"></div>
-<script src="{{ url_for('static', filename='amazon_calc.js') }}?v=1"></script>{% endblock %}
+<script src="{{ url_for('static', filename='combo.js') }}?v=1"></script><script src="{{ url_for('static', filename='amazon_calc.js') }}?v=1"></script>{% endblock %}

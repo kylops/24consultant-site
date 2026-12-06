@@ -1877,7 +1877,7 @@ def login_settings():
     return render_template('login_settings.html', gid=gid or '', has_secret=bool(gsec), redirect_uri=BASE_URL + '/auth/google/callback',
                            from_env=bool(os.environ.get('GOOGLE_CLIENT_ID')),
                            fb=dict(api_key=gsetting('firebase_api_key') or '', auth_domain=gsetting('firebase_auth_domain') or '', project_id=gsetting('firebase_project_id') or ''),
-                           fb_on=bool(SMS.firebase_config(sms_get)), sms_limit=SMS.daily_limit(sms_get), sms_used=SMS.used_today(sms_get), sms_mlimit=SMS.monthly_limit(sms_get), sms_mused=SMS.used_month(sms_get),
+                           fb_on=bool(SMS.firebase_config(sms_get)), show_twilio=bool(os.environ.get('SHOW_TWILIO')), sms_limit=SMS.daily_limit(sms_get), sms_used=SMS.used_today(sms_get), sms_mlimit=SMS.monthly_limit(sms_get), sms_mused=SMS.used_month(sms_get),
                            tw=dict(sid=NT.env('TWILIO_SID') or '', has_token=bool(NT.env('TWILIO_TOKEN')), frm=NT.env('TWILIO_FROM') or '', msg=NT.env('TWILIO_MSG_SID') or '',
                                    verify=NT.env('TWILIO_VERIFY_SID') or '', on=NT.has_sms(), env=bool(os.environ.get('TWILIO_SID'))),
                            sms_hist=[(r['k'][10:], r['v']) for r in mq("SELECT k, v FROM settings WHERE k LIKE 'sms_count:%' ORDER BY k DESC LIMIT 14")])
