@@ -4430,5 +4430,65 @@
 "：负责向工厂订货、发货和海运。能看到并编辑批次、每批的进货成本、运费和收据，能上传所有单据；看不到售价、利润、定价分析和仓库租金。老板新建批次时，他会立刻收到邮件 / 短信 / 微信通知。": {
 "en": ": orders from factories and handles shipping and ocean freight. Can see and edit batches, purchase costs, freight and receipts, and upload all documents; cannot see selling prices, profit, pricing analysis or warehouse rent. Gets an email / SMS / WeChat alert as soon as the owner creates a new batch.",
 "fr": ": commande auprès des usines et gère l’expédition et le fret maritime. Voit et modifie les lots, les coûts d’achat, le fret et les reçus, et téléverse tous les documents; ne voit pas les prix de vente, les profits, l’analyse des prix ni le loyer des entrepôts. Reçoit une alerte courriel / SMS / WeChat dès que le propriétaire crée un nouveau lot."
+},
+"，收到 6 位验证码后登录。": {
+"en": ", then sign in with the 6-digit code you receive.",
+"fr": ", puis connectez-vous avec le code à 6 chiffres reçu."
+},
+"只有管理员添加过的邮箱，或在“通知与手机”里登记过的手机号，才能收到验证码。": {
+"en": "Codes are sent only to emails added by an administrator or to numbers registered under “Notifications & phone”.",
+"fr": "Les codes sont envoyés seulement aux courriels ajoutés par un administrateur ou aux numéros enregistrés dans « Notifications et téléphone »."
+},
+"手机号没有保存：格式不对或已被其他账号使用。": {
+"en": "Mobile number not saved: invalid format or already used by another account.",
+"fr": "Numéro non enregistré : format invalide ou déjà utilisé par un autre compte."
+},
+"没收到请看一下垃圾邮件。": {
+"en": "Not there? Check your spam folder.",
+"fr": "Rien reçu? Vérifiez vos courriels indésirables."
+},
+"如果这个邮箱已登记在系统里，验证码已发出。": {
+"en": "If this email is registered, a code has been sent.",
+"fr": "Si ce courriel est enregistré, un code a été envoyé."
+},
+"24 Portal 登录验证码：{c}": {
+"en": "24 Portal sign-in code: {c}",
+"fr": "Code de connexion 24 Portal : {c}"
+},
+"← 用密码登录": {
+"en": "← Sign in with password",
+"fr": "← Se connecter avec un mot de passe"
+},
+"不用密码：输入登记过的": {
+"en": "No password needed: enter your registered",
+"fr": "Sans mot de passe : saisissez votre"
+},
+"姓名（选填）": {
+"en": "Name (optional)",
+"fr": "Nom (facultatif)"
+},
+"手机号（选填，带国家区号）": {
+"en": "Mobile number (optional, with country code)",
+"fr": "Numéro de mobile (facultatif, avec indicatif)"
+},
+"如果不是你本人操作，请忽略这封邮件。": {
+"en": "If you did not request this, ignore this email.",
+"fr": "Si vous n’avez pas fait cette demande, ignorez ce courriel."
+},
+"验证码登录还没有开通。": {
+"en": "Code sign-in is not enabled yet.",
+"fr": "La connexion par code n’est pas encore activée."
+},
+"验证码登录": {
+"en": "Sign in with a code",
+"fr": "Connexion par code"
+},
+"不用密码：用手机或邮箱验证码登录": {
+"en": "No password: sign in with a code by SMS or email",
+"fr": "Sans mot de passe : connexion par code SMS ou courriel"
+},
+"重新发送": {
+"en": "Resend",
+"fr": "Renvoyer"
 }
 }

@@ -604,7 +604,7 @@ def login():
                 _fails.pop(ip, None); do_login(u)
                 return redirect(safe_next(request.args.get('next')))
             _fails[ip] = (n + 1, time.time()); flash(_('邮箱或密码不正确。'))
-    return render_template('auth.html', prov=providers(), sms=NT.has_sms() or NT.has_verify())
+    return render_template('auth.html', prov=providers(), sms=NT.has_sms() or NT.has_verify() or NT.has_email())
 
 @app.route('/s/<token>', methods=['GET', 'POST'])
 def setup_link(token):
@@ -640,39 +640,53 @@ def password():
 _codes = {}   # phone -> [code_hash, expires, tries]
 _sms_ip = {}
 
+def _code_user(key):
+    if '@' in key: return mq1('SELECT * FROM users WHERE username=? OR notify_email=? ORDER BY username=? DESC', key, key, key)
+    return mq1('SELECT * FROM users WHERE phone=?', key)
+
 @app.route('/login/phone', methods=['GET', 'POST'])
 def login_phone():
-    if not (NT.has_sms() or NT.has_verify()): flash(_('短信登录还没有开通。')); return redirect(url_for('login'))
+    """one-time code sign-in: by SMS (Twilio) or by e-mail (free, uses SMTP)"""
+    sms_on, mail_on = NT.has_sms() or NT.has_verify(), NT.has_email()
+    if not (sms_on or mail_on): flash(_('验证码登录还没有开通。')); return redirect(url_for('login'))
     ip = request.headers.get('X-Real-IP', request.remote_addr); stage = 'phone'; ph = ''
+    mode = request.values.get('by') if request.values.get('by') in ('sms', 'email') else ('sms' if sms_on else 'email')
+    if mode == 'sms' and not sms_on: mode = 'email'
+    if mode == 'email' and not mail_on: mode = 'sms'
     if request.method == 'POST':
-        f = request.form; ph = NT.norm_phone((f.get('cc', '') + f.get('phone', '')) if not f.get('phone', '').strip().startswith(('+', '00')) else f.get('phone'))
+        f = request.form
+        if mode == 'email': ph = norm(f.get('email')) if '@' in (f.get('email') or '') else None
+        else: ph = NT.norm_phone((f.get('cc', '') + f.get('phone', '')) if not f.get('phone', '').strip().startswith(('+', '00')) else f.get('phone'))
         if f.get('code'):
             stage = 'code'; c = _codes.get(ph)
             if not c or c[1] < time.time() or c[2] >= 5: flash(_('验证码已失效，请重新获取。')); stage = 'phone'
             elif (NT.verify_check(ph, f.get('code', '').strip()) if c[0] == 'verify' else check_password_hash(c[0], f.get('code', '').strip())):
-                _codes.pop(ph, None); u = mq1('SELECT * FROM users WHERE phone=?', ph)
+                _codes.pop(ph, None); u = _code_user(ph)
                 if u:
-                    mex('UPDATE users SET phone_ok=1 WHERE id=?', u['id']); do_login(u); return redirect(safe_next(request.args.get('next')))
+                    if mode == 'sms': mex('UPDATE users SET phone_ok=1 WHERE id=?', u['id'])
+                    do_login(u); return redirect(safe_next(request.args.get('next')))
                 stage = 'phone'
             else: c[2] += 1; flash(_('验证码不正确。'))
-        elif not ph: flash(_('请输入带国家区号的手机号，例如 +86 138 0000 0000 或 +1 514 000 0000。'))
+        elif not ph: flash(_('请输入有效的邮箱。') if mode == 'email' else _('请输入带国家区号的手机号，例如 +86 138 0000 0000 或 +1 514 000 0000。'))
         else:
             hits = [x for x in _sms_ip.get(ip, []) if x > time.time() - 3600]
             if len(hits) >= 6 or (_codes.get(ph) and _codes[ph][1] - 540 > time.time()): flash(_('请求太频繁，请稍后再试。'))
             else:
                 _sms_ip[ip] = hits + [time.time()]; stage = 'code'
-                u = mq1('SELECT * FROM users WHERE phone=?', ph)
+                u = _code_user(ph)
                 if u:
                     try:
-                        if NT.has_verify():
+                        if mode == 'sms' and NT.has_verify():
                             NT.verify_start(ph, session.get('lang', 'zh')); _codes[ph] = ['verify', time.time() + 600, 0]
                         else:
                             code = '%06d' % secrets.randbelow(10 ** 6)
                             _codes[ph] = [generate_password_hash(code), time.time() + 600, 0]
-                            NT.send_sms(ph, _('24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code))
-                    except Exception as e_: app.logger.warning('sms login failed: %s', e_)
-                flash(_('如果这个号码已登记在系统里，验证码已发出。'))
-    return render_template('auth_phone.html', stage=stage, ph=ph)
+                            msg = _('24 Portal 登录验证码：{c}，10 分钟内有效。请勿告诉任何人。').format(c=code)
+                            if mode == 'sms': NT.send_sms(ph, msg)
+                            else: NT.send_email(ph, _('24 Portal 登录验证码：{c}').format(c=code), msg + '\n\n' + _('如果不是你本人操作，请忽略这封邮件。') + '\n' + BASE_URL)
+                    except Exception as e_: app.logger.warning('code login failed: %s', e_)
+                flash(_('如果这个邮箱已登记在系统里，验证码已发出。') if mode == 'email' else _('如果这个号码已登记在系统里，验证码已发出。'))
+    return render_template('auth_phone.html', stage=stage, ph=ph, mode=mode, sms_on=sms_on, mail_on=mail_on)
 
 @app.route('/me/notify', methods=['GET', 'POST'])
 def my_notify():
@@ -855,6 +869,10 @@ def users():
                 elif role != 'super':
                     picked = {inum(x) for x in f.getlist('cos')} & mine or {cid}
                     for c_ in picked: mex('INSERT OR IGNORE INTO memberships VALUES(?,?)', u['id'], c_)
+                ph_ = NT.norm_phone(f.get('phone', '')) if f.get('phone', '').strip() else None
+                if ph_ and not mq1('SELECT 1 FROM users WHERE phone=? AND id!=?', ph_, u['id']): mex('UPDATE users SET phone=? WHERE id=?', ph_, u['id'])
+                elif f.get('phone', '').strip(): flash(_('手机号没有保存：格式不对或已被其他账号使用。'))
+                if f.get('display_name', '').strip(): mex('UPDATE users SET display_name=? WHERE id=?', f.get('display_name').strip()[:60], u['id'])
                 link = (u['username'], new_setup_link(u['id']))
             elif act == 'memb' and is_super():
                 uid = inum(f.get('uid')); t = mq1('SELECT * FROM users WHERE id=?', uid) or abort(404)

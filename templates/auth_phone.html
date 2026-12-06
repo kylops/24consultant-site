@@ -1,13 +1,16 @@
-{% extends 'auth_base.html' %}{% block title %}手机登录{% endblock %}
-{% block authbody %}<h1>手机登录</h1><p class="muted sub">只有在“通知与手机”里登记过的号码才能用短信登录。</p>
-<form method="post" class="form authform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
-{% if stage=='code' %}<input type="hidden" name="phone" value="{{ ph }}">
-<p class="muted sm">验证码已发送到 <b>{{ ph }}</b>（10 分钟内有效）。</p>
+{% extends 'auth_base.html' %}{% block title %}验证码登录{% endblock %}
+{% block authbody %}<h1>验证码登录</h1><p class="muted sub">不用密码：输入登记过的{{ '手机号' if mode=='sms' else '邮箱' }}，收到 6 位验证码后登录。</p>
+{% if sms_on and mail_on %}<div class="seg" style="display:flex;gap:6px;margin:0 0 14px"><a class="btn {{ '' if mode=='sms' else 'ghost' }}" href="/login/phone?by=sms">短信</a><a class="btn {{ '' if mode=='email' else 'ghost' }}" href="/login/phone?by=email">邮箱</a></div>{% endif %}
+<form method="post" action="/login/phone?by={{ mode }}{{ ('&next=' ~ request.args.next|urlencode) if request.args.next }}" class="form authform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+{% if stage=='code' %}<input type="hidden" name="{{ 'phone' if mode=='sms' else 'email' }}" value="{{ ph }}">
+<p class="muted sm">验证码已发送到 <b>{{ ph }}</b>（10 分钟内有效）。{% if mode=='email' %}没收到请看一下垃圾邮件。{% endif %}</p>
 <label>6 位验证码<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
-<button class="btn wide">登录</button><p class="muted sm" style="text-align:center;margin-top:12px"><a href="/login/phone">换一个号码 / 重新发送</a></p>
+<button class="btn wide">登录</button><p class="muted sm" style="text-align:center;margin-top:12px"><a href="/login/phone?by={{ mode }}">重新发送</a></p>
+{% elif mode=='email' %}<label>邮箱<input type="email" name="email" autocomplete="email" required autofocus></label>
+<button class="btn wide">发送验证码</button>
 {% else %}<label>国家 / 地区<select name="cc">{% for c,l in [('+1','加拿大 / 美国 Canada / USA'),('+86','中国大陆 China'),('+852','香港 Hong Kong'),('+853','澳门 Macau'),('+886','台湾 Taiwan'),('+44','英国 UK'),('+33','法国 France'),('+49','德国 Germany'),('+39','意大利 Italy'),('+34','西班牙 Spain'),('+351','葡萄牙 Portugal'),('+81','日本 Japan'),('+82','韩国 Korea'),('+65','新加坡 Singapore'),('+60','马来西亚 Malaysia'),('+66','泰国 Thailand'),('+84','越南 Vietnam'),('+91','印度 India'),('+61','澳大利亚 Australia'),('+52','墨西哥 Mexico'),('+55','巴西 Brazil')] %}<option value="{{ c }}">{{ c }} {{ l }}</option>{% endfor %}</select></label>
 <label>手机号<input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="138 0000 0000" required autofocus></label>
 <p class="muted sm">也可以直接输入完整号码，例如 +86 138 0000 0000。</p>
 <button class="btn wide">发送验证码</button>{% endif %}</form>
-<p class="muted sm" style="text-align:center;margin-top:14px"><a href="/login">← 用邮箱登录</a></p>{% endblock %}
-{% block authhelp %}手机号由你自己在“通知与手机”里登记，或由管理员代为登记。{% endblock %}
+<p class="muted sm" style="text-align:center;margin-top:14px"><a href="/login">← 用密码登录</a></p>{% endblock %}
+{% block authhelp %}只有管理员添加过的邮箱，或在“通知与手机”里登记过的手机号，才能收到验证码。{% endblock %}
