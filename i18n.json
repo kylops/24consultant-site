@@ -4562,5 +4562,149 @@
 "其他方式：Server酱 / 企业微信群": {
 "en": "Other options: ServerChan / WeCom group",
 "fr": "Autres options : ServerChan / groupe WeCom"
+},
+"· 上次使用": {
+"en": "· last used",
+"fr": "· dernière utilisation"
+},
+"例如：确认这批货的装柜日期": {
+"en": "e.g. confirm the loading date for this batch",
+"fr": "p. ex. confirmer la date de chargement de ce lot"
+},
+"删除这个通行密钥？": {
+"en": "Delete this passkey?",
+"fr": "Supprimer cette clé d’accès?"
+},
+"去设置 →": {
+"en": "Set it up →",
+"fr": "Configurer →"
+},
+"只看我的": {
+"en": "Only mine",
+"fr": "Seulement les miens"
+},
+"在常用的手机或电脑上各设置一次，以后登录不用输密码，用指纹或面容确认即可。比密码和短信更安全，在中国也能用。": {
+"en": "Set it up once on each phone or computer you use. After that you sign in with your fingerprint or face, no password. Safer than passwords and SMS, and it works in China too.",
+"fr": "Configurez-la une fois sur chaque téléphone ou ordinateur. Ensuite, connectez-vous avec votre empreinte ou votre visage, sans mot de passe. Plus sûr qu’un mot de passe ou un SMS, et fonctionne aussi en Chine."
+},
+"在这台设备上设置通行密钥": {
+"en": "Set up a passkey on this device",
+"fr": "Configurer une clé d’accès sur cet appareil"
+},
+"在这台设备上设置通行密钥，以后用指纹 / 面容一秒登录。": {
+"en": "set up a passkey on this device and sign in with your fingerprint or face in one second.",
+"fr": "configurez une clé d’accès sur cet appareil et connectez-vous en une seconde avec votre empreinte ou votre visage."
+},
+"我的待办": {
+"en": "My to-dos",
+"fr": "Mes tâches"
+},
+"截止": {
+"en": "Due",
+"fr": "Échéance"
+},
+"截止日期（选填）": {
+"en": "Due date (optional)",
+"fr": "Échéance (facultatif)"
+},
+"所有员工": {
+"en": "All staff",
+"fr": "Tout le personnel"
+},
+"所有采购与物流专员": {
+"en": "All purchasing & logistics coordinators",
+"fr": "Tous les coordonnateurs achats et logistique"
+},
+"更快、更安全地登录：": {
+"en": "Faster, safer sign-in:",
+"fr": "Connexion plus rapide et plus sûre :"
+},
+"最近处理完的": {
+"en": "Recently completed",
+"fr": "Terminées récemment"
+},
+"没有完成。还没设置过通行密钥的话，请先用下面的方式登录。": {
+"en": "Not completed. If you have not set up a passkey yet, sign in another way below first.",
+"fr": "Non terminé. Si vous n’avez pas encore de clé d’accès, connectez-vous d’abord autrement ci-dessous."
+},
+"没有完成，可以再试一次。": {
+"en": "Not completed, please try again.",
+"fr": "Non terminé, réessayez."
+},
+"派给谁": {
+"en": "Assign to",
+"fr": "Assigner à"
+},
+"添加于": {
+"en": "added",
+"fr": "ajoutée le"
+},
+"添加并通知对方": {
+"en": "Add and notify",
+"fr": "Ajouter et aviser"
+},
+"现在没有待办。": {
+"en": "Nothing to do right now.",
+"fr": "Rien à faire pour le moment."
+},
+"用通行密钥登录（指纹 / 面容）": {
+"en": "Sign in with a passkey (fingerprint / face)",
+"fr": "Se connecter avec une clé d’accès (empreinte / visage)"
+},
+"相关页面（选填）": {
+"en": "Related page (optional)",
+"fr": "Page liée (facultatif)"
+},
+"看全公司的待办": {
+"en": "All company to-dos",
+"fr": "Toutes les tâches de l’entreprise"
+},
+"系统自动完成": {
+"en": "completed automatically",
+"fr": "terminée automatiquement"
+},
+"给同事派一个待办": {
+"en": "Assign a to-do to a colleague",
+"fr": "Assigner une tâche à un collègue"
+},
+"要做什么": {
+"en": "What needs doing",
+"fr": "À faire"
+},
+"说明（选填）": {
+"en": "Notes (optional)",
+"fr": "Notes (facultatif)"
+},
+"还没有通行密钥。": {
+"en": "No passkeys yet.",
+"fr": "Aucune clé d’accès pour l’instant."
+},
+"这个浏览器不支持通行密钥，请换 Chrome、Safari 或 Edge。": {
+"en": "This browser does not support passkeys. Use Chrome, Safari or Edge.",
+"fr": "Ce navigateur ne prend pas en charge les clés d’accès. Utilisez Chrome, Safari ou Edge."
+},
+"通行密钥（指纹 / 面容登录）": {
+"en": "Passkeys (fingerprint / face sign-in)",
+"fr": "Clés d’accès (connexion par empreinte / visage)"
+},
+"需要处理的事情都在这里，处理完点“已处理”。": {
+"en": "Everything that needs your action is here. Click “Done” when it is handled.",
+"fr": "Tout ce qui demande votre action est ici. Cliquez sur « Traité » une fois terminé."
+},
+"通行密钥没有保存，请再试一次。": {
+"en": "The passkey was not saved. Please try again.",
+"fr": "La clé d’accès n’a pas été enregistrée. Réessayez."
+},
+"已删除这个通行密钥。": {
+"en": "Passkey deleted.",
+"fr": "Clé d’accès supprimée."
+},
+"这个通行密钥不能登录。请用邮箱验证码或密码登录。": {
+"en": "This passkey cannot sign in. Use an email code or your password.",
+"fr": "Cette clé d’accès ne permet pas de se connecter. Utilisez un code par courriel ou votre mot de passe."
+},
+"已添加待办。": {
+"en": "To-do added.",
+"fr": "Tâche ajoutée."
 }
 }

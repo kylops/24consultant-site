@@ -316,11 +316,15 @@ def inject_me():
     cs = my_companies(u) if u else []
     def qdata():
         return dict(sups=partners_of('supplier'), steps=[(k, str.__str__(n)) for k, (n, h) in STD_STEPS.items()])
-    ntodo = 0
+    ntodo = 0; nopk = False
     try:
-        if u and session.get('cid') and u['role'] not in PARTNER_ROLES: ntodo = len(my_todos(u, session['cid']))
-    except Exception: pass
-    return dict(ntodo=ntodo, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
+        if u and session.get('cid') and u['role'] not in PARTNER_ROLES:
+            cid = session['cid']
+            if time.time() - _synced.get(cid, 0) > 300: todo_sync(mdb(), db(), cid); _synced[cid] = time.time()
+            ntodo = len(my_todos(u, cid))
+        if u and request.endpoint == 'dashboard': nopk = not mq1('SELECT 1 FROM passkeys WHERE user_id=?', u['id'])
+    except Exception as e_: app.logger.warning('todo count failed: %s', e_)
+    return dict(ntodo=ntodo, nopk=nopk, fin=can_fin() if u else False, cv=can_cost() if u else False, qdata=qdata, me=u, ROLEN=dict(ROLES), my_cos=cs, cur_co=next((c for c in cs if c['id'] == session.get('cid')), cs[0] if cs else None))
 
 @app.after_request
 def headers(r):
@@ -811,7 +815,8 @@ def _raw(path):
 
 def todo_add(m, cid, kind, ref, title, link, role=None, user_id=None, body='', auto=1, by=None, due=None):
     """one open to-do per (company, kind, ref, target); returns id when it was created"""
-    if m.execute('SELECT 1 FROM todos WHERE company_id=? AND kind=? AND ref=? AND done_at IS NULL AND COALESCE(role,\'\')=? AND COALESCE(user_id,0)=?', (cid, kind, str(ref), role or '', user_id or 0)).fetchone(): return None
+    # an automatic to-do that someone already marked as handled is not created again
+    if m.execute('SELECT 1 FROM todos WHERE company_id=? AND kind=? AND ref=? AND (done_at IS NULL OR (auto=1 AND done_by>0)) AND COALESCE(role,\'\')=? AND COALESCE(user_id,0)=?', (cid, kind, str(ref), role or '', user_id or 0)).fetchone(): return None
     cur = m.execute('INSERT INTO todos(company_id,user_id,role,kind,ref,title,body,link,due,created_at,created_by,auto) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
                     (cid, user_id, role, kind, str(ref), title, body, link, due, datetime.now().isoformat(timespec='seconds'), by, auto))
     m.commit(); return cur.lastrowid
@@ -819,7 +824,8 @@ def todo_add(m, cid, kind, ref, title, link, role=None, user_id=None, body='', a
 def todo_sync(m, c, cid):
     """keep the automatic to-dos in step with the batches: order from factory, missing receipts"""
     now = datetime.now().isoformat(timespec='seconds')
-    orders = {o['id']: o for o in c.execute('SELECT id, code, supplier FROM orders')}
+    since = (date.today() - timedelta(days=180)).isoformat()   # only recent batches, so old history does not flood the list
+    orders = {o['id']: o for o in c.execute('SELECT id, code, supplier FROM orders WHERE COALESCE(order_date, created_at) >= ?', (since,))}
     ordered = {r['order_id'] for r in c.execute("SELECT order_id FROM steps WHERE key='order' AND end_date IS NOT NULL AND end_date!=''")}
     miss = {r['order_id']: r['n'] for r in c.execute("SELECT order_id, COUNT(*) n FROM costs WHERE receipt IS NULL OR receipt='' GROUP BY order_id")}
     for oid, o in orders.items():
@@ -830,6 +836,8 @@ def todo_sync(m, c, cid):
         gone = oid not in orders or (t_['kind'] == 'order_batch' and oid in ordered) or (t_['kind'] == 'receipt' and not miss.get(oid))
         if gone: m.execute('UPDATE todos SET done_at=?, done_by=0 WHERE id=?', (now, t_['id']))
     m.commit()
+
+_synced = {}
 
 def my_todos(u, cid, all_=False):
     rows = mq('SELECT * FROM todos WHERE company_id=? AND done_at IS NULL ORDER BY COALESCE(due, \'9999\'), id DESC', cid)
@@ -893,7 +901,7 @@ def _digest_loop():
             m.close()
         except Exception as e_: app.logger.warning('digest failed: %s', e_)
 
-if os.environ.get('PORTAL_DIGEST') == '1':   # off until the to-do centre is finished
+if os.environ.get('PORTAL_DIGEST', '1') == '1':
     import threading
     threading.Thread(target=_digest_loop, daemon=True).start()
 
