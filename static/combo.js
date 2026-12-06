@@ -49,7 +49,7 @@
       if (!inp.value.trim() && sel.value) pick(opts[0]);       // emptied the box = go back to "none"
       else sync();
     });
-    sel.addEventListener('change', sync);
+    sel.addEventListener('change', sync); sel._sync = sync;
     sync();
   }
   function all() { document.querySelectorAll('select[data-combo]').forEach(init); }

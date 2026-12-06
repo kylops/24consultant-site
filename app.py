@@ -171,6 +171,7 @@ def init_company_db(path):
     pc = {r[1] for r in c.execute('PRAGMA table_info(products)')}
     if 'reorder_point' not in pc: c.execute('ALTER TABLE products ADD COLUMN reorder_point INTEGER')
     if 'supplier_id' not in pc: c.execute('ALTER TABLE products ADD COLUMN supplier_id INTEGER')
+    if 'amz_cat' not in pc: c.execute('ALTER TABLE products ADD COLUMN amz_cat TEXT')
     oc = {r[1] for r in c.execute('PRAGMA table_info(orders)')}
     for col, typ in (('supplier_id', 'INTEGER'), ('forwarder_id', 'INTEGER'), ('alloc', "TEXT DEFAULT 'value'")):
         if col not in oc: c.execute(f'ALTER TABLE orders ADD COLUMN {col} {typ}')
@@ -2301,7 +2302,7 @@ def outbound():
                            OUT_STATUS=OUT_STATUS, today=date.today().isoformat(), currencies=CURRENCIES)
 
 # ---- products / analysis ----
-PF = ['brand','category','supplier_id','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes'] + PDIM + PFEE + ['amazon_sku', 'warehouse_id']
+PF = ['brand','category','supplier_id','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes'] + PDIM + PFEE + ['amazon_sku', 'warehouse_id', 'amz_cat']
 PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'} | set(PDIM) | set(PFEE)
 PINT = {'moq','reorder_point','supplier_id','warehouse_id'}
 
@@ -2975,8 +2976,21 @@ def amazon_calc():
         prods.append(dict(id=p['id'], sku=p['sku'], name=p['name'], variant=p['variant'] or '', brand=p['brand'] or '', category=p['category'] or '',
                           price=p['amazon_price'] or p['price'], msrp=p['msrp'], cost=landed_cached(p) if can_cost() else None,
                           l=p['unit_l'], w=p['unit_w'], h=p['unit_h'], kg=p['unit_kg'], inbound=p['fba_inbound'], fbm_ship=p['fbm_ship'],
-                          ads=p['ads_pct'], ret=p['return_pct'], wh_rate=rt, fba=iv.get('fba', 0), local=iv.get('local', 0), sold30=sold.get(p['id'], 0)))
+                          ads=p['ads_pct'], ret=p['return_pct'], wh_rate=rt, fba=iv.get('fba', 0), local=iv.get('local', 0), sold30=sold.get(p['id'], 0),
+                          amz=p['amz_cat'] or ''))
     return render_template('amazon_calc.html', prods=prods, fees=AF.as_json(), pick=inum(request.args.get('pid')))
+
+app.jinja_env.globals['AMZ_CATS'] = [(r['k'], r['label']) for r in AF.as_json()['referral']]
+
+@app.route('/tools/amazon-calc/cat', methods=['POST'])
+def amazon_calc_cat():
+    """remember a product's Amazon category (it decides the referral fee) when it is picked in the calculator"""
+    k = request.form.get('cat', '')
+    if k not in dict(AMZ_CATS_LIST()): return jsonify(ok=False), 400
+    ex('UPDATE products SET amz_cat=? WHERE id=?', k, inum(request.form.get('id')))
+    return jsonify(ok=True)
+
+def AMZ_CATS_LIST(): return [(r['k'], r['label']) for r in AF.as_json()['referral']]
 
 TR_KINDS = [('courier', N_('快递（FedEx / UPS / Canada Post 等）')), ('truck', N_('租车 / 卡车运费')), ('labor', N_('搬运工人')), ('pallet', N_('托盘 / 包材')), ('fuel', N_('油费 / 过路费')),
             ('equip', N_('叉车 / 设备租用')), ('handling', N_('仓库进出库费')), ('other', N_('其他'))]

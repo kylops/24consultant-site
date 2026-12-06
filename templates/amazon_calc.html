@@ -9,7 +9,7 @@
 <div class="acgrid">
 <label>售价 CAD<input id="price" inputmode="decimal" value="0"></label>
 <label>建议零售价 MSRP<input id="msrp" inputmode="decimal"></label>
-<label class="w2">亚马逊类目（决定佣金比例）<select id="cat">{% for r in fees.referral %}<option value="{{ r.k }}">{{ r.label }}</option>{% endfor %}</select></label>
+<label class="w2">亚马逊类目（决定佣金比例）<select id="cat" data-combo data-ph="输入类目搜索…" data-none="没有匹配的类目">{% for r in fees.referral %}<option value="{{ r.k }}">{{ r.label }}</option>{% endfor %}</select><small class="muted catnote" id="catnote"></small></label>
 <label>长 cm<input id="dl" inputmode="decimal"></label><label>宽 cm<input id="dw" inputmode="decimal"></label><label>高 cm<input id="dh" inputmode="decimal"></label><label>重量 kg<input id="wt" inputmode="decimal"></label>
 <label>产品成本（落地成本）/ 件<input id="cogs" inputmode="decimal"></label>
 <label>每月预计卖出（件）<input id="sold" inputmode="numeric" value="30"></label>
@@ -20,6 +20,7 @@
 <div class="accols">
 <section class="card accol" id="fba"><h2>亚马逊配送 FBA</h2>
 <div class="acrow"><b>售价</b><span class="acv" data-o="price"></span></div>
+<div class="acrow acmuted">买家付的运费<span class="acv" data-o="fba_shipin"></span></div>
 <details open><summary><b>亚马逊佣金</b><span class="acv" data-o="fba_ref"></span></summary><div class="acsub"><div class="acrow">佣金比例<span class="acv" data-o="ref_pct"></span></div><div class="acrow">最低佣金<span class="acv" data-o="ref_min"></span></div></div></details>
 <details open><summary><b>配送费</b><span class="acv" data-o="fba_ful"></span></summary><div class="acsub">
 <div class="acrow">尺寸等级<span class="acv" data-o="tier"></span></div><div class="acrow">计费重量<span class="acv" data-o="shipw"></span></div>
@@ -51,5 +52,5 @@
 </section></div>
 <div class="card acverdict" id="acverdict"></div>
 <p class="muted sm">FBA 配送费按 Amazon.ca 的尺寸等级和计费重量算：计费重量取实际重量和体积重（长×宽×高÷{{ fees.dim_divisor }}）中较大的一个，信封类只看实际重量；售价低于 ${{ fees.low_price.under }} 的商品配送费少 ${{ fees.low_price.discount }}。仓储费按每立方米每月计（标准件 1–9 月 ${{ fees.storage.standard.off }}、10–12 月 ${{ fees.storage.standard.peak }}；大件 ${{ fees.storage.oversize.off }} / ${{ fees.storage.oversize.peak }}），库龄超过 180 天另有附加费，这里没有算进去。</p>
-<div id="acdata" hidden data-p="{{ prods|tojson|forceescape }}" data-f="{{ fees|tojson|forceescape }}" data-t="{{ {'envelope':'信封','standard':'标准件','small':'小号大件','medium':'中号大件','large':'大号大件','special':'超大件','better_fba':'FBA 每件多赚','better_fbm':'自己发货每件多赚','same':'两种方式差不多','permonth':'按每月卖出件数，每月多','stock':'库存','fba':'FBA','local':'本地','sold30':'近 30 天卖出','none':'—'}|tojson|forceescape }}"></div>
+<div id="acdata" hidden data-c="{{ csrf() }}" data-p="{{ prods|tojson|forceescape }}" data-f="{{ fees|tojson|forceescape }}" data-t="{{ {'envelope':'信封','standard':'标准件','small':'小号大件','medium':'中号大件','large':'大号大件','special':'超大件','better_fba':'FBA 每件多赚','better_fbm':'自己发货每件多赚','same':'两种方式差不多','permonth':'按每月卖出件数，每月多','stock':'库存','fba':'FBA','local':'本地','sold30':'近 30 天卖出','cat_saved':'已存到这个产品','cat_guess':'按产品名自动判断，请确认','none':'—'}|tojson|forceescape }}"></div>
 <script src="{{ url_for('static', filename='combo.js') }}?v=1"></script><script src="{{ url_for('static', filename='amazon_calc.js') }}?v=1"></script>{% endblock %}

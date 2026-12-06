@@ -11,7 +11,7 @@
 <fieldset class="fset"><legend>基本信息</legend><label>SKU<input name="sku" value="{{ p.sku if p else '' }}" required></label>{{ fld('name') }}{{ fld('variant') }}{{ fld('brand') }}{{ fld('category') }}{{ fld('supplier_id') }}{{ fld('status') }}</fieldset>
 {% if fin %}<fieldset class="fset"><legend>价格</legend>{{ fld('msrp') }}{{ fld('price') }}{{ fld('wholesale') }}{{ fld('wholesale_ship') }}</fieldset>{% endif %}
 {% if fin %}<fieldset class="fset"><legend>成本与费用</legend>{{ fld('cost') }}{{ fld('ship') }}{{ fld('fee_pct') }}</fieldset>{% endif %}
-<fieldset class="fset"><legend>亚马逊</legend>{{ fld('asin') }}{% if fin %}{{ fld('amazon_price') }}{{ fld('coupon') }}{% endif %}{{ fld('upc') }}</fieldset>
+<fieldset class="fset"><legend>亚马逊</legend><label>亚马逊类目（决定佣金比例）<select name="amz_cat"><option value="">— 未设置，计算器里选 —</option>{% for k,l in AMZ_CATS %}<option value="{{ k }}" {{ 'selected' if p and p.amz_cat==k }}>{{ l }}</option>{% endfor %}</select></label>{{ fld('asin') }}{% if fin %}{{ fld('amazon_price') }}{{ fld('coupon') }}{% endif %}{{ fld('upc') }}</fieldset>
 <fieldset class="fset"><legend>尺寸与重量（算体积、仓储费用）</legend>
 {% for k,l in [('unit_l','单件 长 cm'),('unit_w','单件 宽 cm'),('unit_h','单件 高 cm'),('unit_kg','单件 重量 kg'),('ctn_qty','每箱件数'),('ctn_l','外箱 长 cm'),('ctn_w','外箱 宽 cm'),('ctn_h','外箱 高 cm'),('ctn_kg','外箱 重量 kg')] %}<label>{{ l }}<input name="{{ k }}" inputmode="decimal" value="{{ (p[k] if p[k] is not none else '') if p else '' }}"></label>{% endfor %}
 <p class="muted sm full">有外箱数据时按外箱体积算，否则按单件体积。</p></fieldset>

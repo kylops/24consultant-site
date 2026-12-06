@@ -7470,5 +7470,25 @@
  "输入 SKU 或名称搜索…": {
   "en": "Type a SKU or name to search…",
   "fr": "Saisir un SKU ou un nom…"
+ },
+ "— 未设置，计算器里选 —": {
+  "en": "— Not set; choose in the calculator —",
+  "fr": "— Non défini ; choisir dans le calculateur —"
+ },
+ "已存到这个产品": {
+  "en": "Saved to this product",
+  "fr": "Enregistré pour ce produit"
+ },
+ "按产品名自动判断，请确认": {
+  "en": "Guessed from the product name — please confirm",
+  "fr": "Deviné d’après le nom du produit — à confirmer"
+ },
+ "没有匹配的类目": {
+  "en": "No matching category",
+  "fr": "Aucune catégorie correspondante"
+ },
+ "输入类目搜索…": {
+  "en": "Type to search categories…",
+  "fr": "Saisir pour chercher une catégorie…"
  }
 }

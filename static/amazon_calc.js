@@ -59,7 +59,7 @@
     var m3 = l * w * h / 1e6, tr = tier(l, w, h, kg), dimkg = l * w * h / F.dim_divisor;
     var shipg = Math.ceil(1000 * (tr === 'envelope' ? kg : Math.max(kg, dimkg)));
     var ref = referral($('cat').value, price);
-    set('price', money(price)); set('ref_pct', pct(ref.rate)); set('ref_min', money(ref.min)); set('cogs', money(cogs));
+    set('fba_shipin', T.none); set('price', money(price)); set('ref_pct', pct(ref.rate)); set('ref_min', money(ref.min)); set('cogs', money(cogs));
     set('tier', tr ? T[tr] : T.none); set('shipw', tr ? (shipg / 1000).toFixed(2) + ' kg' : T.none);
     // FBA
     var base = tr ? fbaFee(tr, shipg, price) : 0, ov = $('fba_fee_ov').value.trim();
@@ -88,10 +88,18 @@
     v.className = 'card acverdict ' + (diff > 0 ? 'fba' : 'fbm');
   }
 
+  var GUESS = [[/pet|宠物|猫|狗/, 'pet'], [/toy|玩具/, 'toys'], [/baby|婴|母婴/, 'baby'], [/beauty|美妆|护肤|个护/, 'beauty'], [/furniture|家具/, 'furniture'], [/office|办公/, 'office'],
+    [/sport|outdoor|运动|户外/, 'sports'], [/auto|car |汽车|车载/, 'auto'], [/garden|lawn|园艺|草坪|花园/, 'garden'], [/tool|工具|家装|融雪|snow|melt|heat/, 'tools'],
+    [/electronic|电子|耳机|充电/, 'electronics'], [/kitchen|home|trash|bin|垃圾桶|厨房|家居|收纳|桶/, 'home']];
+  function guessCat(p) { var t = ((p.category || '') + ' ' + (p.name || '') + ' ' + (p.brand || '')).toLowerCase(); for (var i = 0; i < GUESS.length; i++) if (GUESS[i][0].test(t)) return GUESS[i][1]; return ''; }
+  function setCat(k) { var c = $('cat'); if (k && c.querySelector('option[value="' + k + '"]')) { c.value = k; if (c._sync) c._sync(); } }
+  function note(t) { $('catnote').textContent = t || ''; }
+
   function fill(id) {
     var p = P.find(function (x) { return String(x.id) === String(id); }); var chips = $('acchips');
     if (!p) { chips.innerHTML = ''; return calc(); }
     var v = function (x) { return x === null || x === undefined ? '' : x; };
+    if (p.amz) { setCat(p.amz); note(''); } else { var g = guessCat(p); if (g) { setCat(g); note(T.cat_guess); } else note(''); }
     $('price').value = v(p.price); $('msrp').value = v(p.msrp); $('dl').value = v(p.l); $('dw').value = v(p.w); $('dh').value = v(p.h); $('wt').value = v(p.kg);
     $('cogs').value = p.cost !== null && p.cost !== undefined ? Number(p.cost).toFixed(2) : '';
     $('inbound').value = v(p.inbound); $('fbm_ship').value = v(p.fbm_ship); $('wh_rate').value = p.wh_rate ? Number(p.wh_rate).toFixed(2) : '';
@@ -108,6 +116,13 @@
   });
   var m = new Date().getMonth(); if (m >= 9) document.querySelector('.acseason [data-s=peak]').click();
   $('acp').addEventListener('change', function () { fill(this.value); });
+  $('cat').addEventListener('change', function () {                    // a category picked for a product is remembered on that product
+    var id = $('acp').value; calc(); if (!id) return;
+    var k = this.value, p = P.find(function (x) { return String(x.id) === String(id); }); if (p) p.amz = k;
+    fetch('/tools/amazon-calc/cat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: '_csrf=' + encodeURIComponent(D.getAttribute('data-c')) + '&id=' + encodeURIComponent(id) + '&cat=' + encodeURIComponent(k) })
+      .then(function (r) { note(r.ok ? T.cat_saved : ''); }).catch(function () {});
+  });
   document.addEventListener('input', function (e) { if (e.target.closest('.acpick, .accol')) calc(); });
   document.addEventListener('change', function (e) { if (e.target.closest('.acpick, .accol')) calc(); });
   fill($('acp').value);
