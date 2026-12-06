@@ -787,11 +787,11 @@ def sms_quota_alert():
     gput(k, '1')
     lim = SMS.daily_limit(sms_get)
     supers = mq("SELECT * FROM users WHERE role='super'") or mq("SELECT * FROM users WHERE role='admin'")
-    NT.deliver_async(supers, {'zh': '短信额度已用完（今天 %d 条）' % lim, 'en': 'SMS allowance used up (%d today)' % lim, 'fr': 'Quota de SMS épuisé (%d aujourd’hui)' % lim},
-                     {'zh': '今天的 %d 条免费短信已经用完。\n从现在到明天，登录验证码改用邮件发送，短信通知也改发邮件。\n要提高上限，到“登录设置”里改每日上限（超出部分按 Firebase 价格计费）。' % lim,
-                      'en': "Today's %d free text messages are used up.\nUntil tomorrow, sign-in codes and SMS notifications go out by email instead.\nTo raise the cap, change the daily limit in Sign-in settings (extra messages are billed at Firebase rates)." % lim,
-                      'fr': 'Les %d SMS gratuits du jour sont épuisés.\nJusqu’à demain, les codes de connexion et les notifications SMS partent par courriel.\nPour augmenter la limite, modifiez-la dans Paramètres de connexion (SMS supplémentaires facturés au tarif Firebase).' % lim},
-                     BASE_URL + '/settings/login')
+    NT.deliver_async(supers, {'zh': '今天的短信已达上限（%d 条）' % lim, 'en': 'Daily SMS cap reached (%d)' % lim, 'fr': 'Limite quotidienne de SMS atteinte (%d)' % lim},
+                     {'zh': '今天已经发了 %d 条短信，达到你设的每日上限。\n从现在到明天，登录验证码和短信通知都改用邮件发送。\n要提高上限，到“用户 → 登录设置 → 短信（Twilio）”里修改。' % lim,
+                      'en': "%d text messages have gone out today, which is your daily cap.\nUntil tomorrow, sign-in codes and SMS notifications go out by email instead.\nTo raise the cap, go to Users → Sign-in settings → SMS (Twilio)." % lim,
+                      'fr': '%d SMS ont été envoyés aujourd’hui, soit votre limite quotidienne.\nJusqu’à demain, les codes de connexion et les notifications SMS partent par courriel.\nPour augmenter la limite : Utilisateurs → Paramètres de connexion → SMS (Twilio).' % lim},
+                     BASE_URL + '/settings/login#sms')
 
 def _setting_raw(k):
     """settings lookup that also works in background threads (no Flask context)"""
@@ -1012,8 +1012,10 @@ def login_phone():
                 u = _code_user(ph)
                 if u:
                     try:
-                        if mode == 'sms' and not (NT.has_verify() or NT.has_sms()):
-                            _email_code(u, ph)          # no server-side SMS provider (Firebase texts from the browser): email the code
+                        if mode == 'sms' and (not (NT.has_verify() or NT.has_sms()) or not _sms_take_raw()):
+                            if NT.has_verify() or NT.has_sms():
+                                sms_quota_alert(); flash(_('今天的短信额度已用完，验证码已发到你的邮箱。'))   # today's SMS cap is used up
+                            _email_code(u, ph)          # no SMS provider, or over the daily cap: email the code instead
                         elif mode == 'sms' and not _sms_take_raw():
                             sms_quota_alert(); _email_code(u, ph)     # today's SMS cap reached: the code goes by email
                             flash(_('今天的短信额度已用完，验证码已发到你的邮箱。'))
@@ -1028,7 +1030,7 @@ def login_phone():
                             else: NT.send_code_email(ph, _in(lg, '24 Portal 登录验证码'), code, 10, _in(lg, '用这个验证码登录 24 Portal，请勿告诉任何人。'), lg)
                     except Exception as e_: app.logger.warning('code login failed: %s', e_)
                 flash(_('如果这个邮箱已登记在系统里，验证码已发出。') if mode == 'email' else _('如果这个号码已登记在系统里，验证码已发出。'))
-    return render_template('auth_phone.html', stage=stage, ph=ph, mode=mode, sms_on=sms_on, mail_on=mail_on, fb=fb if mode == 'sms' and not NT.has_verify() else None)
+    return render_template('auth_phone.html', stage=stage, ph=ph, mode=mode, sms_on=sms_on, mail_on=mail_on, fb=fb if mode == 'sms' and not (NT.has_verify() or NT.has_sms()) else None)
 
 @app.route('/me/notify', methods=['GET', 'POST'])
 def my_notify():
@@ -2900,6 +2902,7 @@ def warehouses():
               for p in q('SELECT id, sku, name FROM products ORDER BY brand, id')]
     return render_template('warehouses.html', stats=st, currencies=CURRENCIES, base=BASE, whs=[o['w'] for o in st.values()], LOCS_=loc_list(), TR_KINDS=TR_KINDS,
                            trlog=transfer_log(), stockp=[s for s in stockp if s['at']], today=date.today().isoformat(),
+                           month_label={'zh': date.today().strftime('%Y 年 %-m 月'), 'fr': date.today().strftime('%Y-%m')}.get(cur_lang(), date.today().strftime('%B %Y')),
                            edit=q1('SELECT * FROM warehouses WHERE id=?', inum(request.args.get('edit'))) if request.args.get('edit') else None)
 
 @app.route('/orders/<int:oid>/storage', methods=['POST'])

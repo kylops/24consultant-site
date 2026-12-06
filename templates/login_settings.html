@@ -8,19 +8,21 @@
 <label>Client ID<input name="client_id" value="{{ gid }}" placeholder="xxxx.apps.googleusercontent.com" spellcheck="false"></label>
 <label>Client secret<input type="password" name="client_secret" placeholder="{{ '已保存（留空则不改）' if has_secret else '粘贴 Client secret' }}" autocomplete="new-password" spellcheck="false"></label>
 <div class="full formbar"><button class="btn">保存</button>{% if gid or has_secret %}<button class="btn danger" name="act" value="clear" onclick="return confirm('清除 Google 登录设置？')">清除</button>{% endif %}</div></form></div>
-<div class="card"><h2 style="margin-top:0">短信验证码（Google Firebase）{% if fb_on %}<span class="pill ok">已启用</span>{% else %}<span class="pill">未启用</span>{% endif %}</h2>
-<p class="muted">登录验证码由 Firebase 发短信。每天前 {{ sms_limit }} 条免费；用完后当天的验证码和短信通知自动改发邮件，并给管理员发一封提醒。以后换成其他短信服务（例如 Twilio）时只改这里，不用改别的。</p>
+<div class="card" id="sms"><h2 style="margin-top:0">短信（Twilio）{% if tw.on %}<span class="pill ok">已启用</span>{% else %}<span class="pill">未启用</span>{% endif %}</h2>
+<p class="muted">登录验证码和短信通知都通过 Twilio 发送。为了控制费用，每天最多发“每日上限”这么多条；超出后当天改发邮件，并给管理员发一封提醒。</p>
 <div class="smsq"><div><b>{{ sms_used }}</b> / {{ sms_limit }}<span>今天已用</span></div><div class="smsbar"><i style="width:{{ [sms_used / sms_limit * 100 if sms_limit else 100, 100]|min }}%" class="{{ 'full' if sms_used >= sms_limit }}"></i></div></div>
 {% if sms_hist %}<p class="muted sm">最近：{% for d,n in sms_hist %}{{ d[5:] }} {{ n }} 条{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
-<details class="mini"{% if not fb_on %} open{% endif %}><summary class="lnk">怎么设置 Firebase（约 10 分钟）</summary><ol class="alist">
-<li>打开 <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>，用公司 Google 账号登录，新建项目（例如 24-portal），不用开 Google Analytics。</li>
-<li>左侧 <b>Build → Authentication → Get started → Sign-in method</b>，启用 <b>Phone</b>。</li>
-<li>同一页 <b>Settings → Authorized domains</b>，添加 <code>portal.24consultant.ca</code>。</li>
-<li>项目要升级到 <b>Blaze（按量付费）</b> 才能发短信；每天前 10 条免费，超出按 Google 价格计费，下面的“每日上限”能防止超支。</li>
-<li>左上角齿轮 <b>Project settings → General → Your apps → Web（&lt;/&gt;）</b>，注册一个 Web 应用，复制显示的 <code>apiKey</code>、<code>authDomain</code>、<code>projectId</code> 粘贴到下面。</li></ol></details>
-<form method="post" class="form grid2" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="sms">
-<label>apiKey<input name="firebase_api_key" value="{{ fb.api_key }}" spellcheck="false" placeholder="AIza…"></label>
-<label>projectId<input name="firebase_project_id" value="{{ fb.project_id }}" spellcheck="false" placeholder="24-portal"></label>
-<label>authDomain<input name="firebase_auth_domain" value="{{ fb.auth_domain }}" spellcheck="false" placeholder="24-portal.firebaseapp.com"></label>
+<details class="mini"{% if not tw.on %} open{% endif %}><summary class="lnk">在哪里找这些值</summary><ol class="alist">
+<li>登录 <a href="https://console.twilio.com/" target="_blank" rel="noopener">console.twilio.com</a>，首页 <b>Account Info</b> 里有 <b>Account SID</b> 和 <b>Auth Token</b>（点 Show 后复制）。</li>
+<li><b>发送号码</b>：Phone Numbers → Manage → Active numbers，复制你买的号码（+1 开头）。或者填 Messaging Service SID（MG 开头），二选一。</li>
+<li><b>Verify Service SID</b>（选填，VA 开头）：Verify → Services 新建一个；填了以后登录验证码由 Twilio Verify 发送，国外号码送达率更高。</li></ol></details>
+<form method="post" class="form grid2" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="twilio">
+<label>Account SID<input name="twilio_sid" value="{{ tw.sid }}" spellcheck="false" placeholder="AC…"></label>
+<label>Auth Token<input type="password" name="twilio_token" placeholder="{{ '已保存（留空则不改）' if tw.has_token else '粘贴 Auth Token' }}" autocomplete="new-password" spellcheck="false"></label>
+<label>发送号码<input name="twilio_from" value="{{ tw.frm }}" spellcheck="false" placeholder="+1…" data-noiti></label>
+<label>或 Messaging Service SID<input name="twilio_msg_sid" value="{{ tw.msg }}" spellcheck="false" placeholder="MG…"></label>
+<label>Verify Service SID（选填）<input name="twilio_verify_sid" value="{{ tw.verify }}" spellcheck="false" placeholder="VA…"></label>
 <label>每日短信上限（条）<input name="sms_daily_limit" type="number" min="0" max="10000" value="{{ sms_limit }}"></label>
-<div class="full formbar"><button class="btn">保存</button>{% if fb_on %}<button class="btn danger" name="act" value="sms_clear" onclick="return confirm('清除 Firebase 设置？')">清除</button>{% endif %}</div></form></div>{% endblock %}
+<div class="full formbar"><button class="btn">保存</button> <button class="btn ghost" name="test" value="1">保存并给我的手机发一条测试短信</button>{% if tw.on or tw.sid %}<button class="btn danger" name="act" value="twilio_clear" onclick="return confirm('清除 Twilio 设置？')">清除</button>{% endif %}</div></form>
+<p class="muted sm">Auth Token 加密保存在服务器上，页面上不会再显示。测试短信发到“我的账户”里填的手机号。</p></div>
+{% endblock %}

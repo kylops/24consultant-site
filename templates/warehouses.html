@@ -5,7 +5,7 @@
 <div class="kpis"><div class="kpi"><b>{{ '%.1f'|format(o.cap) }} m³</b><span>可用容积{% if w.volume %}（{{ '%.1f'|format(w.volume*35.3147) }} 立方英尺）{% endif %}</span></div>
 <div class="kpi"><b>{{ '%.1f'|format(o.occ) }} m³{% if o.pct is not none %} · {{ (o.pct*100)|round(0)|int }}%{% endif %}</b><span>已占用</span></div>
 <div class="kpi"><b>{{ ('$%.2f'|format(o.rate)) if o.rate else '—' }}</b><span>每 m³ 每月（CAD）</span></div>
-<div class="kpi"><b>{{ ('$%.0f'|format(o.rent_cad)) if o.rent_cad else '—' }}</b><span>本月租金{% if w.promo_pct and w.promo_months %}（前 {{ w.promo_months }} 个月 {{ (w.promo_pct*100)|round(0)|int }}% off）{% endif %}</span></div>
+<div class="kpi"><b>{{ ('$%.0f'|format(o.rent_cad)) if o.rent_cad else '—' }}</b><span>{{ month_label }} 租金{% if w.promo_pct and w.promo_months %}（前 {{ w.promo_months }} 个月 {{ (w.promo_pct*100)|round(0)|int }}% off）{% endif %}</span></div>
 <div class="kpi"><b>{{ ('$%.0f'|format(o.idle)) if o.idle is not none else '—' }}</b><span>空置部分成本</span></div></div>
 {% if o.pct is not none %}<div class="whbar"><span style="width:{{ [o.pct*100,100]|min|round(1) }}%"></span></div>{% endif %}
 {% if o.items %}<table class="tbl small"><thead><tr><th>SKU</th><th class="r">库存</th><th class="r">单件体积 m³</th><th class="r">占用 m³</th><th class="r">每件每月</th><th class="r">每月仓储费</th></tr></thead><tbody>

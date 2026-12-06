@@ -7254,5 +7254,69 @@
  "快递（FedEx / UPS / Canada Post 等）": {
   "en": "Courier (FedEx / UPS / Canada Post…)",
   "fr": "Messagerie (FedEx / UPS / Postes Canada…)"
+ },
+ "Auth Token 加密保存在服务器上，页面上不会再显示。测试短信发到“我的账户”里填的手机号。": {
+  "en": "The Auth Token is stored encrypted on the server and never shown again. The test SMS goes to the phone number in My account.",
+  "fr": "L’Auth Token est chiffré sur le serveur et n’est plus affiché. Le SMS de test va au numéro de Mon compte."
+ },
+ "Verify Service SID（选填）": {
+  "en": "Verify Service SID (optional)",
+  "fr": "Verify Service SID (facultatif)"
+ },
+ "保存并给我的手机发一条测试短信": {
+  "en": "Save and text my phone a test",
+  "fr": "Enregistrer et m’envoyer un SMS de test"
+ },
+ "发送号码": {
+  "en": "Sender number",
+  "fr": "Numéro d’envoi"
+ },
+ "在哪里找这些值": {
+  "en": "Where to find these values",
+  "fr": "Où trouver ces valeurs"
+ },
+ "或 Messaging Service SID": {
+  "en": "or Messaging Service SID",
+  "fr": "ou Messaging Service SID"
+ },
+ "清除 Twilio 设置？": {
+  "en": "Clear the Twilio settings?",
+  "fr": "Effacer les paramètres Twilio ?"
+ },
+ "登录验证码和短信通知都通过 Twilio 发送。为了控制费用，每天最多发“每日上限”这么多条；超出后当天改发邮件，并给管理员发一封提醒。": {
+  "en": "Sign-in codes and SMS notifications are sent through Twilio. To control cost, at most the daily cap is sent each day; after that, messages go by email for the rest of the day and the admins get an alert.",
+  "fr": "Les codes de connexion et les notifications SMS passent par Twilio. Pour maîtriser les coûts, au plus la limite quotidienne est envoyée ; ensuite, les messages partent par courriel et les administrateurs sont avertis."
+ },
+ "短信（Twilio）": {
+  "en": "SMS (Twilio)",
+  "fr": "SMS (Twilio)"
+ },
+ "粘贴 Auth Token": {
+  "en": "Paste Auth Token",
+  "fr": "Coller l’Auth Token"
+ },
+ "里有": {
+  "en": "shows the",
+  "fr": "affiche"
+ },
+ "（点 Show 后复制）。": {
+  "en": " (click Show, then copy).",
+  "fr": " (cliquez sur Show, puis copiez)."
+ },
+ "（选填，VA 开头）：Verify → Services 新建一个；填了以后登录验证码由 Twilio Verify 发送，国外号码送达率更高。": {
+  "en": " (optional, starts with VA): create one under Verify → Services; sign-in codes are then sent by Twilio Verify, which delivers better to numbers abroad.",
+  "fr": " (facultatif, commence par VA) : créez-en un sous Verify → Services ; les codes sont alors envoyés par Twilio Verify, mieux livrés à l’étranger."
+ },
+ "，首页": {
+  "en": ", the home page’s",
+  "fr": ", la page d’accueil"
+ },
+ "：Phone Numbers → Manage → Active numbers，复制你买的号码（+1 开头）。或者填 Messaging Service SID（MG 开头），二选一。": {
+  "en": ": Phone Numbers → Manage → Active numbers, copy the number you bought (starts with +1). Or use a Messaging Service SID (starts with MG) instead.",
+  "fr": ": Phone Numbers → Manage → Active numbers, copiez le numéro acheté (commence par +1). Ou utilisez un Messaging Service SID (commence par MG)."
+ },
+ "租金": {
+  "en": "rent",
+  "fr": "loyer"
  }
 }
