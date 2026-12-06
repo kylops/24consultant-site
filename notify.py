@@ -40,7 +40,9 @@ def send_email(to, subject, text):
     m = EmailMessage(); m['From'] = env('SMTP_FROM') or env('SMTP_USER'); m['To'] = to; m['Subject'] = subject
     m.set_content(text)
     with smtplib.SMTP(env('SMTP_HOST'), int(env('SMTP_PORT', '587')), timeout=15) as s:
-        s.starttls(); s.login(env('SMTP_USER'), env('SMTP_PASS')); s.send_message(m)
+        s.ehlo(env('SMTP_HELO', 'portal.24consultant.ca')); s.starttls(); s.ehlo(env('SMTP_HELO', 'portal.24consultant.ca'))
+        if env('SMTP_PASS'): s.login(env('SMTP_USER'), env('SMTP_PASS'))   # no password = Google Workspace SMTP relay (IP allow-list)
+        s.send_message(m)
     return True
 
 def send_sms(phone, text):

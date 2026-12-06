@@ -2196,17 +2196,17 @@ INQ_DIR = os.path.join(DATA, 'inquiries'); os.makedirs(INQ_DIR, exist_ok=True)
 
 def _notify_inquiry(row):
     """optional e-mail alert; set SMTP_HOST, SMTP_USER, SMTP_PASS (and INQUIRY_TO) in /etc/24portal.env to enable"""
-    host = os.environ.get('SMTP_HOST')
-    if not host: return
-    import smtplib
+    if not NT.has_email(): return
     from email.message import EmailMessage
-    m = EmailMessage(); m['From'] = os.environ.get('SMTP_USER'); m['To'] = os.environ.get('INQUIRY_TO', 'info@24consultant.ca')
+    m = EmailMessage(); m['From'] = os.environ.get('SMTP_FROM') or os.environ.get('SMTP_USER'); m['To'] = os.environ.get('INQUIRY_TO', 'info@24consultant.ca')
     m['Reply-To'] = row['email']
     m['Subject'] = ('Job application: %s — %s' % (row['role'], row['name'])) if row['kind'] == 'apply' else ('Website contact: %s' % row['name'])
     m.set_content('\n'.join('%s: %s' % (k, row[k] or '') for k in ('name', 'email', 'phone', 'company', 'role', 'lang', 'message')) + '\n\n' + BASE_URL + '/inbox')
     try:
-        with smtplib.SMTP(host, int(os.environ.get('SMTP_PORT', '587')), timeout=15) as s:
-            s.starttls(); s.login(os.environ.get('SMTP_USER'), os.environ.get('SMTP_PASS')); s.send_message(m)
+        with NT.smtplib.SMTP(os.environ['SMTP_HOST'], int(os.environ.get('SMTP_PORT', '587')), timeout=15) as s:
+            s.ehlo('portal.24consultant.ca'); s.starttls(); s.ehlo('portal.24consultant.ca')
+            if os.environ.get('SMTP_PASS'): s.login(os.environ.get('SMTP_USER'), os.environ.get('SMTP_PASS'))
+            s.send_message(m)
     except Exception as e_: app.logger.warning('inquiry mail failed: %s', e_)
 
 @app.route('/web/form', methods=['POST'])
