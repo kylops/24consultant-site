@@ -1,22 +1,30 @@
 {% extends 'base.html' %}{% block title %}仓库{% endblock %}
 {% block body %}<div class="head"><h1>仓库与仓储费</h1></div>
 <p class="muted">每个仓库填月租金和容积。产品填了尺寸后，按它占仓库容积的比例把月租折算成每件的仓储费，用于落地成本和定价。</p>
-{% for id,o in stats.items() %}{% set w=o.w %}<section class="card"><div class="head"><h2>{{ w.code }}{% if w.name!=w.code %} · {{ w.name }}{% endif %}</h2><div class="acts"><a class="btn ghost sm" href="/warehouses?edit={{ w.id }}#form">编辑</a></div></div>
+{% for id,o in stats.items() %}{% set w=o.w %}{% set v=iso.get(id) %}<section class="card whc">
+<div class="whhead">{% if w.photo %}<img class="whph" src="/warehouses/{{ w.id }}/photo" alt="">{% endif %}
+<div class="whinfo"><h2>{{ w.code }}{% if w.name!=w.code %}<small> · {{ w.name }}</small>{% endif %}</h2>
+{% if w.address or w.phone or w.hours or w.site_url %}<dl class="whdl">
+{% if w.address %}<div><dt>地址</dt><dd><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ w.address|urlencode }}">{{ w.address }}</a></dd></div>{% endif %}
+{% if w.phone %}<div><dt>联系电话</dt><dd><a href="tel:{{ w.phone|replace(' ','') }}">{{ w.phone }}</a></dd></div>{% endif %}
+{% if w.hours %}<div><dt>营业时间</dt><dd class="hrs">{{ w.hours }}</dd></div>{% endif %}
+{% if w.site_url %}<div><dt>网站</dt><dd><a target="_blank" rel="noopener" href="{{ w.site_url }}">{{ w.site_url|replace('https://','')|replace('http://','')|truncate(34) }}</a></dd></div>{% endif %}</dl>
+{% else %}<p class="muted sm" style="margin:0">还没有填地址、电话和营业时间，点右边的“编辑”添加。</p>{% endif %}</div>
+<div class="acts"><a class="btn ghost sm" href="/warehouses?edit={{ w.id }}#form">编辑</a></div></div>
 <div class="kpis"><div class="kpi"><b>{{ '%.1f'|format(o.cap) }} m³</b><span>可用容积{% if w.volume %}（{{ '%.1f'|format(w.volume*35.3147) }} 立方英尺）{% endif %}</span></div>
 <div class="kpi"><b>{{ '%.1f'|format(o.occ) }} m³{% if o.pct is not none %} · {{ (o.pct*100)|round(0)|int }}%{% endif %}</b><span>已占用</span></div>
 <div class="kpi"><b>{{ ('$%.2f'|format(o.rate)) if o.rate else '—' }}</b><span>每 m³ 每月（CAD）</span></div>
 <div class="kpi"><b>{{ ('$%.0f'|format(o.rent_cad)) if o.rent_cad else '—' }}</b><span>{{ month_label }} 租金{% if w.promo_pct and w.promo_months %}（前 {{ w.promo_months }} 个月 {{ (w.promo_pct*100)|round(0)|int }}% off）{% endif %}</span></div>
 <div class="kpi"><b>{{ ('$%.0f'|format(o.idle)) if o.idle is not none else '—' }}</b><span>空置部分成本</span></div></div>
 {% if o.pct is not none %}<div class="whbar {{ 'hi' if o.pct>0.9 else 'mid' if o.pct>0.7 }}"><span style="width:{{ [[o.pct*100,100]|min,1.5]|max|round(1) }}%"></span><b>{{ (o.pct*100)|round(1) }}%</b><em>已占用 {{ '%.1f'|format(o.occ) }} / {{ '%.1f'|format(o.cap) }} m³</em></div>{% endif %}
-{% set v=iso.get(id) %}{% if v or w.address or w.photo %}<div class="whviz">
-{% if v %}<figure class="whfig">{{ v.svg }}<figcaption class="muted sm">{% if v.legend %}{% for l in v.legend %}<span class="lg"><i style="background:{{ l.color }}"></i>{{ l.sku }} · {{ l.stock }} 件{% if l.per > 1 %}{{ _('（{n} 箱）')|replace('{n}', l.n|string) }}{% endif %} · {{ l.dims }} cm · {{ '%.1f'|format(l.m3) }} m³</span>{% endfor %}{% else %}这个仓库里还没有带尺寸的库存。{% endif %}{% if v.over %}<b class="red"> 货已经装不下了</b>{% endif %}{% if not (w.dim_l and w.dim_w and w.dim_h) %}<div>没填长宽高，这张图是按容积估的形状。</div>{% endif %}</figcaption></figure>{% endif %}
-{% if w.photo or w.lat or w.address %}<div class="whsite">{% if w.photo %}<img src="/warehouses/{{ w.id }}/photo" alt="">{% endif %}
-{% if w.lat %}<iframe loading="lazy" title="street view" class="svw" src="https://www.google.com/maps?layer=c&cbll={{ w.lat }},{{ w.lng }}&cbp=12,0,0,0,0&output=svembed" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-<iframe loading="lazy" title="map" src="https://www.openstreetmap.org/export/embed.html?bbox={{ w.lng-0.004 }}%2C{{ w.lat-0.0025 }}%2C{{ w.lng+0.004 }}%2C{{ w.lat+0.0025 }}&layer=mapnik&marker={{ w.lat }}%2C{{ w.lng }}"></iframe>{% endif %}
-{% if w.address %}<div class="sm"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ w.address|urlencode }}">在 Google 地图打开</a>{% if w.lat %} · <a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={{ w.lat }},{{ w.lng }}">街景</a>{% endif %}{% if w.site_url %} · <a target="_blank" rel="noopener" href="{{ w.site_url }}">仓储公司网站</a>{% endif %}</div>{% endif %}</div>{% endif %}</div>{% endif %}
+{% if v %}<div class="whviz"><figure class="whfig">{{ v.svg }}</figure>
+<div class="whleg"><h3>仓库里的货</h3>{% if v.legend %}<ul>{% for l in v.legend %}<li><i style="background:{{ l.color }}"></i><div><b>{{ l.sku }}</b><span>{{ l.stock }} 件{% if l.per > 1 %}{{ _('（{n} 箱）')|replace('{n}', l.n|string) }}{% endif %} · {{ '%.1f'|format(l.m3) }} m³</span><em>{{ l.dims }} cm</em></div></li>{% endfor %}</ul>{% else %}<p class="muted sm">这个仓库里还没有带尺寸的库存。</p>{% endif %}
+{% if v.over %}<p class="red sm"><b>货已经装不下了</b></p>{% endif %}{% if not (w.dim_l and w.dim_w and w.dim_h) %}<p class="muted sm">没填长宽高，这张图是按容积估的形状。</p>{% endif %}</div></div>{% endif %}
 {% if o.items %}<table class="tbl small"><thead><tr><th>SKU</th><th class="r">库存</th><th class="r">单件体积 m³</th><th class="r">占用 m³</th><th class="r">每件每月</th><th class="r">每月仓储费</th></tr></thead><tbody>
 {% for i in o['items'] %}<tr><td><a href="/products/{{ i.p.id }}">{{ i.p.sku }}</a></td><td class="r">{{ i.stock }}</td><td class="r">{{ '%.4f'|format(i.v) if i.v else '缺尺寸' }}</td><td class="r">{{ '%.2f'|format(i.m3) if i.m3 else '—' }}</td><td class="r">{{ ('$%.3f'|format(i.per_unit)) if i.per_unit else '—' }}</td><td class="r">{{ ('$%.2f'|format(i.cost)) if i.cost else '—' }}</td></tr>{% endfor %}</tbody></table>
 {% else %}<p class="muted sm">这个仓库里还没有库存。</p>{% endif %}
+{% if w.lat %}<details class="whmap"><summary>地图与街景</summary><div class="whmaps"><iframe loading="lazy" title="street view" src="https://www.google.com/maps?layer=c&cbll={{ w.lat }},{{ w.lng }}&cbp=12,0,0,0,0&output=svembed" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+<iframe loading="lazy" title="map" src="https://www.openstreetmap.org/export/embed.html?bbox={{ w.lng-0.004 }}%2C{{ w.lat-0.0025 }}%2C{{ w.lng+0.004 }}%2C{{ w.lat+0.0025 }}&layer=mapnik&marker={{ w.lat }}%2C{{ w.lng }}"></iframe></div></details>{% endif %}
 {% if is_admin %}<form method="post" class="inl" onsubmit="return confirm('删除这个仓库？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ w.id }}"><button name="act" value="delete" class="lnk red">删除仓库</button></form>{% endif %}</section>
 {% else %}<div class="card empty">还没有仓库。在下面添加。</div>{% endfor %}
 <section class="card" id="transfer"><div class="head"><h2>仓库间调拨</h2></div>
@@ -41,6 +49,7 @@
 <section class="card" id="form"><h2>{{ '编辑仓库' if edit else '新建仓库' }}</h2>
 <form method="post" class="form grid3" enctype="multipart/form-data" id="whform"><input type="hidden" name="_csrf" value="{{ csrf() }}">{% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
 <label>编号<input name="code" value="{{ edit.code if edit else '' }}" placeholder="如 DEPOTIUM-310" required></label><label>名称<input name="name" value="{{ edit.name if edit else '' }}"></label><label>地址<input name="address" value="{{ edit.address if edit else '' }}"></label>
+<label>联系电话<input name="phone" type="tel" value="{{ edit.phone or '' if edit else '' }}"></label><label class="full">营业时间<input name="hours" placeholder="例如 周一至周五 9:00–17:00，周六 9:00–12:00" value="{{ edit.hours or '' if edit else '' }}"></label>
 <label>月租金<input name="rent" inputmode="decimal" value="{{ edit.rent if edit else '' }}"></label><label>币种<select name="currency">{% for cu in currencies %}<option {{ 'selected' if edit and edit.currency==cu or not edit and cu==base }}>{{ cu }}</option>{% endfor %}</select></label>
 <label>容积 m³（或在右边填英尺）<input name="volume" inputmode="decimal" value="{{ edit.volume if edit else '' }}"></label>
 <label>长 ft<input name="len" id="wlen" inputmode="decimal" value="{{ edit.dim_l or '' if edit else '' }}"></label><label>宽 ft<input name="wid" id="wwid" inputmode="decimal" value="{{ edit.dim_w or '' if edit else '' }}"></label><label>高 ft<input name="hgt" id="whgt" inputmode="decimal" value="{{ edit.dim_h or '' if edit else '' }}"></label>

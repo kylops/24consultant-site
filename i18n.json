@@ -7426,5 +7426,29 @@
  "显示更多": {
   "en": "Show more",
   "fr": "Afficher plus"
+ },
+ "联系电话": {
+  "en": "Phone",
+  "fr": "Téléphone"
+ },
+ "营业时间": {
+  "en": "Opening hours",
+  "fr": "Heures d’ouverture"
+ },
+ "还没有填地址、电话和营业时间，点右边的“编辑”添加。": {
+  "en": "No address, phone or opening hours yet. Click “Edit” on the right to add them.",
+  "fr": "Aucune adresse, téléphone ni heure d’ouverture. Cliquez sur « Modifier » à droite pour les ajouter."
+ },
+ "仓库里的货": {
+  "en": "Stock in this warehouse",
+  "fr": "Stock dans cet entrepôt"
+ },
+ "地图与街景": {
+  "en": "Map and street view",
+  "fr": "Carte et Street View"
+ },
+ "例如 周一至周五 9:00–17:00，周六 9:00–12:00": {
+  "en": "e.g. Mon–Fri 9:00–17:00, Sat 9:00–12:00",
+  "fr": "p. ex. lun–ven 9 h–17 h, sam 9 h–12 h"
  }
 }

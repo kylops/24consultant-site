@@ -166,7 +166,7 @@ def init_company_db(path):
         CREATE TABLE IF NOT EXISTS wh_vendors(id INTEGER PRIMARY KEY, name TEXT UNIQUE, last_used TEXT);
         CREATE TABLE IF NOT EXISTS wh_vendor_use(user_id INTEGER, vendor_id INTEGER, last_used TEXT, PRIMARY KEY(user_id, vendor_id));''')
     wc = {r[1] for r in c.execute('PRAGMA table_info(warehouses)')}
-    for col, typ in (('lat', 'REAL'), ('lng', 'REAL'), ('photo', 'TEXT'), ('dim_l', 'REAL'), ('dim_w', 'REAL'), ('dim_h', 'REAL'), ('site_url', 'TEXT'), ('sizes', 'TEXT')):
+    for col, typ in (('lat', 'REAL'), ('lng', 'REAL'), ('photo', 'TEXT'), ('dim_l', 'REAL'), ('dim_w', 'REAL'), ('dim_h', 'REAL'), ('site_url', 'TEXT'), ('sizes', 'TEXT'), ('phone', 'TEXT'), ('hours', 'TEXT')):
         if wc and col not in wc: c.execute(f'ALTER TABLE warehouses ADD COLUMN {col} {typ}')
     pc = {r[1] for r in c.execute('PRAGMA table_info(products)')}
     if 'reorder_point' not in pc: c.execute('ALTER TABLE products ADD COLUMN reorder_point INTEGER')
@@ -2814,7 +2814,8 @@ def wh_extra(wid, f):
     """dimensions (feet), website, size list, map position and photo for a warehouse"""
     l, w_, h = num(f.get('len')), num(f.get('wid')), num(f.get('hgt'))
     if l and w_ and h: ex('UPDATE warehouses SET dim_l=?,dim_w=?,dim_h=? WHERE id=?', l, w_, h, wid)
-    ex('UPDATE warehouses SET site_url=? WHERE id=?', (f.get('site_url') or '').strip() or None, wid)
+    for col in ('site_url', 'phone', 'hours'):
+        if col in f: ex(f'UPDATE warehouses SET {col}=? WHERE id=?', (f.get(col) or '').strip()[:300] or None, wid)
     if f.get('sizes') is not None: ex('UPDATE warehouses SET sizes=? WHERE id=?', f.get('sizes') or None, wid)
     w = q1('SELECT * FROM warehouses WHERE id=?', wid)
     if w['address'] and (not w['lat'] or f.get('regeo') == '1'):
