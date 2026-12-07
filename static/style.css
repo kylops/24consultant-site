@@ -567,3 +567,14 @@ label.acrow{font-weight:400}.acrow.check span{display:flex;gap:6px;align-items:c
  .gantt .gl .gdot{display:none}
 }
 .dates4>*{min-width:0}fieldset.pl{min-width:0}.pl input{width:100%;min-width:0;box-sizing:border-box}
+/* "+" quick-create menu in the phone header */
+.pwrap{position:relative;display:inline-flex}
+.pmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:230px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:6px;display:flex;flex-direction:column}
+.pmenu[hidden]{display:none!important}
+.pmenu b{font-size:11px;color:var(--mut);font-weight:600;padding:6px 12px 4px;letter-spacing:.04em}
+.pmenu a{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:46px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+.pmenu a:active,.pmenu a:hover{background:#f2f3f5}.pmenu a svg{width:20px;height:20px;flex:none;color:var(--mut)}
+/* warehouse tabs stay at the top while you scroll, so switching is one tap from anywhere on the page */
+.whtabs{position:sticky;top:0;z-index:15;background:var(--bg);margin-left:-4px;margin-right:-4px;padding:8px 4px}
+@media(max-width:700px){.whtabs{top:56px;margin:0 -16px;padding:8px 16px}}
+.whsw{display:contents}.whswtop{margin-top:6px}.whall{margin-bottom:18px}

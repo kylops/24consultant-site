@@ -112,3 +112,12 @@
   document.querySelectorAll('.gbox').forEach(function(g){if(g.scrollWidth<=g.clientWidth+2)return;var t=g.querySelector('.gtoday');if(!t)return;
     var lab=g.querySelector('.gl'),lw=lab?lab.offsetWidth:0;g.scrollLeft=Math.max(0,t.getBoundingClientRect().left-g.getBoundingClientRect().left-lw-(g.clientWidth-lw)*0.4)});
 })();
+
+// phone header "+": small menu of the things you create most
+(function(){
+  var b=document.getElementById('pbtn'),m=document.getElementById('pmenu');if(!b||!m)return;
+  function set(o){m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')}
+  b.addEventListener('click',function(e){e.stopPropagation();set(m.hidden)});
+  document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target))set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+})();

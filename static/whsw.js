@@ -14,7 +14,14 @@
     var on = tabs.filter(function (t) { return t.classList.contains('on'); })[0];
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
-  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-w')); }); });
+  var nav = document.getElementById('whtabs');
+  function toTop() {   // after switching from further down the page, land on the top of the chosen warehouse (just under the sticky tabs)
+    var w = tabs.filter(function (t) { return t.classList.contains('on'); })[0], id = w && w.getAttribute('data-w');
+    var el = id === 'all' ? all : document.getElementById('wh-' + id); if (!el) return;
+    var off = nav.getBoundingClientRect().bottom + 8, y = el.getBoundingClientRect().top;
+    if (y < off || y > window.innerHeight * 0.6) window.scrollBy({ top: y - off, behavior: 'smooth' });
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-w')); toTop(); }); });
   minis.forEach(function (m) { m.addEventListener('click', function (e) { e.preventDefault(); show(m.getAttribute('data-w')); window.scrollTo(0, 0); }); });
   q.addEventListener('input', function () {
     var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;

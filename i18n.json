@@ -7574,5 +7574,13 @@
  "← 左右滑动看完整时间线，点色条看详情 →": {
   "en": "← Swipe to see the whole timeline, tap a bar for details →",
   "fr": "← Faites glisser pour voir toute la chronologie, touchez une barre pour les détails →"
+ },
+ "新建": {
+  "en": "New",
+  "fr": "Nouveau"
+ },
+ "伙伴（工厂 / 货代 / 客户）": {
+  "en": "Partner (factory / forwarder / customer)",
+  "fr": "Partenaire (usine / transitaire / client)"
  }
 }
