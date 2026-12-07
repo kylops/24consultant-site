@@ -578,3 +578,49 @@ label.acrow{font-weight:400}.acrow.check span{display:flex;gap:6px;align-items:c
 .whtabs{position:sticky;top:0;z-index:15;background:var(--bg);margin-left:-4px;margin-right:-4px;padding:8px 4px}
 @media(max-width:700px){.whtabs{top:56px;margin:0 -16px;padding:8px 16px}}
 .whsw{display:contents}.whswtop{margin-top:6px}.whall{margin-bottom:18px}
+/* payments and reimbursements */
+.tag2.muted{background:#f1f2f4;color:var(--mut)}
+.kpi.warnk{border-left-color:#e0a100}
+.owe h2{margin:0 0 8px;font-size:15px}.owel{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}.owel li{display:flex;gap:10px;align-items:baseline}.owel li span{font-variant-numeric:tabular-nums;color:#a30d25;font-weight:600}.owel a{font-size:12px}
+.pflow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px}.pflow span{background:#f3f4f6;border:1px solid var(--line);border-radius:8px;padding:2px 8px;white-space:nowrap}.pflow i{font-style:normal;color:var(--mut)}
+.pflow.big{font-size:14px;gap:10px 8px;margin:4px 0 16px}.pflow.big span{padding:8px 12px;border-radius:10px;background:#fff;box-shadow:var(--sh);font-weight:600}.pflow.big span:last-child{border-color:#2e9b4f;background:#f2faf4}
+.pflow.big i{display:flex;flex-direction:column;align-items:center;font-size:18px;line-height:1}.pflow.big i em{font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pgrid>div{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fbfbfc;min-width:0}
+.pgrid small{color:var(--mut);font-size:12px}.pgrid b{font-size:16px}.pgrid .warnt{color:var(--warn)}
+.pfiles{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}.pfiles li{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.payform .actsrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.delrow{display:block;margin-top:10px;text-align:right}
+.opays{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.opays>b{font-size:12px;color:var(--mut);margin-right:4px}
+.opay{display:inline-flex;gap:8px;align-items:center;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:12px;color:var(--ink);text-decoration:none}.opay:hover{border-color:#c9ced4}.opay span:first-child{font-weight:700}.opay.add{color:var(--red);border-style:dashed}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.pgrid,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.pflow.big{flex-direction:column;align-items:stretch}.pflow.big i{transform:none}.pflow.big i{flex-direction:row;gap:8px;justify-content:center}}
+/* shipping profiles */
+.sptbl .spn{width:72px;min-height:34px;padding:4px 8px;text-align:right}.sptbl .spu{width:66px;min-height:34px;padding:4px 6px}
+.sptbl tr.spmiss td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+@media(max-width:700px){.sptbl .spn,.sptbl .spu{width:100%;min-height:40px}}
+.actd{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;max-width:520px}.actd span{white-space:normal;overflow-wrap:anywhere}.actd em{font-style:normal;color:var(--mut)}
+/* stock planning */
+.planf .full{display:flex;gap:10px}
+.planr h2{margin:0 0 4px}.planok{background:#f2faf4;border:1px solid #cfe9d6;border-radius:10px;padding:10px 14px;color:#2e7d43}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.lane{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:10px;min-width:0}
+.lane.best{border-color:#2e9b4f;box-shadow:0 0 0 2px rgba(46,155,79,.15)}.lane.late{background:#fcfcfd}
+.lnh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.lnd{display:flex;flex-direction:column;gap:2px}.lnd small{color:var(--mut);font-size:12px}.lnd strong{font-size:24px;font-variant-numeric:tabular-nums}.lnd .bad,.lnd strong.bad{color:var(--red)}
+.lane dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}.lane dt{color:var(--mut)}.lane dd{margin:0;font-variant-numeric:tabular-nums}
+.pltl{position:relative;margin:6px 0 10px}.pltr{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:38px;border-top:1px solid var(--line2)}
+.pll{font-size:13px;font-weight:600;padding-right:10px}.pltk{position:relative;height:38px}
+.pltk .seg{position:absolute;top:13px;height:12px;border-radius:3px;border-right:1px solid #fff}
+.seg.s0{background:#9aa3ad}.seg.s1{background:#c98a12}.seg.s2{background:#6aa0ee}.seg.s3{background:#2f6fd6}.seg.s4{background:#7b5cd6}.seg.s5{background:#2e9b4f}.seg.s6{background:#1f6f3a}.seg.s7{background:#ff9900}
+.pltk .mk{position:absolute;top:2px;bottom:2px;width:2px}.mk.t{background:var(--red)}.mk.n{background:#111;opacity:.55}
+.pltk .evb,.pltleg .evb{position:absolute;top:6px;bottom:6px;background:rgba(240,170,0,.28);border-radius:3px}
+.pltax{position:relative;height:18px;margin-left:150px}.pltax span{position:absolute;transform:translateX(-50%);font-size:11px;white-space:nowrap}.pltax .t{color:var(--red)}.pltax .e{color:#9a6200}
+.pltleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0 150px;font-size:12px;color:var(--ink2)}.pltleg span{display:inline-flex;align-items:center;gap:6px}
+.pltleg .seg,.pltleg .evb{position:static;display:inline-block;width:14px;height:10px;border-radius:2px}
+.pltd{display:flex;justify-content:space-between;margin-left:150px;font-size:11px;color:var(--mut)}
+.evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.evi{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;background:#fff}.evi:hover{border-color:#c9ced4;box-shadow:var(--sh)}
+.evi span{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}.evi em{font-style:normal;font-size:11px;color:var(--mut)}
+@media(max-width:820px){.lanes{grid-template-columns:1fr}}
+@media(max-width:700px){.pltr{grid-template-columns:78px 1fr}.pltax,.pltleg,.pltd{margin-left:78px}.pll{font-size:11px}}
+.actbl td:first-child{white-space:nowrap}

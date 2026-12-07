@@ -7582,5 +7582,1193 @@
  "伙伴（工厂 / 货代 / 客户）": {
   "en": "Partner (factory / forwarder / customer)",
   "fr": "Partenaire (usine / transitaire / client)"
+ },
+ "+ 加一笔转账": {
+  "en": "+ Add a transfer",
+  "fr": "+ Ajouter un virement"
+ },
+ "+ 记一笔付款": {
+  "en": "+ Record a payment",
+  "fr": "+ Enregistrer un paiement"
+ },
+ "+ 记一笔报销": {
+  "en": "+ Record a reimbursement",
+  "fr": "+ Enregistrer un remboursement"
+ },
+ "CAD（汇率": {
+  "en": "CAD (rate",
+  "fr": "CAD (taux"
+ },
+ "· 批次": {
+  "en": "· Batch",
+  "fr": "· Lot"
+ },
+ "· 报销给": {
+  "en": "· Reimburse to",
+  "fr": "· Rembourser à"
+ },
+ "— 不关联 —": {
+  "en": "— Not linked —",
+  "fr": "— Non lié —"
+ },
+ "← 付款记录": {
+  "en": "← Payments",
+  "fr": "← Paiements"
+ },
+ "✓ 已计入": {
+  "en": "✓ Counted",
+  "fr": "✓ Comptabilisé"
+ },
+ "不计入（只记录资金）": {
+  "en": "Don't count (cash record only)",
+  "fr": "Ne pas comptabiliser (trace de fonds seulement)"
+ },
+ "个文件": {
+  "en": "files",
+  "fr": "fichiers"
+ },
+ "中间转账": {
+  "en": "Intermediate transfers",
+  "fr": "Virements intermédiaires"
+ },
+ "产品与库存": {
+  "en": "Products & stock",
+  "fr": "Produits et stock"
+ },
+ "付款与报销": {
+  "en": "Payments & reimbursements",
+  "fr": "Paiements et remboursements"
+ },
+ "付款人与账户": {
+  "en": "Payers & accounts",
+  "fr": "Payeurs et comptes"
+ },
+ "付款信息": {
+  "en": "Payment details",
+  "fr": "Détails du paiement"
+ },
+ "付款凭证": {
+  "en": "Payment evidence",
+  "fr": "Preuves de paiement"
+ },
+ "付款凭证（可多选）": {
+  "en": "Payment evidence (several allowed)",
+  "fr": "Preuves de paiement (plusieurs possibles)"
+ },
+ "付款参考号 / 交易号": {
+  "en": "Payment reference / transaction no.",
+  "fr": "Référence / no de transaction"
+ },
+ "付款方式": {
+  "en": "How it was paid",
+  "fr": "Mode de paiement"
+ },
+ "付款日期": {
+  "en": "Payment date",
+  "fr": "Date du paiement"
+ },
+ "付款渠道": {
+  "en": "Payment channel",
+  "fr": "Canal de paiement"
+ },
+ "付款记录": {
+  "en": "Payments",
+  "fr": "Paiements"
+ },
+ "付款记录与报销": {
+  "en": "Payments & reimbursements",
+  "fr": "Paiements et remboursements"
+ },
+ "付款记录（": {
+  "en": "Payments (",
+  "fr": "Paiements ("
+ },
+ "付给供应商": {
+  "en": "Paid to supplier",
+  "fr": "Payé au fournisseur"
+ },
+ "付给供应商（CAD）": {
+  "en": "Paid to suppliers (CAD)",
+  "fr": "Payé aux fournisseurs (CAD)"
+ },
+ "例如 Kyle Liu、Rachel Dong、Deux-Quatre 公司账户": {
+  "en": "e.g. Kyle Liu, Rachel Dong, Deux-Quatre company account",
+  "fr": "ex. Kyle Liu, Rachel Dong, compte de Deux-Quatre"
+ },
+ "例如 个人支付宝、公司 RBC 账户": {
+  "en": "e.g. personal Alipay, company RBC account",
+  "fr": "ex. Alipay personnel, compte RBC de l'entreprise"
+ },
+ "供应商 / 批次": {
+  "en": "Supplier / batch",
+  "fr": "Fournisseur / lot"
+ },
+ "供应商收款账户": {
+  "en": "Supplier receiving account",
+  "fr": "Compte de réception du fournisseur"
+ },
+ "供应商收款账户（名称，例如\"支付宝 李逍遥\"）": {
+  "en": "Supplier receiving account (name only, e.g. \"Alipay Li Xiaoyao\")",
+  "fr": "Compte de réception du fournisseur (nom seulement, ex. « Alipay Li Xiaoyao »)"
+ },
+ "保存付款": {
+  "en": "Save payment",
+  "fr": "Enregistrer le paiement"
+ },
+ "保持：": {
+  "en": "Keep:",
+  "fr": "Garder :"
+ },
+ "信用卡": {
+  "en": "Credit card",
+  "fr": "Carte de crédit"
+ },
+ "停用": {
+  "en": "Deactivate",
+  "fr": "Désactiver"
+ },
+ "公司直接付款": {
+  "en": "Paid by the company",
+  "fr": "Payé par l'entreprise"
+ },
+ "公司账户": {
+  "en": "Company account",
+  "fr": "Compte de l'entreprise"
+ },
+ "公司账户、股东、国内员工和供应商收款账户。只写名称和渠道（例如\"支付宝\"），不要填账号或卡号。": {
+  "en": "Company accounts, shareholders, staff in China and supplier receiving accounts. Names and channels only (e.g. \"Alipay\") — never account or card numbers.",
+  "fr": "Comptes de l'entreprise, actionnaires, employés en Chine et comptes des fournisseurs. Noms et canaux seulement (ex. « Alipay ») — jamais de numéros de compte ou de carte."
+ },
+ "关联供应商（收款账户用）": {
+  "en": "Linked supplier (for receiving accounts)",
+  "fr": "Fournisseur lié (comptes de réception)"
+ },
+ "关联已有：": {
+  "en": "Link existing:",
+  "fr": "Lier existant :"
+ },
+ "关联批次（采购单）": {
+  "en": "Linked batch (purchase order)",
+  "fr": "Lot lié (bon de commande)"
+ },
+ "凭证": {
+  "en": "Evidence",
+  "fr": "Preuves"
+ },
+ "删除这个文件？": {
+  "en": "Delete this file?",
+  "fr": "Supprimer ce fichier ?"
+ },
+ "删除这条报销？": {
+  "en": "Delete this reimbursement?",
+  "fr": "Supprimer ce remboursement ?"
+ },
+ "删除这笔付款": {
+  "en": "Delete this payment",
+  "fr": "Supprimer ce paiement"
+ },
+ "删除这笔付款和它的转账、报销、凭证？它自动加到批次的货款也会一起删除。": {
+  "en": "Delete this payment with its transfers, reimbursements and evidence? The goods cost it added to the batch is deleted too.",
+  "fr": "Supprimer ce paiement avec ses virements, remboursements et preuves ? Le coût marchandise qu'il a ajouté au lot sera aussi supprimé."
+ },
+ "删除这笔转账？": {
+  "en": "Delete this transfer?",
+  "fr": "Supprimer ce virement ?"
+ },
+ "参考号": {
+  "en": "Reference",
+  "fr": "Référence"
+ },
+ "发票号": {
+  "en": "Invoice no.",
+  "fr": "No de facture"
+ },
+ "只写名称，不写账号": {
+  "en": "Name only, no account number",
+  "fr": "Nom seulement, pas de numéro"
+ },
+ "启用": {
+  "en": "Activate",
+  "fr": "Activer"
+ },
+ "国内员工": {
+  "en": "Staff in China",
+  "fr": "Employé en Chine"
+ },
+ "国内员工代付": {
+  "en": "Paid by staff in China",
+  "fr": "Payé par un employé en Chine"
+ },
+ "在下面编辑里选择\"新增一条货款\"或关联已有费用": {
+  "en": "Choose \"add a goods cost\" or link an existing cost below",
+  "fr": "Choisissez « ajouter un coût marchandise » ou liez un coût existant ci-dessous"
+ },
+ "实际付款账户（最后一步付给供应商的）": {
+  "en": "Actual paying account (the last hop to the supplier)",
+  "fr": "Compte payeur réel (dernier virement au fournisseur)"
+ },
+ "差": {
+  "en": "short",
+  "fr": "manque"
+ },
+ "已删除。": {
+  "en": "Deleted.",
+  "fr": "Supprimé."
+ },
+ "已报清": {
+  "en": "fully reimbursed",
+  "fr": "entièrement remboursé"
+ },
+ "已报销": {
+  "en": "Reimbursed",
+  "fr": "Remboursé"
+ },
+ "待报销": {
+  "en": "To reimburse",
+  "fr": "À rembourser"
+ },
+ "待报销（CAD）": {
+  "en": "To reimburse (CAD)",
+  "fr": "À rembourser (CAD)"
+ },
+ "微信支付": {
+  "en": "WeChat Pay",
+  "fr": "WeChat Pay"
+ },
+ "手续费": {
+  "en": "Fee",
+  "fr": "Frais"
+ },
+ "手续费（CAD）": {
+  "en": "Fees (CAD)",
+  "fr": "Frais (CAD)"
+ },
+ "手续费（同币种）": {
+  "en": "Fee (same currency)",
+  "fr": "Frais (même devise)"
+ },
+ "报告与分析": {
+  "en": "Reports & analysis",
+  "fr": "Rapports et analyses"
+ },
+ "报销": {
+  "en": "Reimbursement",
+  "fr": "Remboursement"
+ },
+ "报销状态": {
+  "en": "Reimbursement status",
+  "fr": "Statut du remboursement"
+ },
+ "报销给": {
+  "en": "Reimburse to",
+  "fr": "Rembourser à"
+ },
+ "报销给（代付的股东）": {
+  "en": "Reimburse to (who fronted the money)",
+  "fr": "Rembourser à (qui a avancé l'argent)"
+ },
+ "抵": {
+  "en": "Covers",
+  "fr": "Couvre"
+ },
+ "抵多少": {
+  "en": "Covers how much",
+  "fr": "Couvre combien"
+ },
+ "支付宝": {
+  "en": "Alipay",
+  "fr": "Alipay"
+ },
+ "支付宝 / 微信 / 银行 / 第三方平台": {
+  "en": "Alipay / WeChat / bank / third-party platform",
+  "fr": "Alipay / WeChat / banque / plateforme tierce"
+ },
+ "新增一条货款费用到批次（推荐）": {
+  "en": "Add a goods cost to the batch (recommended)",
+  "fr": "Ajouter un coût marchandise au lot (recommandé)"
+ },
+ "方式": {
+  "en": "Method",
+  "fr": "Mode"
+ },
+ "无需报销": {
+  "en": "No reimbursement",
+  "fr": "Pas de remboursement"
+ },
+ "未计入": {
+  "en": "Not counted",
+  "fr": "Non comptabilisé"
+ },
+ "未计成本": {
+  "en": "Not in cost",
+  "fr": "Hors coût"
+ },
+ "每一笔付给供应商的钱：谁实际付的、经过哪些账户、有没有代付，以及公司还欠谁多少报销。只有最终付给供应商的金额算采购成本，中间转账和报销不重复计算。": {
+  "en": "Every payment to a supplier: who actually paid, through which accounts, whether someone fronted it, and what the company still owes in reimbursements. Only the amount that reached the supplier is purchase cost; transfers on the way and reimbursements are never counted twice.",
+  "fr": "Chaque paiement à un fournisseur : qui a réellement payé, par quels comptes, si quelqu'un l'a avancé, et ce que l'entreprise doit encore rembourser. Seul le montant reçu par le fournisseur est un coût d'achat ; les virements intermédiaires et les remboursements ne sont jamais comptés deux fois."
+ },
+ "汇率（1 单位 = ? CAD，留空用当天汇率）": {
+  "en": "Rate (1 unit = ? CAD; blank = today's rate)",
+  "fr": "Taux (1 unité = ? CAD ; vide = taux du jour)"
+ },
+ "没有中间转账（公司或付款人直接付给供应商）。": {
+  "en": "No transfers on the way (paid straight to the supplier).",
+  "fr": "Aucun virement intermédiaire (payé directement au fournisseur)."
+ },
+ "没有关联批次": {
+  "en": "No batch linked",
+  "fr": "Aucun lot lié"
+ },
+ "添加股东、员工和公司账户": {
+  "en": "add shareholders, staff and company accounts",
+  "fr": "ajouter actionnaires, employés et comptes de l'entreprise"
+ },
+ "现金": {
+  "en": "Cash",
+  "fr": "Espèces"
+ },
+ "用过": {
+  "en": "Used",
+  "fr": "Utilisé"
+ },
+ "笔付款": {
+  "en": "payments",
+  "fr": "paiements"
+ },
+ "第三方支付平台": {
+  "en": "Third-party payment platform",
+  "fr": "Plateforme de paiement tierce"
+ },
+ "筛选": {
+  "en": "Filter",
+  "fr": "Filtrer"
+ },
+ "管理付款人与账户": {
+  "en": "Manage payers & accounts",
+  "fr": "Gérer payeurs et comptes"
+ },
+ "编辑付款": {
+  "en": "Edit payment",
+  "fr": "Modifier le paiement"
+ },
+ "缺": {
+  "en": "Missing",
+  "fr": "Manque"
+ },
+ "股东": {
+  "en": "Shareholder",
+  "fr": "Actionnaire"
+ },
+ "股东个人代付": {
+  "en": "Fronted by a shareholder",
+  "fr": "Avancé par un actionnaire"
+ },
+ "计入采购成本": {
+  "en": "Purchase cost",
+  "fr": "Coût d'achat"
+ },
+ "记一笔付款": {
+  "en": "Record a payment",
+  "fr": "Enregistrer un paiement"
+ },
+ "记第一笔付款": {
+  "en": "Record the first payment",
+  "fr": "Enregistrer le premier paiement"
+ },
+ "设置": {
+  "en": "Settings",
+  "fr": "Paramètres"
+ },
+ "请上传转账截图或回单": {
+  "en": "Upload a transfer screenshot or receipt",
+  "fr": "Téléversez une capture ou un reçu"
+ },
+ "请填写付款金额。": {
+  "en": "Please enter the amount.",
+  "fr": "Veuillez saisir le montant."
+ },
+ "谁付的": {
+  "en": "Who paid",
+  "fr": "Qui a payé"
+ },
+ "资金路径": {
+  "en": "Money path",
+  "fr": "Trajet des fonds"
+ },
+ "转入": {
+  "en": "To",
+  "fr": "Vers"
+ },
+ "转出": {
+  "en": "From",
+  "fr": "De"
+ },
+ "转账要填转出、转入和金额。": {
+  "en": "A transfer needs from, to and amount.",
+  "fr": "Un virement exige de, vers et montant."
+ },
+ "还差 ": {
+  "en": "Still owed ",
+  "fr": "Reste dû "
+ },
+ "还欠谁报销": {
+  "en": "Who is still owed",
+  "fr": "Qui reste à rembourser"
+ },
+ "还没有。先加公司账户和股东。": {
+  "en": "None yet. Add the company account and shareholders first.",
+  "fr": "Aucun. Ajoutez d'abord le compte de l'entreprise et les actionnaires."
+ },
+ "还没有付款人？先去": {
+  "en": "No payers yet? First",
+  "fr": "Pas encore de payeurs ? D'abord"
+ },
+ "还没有付款记录。": {
+  "en": "No payments yet.",
+  "fr": "Aucun paiement."
+ },
+ "还没有凭证。": {
+  "en": "No evidence yet.",
+  "fr": "Aucune preuve."
+ },
+ "还没有报销。": {
+  "en": "No reimbursements yet.",
+  "fr": "Aucun remboursement."
+ },
+ "选择": {
+  "en": "Choose",
+  "fr": "Choisir"
+ },
+ "选择文件（转账截图、回单、发票）": {
+  "en": "Choose files (transfer screenshots, receipts, invoices)",
+  "fr": "Choisir des fichiers (captures, reçus, factures)"
+ },
+ "部分报销": {
+  "en": "Partly reimbursed",
+  "fr": "Partiellement remboursé"
+ },
+ "采购": {
+  "en": "Purchasing",
+  "fr": "Achats"
+ },
+ "金额（付给供应商）": {
+  "en": "Amount (paid to supplier)",
+  "fr": "Montant (payé au fournisseur)"
+ },
+ "银行": {
+  "en": "Bank",
+  "fr": "Banque"
+ },
+ "银行电汇": {
+  "en": "Bank wire",
+  "fr": "Virement bancaire"
+ },
+ "（例如股东 → 国内员工；只记录资金流转，不算成本）": {
+  "en": "(e.g. shareholder → staff in China; cash movement only, not a cost)",
+  "fr": "(ex. actionnaire → employé en Chine ; mouvement de fonds, pas un coût)"
+ },
+ "（币种不同时填，留空按今天汇率）": {
+  "en": "(when currencies differ; blank = today's rate)",
+  "fr": "(si devises différentes ; vide = taux du jour)"
+ },
+ "（未指定）": {
+  "en": "(not set)",
+  "fr": "(non défini)"
+ },
+ "批次里已经有一条同样金额的费用，已直接关联，没有重复计入：": {
+  "en": "The batch already has a cost line with this amount; it was linked instead of adding it twice: ",
+  "fr": "Le lot contient déjà un coût de ce montant ; il a été lié au lieu d'être ajouté deux fois : "
+ },
+ "币种不同，又拿不到汇率：请在\"抵多少\"里填这笔报销抵了多少原币。": {
+  "en": "Different currency and no exchange rate available: enter in \"Covers how much\" how much of the original amount this reimbursement covers.",
+  "fr": "Devise différente et aucun taux disponible : indiquez dans « Couvre combien » le montant couvert dans la devise d'origine."
+ },
+ " 天": {
+  "en": " days",
+  "fr": " jours"
+ },
+ "/kg），只用来比较；实际以货代报价为准。工厂生产天数": {
+  "en": "/kg) — for comparison only; the forwarder's quote is what counts. Factory production days:",
+  "fr": "/kg) — pour comparer seulement ; le devis du transitaire fait foi. Jours de production :"
+ },
+ "/m³，快船 $": {
+  "en": "/m³, fast boat $",
+  "fr": "/m³, bateau rapide $"
+ },
+ "/m³，空运 $": {
+  "en": "/m³, air $",
+  "fr": "/m³, aérien $"
+ },
+ "Best Buy 黑五": {
+  "en": "Best Buy Black Friday",
+  "fr": "Vendredi fou Best Buy"
+ },
+ "Boxing Day / Boxing Week": {
+  "en": "Boxing Day / Boxing Week",
+  "fr": "Boxing Day / semaine du Boxing Day"
+ },
+ "Canadian Tire 冬季用品季": {
+  "en": "Canadian Tire winter season",
+  "fr": "Saison d'hiver Canadian Tire"
+ },
+ "Canadian Tire 春季促销": {
+  "en": "Canadian Tire spring sale",
+  "fr": "Soldes de printemps Canadian Tire"
+ },
+ "Home Depot 春季黑五（Spring Black Friday）": {
+  "en": "Home Depot Spring Black Friday",
+  "fr": "Vendredi fou de printemps Home Depot"
+ },
+ "SKU 或产品名": {
+  "en": "SKU or product name",
+  "fr": "SKU ou nom du produit"
+ },
+ "{sku}：为「{ev}」走{lane}，最晚 {d} 向工厂下单 {n} 件": {
+  "en": "{sku}: for \"{ev}\" by {lane}, order {n} units from the factory by {d}",
+  "fr": "{sku} : pour « {ev} » par {lane}, commander {n} unités à l'usine avant le {d}"
+ },
+ "— 选择产品 —": {
+  "en": "— Choose a product —",
+  "fr": "— Choisir un produit —"
+ },
+ "— 选择活动 —": {
+  "en": "— Choose an event —",
+  "fr": "— Choisir un événement —"
+ },
+ "← 备货计划": {
+  "en": "← Stock planning",
+  "fr": "← Planification des stocks"
+ },
+ "✅ 现有库存加上赶得上的在途货已经够了，不用为这个活动再下单。下面的日期供参考。": {
+  "en": "✅ Stock on hand plus shipments arriving in time already cover it — no new order needed for this event. The dates below are for reference.",
+  "fr": "✅ Le stock et les envois qui arriveront à temps suffisent — pas de nouvelle commande pour cet événement. Les dates ci-dessous sont à titre indicatif."
+ },
+ "万圣节": {
+  "en": "Halloween",
+  "fr": "Halloween"
+ },
+ "下单确认": {
+  "en": "Order confirmed",
+  "fr": "Commande confirmée"
+ },
+ "买家大多在 12 月 20 日前下单": {
+  "en": "Most buyers order before Dec 20",
+  "fr": "La plupart des acheteurs commandent avant le 20 déc."
+ },
+ "亚马逊 FBA 入库要几天": {
+  "en": "Days for Amazon FBA check-in",
+  "fr": "Jours de réception Amazon FBA"
+ },
+ "亚马逊 FBA（多算入库": {
+  "en": "Amazon FBA (adds check-in of",
+  "fr": "Amazon FBA (ajoute la réception de"
+ },
+ "亚马逊 Prime Big Deal Days（秋季 Prime）": {
+  "en": "Amazon Prime Big Deal Days (fall Prime)",
+  "fr": "Amazon Prime Big Deal Days (Prime d'automne)"
+ },
+ "亚马逊 Prime Day": {
+  "en": "Amazon Prime Day",
+  "fr": "Amazon Prime Day"
+ },
+ "亚马逊入库": {
+  "en": "Amazon check-in",
+  "fr": "Réception Amazon"
+ },
+ "亚马逊大促": {
+  "en": "Amazon events",
+  "fr": "Événements Amazon"
+ },
+ "亚马逊计算器": {
+  "en": "Amazon calculator",
+  "fr": "Calculateur Amazon"
+ },
+ "亚马逊黑五周": {
+  "en": "Amazon Black Friday week",
+  "fr": "Semaine du Vendredi fou Amazon"
+ },
+ "产品没有尺寸，算不了运费": {
+  "en": "No product size, freight can't be estimated",
+  "fr": "Pas de dimensions, fret non estimable"
+ },
+ "人员": {
+  "en": "Person",
+  "fr": "Personne"
+ },
+ "今天下单也来不及": {
+  "en": "Too late even if ordered today",
+  "fr": "Trop tard même en commandant aujourd'hui"
+ },
+ "今天就要下单": {
+  "en": "Order today",
+  "fr": "Commander aujourd'hui"
+ },
+ "代操作": {
+  "en": "acting as them",
+  "fr": "agissant pour eux"
+ },
+ "以他人身份查看": {
+  "en": "View as someone",
+  "fr": "Voir en tant que"
+ },
+ "件 · 到仓": {
+  "en": "units · arrives",
+  "fr": "unités · arrivée"
+ },
+ "估算）": {
+  "en": ")",
+  "fr": ")"
+ },
+ "估计": {
+  "en": "estimate",
+  "fr": "estimation"
+ },
+ "估计：春季园艺和户外季": {
+  "en": "Estimate: spring garden and outdoor season",
+  "fr": "Estimation : saison jardin et plein air"
+ },
+ "估计：通常 10 月上旬": {
+  "en": "Estimate: usually early October",
+  "fr": "Estimation : début octobre en général"
+ },
+ "估计：通常 4 月": {
+  "en": "Estimate: usually April",
+  "fr": "Estimation : en avril en général"
+ },
+ "估计：通常 7 月中旬，亚马逊约提前 1 个月公布": {
+  "en": "Estimate: usually mid-July; Amazon announces it about a month ahead",
+  "fr": "Estimation : mi-juillet en général ; Amazon l'annonce environ un mois avant"
+ },
+ "估计：除雪、融雪类旺季": {
+  "en": "Estimate: peak for snow and ice products",
+  "fr": "Estimation : haute saison neige et glace"
+ },
+ "例如 200": {
+  "en": "e.g. 200",
+  "fr": "ex. 200"
+ },
+ "例如 2027 Prime Day、Canadian Tire 档期": {
+  "en": "e.g. Prime Day 2027, a Canadian Tire slot",
+  "fr": "ex. Prime Day 2027, créneau Canadian Tire"
+ },
+ "先点上面\"导出 CSV\"拿到模板，填好 length、width、height、dim_unit（in 或 cm）、weight、weight_unit（lb、kg 或 oz）后上传。按 SKU 匹配，表里没有的 SKU 会列出来。": {
+  "en": "Click \"Export CSV\" above for the template, fill in length, width, height, dim_unit (in or cm), weight, weight_unit (lb, kg or oz), then upload. Rows are matched by SKU; unknown SKUs are listed.",
+  "fr": "Cliquez « Exporter CSV » pour le modèle, remplissez length, width, height, dim_unit (in ou cm), weight, weight_unit (lb, kg ou oz), puis téléversez. Correspondance par SKU ; les SKU inconnus sont listés."
+ },
+ "入仓上架": {
+  "en": "Received & shelved",
+  "fr": "Réception et rangement"
+ },
+ "内容": {
+  "en": "Details",
+  "fr": "Détails"
+ },
+ "内陆运输": {
+  "en": "Inland transport",
+  "fr": "Transport intérieur"
+ },
+ "再留几天安全余量": {
+  "en": "Extra safety days",
+  "fr": "Jours de marge"
+ },
+ "冬季旺季（融雪、取暖类）": {
+  "en": "Winter peak (snow-melt, heating)",
+  "fr": "Haute saison d'hiver (déglaçage, chauffage)"
+ },
+ "出货": {
+  "en": "Shipments out",
+  "fr": "Expéditions"
+ },
+ "加到待办提醒": {
+  "en": "Add a reminder",
+  "fr": "Ajouter un rappel"
+ },
+ "加拿大国庆 Canada Day": {
+  "en": "Canada Day",
+  "fr": "Fête du Canada"
+ },
+ "加拿大年末大促": {
+  "en": "Canada's year-end sales",
+  "fr": "Soldes de fin d'année au Canada"
+ },
+ "加拿大感恩节": {
+  "en": "Canadian Thanksgiving",
+  "fr": "Action de grâce"
+ },
+ "包裹 宽": {
+  "en": "Package width",
+  "fr": "Largeur du colis"
+ },
+ "包裹 重量": {
+  "en": "Package weight",
+  "fr": "Poids du colis"
+ },
+ "包裹 长": {
+  "en": "Package length",
+  "fr": "Longueur du colis"
+ },
+ "包裹 高": {
+  "en": "Package height",
+  "fr": "Hauteur du colis"
+ },
+ "单位": {
+  "en": "Unit",
+  "fr": "Unité"
+ },
+ "参考：单件": {
+  "en": "For reference: item",
+  "fr": "À titre indicatif : article"
+ },
+ "发货资料": {
+  "en": "Shipping profiles",
+  "fr": "Profils d'expédition"
+ },
+ "发货资料（自发货 / FBM 一单一件的包裹）": {
+  "en": "Shipping profile (self-ship / FBM single-item package)",
+  "fr": "Profil d'expédition (colis d'un article, FBM)"
+ },
+ "只看缺资料的": {
+  "en": "Only incomplete",
+  "fr": "Incomplets seulement"
+ },
+ "圣诞节（送礼最后下单期）": {
+  "en": "Christmas (last gift orders)",
+  "fr": "Noël (dernières commandes cadeaux)"
+ },
+ "在途批次": {
+  "en": "Batches on the way",
+  "fr": "Lots en route"
+ },
+ "填打包好、贴面单时的实际尺寸和重量。生成发货表格时按 SKU 自动带入；没填的 SKU 会提示补，不会用估计值。": {
+  "en": "Enter the real packed size and weight, as labelled. The shipping sheet fills them in by SKU; a SKU without them is flagged, never estimated.",
+  "fr": "Saisissez les dimensions et le poids réels du colis emballé. La feuille d'expédition les reprend par SKU ; un SKU sans données est signalé, jamais estimé."
+ },
+ "备货计划": {
+  "en": "Stock planning",
+  "fr": "Planification des stocks"
+ },
+ "备货计划设置": {
+  "en": "Stock planning settings",
+  "fr": "Paramètres de planification"
+ },
+ "夏季旺季（户外、降温）": {
+  "en": "Summer peak (outdoor, cooling)",
+  "fr": "Haute saison d'été (plein air, climatisation)"
+ },
+ "天上架 +": {
+  "en": "days to list +",
+  "fr": "jours de mise en vente +"
+ },
+ "天安全余量）。": {
+  "en": "days of safety margin).",
+  "fr": "jours de marge)."
+ },
+ "季节": {
+  "en": "Seasons",
+  "fr": "Saisons"
+ },
+ "完整": {
+  "en": "Complete",
+  "fr": "Complet"
+ },
+ "尺寸单位": {
+  "en": "Size unit",
+  "fr": "Unité de dimension"
+ },
+ "工厂生产": {
+  "en": "Factory production",
+  "fr": "Production en usine"
+ },
+ "工厂生产天数（选填）": {
+  "en": "Factory production days (optional)",
+  "fr": "Jours de production (facultatif)"
+ },
+ "已加到待办，到期前会提醒你。": {
+  "en": "Added to your to-dos; you'll be reminded before it's due.",
+  "fr": "Ajouté à vos tâches ; un rappel viendra avant l'échéance."
+ },
+ "已导入 %d 个 SKU。": {
+  "en": "Imported %d SKUs.",
+  "fr": "%d SKU importés."
+ },
+ "平台公布了准确日期的大促（例如今年的 Prime Day）、零售商给你的活动档期，都可以加在这里。": {
+  "en": "Add events with confirmed dates here — e.g. this year's Prime Day, or a slot a retailer gave you.",
+  "fr": "Ajoutez ici les événements à dates confirmées — ex. le Prime Day de cette année ou un créneau d'un détaillant."
+ },
+ "开始。货要在": {
+  "en": "starts. Stock must be",
+  "fr": "commence. Le stock doit être"
+ },
+ "待办": {
+  "en": "To-dos",
+  "fr": "Tâches"
+ },
+ "快船 每立方米 CAD": {
+  "en": "Fast boat, CAD per m³",
+  "fr": "Bateau rapide, CAD par m³"
+ },
+ "快船（海运快船 + 铁路）": {
+  "en": "Fast boat (express ocean + rail)",
+  "fr": "Bateau rapide (maritime express + rail)"
+ },
+ "情人节": {
+  "en": "Valentine's Day",
+  "fr": "Saint-Valentin"
+ },
+ "想卖多少件": {
+  "en": "Units you want to sell",
+  "fr": "Unités à vendre"
+ },
+ "慢船（标准海运）": {
+  "en": "Slow boat (standard ocean)",
+  "fr": "Bateau lent (maritime standard)"
+ },
+ "慢船（标准海运）每立方米 CAD": {
+  "en": "Slow boat (standard ocean), CAD per m³",
+  "fr": "Bateau lent, CAD par m³"
+ },
+ "成功": {
+  "en": "OK",
+  "fr": "OK"
+ },
+ "或者：开始卖的日期": {
+  "en": "Or: date you start selling",
+  "fr": "Ou : date de début des ventes"
+ },
+ "所有 SKU 的发货资料 →": {
+  "en": "All SKU shipping profiles →",
+  "fr": "Profils d'expédition de tous les SKU →"
+ },
+ "批量导入": {
+  "en": "Bulk import",
+  "fr": "Import en lot"
+ },
+ "找不到这些 SKU：": {
+  "en": "SKUs not found:",
+  "fr": "SKU introuvables :"
+ },
+ "按你填的 ": {
+  "en": "as you entered: ",
+  "fr": "selon votre saisie : "
+ },
+ "按行业常见值": {
+  "en": "industry typical values",
+  "fr": "valeurs usuelles du secteur"
+ },
+ "接下来的销售活动": {
+  "en": "Upcoming sales events",
+  "fr": "Événements de vente à venir"
+ },
+ "推荐：赶得上里最便宜": {
+  "en": "Recommended: cheapest that makes it",
+  "fr": "Recommandé : le moins cher à temps"
+ },
+ "操作日志": {
+  "en": "Activity log",
+  "fr": "Journal d'activité"
+ },
+ "时间": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "时间线（按": {
+  "en": "Timeline (",
+  "fr": "Chronologie ("
+ },
+ "春季旺季（园艺、户外）": {
+  "en": "Spring peak (garden, outdoor)",
+  "fr": "Haute saison de printemps (jardin, plein air)"
+ },
+ "显示": {
+  "en": "Show",
+  "fr": "Afficher"
+ },
+ "晚": {
+  "en": "late by",
+  "fr": "en retard de"
+ },
+ "最快": {
+  "en": "Earliest",
+  "fr": "Au plus tôt"
+ },
+ "最晚下单": {
+  "en": "Order by",
+  "fr": "Commander avant"
+ },
+ "最晚出运": {
+  "en": "Ship by",
+  "fr": "Expédier avant"
+ },
+ "未知": {
+  "en": "unknown",
+  "fr": "inconnu"
+ },
+ "标\"估计\"的日期是往年的常见时间，平台公布后请在": {
+  "en": "Dates marked \"estimate\" are usual past dates; once announced, add the exact dates in",
+  "fr": "Les dates « estimation » sont les dates habituelles ; une fois annoncées, ajoutez les dates exactes dans"
+ },
+ "模块": {
+  "en": "Area",
+  "fr": "Module"
+ },
+ "母亲节": {
+  "en": "Mother's Day",
+  "fr": "Fête des mères"
+ },
+ "每个 SKU 单独发货时的包裹尺寸和重量。生成发货表格、买面单时按 SKU 自动带入；没填完整的 SKU 会被标出来，系统不会用估计值代填。": {
+  "en": "Packed size and weight of each SKU when it ships on its own. Shipping sheets and labels pick them up by SKU; incomplete SKUs are flagged and never filled with estimates.",
+  "fr": "Dimensions et poids emballés de chaque SKU expédié seul. Feuilles d'expédition et étiquettes les reprennent par SKU ; les SKU incomplets sont signalés, jamais estimés."
+ },
+ "没有符合条件的 SKU。": {
+  "en": "No matching SKUs.",
+  "fr": "Aucun SKU correspondant."
+ },
+ "活动": {
+  "en": "Event",
+  "fr": "Événement"
+ },
+ "活动从": {
+  "en": "The event",
+  "fr": "L'événement"
+ },
+ "活动前能到的在途": {
+  "en": "On the way, arriving in time",
+  "fr": "En route, à temps"
+ },
+ "活动开始前几天要能卖": {
+  "en": "Sellable this many days before the event",
+  "fr": "Vendable ce nombre de jours avant"
+ },
+ "海运 / 空运": {
+  "en": "Ocean / air",
+  "fr": "Maritime / aérien"
+ },
+ "添加活动": {
+  "en": "Add event",
+  "fr": "Ajouter l'événement"
+ },
+ "父亲节": {
+  "en": "Father's Day",
+  "fr": "Fête des pères"
+ },
+ "现有库存（仓库 + FBA）": {
+  "en": "In stock (warehouses + FBA)",
+  "fr": "En stock (entrepôts + FBA)"
+ },
+ "用了这个产品过往批次的平均 ": {
+  "en": "uses this product's past average of ",
+  "fr": "moyenne passée de ce produit : "
+ },
+ "由": {
+  "en": "by",
+  "fr": "par"
+ },
+ "留空按行业常见 28–38 天": {
+  "en": "Blank = typical 28–38 days",
+  "fr": "Vide = 28 à 38 jours habituels"
+ },
+ "目标销量": {
+  "en": "Target units",
+  "fr": "Unités visées"
+ },
+ "空运": {
+  "en": "Air",
+  "fr": "Aérien"
+ },
+ "空运 每公斤（计费重）CAD": {
+  "en": "Air, CAD per chargeable kg",
+  "fr": "Aérien, CAD par kg taxable"
+ },
+ "第一场雪前要到货": {
+  "en": "Must arrive before the first snow",
+  "fr": "Doit arriver avant la première neige"
+ },
+ "结果": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "缺资料": {
+  "en": "Incomplete",
+  "fr": "Incomplet"
+ },
+ "网络星期一 Cyber Monday": {
+  "en": "Cyber Monday",
+  "fr": "Cyberlundi"
+ },
+ "自定义日期": {
+  "en": "Custom date",
+  "fr": "Date personnalisée"
+ },
+ "自己加的活动": {
+  "en": "Your own events",
+  "fr": "Vos événements"
+ },
+ "自己的仓库": {
+  "en": "Our own warehouse",
+  "fr": "Notre entrepôt"
+ },
+ "节日": {
+  "en": "Holidays",
+  "fr": "Fêtes"
+ },
+ "要到": {
+  "en": "Due",
+  "fr": "Échéance"
+ },
+ "计算": {
+  "en": "Calculate",
+  "fr": "Calculer"
+ },
+ "订舱装柜 / 送货": {
+  "en": "Booking & loading",
+  "fr": "Réservation et chargement"
+ },
+ "请选择 CSV 文件。": {
+  "en": "Please choose a CSV file.",
+  "fr": "Veuillez choisir un fichier CSV."
+ },
+ "请选择一个活动或填开始卖的日期。": {
+  "en": "Choose an event or a selling start date.",
+  "fr": "Choisissez un événement ou une date de début."
+ },
+ "谁在什么时候改了什么：每一次保存、删除、上传都会记下来。密码、验证码和密钥不会被记录。显示最近 500 条。": {
+  "en": "Who changed what, and when: every save, delete and upload is recorded. Passwords, codes and keys are never logged. Shows the latest 500.",
+  "fr": "Qui a modifié quoi, et quand : chaque enregistrement, suppression et téléversement est consigné. Mots de passe, codes et clés ne sont jamais journalisés. Affiche les 500 derniers."
+ },
+ "货要到哪里": {
+  "en": "Destination",
+  "fr": "Destination"
+ },
+ "费用 / 收据": {
+  "en": "Costs / receipts",
+  "fr": "Coûts / reçus"
+ },
+ "赶不上": {
+  "en": "too late",
+  "fr": "trop tard"
+ },
+ "赶得上": {
+  "en": "in time",
+  "fr": "à temps"
+ },
+ "较保守的 80% 把握": {
+  "en": "the cautious 80% estimate",
+  "fr": "l'estimation prudente à 80 %"
+ },
+ "输入 SKU 或名称搜索": {
+  "en": "Type a SKU or name",
+  "fr": "Tapez un SKU ou un nom"
+ },
+ "运价与活动设置": {
+  "en": "Rates & events",
+  "fr": "Tarifs et événements"
+ },
+ "运价只用来比较三种方式的大概运费。拿到货代报价后改成实际的数字。": {
+  "en": "Rates are only used to compare the three options. Replace them with your forwarder's quotes.",
+  "fr": "Les tarifs servent à comparer les trois options. Remplacez-les par les devis de votre transitaire."
+ },
+ "运价和时间余量": {
+  "en": "Rates and margins",
+  "fr": "Tarifs et marges"
+ },
+ "运费估计": {
+  "en": "Freight estimate",
+  "fr": "Fret estimé"
+ },
+ "运费按设置里的运价估算（慢船 $": {
+  "en": "Freight uses the rates in settings (slow boat $",
+  "fr": "Le fret utilise les tarifs des paramètres (bateau lent $"
+ },
+ "运输线路与时间模型": {
+  "en": "Lanes & transit model",
+  "fr": "Routes et délais"
+ },
+ "返校季 Back to School": {
+  "en": "Back to school",
+  "fr": "Rentrée scolaire"
+ },
+ "还剩 ": {
+  "en": "Days left: ",
+  "fr": "Jours restants : "
+ },
+ "还没有。": {
+  "en": "None yet.",
+  "fr": "Aucun."
+ },
+ "还没有记录。": {
+  "en": "Nothing recorded yet.",
+  "fr": "Rien d'enregistré."
+ },
+ "还缺资料": {
+  "en": "Incomplete",
+  "fr": "Incomplets"
+ },
+ "还要订多少件": {
+  "en": "Units still to order",
+  "fr": "Unités à commander"
+ },
+ "这个产品过往平均 ": {
+  "en": "This product's past average ",
+  "fr": "Moyenne passée de ce produit "
+ },
+ "进入亚马逊 FBA 可售": {
+  "en": "sellable in Amazon FBA",
+  "fr": "vendable dans Amazon FBA"
+ },
+ "选一个销售活动和想卖多少件，系统扣掉现有库存和赶得上的在途货，按慢船、快船、空运倒推最晚哪天必须向工厂下单。用的是和批次时间线同一套运输模型，并按你们自己过往批次的实际用时校准。": {
+  "en": "Pick a sales event and how many units you want to sell. Stock on hand and shipments arriving in time are deducted, and the last day to order from the factory is worked back for slow boat, fast boat and air — with the same transit model as the batch timelines, calibrated on your own past batches.",
+  "fr": "Choisissez un événement et combien d'unités vendre. Le stock et les envois arrivant à temps sont déduits, puis la date limite de commande à l'usine est calculée à rebours pour bateau lent, bateau rapide et aérien — avec le même modèle que les chronologies de lots, calibré sur vos lots passés."
+ },
+ "选择 CSV 并导入": {
+  "en": "Choose CSV and import",
+  "fr": "Choisir un CSV et importer"
+ },
+ "里加上准确日期。": {
+  "en": ".",
+  "fr": "."
+ },
+ "重量": {
+  "en": "Weight",
+  "fr": "Poids"
+ },
+ "重量单位": {
+  "en": "Weight unit",
+  "fr": "Unité de poids"
+ },
+ "销售活动": {
+  "en": "Sales event",
+  "fr": "Événement de vente"
+ },
+ "附件": {
+  "en": "Attachments",
+  "fr": "Pièces jointes"
+ },
+ "零售商大促": {
+  "en": "Retailer events",
+  "fr": "Événements des détaillants"
+ },
+ "页面": {
+  "en": "Page",
+  "fr": "Page"
+ },
+ "预计可售（较保守）": {
+  "en": "Sellable by (cautious)",
+  "fr": "Vendable vers (prudent)"
+ },
+ "黑五前一周开始": {
+  "en": "Starts the week before Black Friday",
+  "fr": "Commence la semaine avant le Vendredi fou"
+ },
+ "黑色星期五": {
+  "en": "Black Friday",
+  "fr": "Vendredi fou"
+ },
+ "（提前": {
+  "en": "(",
+  "fr": "("
+ },
+ "（未含包装）": {
+  "en": "(without packaging)",
+  "fr": "(sans emballage)"
  }
 }

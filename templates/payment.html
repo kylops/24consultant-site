@@ -1,0 +1,82 @@
+{% extends 'base.html' %}{% block title %}{{ r.p.code if r else '记一笔付款' }}{% endblock %}{% block body %}
+{% set p=pre %}
+<div class="head"><div><a class="muted sm" href="/payments">← 付款记录</a><h1>{{ r.p.code if r else '记一笔付款' }}</h1>
+{% if r %}<div class="muted">{{ r.p.pay_date }} · {{ SCN.get(r.p.scenario) }} · {{ MTH.get(r.p.method, r.p.method) }}{% if r.order %} · 批次 <a href="/orders/{{ r.order.id }}">{{ r.order.code }}</a>{% endif %}</div>{% endif %}</div>
+{% if r %}<div class="acts"><span class="tag2 {{ ST[r.st][1] }}">{{ ST[r.st][0] }}</span></div>{% endif %}</div>
+
+{% if r %}
+<section class="card pflowc"><h2>资金路径</h2>
+<div class="pflow big">{% for n in r.nodes %}<span>{{ n }}</span>{% if not loop.last %}<i><em>{{ r.hops[loop.index0] }}</em>→</i>{% endif %}{% endfor %}</div>
+<div class="pgrid">
+<div><small>付给供应商</small><b>{{ r.p.amount|money(2) }} {{ r.p.currency }}</b>{% if r.p.currency!='CAD' and r.cad %}<span class="muted sm">≈ ${{ r.cad|money(2) }} CAD（汇率 {{ '%.4f'|format(r.p.fx_rate or 0) }}）</span>{% endif %}</div>
+<div><small>计入采购成本</small>{% if r.cost %}<b>✓ 已计入</b><span class="muted sm"><a href="/orders/{{ r.cost.order_id }}#s-{{ r.cost.step_key }}">{{ r.order.code if r.order else '' }} · {{ r.cost.label }}</a></span>{% elif r.order %}<b class="warnt">未计入</b><span class="muted sm">在下面编辑里选择"新增一条货款"或关联已有费用</span>{% else %}<b>—</b><span class="muted sm">没有关联批次</span>{% endif %}</div>
+<div><small>报销</small>{% if r.st=='none' %}<b>无需报销</b>{% else %}<b>{{ r.paid|money(2) }} / {{ r.due|money(2) }} {{ r.p.currency }}</b><span class="muted sm">{{ ('还差 ' ~ r.left|money(2) ~ ' ' ~ r.p.currency) if r.left > 0 else '已报清' }}{% if r.reimb_to %} · 报销给 {{ r.reimb_to.name }}{% endif %}</span>{% endif %}</div>
+<div><small>付款凭证</small><b>{{ r.files|length }} 个文件</b><span class="muted sm">{{ '请上传转账截图或回单' if not r.files else '' }}</span></div>
+</div></section>
+
+<section class="card" id="legs"><h2>中间转账 <span class="muted sm">（例如股东 → 国内员工；只记录资金流转，不算成本）</span></h2>
+<table class="tbl small"><thead><tr><th>#</th><th>日期</th><th>转出</th><th>转入</th><th class="r">金额</th><th>方式</th><th class="mh">参考号</th><th></th></tr></thead><tbody>
+{% for lg in r.legs %}<tr><td>{{ lg.seq }}</td><td>{{ lg.leg_date }}</td><td>{{ (accts|selectattr('id','equalto',lg.from_acct)|map(attribute='name')|first) or '—' }}</td><td>{{ (accts|selectattr('id','equalto',lg.to_acct)|map(attribute='name')|first) or '—' }}</td>
+<td class="r">{{ lg.amount|money(2) }} {{ lg.currency }}{% if lg.fee %}<div class="muted sm">手续费 {{ lg.fee|money(2) }}</div>{% endif %}</td><td>{{ MTH.get(lg.method, lg.method) }}</td><td class="mh">{{ lg.reference or '' }}</td>
+<td><form method="post" class="inl" onsubmit="return confirm('删除这笔转账？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="leg_del"><input type="hidden" name="id" value="{{ lg.id }}"><button class="lnk red">删除</button></form></td></tr>
+{% else %}<tr><td colspan="8" class="empty">没有中间转账（公司或付款人直接付给供应商）。</td></tr>{% endfor %}</tbody></table>
+<form method="post" class="form grid4 addleg"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="leg">
+<label>日期<input type="date" name="leg_date" value="{{ r.p.pay_date }}"></label>
+<label>转出<select name="from_acct" required><option value="">选择</option>{% for x in accts %}<option value="{{ x.id }}">{{ x.name }}{{ ' · ' ~ x.channel if x.channel }}</option>{% endfor %}</select></label>
+<label>转入<select name="to_acct" required><option value="">选择</option>{% for x in accts %}<option value="{{ x.id }}">{{ x.name }}{{ ' · ' ~ x.channel if x.channel }}</option>{% endfor %}</select></label>
+<label>金额<input name="amount" inputmode="decimal" required></label>
+<label>币种<select name="currency">{% for c in CURS %}<option {{ 'selected' if c==r.p.currency }}>{{ c }}</option>{% endfor %}</select></label>
+<label>方式<select name="method">{% for k,n in METHODS %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label>
+<label>手续费<input name="fee" inputmode="decimal"></label><label>参考号<input name="reference"></label>
+<div class="full"><button class="btn sm">+ 加一笔转账</button> <a class="lnk" href="/payments/accounts">管理付款人与账户</a></div></form></section>
+
+{% if r.st!='none' %}<section class="card" id="reimb"><h2>报销</h2>
+<table class="tbl small"><thead><tr><th>日期</th><th>报销给</th><th class="r">金额</th><th class="r">抵 {{ r.p.currency }}</th><th class="mh">参考号</th><th></th></tr></thead><tbody>
+{% for x in r.reims %}<tr><td>{{ x.reimb_date }}</td><td>{{ (accts|selectattr('id','equalto',x.person_acct)|map(attribute='name')|first) or '—' }}</td><td class="r">{{ x.amount|money(2) }} {{ x.currency }}</td><td class="r">{{ (x.covers or 0)|money(2) }}</td><td class="mh">{{ x.reference or '' }}</td>
+<td><form method="post" class="inl" onsubmit="return confirm('删除这条报销？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="reimb_del"><input type="hidden" name="id" value="{{ x.id }}"><button class="lnk red">删除</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="empty">还没有报销。</td></tr>{% endfor %}</tbody></table>
+<form method="post" class="form grid4"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="reimb">
+<label>日期<input type="date" name="reimb_date" value="{{ today or '' }}"></label>
+<label>报销给<select name="person_acct">{% for x in accts if x.kind in ('shareholder','staff','other') %}<option value="{{ x.id }}" {{ 'selected' if x.id==r.p.reimb_to }}>{{ x.name }}</option>{% endfor %}</select></label>
+<label>金额<input name="amount" inputmode="decimal" value="{{ '%.2f'|format(r.left) if r.left > 0 else '' }}" required></label>
+<label>币种<select name="currency">{% for c in CURS %}<option {{ 'selected' if c==r.p.currency }}>{{ c }}</option>{% endfor %}</select></label>
+<label>抵多少 {{ r.p.currency }}（币种不同时填，留空按今天汇率）<input name="covers" inputmode="decimal"></label><label>参考号<input name="reference"></label>
+<div class="full"><button class="btn sm">+ 记一笔报销</button></div></form></section>{% endif %}
+
+<section class="card" id="files"><h2>付款凭证</h2>
+<ul class="pfiles">{% for fl in r.files %}<li><a href="/payments/file/{{ fl.id }}" target="_blank">📎 {{ fl.orig }}</a><span class="muted sm">{{ fl.uploaded_at[:10] }}</span>
+<form method="post" class="inl" onsubmit="return confirm('删除这个文件？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="file_del"><input type="hidden" name="id" value="{{ fl.id }}"><button class="lnk red">删除</button></form></li>
+{% else %}<li class="muted">还没有凭证。</li>{% endfor %}</ul>
+<form method="post" enctype="multipart/form-data" class="form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="files">
+<label class="filebtn">选择文件（转账截图、回单、发票）<input type="file" name="evidence" multiple onchange="this.form.submit()"></label></form></section>
+{% endif %}
+
+<section class="card" id="edit"><h2>{{ '编辑付款' if r else '付款信息' }}</h2>
+<form method="post" enctype="multipart/form-data" class="form grid3 payform"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="save">
+<label>付款日期<input type="date" name="pay_date" value="{{ p.pay_date or '' }}" required></label>
+<label>供应商<select name="supplier_id"><option value="">—</option>{% for s in sups %}<option value="{{ s.id }}" {{ 'selected' if s.id==p.supplier_id }}>{{ s.name }}</option>{% endfor %}</select></label>
+<label>关联批次（采购单）<select name="order_id" id="pyord"><option value="">— 不关联 —</option>{% for o in orders %}<option value="{{ o.id }}" {{ 'selected' if o.id==p.order_id }}>{{ o.code }}</option>{% endfor %}</select></label>
+<label>金额（付给供应商）<input name="amount" inputmode="decimal" value="{{ p.amount if p.amount is not none else '' }}" required></label>
+<label>币种<select name="currency">{% for c in CURS %}<option {{ 'selected' if c==p.currency }}>{{ c }}</option>{% endfor %}</select></label>
+<label>汇率（1 单位 = ? CAD，留空用当天汇率）<input name="fx_rate" inputmode="decimal" value="{{ p.fx_rate or '' }}"></label>
+<label>谁付的<select name="scenario" id="pyscen">{% for k,n in SCEN %}<option value="{{ k }}" {{ 'selected' if k==p.scenario }}>{{ n }}</option>{% endfor %}</select></label>
+<label>付款渠道<select name="method">{% for k,n in METHODS %}<option value="{{ k }}" {{ 'selected' if k==p.method }}>{{ n }}</option>{% endfor %}</select></label>
+<label>实际付款账户（最后一步付给供应商的）<select name="payer_acct"><option value="">—</option>{% for x in accts if x.kind!='supplier' %}<option value="{{ x.id }}" {{ 'selected' if x.id==p.payer_acct }}>{{ x.name }}{{ ' · ' ~ x.channel if x.channel }}</option>{% endfor %}</select></label>
+<label>供应商收款账户（名称，例如"支付宝 李逍遥"）<input name="recipient" value="{{ p.recipient or '' }}" placeholder="只写名称，不写账号"></label>
+<label class="pyreimb">报销给（代付的股东）<select name="reimb_to"><option value="">—</option>{% for x in accts if x.kind in ('shareholder','staff','other') %}<option value="{{ x.id }}" {{ 'selected' if x.id==p.reimb_to }}>{{ x.name }}</option>{% endfor %}</select></label>
+<label>手续费（同币种）<input name="fee" inputmode="decimal" value="{{ p.fee or '' }}"></label>
+<label>发票号<input name="invoice_no" value="{{ p.invoice_no or '' }}"></label>
+<label>付款参考号 / 交易号<input name="reference" value="{{ p.reference or '' }}"></label>
+<label>计入采购成本<select name="cost_link">
+{% if r and r.cost %}<option value="keep" selected>保持：{{ r.cost.label }}（{{ r.cost.amount|money(2) }} {{ r.cost.currency }}）</option>{% endif %}
+<option value="new" {{ 'selected' if not r }}>新增一条货款费用到批次（推荐）</option>
+{% for c in costs if not (r and r.cost and c.id==r.cost.id) %}<option value="{{ c.id }}">关联已有：{{ c.label }} · {{ c.amount|money(2) }} {{ c.currency }} · {{ c.date }}</option>{% endfor %}
+<option value="none">不计入（只记录资金）</option></select></label>
+{% if not r %}<label>付款凭证（可多选）<input type="file" name="evidence" multiple></label>{% endif %}
+<label class="full">备注<textarea name="notes" rows="2">{{ p.notes or '' }}</textarea></label>
+<div class="full actsrow"><button class="btn">{{ '保存' if r else '保存付款' }}</button>
+{% if not accts %}<span class="muted sm">还没有付款人？先去 <a href="/payments/accounts">添加股东、员工和公司账户</a>。</span>{% endif %}</div></form>
+{% if r %}<form method="post" class="inl delrow" onsubmit="return confirm('删除这笔付款和它的转账、报销、凭证？它自动加到批次的货款也会一起删除。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="delete"><button class="lnk red">删除这笔付款</button></form>{% endif %}
+</section>
+<script>(function(){var s=document.getElementById('pyscen'),b=document.querySelector('.pyreimb');function u(){if(b)b.hidden=s.value==='company'}if(s){s.addEventListener('change',u);u()}})();</script>
+{% endblock %}

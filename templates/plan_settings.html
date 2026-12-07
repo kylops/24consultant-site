@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block title %}备货计划设置{% endblock %}{% block body %}
+<div class="head"><div><a class="muted sm" href="/plan">← 备货计划</a><h1>运价与活动设置</h1></div></div>
+<section class="card"><h2>运价和时间余量</h2><p class="muted sm">运价只用来比较三种方式的大概运费。拿到货代报价后改成实际的数字。</p>
+<form method="post" class="form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="cfg">
+<label>慢船（标准海运）每立方米 CAD<input name="rate_slow" inputmode="decimal" value="{{ c.rates.slow }}"></label>
+<label>快船 每立方米 CAD<input name="rate_fast" inputmode="decimal" value="{{ c.rates.fast }}"></label>
+<label>空运 每公斤（计费重）CAD<input name="rate_air" inputmode="decimal" value="{{ c.rates.air }}"></label>
+<label>亚马逊 FBA 入库要几天<input name="fba_days" inputmode="numeric" value="{{ c.fba_days }}"></label>
+<label>活动开始前几天要能卖<input name="ready_before" inputmode="numeric" value="{{ c.ready_before }}"></label>
+<label>再留几天安全余量<input name="buffer" inputmode="numeric" value="{{ c.buffer }}"></label>
+<div class="full"><button class="btn">保存</button></div></form></section>
+<section class="card"><h2>自己加的活动</h2><p class="muted sm">平台公布了准确日期的大促（例如今年的 Prime Day）、零售商给你的活动档期，都可以加在这里。</p>
+<table class="tbl small"><thead><tr><th>活动</th><th>类别</th><th>开始</th><th>结束</th><th>备注</th><th></th></tr></thead><tbody>
+{% for e in c.custom %}<tr><td><b>{{ e.name }}</b></td><td>{{ CAT|selectattr(0,'equalto',e.cat)|map(attribute=1)|first }}</td><td>{{ e.start }}</td><td>{{ e.end }}</td><td>{{ e.note or '' }}</td>
+<td><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="event_del"><input type="hidden" name="id" value="{{ e.id }}"><button class="lnk red">删除</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="empty">还没有。</td></tr>{% endfor %}</tbody></table>
+<form method="post" class="form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="event">
+<label>名称<input name="name" required placeholder="例如 2027 Prime Day、Canadian Tire 档期"></label>
+<label>类别<select name="cat">{% for k,n in CAT %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label>
+<label>备注<input name="note"></label>
+<label>开始<input type="date" name="start" required></label><label>结束<input type="date" name="end"></label>
+<div class="full"><button class="btn">添加活动</button></div></form></section>
+{% endblock %}

@@ -70,6 +70,7 @@ TEMPLATES = {
 STD_STEPS = {k: (n, h) for k, n, h in TEMPLATES['snow-melt-mat']['steps']}
 PDIM = ['unit_l', 'unit_w', 'unit_h', 'unit_kg', 'ctn_qty', 'ctn_l', 'ctn_w', 'ctn_h', 'ctn_kg']
 PFEE = ['fba_fee', 'fba_inbound', 'fbm_ship', 'ads_pct', 'return_pct']
+PPKG = ['pkg_l', 'pkg_w', 'pkg_h', 'pkg_wt']   # the box a self-shipped (FBM) order goes out in: filled in by a person, never guessed
 
 def all_tpls():
     out = dict(TEMPLATES)
@@ -182,7 +183,7 @@ def init_company_db(path):
         if 'is_test' not in tc: c.execute(f'ALTER TABLE {tb} ADD COLUMN is_test INTEGER DEFAULT 0')
     for tb, cols_ in (('steps', (('plan_start', 'TEXT'), ('plan_end', 'TEXT'), ('confirmed', 'INTEGER DEFAULT 0'))),
                       ('orders', (('contract_no', 'TEXT'), ('warehouse_id', 'INTEGER'), ('lane', 'TEXT'))),
-                      ('products', tuple((k, 'REAL') for k in PDIM + PFEE) + (('amazon_sku', 'TEXT'), ('warehouse_id', 'INTEGER'))),
+                      ('products', tuple((k, 'REAL') for k in PDIM + PFEE + PPKG) + (('amazon_sku', 'TEXT'), ('warehouse_id', 'INTEGER'), ('pkg_dunit', "TEXT DEFAULT 'in'"), ('pkg_wunit', "TEXT DEFAULT 'lb'"))),
                       ('warehouses', (('start_date', 'TEXT'), ('promo_pct', 'REAL'), ('promo_months', 'INTEGER'), ('admin_fee', 'REAL')))):
         have_ = {r[1] for r in c.execute(f'PRAGMA table_info({tb})')}
         for col, typ in cols_:
@@ -2302,8 +2303,8 @@ def outbound():
                            OUT_STATUS=OUT_STATUS, today=date.today().isoformat(), currencies=CURRENCIES)
 
 # ---- products / analysis ----
-PF = ['brand','category','supplier_id','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes'] + PDIM + PFEE + ['amazon_sku', 'warehouse_id', 'amz_cat']
-PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'} | set(PDIM) | set(PFEE)
+PF = ['brand','category','supplier_id','name','variant','status','msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon','asin','upc','moq','reorder_point','channels','notes'] + PDIM + PFEE + ['amazon_sku', 'warehouse_id', 'amz_cat'] + PPKG + ['pkg_dunit', 'pkg_wunit']
+PNUM = {'msrp','price','cost','ship','fee_pct','wholesale','wholesale_ship','amazon_price','coupon'} | set(PDIM) | set(PFEE) | set(PPKG)
 PINT = {'moq','reorder_point','supplier_id','warehouse_id'}
 
 LOCS = [('warehouse', N_('本地总仓')), ('fba', N_('亚马逊 FBA'))]
@@ -3768,3 +3769,10 @@ def receipts_zip():
                 z.write(pth, '%s/%s' % (d['month'] or 'nodate', nm))
     buf.seek(0)
     return Response(buf.getvalue(), mimetype='application/zip', headers={'Content-Disposition': 'attachment; filename=receipts.zip'})
+
+# ---- modules kept in their own files ----
+import sys as _sys, payments as _payments, shipping as _shipping, audit as _audit, planning as _planning
+_audit.register(_sys.modules[__name__])
+_planning.register(_sys.modules[__name__])
+_payments.register(_sys.modules[__name__])
+_shipping.register(_sys.modules[__name__])

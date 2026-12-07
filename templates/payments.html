@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block title %}付款记录{% endblock %}{% block body %}
+<div class="head"><div><h1>付款记录与报销</h1><div class="muted sm">每一笔付给供应商的钱：谁实际付的、经过哪些账户、有没有代付，以及公司还欠谁多少报销。只有最终付给供应商的金额算采购成本，中间转账和报销不重复计算。</div></div>
+<div class="acts"><a class="btn ghost" href="/payments/accounts">付款人与账户</a><a class="btn ghost" href="/payments.csv">导出 CSV</a><a class="btn" href="/payments/new">+ 记一笔付款</a></div></div>
+<div class="kpis"><div class="kpi"><b>{{ tot.n }}</b><span>笔付款</span></div><div class="kpi"><b>${{ tot.cad|money(0) }}</b><span>付给供应商（CAD）</span></div>
+<div class="kpi"><b>${{ tot.fee|money(0) }}</b><span>手续费（CAD）</span></div><div class="kpi {{ 'warnk' if tot.owe_cad > 0 }}"><b>${{ tot.owe_cad|money(0) }}</b><span>待报销（CAD）</span></div></div>
+{% if owe %}<section class="card owe"><h2>还欠谁报销</h2><ul class="owel">{% for (who,cur),v in owe %}<li><b>{{ who }}</b><span>{{ v|money(2) }} {{ cur }}</span><a href="/payments?st=todo">查看</a></li>{% endfor %}</ul></section>{% endif %}
+<form method="get" class="card rcf">
+<label class="f"><span>供应商</span><select name="sup"><option value="">全部</option>{% for s in sups %}<option value="{{ s.id }}" {{ 'selected' if a.sup==s.id|string }}>{{ s.name }}</option>{% endfor %}</select></label>
+<label class="f"><span>付款方式</span><select name="scen"><option value="">全部</option>{% for k,n in SCEN %}<option value="{{ k }}" {{ 'selected' if a.scen==k }}>{{ n }}</option>{% endfor %}</select></label>
+<label class="f"><span>报销状态</span><select name="st"><option value="">全部</option>{% for k,v in ST.items() %}<option value="{{ k }}" {{ 'selected' if a.st==k }}>{{ v[0] }}</option>{% endfor %}</select></label>
+<label class="f"><span>从</span><input type="date" name="from" value="{{ a['from'] or '' }}"></label><label class="f"><span>到</span><input type="date" name="to" value="{{ a.to or '' }}"></label>
+<div class="f fbtn"><button class="btn sm">筛选</button>{% if a %}<a class="btn ghost sm" href="/payments">清除</a>{% endif %}</div></form>
+<div class="card"><table class="tbl small"><thead><tr><th>付款</th><th>供应商 / 批次</th><th class="r">金额</th><th>方式</th><th>资金路径</th><th>报销</th><th class="mh">凭证</th></tr></thead><tbody>
+{% for r in rows %}{% set p=r.p %}<tr class="click"><td><a href="/payments/{{ p.id }}"><b>{{ p.code }}</b></a><div class="muted sm">{{ p.pay_date }}{% if p.invoice_no %} · {{ p.invoice_no }}{% endif %}</div></td>
+<td>{{ r.sup.name if r.sup else (p.recipient or '—') }}{% if r.order %}<div class="muted sm">{{ r.order.code }}</div>{% endif %}</td>
+<td class="r"><b>{{ p.amount|money(2) }}</b> {{ p.currency }}{% if p.currency!='CAD' and r.cad %}<div class="muted sm">≈ ${{ r.cad|money(0) }} CAD</div>{% endif %}</td>
+<td>{{ SCN.get(p.scenario) }}<div class="muted sm">{{ MTH.get(p.method, p.method) }}</div></td>
+<td><div class="pflow sm">{% for n in r.nodes %}<span>{{ n }}</span>{% if not loop.last %}<i>→</i>{% endif %}{% endfor %}</div></td>
+<td>{% set s=ST[r.st] %}<span class="tag2 {{ s[1] }}">{{ s[0] }}</span>{% if r.left > 0 %}<div class="muted sm">差 {{ r.left|money(2) }} {{ p.currency }}</div>{% endif %}</td>
+<td class="mh">{{ ('📎 ' ~ r.files|length) if r.files else '缺' }}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">还没有付款记录。<a href="/payments/new">记第一笔付款</a></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

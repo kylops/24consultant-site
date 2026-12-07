@@ -15,6 +15,14 @@
 <fieldset class="fset"><legend>尺寸与重量（算体积、仓储费用）</legend>
 {% for k,l in [('unit_l','单件 长 cm'),('unit_w','单件 宽 cm'),('unit_h','单件 高 cm'),('unit_kg','单件 重量 kg'),('ctn_qty','每箱件数'),('ctn_l','外箱 长 cm'),('ctn_w','外箱 宽 cm'),('ctn_h','外箱 高 cm'),('ctn_kg','外箱 重量 kg')] %}<label>{{ l }}<input name="{{ k }}" inputmode="decimal" value="{{ (p[k] if p[k] is not none else '') if p else '' }}"></label>{% endfor %}
 <p class="muted sm full">有外箱数据时按外箱体积算，否则按单件体积。</p></fieldset>
+<fieldset class="fset" id="pkg"><legend>发货资料（自发货 / FBM 一单一件的包裹）</legend>
+<label>包裹 长<input name="pkg_l" inputmode="decimal" value="{{ p.pkg_l if p and p.pkg_l is not none else '' }}"></label>
+<label>包裹 宽<input name="pkg_w" inputmode="decimal" value="{{ p.pkg_w if p and p.pkg_w is not none else '' }}"></label>
+<label>包裹 高<input name="pkg_h" inputmode="decimal" value="{{ p.pkg_h if p and p.pkg_h is not none else '' }}"></label>
+<label>尺寸单位<select name="pkg_dunit">{% for u in ['in','cm'] %}<option {{ 'selected' if p and (p.pkg_dunit or 'in')==u }}>{{ u }}</option>{% endfor %}</select></label>
+<label>包裹 重量<input name="pkg_wt" inputmode="decimal" value="{{ p.pkg_wt if p and p.pkg_wt is not none else '' }}"></label>
+<label>重量单位<select name="pkg_wunit">{% for u in ['lb','kg','oz'] %}<option {{ 'selected' if p and (p.pkg_wunit or 'lb')==u }}>{{ u }}</option>{% endfor %}</select></label>
+<p class="muted sm full">填打包好、贴面单时的实际尺寸和重量。生成发货表格时按 SKU 自动带入；没填的 SKU 会提示补，不会用估计值。<a href="/shipping-profiles">所有 SKU 的发货资料 →</a></p></fieldset>
 <fieldset class="fset"><legend>{{ '亚马逊费用（FBA / FBM）' if fin else '亚马逊与仓库' }}</legend>
 {% if fin %}{% for k,l in [('fba_fee','FBA 配送费 / 件 CAD'),('fba_inbound','FBA 入仓运费 / 件 CAD'),('fbm_ship','自发货运费 / 件 CAD'),('ads_pct','广告占售价（如 0.08，留空用默认）'),('return_pct','退货损耗（如 0.03，留空用默认）')] %}<label>{{ l }}<input name="{{ k }}" inputmode="decimal" value="{{ (p[k] if p[k] is not none else '') if p else '' }}"></label>{% endfor %}{% endif %}
 <label>亚马逊 SKU（多个用逗号）<input name="amazon_sku" value="{{ (p.amazon_sku or '') if p else '' }}"></label>

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}付款人与账户{% endblock %}{% block body %}
+<div class="head"><div><a class="muted sm" href="/payments">← 付款记录</a><h1>付款人与账户</h1><div class="muted sm">公司账户、股东、国内员工和供应商收款账户。只写名称和渠道（例如"支付宝"），不要填账号或卡号。</div></div></div>
+<div class="card"><table class="tbl small"><thead><tr><th>名称</th><th>类型</th><th>渠道</th><th>备注</th><th class="r">用过</th><th></th></tr></thead><tbody>
+{% for x in rows %}<tr class="{{ 'muted' if not x.active }}"><td><b>{{ x.name }}</b>{% if x.label %}<div class="muted sm">{{ x.label }}</div>{% endif %}</td><td>{{ KND.get(x.kind, x.kind) }}</td><td>{{ x.channel or '—' }}</td><td>{{ x.notes or '' }}</td><td class="r">{{ use.get(x.id, 0) }}</td>
+<td><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="toggle"><input type="hidden" name="id" value="{{ x.id }}"><button class="lnk">{{ '停用' if x.active else '启用' }}</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="empty">还没有。先加公司账户和股东。</td></tr>{% endfor %}</tbody></table></div>
+<section class="card"><h2>添加</h2><form method="post" class="form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add">
+<label>名称<input name="name" required placeholder="例如 Kyle Liu、Rachel Dong、Deux-Quatre 公司账户"></label>
+<label>类型<select name="kind">{% for k,n in KINDS %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label>
+<label>渠道<input name="channel" placeholder="支付宝 / 微信 / 银行 / 第三方平台" list="pchs"><datalist id="pchs"><option>支付宝</option><option>微信</option><option>银行</option><option>第三方支付平台</option></datalist></label>
+<label>说明（选填）<input name="label" placeholder="例如 个人支付宝、公司 RBC 账户"></label>
+<label>关联供应商（收款账户用）<select name="partner_id"><option value="">—</option>{% for s in sups %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+<label>备注<input name="notes"></label>
+<div class="full"><button class="btn">添加</button></div></form></section>
+{% endblock %}

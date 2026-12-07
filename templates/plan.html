@@ -1,0 +1,52 @@
+{% extends 'base.html' %}{% block title %}备货计划{% endblock %}{% block body %}
+<div class="head"><div><h1>备货计划</h1><div class="muted sm">选一个销售活动和想卖多少件，系统扣掉现有库存和赶得上的在途货，按慢船、快船、空运倒推最晚哪天必须向工厂下单。用的是和批次时间线同一套运输模型，并按你们自己过往批次的实际用时校准。</div></div>
+<div class="acts"><a class="btn ghost" href="/eta">运输线路与时间模型</a><a class="btn ghost" href="/plan/settings">运价与活动设置</a></div></div>
+
+<form method="get" class="card form grid3 planf" id="planf">
+<label>销售活动<select name="event"><option value="">— 选择活动 —</option>{% for k,n in CAT %}<optgroup label="{{ n }}">{% for e in evs if e.cat==k %}<option value="{{ e.key }}" {{ 'selected' if a.event==e.key }}>{{ e.name }} · {{ e.start.isoformat()[5:] }}{{ ('–' ~ e.end.isoformat()[5:]) if e.end!=e.start }} {{ e.start.year }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+<label>或者：开始卖的日期<input type="date" name="date" value="{{ a.date or '' }}"></label>
+<label>产品<select name="pid" data-combo data-ph="输入 SKU 或名称搜索" data-none="没有匹配的产品" required><option value="">— 选择产品 —</option>{% for p in prods %}<option value="{{ p.id }}" {{ 'selected' if a.pid==p.id|string }}>{{ p.sku }} · {{ p.name or '' }} {{ p.variant or '' }}</option>{% endfor %}</select></label>
+<label>想卖多少件<input name="qty" inputmode="numeric" value="{{ a.qty or '' }}" placeholder="例如 200" required></label>
+<label>货要到哪里<select name="dest"><option value="fba" {{ 'selected' if a.dest!='wh' }}>亚马逊 FBA（多算入库 {{ c.fba_days }} 天）</option><option value="wh" {{ 'selected' if a.dest=='wh' }}>自己的仓库</option></select></label>
+<label>工厂生产天数（选填）<input name="prod" inputmode="numeric" value="{{ a.prod or '' }}" placeholder="{{ ('这个产品过往平均 ' ~ res.pd_own ~ ' 天') if res and res.pd_own else '留空按行业常见 28–38 天' }}"></label>
+<div class="full"><button class="btn">计算</button></div></form>
+
+{% if a.pid and not res %}<p class="muted">请选择一个活动或填开始卖的日期。</p>{% endif %}
+{% if res %}{% set r=res %}
+<section class="card planr">
+<h2>{{ r.p.sku }} · {{ r.ev.name }}</h2>
+<p class="muted sm">活动从 {{ r.ev.start }} 开始。货要在 <b>{{ r.need_by }}</b> 前{{ '进入亚马逊 FBA 可售' if r.to_fba else '到仓' }}（提前 {{ c.ready_before }} 天上架 + {{ c.buffer }} 天安全余量）。{% if r.ev.note %}{{ r.ev.note }}{% endif %}</p>
+<div class="kpis"><div class="kpi"><b>{{ r.target }}</b><span>目标销量</span></div><div class="kpi"><b>{{ r.stock }}</b><span>现有库存（仓库 + FBA）</span></div>
+<div class="kpi"><b>{{ r.arriving }}</b><span>活动前能到的在途</span></div><div class="kpi {{ 'warnk' if r.gap }}"><b>{{ r.gap }}</b><span>还要订多少件</span></div></div>
+{% if r.transit %}<div class="opays"><b>在途批次</b>{% for t in r.transit %}<a class="opay" href="/orders/{{ t.oid }}"><span>{{ t.code }}</span><span>{{ t.qty }} 件 · 到仓 {{ t.eta or '未知' }}</span><span class="tag2 {{ 'ok' if t.ok else 'bad' }}">{{ '赶得上' if t.ok else '赶不上' }}</span></a>{% endfor %}</div>{% endif %}
+{% if r.gap == 0 %}<p class="planok">✅ 现有库存加上赶得上的在途货已经够了，不用为这个活动再下单。下面的日期供参考。</p>{% endif %}
+
+<div class="lanes">{% for l in r.lanes %}<div class="lane {{ 'ok' if l.ok else 'late' }} {{ 'best' if r.best and l.key==r.best.key }}">
+<div class="lnh"><b>{{ l.name }}</b>{% if r.best and l.key==r.best.key %}<span class="tag2 ok">推荐：赶得上里最便宜</span>{% endif %}</div>
+{% if l.ok %}<div class="lnd"><small>最晚下单</small><strong>{{ l.order_by }}</strong><span class="{{ 'bad' if l.left <= 7 else 'muted' }}">{{ ('今天就要下单' if l.left <= 0 else '还剩 ' ~ l.left ~ ' 天') }}</span></div>
+{% else %}<div class="lnd"><small>今天下单也来不及</small><strong class="bad">晚 {{ l.late }} 天</strong><span class="muted">最快 {{ l.arrive }} 到</span></div>{% endif %}
+<dl><dt>最晚出运</dt><dd>{{ l.ship_by or '—' }}</dd><dt>预计可售（较保守）</dt><dd>{{ l.arrive }}</dd>
+<dt>运费估计</dt><dd>{% if l.freight is none %}<span class="muted">{{ l.basis }}</span>{% elif r.gap %}${{ l.freight|money(0) }} CAD <span class="muted sm">{{ l.basis }}{% if l.per_unit %} · 每件 ${{ l.per_unit|money(2) }}{% endif %}</span>{% else %}—{% endif %}</dd></dl>
+{% if l.ok and r.gap %}<form method="post" action="/plan/remind" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="ref" value="{{ r.p.id }}-{{ r.ev.key or r.ev.start }}-{{ l.key }}">
+<input type="hidden" name="title" value="{{ l.todo }}"><input type="hidden" name="due" value="{{ l.order_by }}">
+<input type="hidden" name="link" value="{{ request.full_path }}"><button class="btn sm ghost">加到待办提醒</button></form>{% endif %}
+</div>{% endfor %}</div>
+
+<h3 class="ovh">时间线（按{{ '较保守的 80% 把握' }}估算）</h3>
+<div class="pltl">{% set P=r.pos %}
+<div class="pltax">{% if P(r.today) >= 0 %}<span style="left:{{ P(r.today) }}%" class="t">今天</span>{% endif %}<span style="left:{{ P(r.need_by) }}%" class="n">要到</span><span style="left:{{ P(r.ev.start) }}%" class="e">活动</span></div>
+{% for l in r.lanes %}<div class="pltr"><span class="pll">{{ l.name }}</span><div class="pltk">{% if P(r.today) >= 0 %}<i class="mk t" style="left:{{ P(r.today) }}%"></i>{% endif %}<i class="mk n" style="left:{{ P(r.need_by) }}%"></i><i class="evb" style="left:{{ P(r.ev.start) }}%;width:{{ [P(r.ev.end)-P(r.ev.start),0.6]|max }}%"></i>
+{% for nm,s,e in l.chain %}<i class="seg s{{ loop.index0 }}" style="left:{{ P(s) }}%;width:{{ [P(e)-P(s),0.4]|max }}%" data-tip="{{ l.name }} · {{ nm }}：{{ s }} → {{ e }}"></i>{% endfor %}</div></div>{% endfor %}
+<div class="pltleg">{% for nm,s,e in r.lanes[0].chain %}<span><i class="seg s{{ loop.index0 }}"></i>{{ nm }}</span>{% endfor %}<span><i class="evb"></i>活动</span></div>
+<div class="pltd"><span>{{ r.d0 }}</span><span>{{ r.d1 }}</span></div>
+</div>
+<div id="gtip" class="gtip" hidden></div>
+<p class="muted sm">运费按设置里的运价估算（慢船 ${{ c.rates.slow|money(0) }}/m³，快船 ${{ c.rates.fast|money(0) }}/m³，空运 ${{ c.rates.air|money(2) }}/kg），只用来比较；实际以货代报价为准。工厂生产天数{{ ('用了这个产品过往批次的平均 ' ~ r.pd_own ~ ' 天') if r.pd_own and not a.prod else ('按你填的 ' ~ a.prod ~ ' 天') if a.prod else '按行业常见值' }}。</p>
+</section>{% endif %}
+
+<section class="card"><h2>接下来的销售活动</h2>
+{% for k,n in CAT %}{% set es = evs|selectattr('cat','equalto',k)|list %}{% if es %}<h3 class="ovh">{{ n }}</h3><div class="evl">{% for e in es %}
+<a class="evi" href="/plan?event={{ e.key }}{{ ('&pid=' ~ a.pid ~ '&qty=' ~ (a.qty or '') ~ '&dest=' ~ (a.dest or 'fba')) if a.pid }}"><b>{{ e.name }}</b><span>{{ e.start }}{{ (' – ' ~ e.end) if e.end!=e.start }}</span>{% if e.note %}<em>{{ e.note }}</em>{% endif %}</a>{% endfor %}</div>{% endif %}{% endfor %}
+<p class="muted sm">标"估计"的日期是往年的常见时间，平台公布后请在<a href="/plan/settings">设置</a>里加上准确日期。</p></section>
+<script src="{{ url_for('static', filename='combo.js') }}?v=1"></script>
+{% endblock %}

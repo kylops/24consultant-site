@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}发货资料{% endblock %}{% block body %}
+<div class="head"><div><h1>发货资料</h1><div class="muted sm">每个 SKU 单独发货时的包裹尺寸和重量。生成发货表格、买面单时按 SKU 自动带入；没填完整的 SKU 会被标出来，系统不会用估计值代填。</div></div>
+<div class="acts"><a class="btn ghost" href="/shipping-profiles.csv">导出 CSV</a></div></div>
+<div class="kpis"><div class="kpi"><b>{{ rows|length if a.show!='missing' else '—' }}</b><span>SKU</span></div><div class="kpi {{ 'warnk' if nmiss }}"><b>{{ nmiss }}</b><span>还缺资料</span></div></div>
+<form method="get" class="card rcf"><label class="f wide"><span>搜索</span><input class="search" name="q" value="{{ a.q or '' }}" placeholder="SKU 或产品名"></label>
+<label class="f"><span>显示</span><select name="show"><option value="">全部</option><option value="missing" {{ 'selected' if a.show=='missing' }}>只看缺资料的</option></select></label>
+<div class="f fbtn"><button class="btn sm">筛选</button></div></form>
+<div class="card tscroll"><table class="tbl small sptbl"><thead><tr><th>SKU</th><th class="r">长</th><th class="r">宽</th><th class="r">高</th><th>单位</th><th class="r">重量</th><th>单位</th><th>状态</th><th></th></tr></thead><tbody>
+{% for p in rows %}{% set ok=complete(p) %}<tr id="p{{ p.id }}" class="{{ '' if ok else 'spmiss' }}"><td><a href="/products/{{ p.id }}#pkg"><b>{{ p.sku }}</b></a><div class="muted sm">{{ p.name or '' }} {{ p.variant or '' }}</div>
+{% if not ok and p.unit_l %}<div class="muted sm">参考：单件 {{ '%g'|format(p.unit_l) }}×{{ '%g'|format(p.unit_w or 0) }}×{{ '%g'|format(p.unit_h or 0) }} cm{% if p.unit_kg %} · {{ '%g'|format(p.unit_kg) }} kg{% endif %}（未含包装）</div>{% endif %}</td>
+{% set fid='f' ~ p.id %}
+<td class="r"><input form="{{ fid }}" name="pkg_l" inputmode="decimal" value="{{ '%g'|format(p.pkg_l) if p.pkg_l else '' }}" class="spn"></td>
+<td class="r"><input form="{{ fid }}" name="pkg_w" inputmode="decimal" value="{{ '%g'|format(p.pkg_w) if p.pkg_w else '' }}" class="spn"></td>
+<td class="r"><input form="{{ fid }}" name="pkg_h" inputmode="decimal" value="{{ '%g'|format(p.pkg_h) if p.pkg_h else '' }}" class="spn"></td>
+<td><select form="{{ fid }}" name="pkg_dunit" class="spu">{% for u in DUNITS %}<option {{ 'selected' if (p.pkg_dunit or 'in')==u }}>{{ u }}</option>{% endfor %}</select></td>
+<td class="r"><input form="{{ fid }}" name="pkg_wt" inputmode="decimal" value="{{ '%g'|format(p.pkg_wt) if p.pkg_wt else '' }}" class="spn"></td>
+<td><select form="{{ fid }}" name="pkg_wunit" class="spu">{% for u in WUNITS %}<option {{ 'selected' if (p.pkg_wunit or 'lb')==u }}>{{ u }}</option>{% endfor %}</select></td>
+<td>{% if ok %}<span class="tag2 ok">完整</span>{% else %}<span class="tag2 bad">缺资料</span>{% endif %}</td>
+<td><form id="{{ fid }}" method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="row"><input type="hidden" name="pid" value="{{ p.id }}"><button class="btn sm">保存</button></form></td></tr>
+{% else %}<tr><td colspan="9" class="empty">没有符合条件的 SKU。</td></tr>{% endfor %}</tbody></table></div>
+<section class="card"><h2>批量导入</h2><p class="muted sm">先点上面"导出 CSV"拿到模板，填好 length、width、height、dim_unit（in 或 cm）、weight、weight_unit（lb、kg 或 oz）后上传。按 SKU 匹配，表里没有的 SKU 会列出来。</p>
+<form method="post" enctype="multipart/form-data" class="form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="import">
+<label class="filebtn">选择 CSV 并导入<input type="file" name="csv" accept=".csv,text/csv" onchange="this.form.submit()"></label></form></section>
+{% endblock %}
