@@ -1,0 +1,15 @@
+[Unit]
+Description=24 Consultant website admin (cms.24consultant.ca)
+After=network.target
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/24portal/app/cms
+Environment=CMS_DATA=/var/lib/24cms
+EnvironmentFile=-/etc/24cms.env
+ExecStart=/opt/24portal/venv/bin/gunicorn -w 2 -b 127.0.0.1:8095 --access-logfile - cms:app
+Restart=always
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

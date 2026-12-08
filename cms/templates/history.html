@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}修改记录{% endblock %}{% block body %}
+<h1>修改记录</h1><p class="muted">网站文字的每一次修改都在这里，可以单独撤销。网站以后重新发布时，这些修改会被自动重新套用。</p>
+<div class="bar"><form method="post" action="/sync"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn sm ghost">重新套用所有修改</button></form><a class="btn sm ghost" href="/export.json">导出修改（JSON）</a></div>
+{% set bad = session.pop('sync_bad', []) %}{% if bad %}<section class="card warn"><h2>没能自动套用的修改</h2><p class="muted sm">这些地方网站原文后来改过，请打开页面重新改一次。</p>{% for f,k,why in bad %}<div class="row"><b>{{ f }}</b><span>{{ k }} · {{ why }}</span></div>{% endfor %}</section>{% endif %}
+<div class="card"><table class="tbl"><thead><tr><th>时间</th><th>页面</th><th>原来</th><th>改成</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr class="{{ 'rev' if e.state!='live' }}"><td class="nw">{{ e.at[:16].replace('T',' ') }}<div class="muted sm">{{ e.uname or '' }}</div></td>
+<td><a href="/page?p={{ e.file.split('/',1)[1] if e.lang!='en' else e.file }}&l={{ e.lang }}">{{ e.file }}</a><div class="muted sm">{{ LN.get(e.lang) }}</div></td>
+<td class="diff old">{{ e.old|striptags|truncate(160) }}</td><td class="diff new">{{ e.new|striptags|truncate(160) }}</td>
+<td>{% if e.state=='live' %}<form method="post" data-confirm="撤销这次修改，把网站上的文字改回原来的？"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ e.id }}"><button class="lnk">撤销</button></form>{% else %}<span class="muted sm">已撤销</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">还没有修改。</td></tr>{% endfor %}</tbody></table></div>
+<section class="card"><h2>后台操作记录</h2>{% for x in log %}<div class="row"><b>{{ x.what }}</b><span>{{ x.uname or '' }}</span><em>{{ x.at[:16].replace('T',' ') }}</em></div>{% else %}<p class="muted">还没有。</p>{% endfor %}</section>
+{% endblock %}

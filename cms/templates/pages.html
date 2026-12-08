@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}网站内容{% endblock %}{% block body %}
+<h1>网站内容</h1><p class="muted">官网的每个页面都有 {{ LANGS|length }} 种语言。点一个页面、选语言就能改上面的文字，保存后网站马上更新。共 {{ total }} 个页面。</p>
+<form class="bar" method="get" action="/search"><input name="q" placeholder="在网站上找一段文字，例如 Prime 或 清关" required><select name="l"><option value="">所有语言</option>{% for c,n in LANGS %}<option value="{{ c }}">{{ n }}</option>{% endfor %}</select><button class="btn sm">搜索</button></form>
+<div class="seg langsw">{% for c,n in LANGS %}<a class="{{ 'on' if c==l }}" href="?l={{ c }}">{{ n }}</a>{% endfor %}</div>
+{% set GN = {'':'主要页面','services':'服务','solutions':'解决方案','careers':'职位','case-studies':'案例','insights':'文章'} %}
+{% for g,rows in groups.items() %}<section class="card"><h2>{{ GN.get(g, g) }}</h2><div class="plist">
+{% for r in rows %}<a class="pitem" href="/page?p={{ r.p }}&l={{ l if l in r.langs else 'en' }}"><b>{{ r.title or r.p }}</b><span>/{{ r.p }}</span>{% if r.n %}<em>改过 {{ r.n }} 处</em>{% endif %}</a>{% endfor %}</div></section>{% endfor %}
+{% endblock %}

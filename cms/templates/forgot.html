@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}忘记密码{% endblock %}{% block body %}
+<div class="authbox"><h1>重设密码</h1><p class="muted">输入你的后台账户邮箱，我们会发一个设置新密码的链接。</p>
+<form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label>邮箱<input name="email" type="email" required autofocus></label>
+<button class="btn wide">发送链接</button></form><p class="sm"><a href="/login">← 返回登录</a></p></div>
+{% endblock %}

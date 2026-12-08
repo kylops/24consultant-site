@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}搜索{% endblock %}{% block body %}
+<p class="sm"><a href="/pages">← 所有页面</a></p><h1>搜索网站文字</h1>
+<form class="bar" method="get"><input name="q" value="{{ qq }}" required><select name="l"><option value="">所有语言</option>{% for c,n in LANGS %}<option value="{{ c }}" {{ 'selected' if c==l }}>{{ n }}</option>{% endfor %}</select><button class="btn sm">搜索</button></form>
+<p class="muted sm">找到 {{ hits|length }} 处{{ '（最多显示 300 处）' if hits|length>=300 }}。</p>
+<div class="card">{% for h in hits %}<a class="row" href="/page?p={{ h.p }}&l={{ h.l }}"><b>{{ h.text[:140] }}</b><span>/{{ h.p }} · {{ LN[h.l] }}{{ ' · 每页都有' if h.shared }}</span></a>{% else %}<p class="muted">没有找到。</p>{% endfor %}</div>
+{% endblock %}

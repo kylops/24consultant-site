@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}账户{% endblock %}{% block body %}
+<h1>后台账户</h1><p class="muted">能登录官网后台的人。和 Portal 的账户是分开的。</p>
+<div class="card"><table class="tbl"><thead><tr><th>姓名</th><th>邮箱</th><th>上次登录</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr class="{{ 'rev' if not u.active }}"><td><b>{{ u.name }}</b>{% if u.id==me().id %} <span class="tag">我</span>{% endif %}</td><td>{{ u.email }}</td><td>{{ (u.last_login or '从未登录')[:16].replace('T',' ') }}</td>
+<td>{% if u.id!=me().id %}<form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ u.id }}"><button name="act" value="reset" class="lnk">发重设密码邮件</button> · <button name="act" value="toggle" class="lnk {{ 'red' if u.active }}">{{ '停用' if u.active else '启用' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<section class="card"><h2>添加账户</h2><form method="post" class="form row2"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add">
+<label>姓名<input name="name" required></label><label>邮箱<input name="email" type="email" required></label><button class="btn">添加并发送设置密码邮件</button></form></section>
+{% endblock %}

@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{% endblock %} · 官网后台</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}"><link rel="stylesheet" href="{{ url_for('static', filename='cms.css') }}?v=1"></head>
+<body>{% if me() %}
+<header class="top"><a class="brand" href="/"><b>24</b>consultant<span>官网后台</span></a>
+<nav class="nav">{% set ep = request.endpoint %}
+<a href="/" class="{{ 'on' if ep=='home' }}">首页</a><a href="/inbox" class="{{ 'on' if ep=='inbox' }}">留言与求职</a><a href="/jobs" class="{{ 'on' if ep=='jobs' }}">招聘职位</a>
+<a href="/pages" class="{{ 'on' if ep in ('pages','page','block','search') }}">网站内容</a><a href="/history" class="{{ 'on' if ep=='history' }}">修改记录</a><a href="/users" class="{{ 'on' if ep=='users' }}">账户</a></nav>
+<div class="who"><a href="{{ SITE_URL }}" target="_blank" rel="noopener">打开官网 ↗</a><span>{{ me().name }}</span><form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lnk">退出</button></form></div>
+</header>{% endif %}
+<main class="wrap">{% with ms = get_flashed_messages() %}{% for m in ms %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}</main>
+<script>document.querySelectorAll('form[data-confirm]').forEach(function(f){f.addEventListener('submit',function(e){if(!confirm(f.dataset.confirm))e.preventDefault()})});
+document.querySelectorAll('textarea.auto').forEach(function(t){function z(){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}t.addEventListener('input',z);z()});</script>
+{% block js %}{% endblock %}</body></html>

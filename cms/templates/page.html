@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}{{ title }}{% endblock %}{% block body %}
+<p class="sm"><a href="/pages?l={{ l }}">← 所有页面</a></p>
+<div class="ph"><div><h1>{{ title }}</h1><p class="muted sm">/{{ p }} · {{ LN[l] }} · <a href="{{ url }}" target="_blank" rel="noopener">在官网上看 ↗</a></p></div></div>
+<div class="seg langsw">{% for c,n in LANGS if c in langs %}<a class="{{ 'on' if c==l }}" href="/page?p={{ p }}&l={{ c }}">{{ n }}</a>{% endfor %}</div>
+<p class="muted sm">直接改框里的文字，改完点最下面的"保存"。带"含链接或格式"标记的段落里可以保留 &lt;a&gt; &lt;b&gt; &lt;em&gt; &lt;br&gt; 这类标记。想同时改几种语言，点一段文字右边的"各语言对照"。</p>
+<form method="post" class="edform" id="edf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="anchor" id="anc">
+{% for gk,gn in GROUPS %}{% set bl = grp[gk] %}{% if bl %}
+<details class="card grp" {{ 'open' if gk!='shared' }}><summary><h2>{{ gn }}</h2><span class="muted sm">{{ bl|length }} 段</span></summary>
+{% for b in bl %}<div class="blk {{ 'ed' if b.edited }}" id="k{{ loop.index }}-{{ gk }}"><div class="bh"><span class="tagname">{{ {'@title':'页面标题','@description':'搜索简介','h1':'大标题','h2':'标题','h3':'小标题','h4':'小标题','p':'段落','li':'列表项','a':'链接 / 按钮','button':'按钮','span':'文字','dt':'名称','dd':'说明','th':'表头','td':'表格','label':'表单标签','summary':'折叠标题','figcaption':'图注','blockquote':'引用','small':'小字','strong':'粗体','title':'标题'}.get(b.key if b.key.startswith('@') else b.tag, b.tag) }}</span>
+{% if b.rich %}<span class="tag">含链接或格式</span>{% endif %}{% if b.edited %}<span class="tag ok">改过</span>{% endif %}
+<a class="sm" href="/block?p={{ p }}&k={{ b.key|urlencode }}&back={{ l }}">各语言对照</a></div>
+<input type="hidden" name="h:{{ b.key }}" value="{{ b.h }}">
+<textarea class="auto" name="b:{{ b.key }}" rows="1" {{ 'maxlength=160' if b.key=='@description' }}>{{ b.html if b.rich else b.text }}</textarea>
+{% if b.shared %}<label class="chk"><input type="checkbox" name="all_{{ b.key }}" value="1" checked> 同步修改这个语言的所有页面</label>{% endif %}</div>{% endfor %}
+</details>{% endif %}{% endfor %}
+<div class="savebar"><span class="muted sm" id="dirty">没有修改</span><button class="btn">保存</button></div></form>
+{% endblock %}
+{% block js %}<script>(function(){var f=document.getElementById('edf'),d=document.getElementById('dirty'),n=0;
+f.querySelectorAll('textarea').forEach(function(t){var o=t.value;t.addEventListener('input',function(){var c=t.dataset.c==='1',now=t.value!==o;if(now!==c){t.dataset.c=now?'1':'';t.closest('.blk').classList.toggle('chg',now);n+=now?1:-1;d.textContent=n?('改了 '+n+' 处，还没保存'):'没有修改';}})});
+f.addEventListener('submit',function(){var c=f.querySelector('.blk.chg');if(c)document.getElementById('anc').value='#'+c.id;window.onbeforeunload=null});
+window.onbeforeunload=function(){if(n)return 'x'};})();</script>{% endblock %}

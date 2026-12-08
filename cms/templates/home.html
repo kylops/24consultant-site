@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}首页{% endblock %}{% block body %}
+<h1>官网后台</h1>
+{% if not site_ok %}<div class="flash bad">找不到网站文件夹，网站内容暂时不能编辑。</div>{% endif %}
+<div class="kpis"><a class="kpi {{ 'hot' if n.contact }}" href="/inbox?k=contact&s=new"><b>{{ n.contact }}</b><span>未处理的留言</span></a>
+<a class="kpi {{ 'hot' if n.apply }}" href="/inbox?k=apply&s=new"><b>{{ n.apply }}</b><span>未处理的求职</span></a>
+<a class="kpi" href="/jobs"><b>{{ jobs|selectattr('status','equalto','active')|list|length }}</b><span>正在招聘的职位</span></a>
+<a class="kpi" href="/pages"><b>{{ npages }}</b><span>网站页面（每页 {{ LANGS|length }} 种语言）</span></a></div>
+<div class="cols"><section class="card"><h2>最新留言</h2>{% for r in latest %}<a class="row" href="/inbox#m{{ r.id }}"><b>{{ r.name }}</b><span>{{ '求职 · ' ~ r.role if r.kind=='apply' else '联系' }}</span><em>{{ r.at[:10] }}</em></a>{% else %}<p class="muted">还没有。</p>{% endfor %}</section>
+<section class="card"><h2>最近改过的网站文字</h2>{% for e in recent %}<a class="row" href="/page?p={{ e.file.split('/',1)[1] if e.lang!='en' else e.file }}&l={{ e.lang }}"><b>{{ e.file }}</b><span>{{ e.uname or '' }} · {{ LN.get(e.lang) }}</span><em>{{ e.at[:10] }}</em></a>{% else %}<p class="muted">还没有修改。<a href="/pages">去改网站文字 →</a></p>{% endfor %}</section></div>
+{% endblock %}

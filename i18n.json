@@ -8770,5 +8770,9 @@
  "（未含包装）": {
   "en": "(without packaging)",
   "fr": "(sans emballage)"
+ },
+ "官网后台 ↗": {
+  "en": "Website admin ↗",
+  "fr": "Admin du site ↗"
  }
 }

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}各语言对照{% endblock %}{% block body %}
+<p class="sm"><a href="/page?p={{ p }}&l={{ back }}">← 返回页面</a></p>
+<h1>各语言对照</h1><p class="muted sm">/{{ p }} · {{ key }}</p>
+<p class="muted sm">这是同一段文字在每种语言里的样子。改了英文，记得把其他语言也一起改，不然各语言的内容就不一样了。</p>
+<form method="post" class="card edform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+{% for l,b in rows %}<div class="blk"><div class="bh"><b>{{ LN[l] }}</b>{% if b.rich %}<span class="tag">含链接或格式</span>{% endif %}</div>
+<input type="hidden" name="h_{{ l }}" value="{{ b.h }}"><textarea class="auto" name="v_{{ l }}" rows="1" lang="{{ l }}">{{ b.html if b.rich else b.text }}</textarea></div>{% endfor %}
+<div class="savebar"><button class="btn">保存所有语言</button></div></form>
+{% endblock %}

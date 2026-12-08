@@ -3611,9 +3611,8 @@ def _notify_inquiry(row):
     try: NT.send_email(os.environ.get('INQUIRY_TO', 'info@24consultant.ca'), subj, text, reply_to=row['email'], link=BASE_URL + '/inbox', button='Open inbox')
     except Exception as e_: app.logger.warning('inquiry mail failed: %s', e_)
 
-@app.route('/web/form', methods=['POST'])
-def web_form():
-    ref = request.headers.get('Origin') or request.headers.get('Referer') or ''
+def _old_web_form():          # kept for reference; the website admin (cms.24consultant.ca) handles the forms now
+    ref =request.headers.get('Origin') or request.headers.get('Referer') or ''
     host = urllib.parse.urlparse(ref).hostname or ''
     back = request.headers.get('Referer') or 'https://www.24consultant.ca/'
     if host not in SITE_HOSTS: abort(403)
@@ -3644,8 +3643,7 @@ def web_form():
     _notify_inquiry(row)
     return redirect(back + '?sent=1#form')
 
-@app.route('/inbox', methods=['GET', 'POST'])
-def inbox():
+def _old_inbox():
     if not is_super(): abort(403)
     if request.method == 'POST':
         i = inum(request.form.get('id')); act = request.form.get('act')
@@ -3661,8 +3659,7 @@ def inbox():
     rows = mq('SELECT * FROM inquiries' + (' WHERE kind=?' if k in ('contact', 'apply') else '') + ' ORDER BY id DESC', *([k] if k in ('contact', 'apply') else []))
     return render_template('inbox.html', rows=rows, k=k, jobs=[(i, n, job_status()[i]) for i, n in JOB_IDS], JOB_ST=JOB_ST)
 
-@app.route('/inbox/<int:i>/cv')
-def inbox_cv(i):
+def _old_inbox_cv(i):
     if not is_super(): abort(403)
     r = mq1('SELECT * FROM inquiries WHERE id=?', i)
     if not r or not r['cv_fn']: abort(404)
@@ -3677,20 +3674,35 @@ def job_status():
     dflt = {'logistics-analyst': 'active', 'customs-coordinator': 'reviewing', 'ecommerce-specialist': 'active', 'software-developer': 'upcoming', 'sourcing-specialist': 'closed'}
     return {k: d.get(k, dflt.get(k, 'active')) for k, _n in JOB_IDS}
 
-@app.route('/web/jobs.json')
-def web_jobs():
+def _old_web_jobs():
     r = jsonify(job_status())
     o = request.headers.get('Origin', '')
     if (urllib.parse.urlparse(o).hostname or '') in SITE_HOSTS: r.headers['Access-Control-Allow-Origin'] = o
     r.headers['Cache-Control'] = 'no-cache'; r.headers['Vary'] = 'Origin'
     return r
 
-@app.route('/inbox/jobs', methods=['POST'])
-def inbox_jobs():
+def _old_inbox_jobs():
     if not is_super(): abort(403)
     d = {k: (request.form.get(k) if request.form.get(k) in dict(JOB_ST) else 'active') for k, _n in JOB_IDS}
     mex("INSERT INTO settings(k,v) VALUES('job_status',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", json.dumps(d))
     flash(_('招聘状态已更新，网站会立即显示。')); return redirect(url_for('inbox'))
+
+
+# ---- the website's forms, messages and job openings now live in the separate website admin (cms.24consultant.ca) ----
+CMS_URL = os.environ.get('CMS_URL', 'https://cms.24consultant.ca')
+
+@app.route('/web/form', methods=['POST'])
+def web_form():
+    return redirect(CMS_URL + '/web/form', code=307)      # pages still cached in a visitor's browser keep working
+
+@app.route('/web/jobs.json')
+def web_jobs():
+    return redirect(CMS_URL + '/web/jobs.json', code=302)
+
+@app.route('/inbox')
+@app.route('/inbox/<path:rest>')
+def inbox(rest=None):
+    return redirect(CMS_URL + '/inbox')
 
 
 # ---- receipts & costs centre: every cost line across all batches, searchable and grouped ----

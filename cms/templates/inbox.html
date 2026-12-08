@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}留言与求职{% endblock %}{% block body %}
+<h1>留言与求职</h1><p class="muted">官网"联系我们"和"申请职位"的表单都送到这里。新消息也会发邮件到 info@24consultant.ca。</p>
+<form class="bar" method="get"><div class="seg">{% for v,t in [('','全部'),('contact','联系'),('apply','求职')] %}<a class="{{ 'on' if k==v }}" href="?k={{ v }}&s={{ s }}&q={{ qq }}">{{ t }}</a>{% endfor %}</div>
+<div class="seg">{% for v,t in [('','全部'),('new','未处理'),('done','已处理')] %}<a class="{{ 'on' if s==v }}" href="?k={{ k }}&s={{ v }}&q={{ qq }}">{{ t }}</a>{% endfor %}</div>
+<input type="hidden" name="k" value="{{ k }}"><input type="hidden" name="s" value="{{ s }}"><input name="q" value="{{ qq }}" placeholder="搜索姓名、邮箱、公司、内容"><button class="btn sm">搜索</button></form>
+{% for r in rows %}<section class="card msg {{ 'done' if r.status=='done' }}" id="m{{ r.id }}"><div class="mh"><div><b>{{ r.name }}</b> · <a href="mailto:{{ r.email }}">{{ r.email }}</a>{% if r.phone %} · {{ r.phone }}{% endif %}{% if r.company %} · {{ r.company }}{% endif %}</div>
+<span class="tag {{ 'apply' if r.kind=='apply' }}">{{ '求职' if r.kind=='apply' else '联系' }}</span></div>
+<div class="muted sm">{{ r.at.replace('T',' ') }} · {{ LN.get(r.lang, r.lang or '') }}{% if r.status=='done' %} · 已处理{% endif %}</div>
+{% if r.role %}<p><b>职位：</b>{{ r.role }}</p>{% endif %}{% if r.message %}<p class="pre">{{ r.message }}</p>{% endif %}
+{% if r.cv_fn %}<p><a class="btn sm ghost" href="/inbox/{{ r.id }}/cv">📎 下载简历（{{ r.cv_orig }}）</a></p>{% endif %}
+<form method="post" class="note"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ r.id }}"><input name="note" value="{{ r.note or '' }}" placeholder="内部备注（只有后台能看到）"><button name="act" value="note" class="btn sm ghost">保存备注</button></form>
+<div class="acts"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ r.id }}"><button name="act" value="done" class="btn sm">{{ '标为未处理' if r.status=='done' else '标为已处理' }}</button></form>
+<a class="btn sm ghost" href="mailto:{{ r.email }}?subject={{ ('Re: ' ~ (r.role or '24 Consultant'))|urlencode }}">回复邮件</a>
+<form method="post" data-confirm="删除这条{{ '求职' if r.kind=='apply' else '留言' }}{{ '和简历' if r.cv_fn }}？删除后不能恢复。"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ r.id }}"><button name="act" value="delete" class="lnk red">删除</button></form></div></section>
+{% else %}<div class="card empty">没有符合条件的留言。</div>{% endfor %}
+{% endblock %}

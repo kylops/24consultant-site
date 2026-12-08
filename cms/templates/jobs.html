@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}招聘职位{% endblock %}{% block body %}
+<h1>招聘职位</h1><p class="muted">官网"加入我们"页面的每个职位显示什么状态。只有"正在招聘"的职位会打开申请表；其他状态会显示标签并关闭申请。改完网站马上生效。</p>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf() }}"><table class="tbl"><thead><tr><th>职位</th><th>官网页面</th><th>状态</th></tr></thead><tbody>
+{% for j in jobs %}<tr><td><b>{{ j.name }}</b></td><td><a href="{{ SITE_URL }}/careers/{{ j.slug }}.html" target="_blank" rel="noopener" class="sm">/careers/{{ j.slug }}.html ↗</a> · <a class="sm" href="/page?p=careers/{{ j.slug }}.html&l=zh">改职位描述</a></td>
+<td><select name="st_{{ j.slug }}">{% for v,l in JOB_ST %}<option value="{{ v }}" {{ 'selected' if v==j.status }}>{{ l }}</option>{% endfor %}</select></td></tr>{% endfor %}</tbody></table>
+<button class="btn">保存</button></form>
+<p class="muted sm">职位描述、要求、地点这些文字在"网站内容"里改（每种语言分别改，或者在一段文字上点"各语言对照"一起改）。</p>
+{% endblock %}
