@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}订单 {{ o.code }}{% endblock %}{% block body %}
+<div class="head"><div><h1>订单 {{ o.code }}</h1><div class="muted sm">{{ o.created_at[:16]|replace('T',' ') }}{% if o.po_ref %} · 你们的单号 {{ o.po_ref }}{% endif %}</div></div><div class="acts"><a class="btn ghost" href="/p/orders">我的订单</a></div></div>
+<div class="kpis"><div class="kpi {{ 'okk' if o.status=='shipped' else 'warn' if o.status!='cancelled' else '' }}"><b>{{ ST[o.status] }}</b><span>状态</span></div>
+<div class="kpi"><b>{{ tot[0] }}</b><span>件数</span></div>{% if tot[1] %}<div class="kpi"><b>${{ tot[1]|money }}</b><span>金额 CAD</span></div>{% endif %}</div>
+{% if o.status=='shipped' %}<div class="card"><b>已发货</b> {{ (o.shipped_at or '')[:10] }}{% if o.carrier or o.tracking %} · {{ o.carrier or '' }} {{ o.tracking or '' }}{% endif %}</div>{% endif %}
+{% if o.status=='cancelled' and o.cancel_reason %}<div class="card">取消原因：{{ o.cancel_reason }}</div>{% endif %}
+<div class="card tblwrap"><table class="tbl small"><tr><th>产品</th><th class="r">数量</th><th class="r">单价 CAD</th></tr>
+{% for l in lines %}<tr><td><b>{{ l.sku }}</b> {{ l.name or '' }}{% if l.variant %} · {{ l.variant }}{% endif %}</td><td class="r">{{ l.qty }}</td><td class="r">{{ l.price|money if l.price else '待报价' }}</td></tr>{% endfor %}</table></div>
+<div class="card"><b>发货方式：</b>{{ MD.get(o.ship_mode, '') }}{% if o.ship_mode=='dropship' %}<div>{{ o.ship_name }} · {{ o.ship_phone or '' }}<br>{{ o.ship_addr }}</div>{% endif %}{% if o.notes %}<div class="muted sm" style="margin-top:6px">{{ o.notes }}</div>{% endif %}</div>
+{% if o.status=='submitted' %}<form method="post" onsubmit="return confirm('取消这个订单？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn ghost" name="act" value="cancel">取消订单</button></form>{% endif %}
+{% endblock %}

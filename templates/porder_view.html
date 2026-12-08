@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}订单 {{ o.code }}{% endblock %}{% block body %}
+<div class="head"><div><h1>订单 {{ o.code }}</h1><div class="muted sm">{% if p %}<a href="/partners/{{ p.id }}">{{ p.name }}</a> · {% endif %}{{ o.created_at[:16]|replace('T',' ') }}{% if o.po_ref %} · 客户单号 {{ o.po_ref }}{% endif %}</div></div><div class="acts"><a class="btn ghost" href="/porders">经销商订单</a></div></div>
+<div class="kpis"><div class="kpi {{ 'okk' if o.status=='shipped' else 'warn' if o.status!='cancelled' else '' }}"><b>{{ STD[o.status] }}</b><span>状态</span></div><div class="kpi"><b>{{ tot[0] }}</b><span>件数</span></div>{% if showp and tot[1] %}<div class="kpi"><b>${{ tot[1]|money }}</b><span>金额 CAD</span></div>{% endif %}</div>
+<form method="post" id="pof"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<div class="card tblwrap"><table class="tbl small"><tr><th>产品</th><th class="r">数量</th>{% for k,l in locs %}<th class="r">{{ l }}</th>{% endfor %}{% if showp %}<th class="r">单价 CAD</th>{% endif %}</tr>
+{% for l in lines %}<tr><td><b>{{ l.sku }}</b> {{ l.name or '' }}{% if l.variant %} · {{ l.variant }}{% endif %}</td><td class="r"><b>{{ l.qty }}</b></td>
+{% for k,lb in locs %}{% set h = inv.get(l.product_id, {}).get(k, 0) %}<td class="r {{ 'red' if h < l.qty }}">{{ h }}</td>{% endfor %}
+{% if showp %}<td class="r">{% if o.status=='submitted' %}<input name="price_{{ l.id }}" inputmode="decimal" value="{{ l.price if l.price is not none else '' }}" style="width:80px">{% else %}{{ l.price|money if l.price else '—' }}{% endif %}</td>{% endif %}</tr>{% endfor %}
+</table></div>
+<div class="card"><b>发货方式：</b>{{ MD.get(o.ship_mode,'') }}{% if o.ship_mode=='dropship' %}<div>{{ o.ship_name }} · {{ o.ship_phone or '' }}<br>{{ o.ship_addr }}</div>{% endif %}{% if o.notes %}<div class="muted sm" style="margin-top:6px">客户备注：{{ o.notes }}</div>{% endif %}
+{% if o.status=='shipped' %}<div style="margin-top:6px">已发货 {{ (o.shipped_at or '')[:10] }}，从 {{ dict(locs).get(o.wh_loc, o.wh_loc) }} 出库</div>{% endif %}
+{% if o.status=='cancelled' and o.cancel_reason %}<div style="margin-top:6px">取消原因：{{ o.cancel_reason }}</div>{% endif %}</div>
+<div class="card form grid3"><label class="full">内部备注（客户看不到）<textarea name="internal_note" rows="2">{{ o.internal_note or '' }}</textarea></label>
+{% if o.status in ('submitted','confirmed','shipped') %}<label>从哪个仓库发<select name="loc" {{ 'disabled' if o.status=='shipped' }}>{% for k,l in locs %}<option value="{{ k }}" {{ 'selected' if o.wh_loc==k }}>{{ l }}</option>{% endfor %}</select></label>
+<label>承运商<input name="carrier" value="{{ o.carrier or '' }}" placeholder="Canada Post / FedEx / UPS"></label><label>运单号<input name="tracking" value="{{ o.tracking or '' }}"></label>{% endif %}
+<div class="full">{% if o.status=='submitted' %}<button class="btn" name="act" value="confirm">确认订单</button> {% endif %}
+{% if o.status in ('submitted','confirmed') %}<button class="btn" name="act" value="ship" onclick="return confirm('发货并扣减库存？客户会收到发货通知。')">发货（扣库存）</button> {% endif %}
+{% if o.status=='shipped' %}<button class="btn" name="act" value="tracking">更新运单号</button> {% endif %}
+<button class="btn ghost" name="act" value="note">只保存备注</button></div></div></form>
+{% if o.status in ('submitted','confirmed') %}<form method="post" class="card form" onsubmit="return confirm('取消这个订单？客户会收到通知。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label>取消原因（会告诉客户）<input name="reason"></label><div><button class="btn ghost" name="act" value="cancel">取消订单</button></div></form>{% endif %}
+{% endblock %}

@@ -3839,3 +3839,5 @@ _audit.register(_sys.modules[__name__])
 _planning.register(_sys.modules[__name__])
 _payments.register(_sys.modules[__name__])
 _shipping.register(_sys.modules[__name__])
+import porders as _porders
+_porders.register(_sys.modules[__name__])

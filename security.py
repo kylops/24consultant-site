@@ -51,6 +51,7 @@ def register(A):
         if typed is not None and pw_problem(typed):
             mex('UPDATE users SET pw_weak=1 WHERE id=?', u['id'])
     A.do_login = do_login                                               # every sign-in path in the app calls do_login by name
+    A.PARTNER_EPS |= {'mfa_verify', 'pw_renew'}                         # partners go through the same two steps
 
     def pw_due(u):
         if not u or not u['pw_hash']: return False

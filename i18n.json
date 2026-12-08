@@ -9354,5 +9354,225 @@
  "🗑 删除了：": {
   "en": "🗑 Deleted:",
   "fr": "🗑 Supprimé :"
+ },
+ "· 你们的单号": {
+  "en": "· your PO",
+  "fr": "· votre bon de commande"
+ },
+ "· 填上要订的数量，选择发货方式，提交后我们会确认并安排发货。": {
+  "en": "· Enter the quantities, choose how it ships, and submit; we confirm the order and arrange shipping.",
+  "fr": "· Saisissez les quantités, choisissez l’expédition et envoyez ; nous confirmons et organisons l’envoi."
+ },
+ "· 客户单号": {
+  "en": "· customer PO",
+  "fr": "· bon de commande client"
+ },
+ "下第一个订单": {
+  "en": "Place your first order",
+  "fr": "Passer votre première commande"
+ },
+ "下订单": {
+  "en": "Place an order",
+  "fr": "Commander"
+ },
+ "从哪个仓库发": {
+  "en": "Ship from warehouse",
+  "fr": "Expédier depuis l’entrepôt"
+ },
+ "你们的采购单号（选填）": {
+  "en": "Your PO number (optional)",
+  "fr": "Votre n° de bon de commande (facultatif)"
+ },
+ "内部备注（客户看不到）": {
+  "en": "Internal note (the customer cannot see it)",
+  "fr": "Note interne (invisible pour le client)"
+ },
+ "出库": {
+  "en": " ",
+  "fr": " "
+ },
+ "发货并扣减库存？客户会收到发货通知。": {
+  "en": "Ship and take the units out of stock? The customer will be told it has shipped.",
+  "fr": "Expédier et retirer du stock ? Le client sera prévenu de l’expédition."
+ },
+ "发货方式": {
+  "en": "Shipping",
+  "fr": "Expédition"
+ },
+ "发货方式：": {
+  "en": "Shipping:",
+  "fr": "Expédition :"
+ },
+ "发货（扣库存）": {
+  "en": "Ship (take out of stock)",
+  "fr": "Expédier (retirer du stock)"
+ },
+ "取消原因（会告诉客户）": {
+  "en": "Reason for cancelling (sent to the customer)",
+  "fr": "Raison de l’annulation (envoyée au client)"
+ },
+ "取消原因：": {
+  "en": "Reason for cancelling:",
+  "fr": "Raison de l’annulation :"
+ },
+ "取消订单": {
+  "en": "Cancel order",
+  "fr": "Annuler la commande"
+ },
+ "取消这个订单？": {
+  "en": "Cancel this order?",
+  "fr": "Annuler cette commande ?"
+ },
+ "取消这个订单？客户会收到通知。": {
+  "en": "Cancel this order? The customer will be told.",
+  "fr": "Annuler cette commande ? Le client sera prévenu."
+ },
+ "只保存备注": {
+  "en": "Save note only",
+  "fr": "Enregistrer la note seulement"
+ },
+ "客户备注：": {
+  "en": "Customer note:",
+  "fr": "Note du client :"
+ },
+ "少量": {
+  "en": "Limited",
+  "fr": "Quantité limitée"
+ },
+ "库存情况": {
+  "en": "Availability",
+  "fr": "Disponibilité"
+ },
+ "待报价": {
+  "en": "Price on request",
+  "fr": "Prix sur demande"
+ },
+ "我的订单": {
+  "en": "My orders",
+  "fr": "Mes commandes"
+ },
+ "承运商": {
+  "en": "Carrier",
+  "fr": "Transporteur"
+ },
+ "提交订单": {
+  "en": "Submit order",
+  "fr": "Envoyer la commande"
+ },
+ "收件人": {
+  "en": "Recipient",
+  "fr": "Destinataire"
+ },
+ "收货地址": {
+  "en": "Delivery address",
+  "fr": "Adresse de livraison"
+ },
+ "更新运单号": {
+  "en": "Update tracking",
+  "fr": "Mettre à jour le suivi"
+ },
+ "有货": {
+  "en": "In stock",
+  "fr": "En stock"
+ },
+ "确认订单": {
+  "en": "Confirm order",
+  "fr": "Confirmer la commande"
+ },
+ "经销商和客户在伙伴门户里下的单。确认后从仓库发货，库存自动扣减，销售记在这个伙伴名下，对方会收到通知。": {
+  "en": "Orders placed by distributors and customers in their partner portal. Once confirmed, they ship from a warehouse: stock goes down, the sale is recorded against that partner, and they are notified.",
+  "fr": "Commandes passées par les distributeurs et clients dans leur portail. Une fois confirmées, elles partent d’un entrepôt : le stock baisse, la vente est enregistrée pour ce partenaire et il est prévenu."
+ },
+ "经销商订单": {
+  "en": "Distributor orders",
+  "fr": "Commandes distributeurs"
+ },
+ "还没有经销商订单。在“伙伴”里给经销商开门户账号后，他们就能自己下单。": {
+  "en": "No distributor orders yet. Give a distributor a portal account (under Partners) and they can order themselves.",
+  "fr": "Aucune commande distributeur. Créez un compte portail pour un distributeur (dans Partenaires) et il pourra commander lui-même."
+ },
+ "还没有订单。": {
+  "en": "No orders yet.",
+  "fr": "Aucune commande pour l’instant."
+ },
+ "需要订货": {
+  "en": "Made to order",
+  "fr": "Sur commande"
+ },
+ "，从": {
+  "en": ", from",
+  "fr": ", depuis"
+ },
+ "{loc}库存不够：{s}": {
+  "en": "Not enough stock at {loc}: {s}",
+  "fr": "Stock insuffisant à {loc} : {s}"
+ },
+ "{s}（有 {h}，要 {n}）": {
+  "en": "{s} (have {h}, need {n})",
+  "fr": "{s} ({h} en stock, {n} demandés)"
+ },
+ "一件代发": {
+  "en": "drop-ship",
+  "fr": "livraison directe"
+ },
+ "一件代发要填收件人和地址。": {
+  "en": "For drop-shipping, enter the recipient and address.",
+  "fr": "Pour une livraison directe, indiquez le destinataire et l’adresse."
+ },
+ "客户自己取消": {
+  "en": "Cancelled by the customer",
+  "fr": "Annulée par le client"
+ },
+ "已发货：库存已扣减，客户已收到通知。": {
+  "en": "Shipped: stock updated and the customer notified.",
+  "fr": "Expédiée : stock mis à jour et client prévenu."
+ },
+ "已确认，已通知客户。": {
+  "en": "Confirmed; the customer has been told.",
+  "fr": "Confirmée ; le client a été prévenu."
+ },
+ "订单 {c} 已提交，共 {n} 件。我们确认后会通知你。": {
+  "en": "Order {c} submitted ({n} units). We will let you know once it is confirmed.",
+  "fr": "Commande {c} envoyée ({n} unités). Nous vous préviendrons dès sa confirmation."
+ },
+ "订单已取消。": {
+  "en": "Order cancelled.",
+  "fr": "Commande annulée."
+ },
+ "订单已取消，已通知客户。": {
+  "en": "Order cancelled; the customer has been told.",
+  "fr": "Commande annulée ; le client a été prévenu."
+ },
+ "请至少填一个产品的数量。": {
+  "en": "Enter a quantity for at least one product.",
+  "fr": "Indiquez une quantité pour au moins un produit."
+ },
+ "运单号已更新，已通知客户。": {
+  "en": "Tracking updated; the customer has been told.",
+  "fr": "Suivi mis à jour ; le client a été prévenu."
+ },
+ "待确认": {
+  "en": "Awaiting confirmation",
+  "fr": "En attente de confirmation"
+ },
+ "已确认，备货中": {
+  "en": "Confirmed, being prepared",
+  "fr": "Confirmée, en préparation"
+ },
+ "已取消": {
+  "en": "Cancelled",
+  "fr": "Annulée"
+ },
+ "发到我们公司": {
+  "en": "Ship to our company",
+  "fr": "Livrer à notre entreprise"
+ },
+ "到仓库自提": {
+  "en": "Pick up at the warehouse",
+  "fr": "Retrait à l’entrepôt"
+ },
+ "一件代发到我的客户": {
+  "en": "Drop-ship to my customer",
+  "fr": "Livraison directe à mon client"
  }
 }

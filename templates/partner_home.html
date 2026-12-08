@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block title %}伙伴门户{% endblock %}
 {% block body %}{% if not p %}<h1>伙伴门户</h1><div class="card">这个账号还没有关联到伙伴公司，请联系 24 Consultant。</div>{% else %}
-<div class="head"><div><h1>{{ p.name }}</h1><div class="muted">伙伴门户 · 由 24 Consultant 提供</div></div></div>
+<div class="head"><div><h1>{{ p.name }}</h1><div class="muted">伙伴门户 · 由 24 Consultant 提供</div></div>{% if p.type in ('distributor','customer') %}<div class="acts"><a class="btn" href="/p/order">下订单</a><a class="btn ghost" href="/p/orders">我的订单</a></div>{% endif %}</div>
 <div class="kpis">{% if bysku %}<div class="kpi"><b>{{ units }}</b><span>已采购件数</span></div><div class="kpi"><b>${{ total|money }}</b><span>采购金额 CAD</span></div><div class="kpi"><b>{{ bysku|length }}</b><span>采购过的产品</span></div>{% endif %}
 {% if ships %}<div class="kpi"><b>{{ ships|length }}</b><span>相关进货批次</span></div>{% endif %}{% if prods %}<div class="kpi"><b>{{ prods|length }}</b><span>供应的产品</span></div>{% endif %}</div>
 {% if bysku %}<h2>采购汇总</h2><div class="card"><table class="tbl small"><thead><tr><th>SKU</th><th>产品</th><th class="r">件数</th><th class="r">金额 CAD</th></tr></thead><tbody>

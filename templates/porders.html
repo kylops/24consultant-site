@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}经销商订单{% endblock %}{% block body %}
+<div class="head"><div><h1>经销商订单</h1><div class="muted sm">经销商和客户在伙伴门户里下的单。确认后从仓库发货，库存自动扣减，销售记在这个伙伴名下，对方会收到通知。</div></div></div>
+<div class="tabs"><a href="/porders" class="{{ 'on' if not st }}">全部</a>{% for k,l in ST %}<a href="/porders?st={{ k }}" class="{{ 'on' if st==k }}">{{ l }}{% if cnt[k] %} · {{ cnt[k] }}{% endif %}</a>{% endfor %}</div>
+{% if rows %}<div class="card tblwrap"><table class="tbl small"><tr><th>订单号</th><th>伙伴</th><th>日期</th><th>发货方式</th><th>状态</th><th class="r">件数</th>{% if showp %}<th class="r">金额 CAD</th>{% endif %}<th>运单号</th></tr>
+{% for r in rows %}{% set o=r.o %}<tr><td><a href="/porders/{{ o.id }}"><b>{{ o.code }}</b></a></td><td>{{ o.pname or '—' }}</td><td>{{ o.created_at[:10] }}</td><td>{{ MD.get(o.ship_mode,'') }}</td>
+<td><span class="pill {{ 'ok' if o.status=='shipped' else 'grey' if o.status=='cancelled' else 'warn' }}">{{ STD[o.status] }}</span></td><td class="r">{{ r.n[0] }}</td>{% if showp %}<td class="r">{{ r.n[1]|money if r.n[1] else '—' }}</td>{% endif %}<td>{{ o.tracking or '' }}</td></tr>{% endfor %}
+</table></div>{% else %}<div class="card empty">还没有经销商订单。在“伙伴”里给经销商开门户账号后，他们就能自己下单。</div>{% endif %}
+{% endblock %}

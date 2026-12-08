@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}下订单{% endblock %}{% block body %}
+<div class="head"><div><h1>下订单</h1><div class="muted sm">{{ p.name }} · 填上要订的数量，选择发货方式，提交后我们会确认并安排发货。</div></div><div class="acts"><a class="btn ghost" href="/p/orders">我的订单</a></div></div>
+<form method="post" class="porderf"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<div class="card tblwrap"><table class="tbl small"><tr><th>产品</th><th>库存情况</th><th class="r">单价 CAD</th><th class="r" style="width:110px">数量</th></tr>
+{% for pr in prods %}{% set n = av.get(pr.id, 0) %}<tr><td><b>{{ pr.sku }}</b> {{ pr.name or '' }}{% if pr.variant %} · {{ pr.variant }}{% endif %}</td>
+<td>{% if n >= 50 %}<span class="okline">有货</span>{% elif n > 0 %}<span class="warnline">少量</span>{% else %}<span class="muted">需要订货</span>{% endif %}</td>
+<td class="r">{{ pr.wholesale|money if pr.wholesale else '待报价' }}</td>
+<td class="r"><input name="q_{{ pr.id }}" inputmode="numeric" class="pq" value="{{ f.get('q_%d'|format(pr.id), '') }}" placeholder="0" style="width:90px"></td></tr>{% endfor %}
+</table></div>
+<div class="card form grid2">
+<label class="full">发货方式<select name="mode" id="pmode">{% for k,l in MODES %}<option value="{{ k }}" {{ 'selected' if f.get('mode')==k }}>{{ l }}</option>{% endfor %}</select></label>
+<div class="full dsonly grid2" style="display:contents">
+<label>收件人<input name="ship_name" value="{{ f.get('ship_name','') }}"></label><label>电话<input name="ship_phone" value="{{ f.get('ship_phone','') }}"></label>
+<label class="full">收货地址<textarea name="ship_addr" rows="2">{{ f.get('ship_addr','') }}</textarea></label></div>
+<label>你们的采购单号（选填）<input name="po_ref" value="{{ f.get('po_ref','') }}"></label>
+<label class="full">备注<textarea name="notes" rows="2">{{ f.get('notes','') }}</textarea></label>
+<div class="full"><b id="pqsum"></b> <button class="btn">提交订单</button></div></div></form>
+<script>(function(){var m=document.getElementById('pmode'),d=document.querySelector('.dsonly');function s(){d.querySelectorAll('label').forEach(function(l){l.style.display=m.value==='to_us'||m.value==='pickup'?'none':''})}m.onchange=s;s();
+var t=document.getElementById('pqsum'),u=t.textContent;function c(){var n=0;document.querySelectorAll('.pq').forEach(function(i){n+=parseInt(i.value||'0',10)||0});t.textContent=n?n+' ×':''}document.querySelectorAll('.pq').forEach(function(i){i.oninput=c});c()})()</script>
+{% endblock %}

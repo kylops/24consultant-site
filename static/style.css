@@ -629,3 +629,4 @@ label.acrow{font-weight:400}.acrow.check span{display:flex;gap:6px;align-items:c
 /* restock watch */
 .tbl tr.rowred td{background:#fdecee}.tbl tr.rowwarn td{background:#fff8e6}.xs{font-size:11.5px}.tblwrap{overflow-x:auto}.rateform{display:inline-flex;gap:4px;align-items:center}
 .actsens{background:#fff1f2;border-radius:6px;padding:1px 6px;color:#9f1239}
+.pill.warn{background:#fff3d6;color:#8a5a00}.pill.grey{background:#eef0f2;color:#6b7280}.warnline{color:#b7791f;font-weight:600}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}我的订单{% endblock %}{% block body %}
+<div class="head"><div><h1>我的订单</h1><div class="muted sm">{{ p.name }}</div></div>{% if can %}<div class="acts"><a class="btn" href="/p/order">下订单</a></div>{% endif %}</div>
+{% if rows %}<div class="card tblwrap"><table class="tbl small"><tr><th>订单号</th><th>日期</th><th>状态</th><th class="r">件数</th><th class="r">金额 CAD</th><th>运单号</th></tr>
+{% for r in rows %}{% set o=r.o %}<tr><td><a href="/p/orders/{{ o.id }}"><b>{{ o.code }}</b></a>{% if o.po_ref %} <span class="muted xs">{{ o.po_ref }}</span>{% endif %}</td><td>{{ o.created_at[:10] }}</td>
+<td><span class="pill {{ 'ok' if o.status=='shipped' else 'grey' if o.status=='cancelled' else 'warn' }}">{{ ST[o.status] }}</span></td><td class="r">{{ r.n[0] }}</td><td class="r">{{ r.n[1]|money if r.n[1] else '—' }}</td><td>{{ o.tracking or '' }}</td></tr>{% endfor %}
+</table></div>{% else %}<div class="card empty">还没有订单。{% if can %}<a href="/p/order">下第一个订单</a>{% endif %}</div>{% endif %}
+{% endblock %}
