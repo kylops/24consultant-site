@@ -168,3 +168,11 @@ ul.res.big li{font-size:20px;margin-bottom:12px}
 @media(max-width:1023px){.pflow{grid-template-columns:repeat(4,minmax(0,1fr))}.pflow li:nth-child(4):after{display:none}.pmgrid{grid-template-columns:1fr}}
 @media(max-width:767px){.pflow{grid-template-columns:1fr 1fr}.pflow li:after{display:none}.pflow-w{padding:20px}.bd{grid-template-columns:1fr}.bd-mid{flex-direction:row;justify-content:center}.bd-ar{transform:rotate(90deg)}}
 .cs[hidden]{display:none!important}.cf-ctx h3:not(:first-child){margin-top:20px}.cf-ctx p{margin:0}
+/* home: each block below the services has its own colour so the three parts read as different groups
+   services = brand red, industries / solutions = blue, case studies = green */
+.sec.alt:has(.pillars2){background:#e9f0f8}
+.pillar{border-top-color:#1f5fae}.pillar .ill{filter:hue-rotate(218deg) saturate(1.1) brightness(1.7)}.pillar .lnk,.pillar a{color:#1f5fae}
+.sec:has(.card.cs){background:#e8f3ef}
+a.card.cs{background:#fff;border-top:4px solid #0f7a5c}a.card.cs:hover{border-color:#0f7a5c}
+.card.lt.cs img{filter:grayscale(1) sepia(1) hue-rotate(115deg) saturate(2.2) brightness(.8)}
+.card.cs .tag,.card.cs .lnk,.sec:has(.card.cs) .sechead .lnk{color:#0f7a5c}
