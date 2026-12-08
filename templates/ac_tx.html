@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% block title %}{{ title }}{% endblock %}{% block body %}
+<div class="head"><div><h1>{{ title }}</h1>
+<div class="muted sm">{% if mode=='bill' %}税额会按省份自动算，可以手改；有进项税抵扣的，GST/QST 记进“应收 GST/QST（ITC/ITR）”。{% elif mode=='invoice' %}税额会按客户所在省份自动算，记进“应缴 GST/QST”；出口选“出口 / 零税率”。{% else %}不涉及税的资金进出：收款、付款、股东投入和提款。{% endif %}</div></div><div class="acts"><a class="btn ghost sm" href="/accounting">返回</a></div></div>
+<form method="post" class="card" id="tf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><div class="rcf">
+<label class="f"><span>日期</span><input type="date" name="date" value="{{ f.get('date') or today }}" required></label>
+{% if mode=='settle' %}
+<label class="f wide"><span>类型</span><select name="kind">{% for k,v in SETTLE.items() %}<option value="{{ k }}" {{ 'selected' if f.get('kind')==k }}>{{ v[0] }}</option>{% endfor %}</select></label>
+<label class="f"><span>金额 CAD</span><input name="amount" inputmode="decimal" value="{{ f.get('amount','') }}" required></label>
+<label class="f"><span>往来方</span><input name="party" list="pl" value="{{ f.get('party','') }}"></label>
+{% else %}
+<label class="f"><span>{{ '供应商' if mode=='bill' else '客户' }}</span><input name="party" list="pl" value="{{ f.get('party','') }}"></label>
+<label class="f"><span>{{ '账单 / 发票号' if mode=='bill' else '发票号' }}</span><input name="ref" value="{{ f.get('ref','') }}"></label>
+<label class="f"><span>{{ '费用类别' if mode=='bill' else '收入科目' }}</span><select name="acct">{% for a in choices %}<option value="{{ a.id }}" {{ 'selected' if f.get('acct')==a.id|string }}>{{ a.code }} {{ a.name }}</option>{% endfor %}</select></label>
+<label class="f"><span>{{ '供应商所在省 / 税率' if mode=='bill' else '客户所在省 / 税率' }}</span><select name="prov" id="prov">{% for k,n in PROV.items() %}<option value="{{ k }}" {{ 'selected' if (f.get('prov') or prov)==k }}>{{ n }}</option>{% endfor %}</select></label>
+<label class="f"><span>金额（不含税）CAD</span><input name="subtotal" id="sub" inputmode="decimal" value="{{ f.get('subtotal','') }}" required></label>
+<label class="f"><span>GST / HST</span><input name="gst" id="gst" inputmode="decimal" value="{{ f.get('gst','') }}"></label>
+<label class="f"><span>QST</span><input name="qst" id="qst" inputmode="decimal" value="{{ f.get('qst','') }}"></label>
+<label class="f"><span>{{ '付款方式' if mode=='bill' else '收款方式' }}</span><select name="via">{% if mode=='bill' %}<option value="ap">先挂账（以后付）</option><option value="bank">已从银行付</option><option value="shr">股东个人代付</option><option value="emp">员工代付</option>{% else %}<option value="ar">先挂应收（以后收）</option><option value="bank">已收到银行</option><option value="amz">亚马逊待结算</option>{% endif %}</select></label>
+{% endif %}
+<label class="f wide"><span>备注</span><input name="memo" value="{{ f.get('memo','') }}"></label></div>
+{% if mode=='bill' %}<label class="chk"><input type="checkbox" name="itc" value="1" checked> 可以抵扣进项税（供应商是 GST/QST 注册商家、用于经营）。取消勾选则税额计入费用。</label>{% endif %}
+{% if mode!='settle' %}<label class="chk"><input type="checkbox" name="inclusive" value="1" id="incl"> 我输入的金额已含税（系统会反算出税前金额）</label>
+<div class="sm muted" id="tot" style="margin:8px 0"></div>{% endif %}
+<datalist id="pl">{% for p in parties %}<option value="{{ p }}">{% endfor %}</datalist>
+<div style="margin-top:12px"><button class="btn">记账</button></div></form>
+{% if mode!='settle' %}<script>(function(){var R={{ RATES|tojson }};var m={gst:false,qst:false};var $=function(i){return document.getElementById(i)};
+['gst','qst'].forEach(function(k){$(k).addEventListener('input',function(){m[k]=$(k).value!==''&&true;u()})});
+function n(v){return parseFloat((v||'0').replace(/,/g,''))||0}
+function u(){var r=R[$('prov').value]||[0,0],s=n($('sub').value),inc=$('incl').checked;if(inc)s=s/(1+r[0]+r[1]);
+if(!m.gst)$('gst').placeholder=(s*r[0]).toFixed(2);if(!m.qst)$('qst').placeholder=(s*r[1]).toFixed(2);
+var g=m.gst?n($('gst').value):s*r[0],q=m.qst?n($('qst').value):s*r[1];$('tot').textContent='税前 '+s.toFixed(2)+' + GST/HST '+g.toFixed(2)+' + QST '+q.toFixed(2)+' = 合计 '+(s+g+q).toFixed(2);}
+['sub','prov','incl'].forEach(function(i){$(i).addEventListener('input',u);$(i).addEventListener('change',u)});u();})();</script>{% endif %}
+{% endblock %}

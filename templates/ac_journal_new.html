@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}手工分录{% endblock %}{% block body %}
+<div class="head"><div><h1>手工分录</h1><div class="muted sm">借方合计必须等于贷方合计。常见的收支请用“支出 / 销售发票 / 收付款”，会自动处理税。</div></div><div class="acts"><a class="btn ghost sm" href="/accounting">返回</a></div></div>
+<form method="post" class="card" id="jf"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<div class="rcf"><label class="f"><span>日期</span><input type="date" name="date" value="{{ f.get('date') or today }}" required></label><label class="f"><span>往来方（选填）</span><input name="party" value="{{ f.get('party','') }}"></label><label class="f"><span>单据号（选填）</span><input name="ref" value="{{ f.get('ref','') }}"></label><label class="f wide"><span>摘要</span><input name="memo" value="{{ f.get('memo','') }}"></label></div>
+<table class="tbl small" style="margin-top:12px"><thead><tr><th>科目</th><th class="r">借方</th><th class="r">贷方</th></tr></thead><tbody id="jl">
+{% for i in range(4) %}<tr><td><select name="acct"><option value="">—</option>{% for a in accts %}<option value="{{ a.id }}">{{ a.code }} {{ a.name }}</option>{% endfor %}</select></td><td><input name="debit" class="r jd" inputmode="decimal"></td><td><input name="credit" class="r jc" inputmode="decimal"></td></tr>{% endfor %}</tbody>
+<tfoot><tr><td><button type="button" class="btn ghost sm" id="addrow">+ 加一行</button></td><td class="r"><b id="td">0.00</b></td><td class="r"><b id="tc">0.00</b></td></tr><tr><td colspan="3" id="bal" class="muted sm"></td></tr></tfoot></table>
+<div style="margin-top:12px"><button class="btn">记账</button></div></form>
+<script>(function(){var b=document.getElementById('jl');function s(c){var t=0;b.querySelectorAll(c).forEach(function(e){t+=parseFloat((e.value||'0').replace(/,/g,''))||0});return t}
+function u(){var d=s('.jd'),c=s('.jc');document.getElementById('td').textContent=d.toFixed(2);document.getElementById('tc').textContent=c.toFixed(2);var x=document.getElementById('bal');x.textContent=Math.abs(d-c)<0.005?(d?'✓ 平衡':''):'差额 '+(d-c).toFixed(2);}
+b.addEventListener('input',u);document.getElementById('addrow').onclick=function(){b.appendChild(b.rows[0].cloneNode(true));[].forEach.call(b.rows[b.rows.length-1].querySelectorAll('input'),function(i){i.value=''});}})();</script>
+{% endblock %}

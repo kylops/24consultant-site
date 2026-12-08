@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% block title %}GST / QST{% endblock %}
+{% block body %}
+<div class="head"><div><h1>GST/HST 和 QST 申报 Tax returns</h1><div class="muted sm">{{ a }} → {{ b }} · 申报频率 {{ {'monthly':'每月','quarterly':'每季','annual':'每年'}[freq] }} · 建议最晚 {{ due }} 前申报和缴款 · GST/HST 注册号 {{ gst_no or '未填' }} · QST 注册号 {{ qst_no or '未填' }}</div></div>
+<div class="acts"><a class="btn ghost sm" href="/accounting">返回</a><a class="btn ghost sm" href="/accounting/settings">设置</a></div></div>
+<form method="get" class="card rcf"><div class="f wide"><span>期间</span><div class="seg">{% for k,l in QUICK %}<button name="p" value="{{ k }}" class="{{ 'on' if key==k }}">{{ l }}</button>{% endfor %}</div></div>
+<label class="f"><span>从</span><input type="date" name="start" value="{{ a }}"></label><label class="f"><span>到</span><input type="date" name="end" value="{{ b }}"></label><div class="f fbtn"><button class="btn sm" name="p" value="custom">查看</button></div></form>
+<div class="fgrid">
+<section class="card"><h2>GST/HST（联邦，对应 CRA GST34）</h2><table class="tbl small fpl"><tbody>
+<tr><td>101 总销售额和其他收入（不含税）</td><td class="r">{{ T.rev|fm }}</td></tr>
+<tr class="sub"><td>其中亚马逊平台销售（税由亚马逊收缴时不在这里计）</td><td class="r">{{ T.amz|fm }}</td></tr>
+<tr class="sub"><td>其中自己开票的销售</td><td class="r">{{ T.own|fm }}</td></tr>
+<tr><td>103 本期收取的 GST/HST</td><td class="r">{{ T.gst_c|fm }}</td></tr>
+<tr><td>106 本期可抵扣进项税 ITC</td><td class="r">{{ T.gst_i|fm }}</td></tr>
+<tr class="grand"><td>109 应缴（负数 = 应退）</td><td class="r {{ 'neg' if T.gst_n<0 }}">{{ T.gst_n|fm }}</td></tr></tbody></table></section>
+<section class="card"><h2>QST（魁北克，对应 Revenu Québec VD-403）</h2><table class="tbl small fpl"><tbody>
+<tr><td>表 1 自己开票的销售额（不含税，含非魁北克）</td><td class="r">{{ T.own|fm }}</td></tr>
+<tr><td>205 本期收取的 QST</td><td class="r">{{ T.qst_c|fm }}</td></tr>
+<tr><td>206 本期可退还进项税 ITR</td><td class="r">{{ T.qst_i|fm }}</td></tr>
+<tr class="grand"><td>209 应缴（负数 = 应退）</td><td class="r {{ 'neg' if T.qst_n<0 }}">{{ T.qst_n|fm }}</td></tr>
+<tr class="tot"><td>GST + QST 合计应缴</td><td class="r {{ 'neg' if T.net<0 }}">{{ T.net|fm }}</td></tr></tbody></table></section></div>
+<p class="muted sm">数字来自总账里这个期间的“应缴/应收 GST、QST”科目，不含已记录的申报结算分录。当前账上累计未缴：GST/HST {{ owing.gst|fm }}，QST {{ owing.qst|fm }}。只作申报参考，正式申报以会计师和 CRA / Revenu Québec 的表格为准。</p>
+<section class="card"><h2>记录这一期的申报和缴款</h2><form method="post" action="/accounting/tax/file" class="rcf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="from" value="{{ a }}"><input type="hidden" name="to" value="{{ b }}">
+<label class="f"><span>申报日期</span><input type="date" name="filed_on" value="{{ today }}"></label><label class="f"><span>缴款 / 退税到账日（没到就空着，用申报日入账）</span><input type="date" name="paid_on"></label>
+<label class="f"><span>确认号 / 参考号</span><input name="ref"></label><label class="f wide"><span>备注</span><input name="notes"></label>
+<label class="chk f wide"><input type="checkbox" name="lock" value="1"> 同时把账锁到 {{ b }}（以后不能再改这之前的分录）</label>
+<div class="f fbtn"><button class="btn" onclick="return confirm('记录 {{ a }} → {{ b }} 的申报：应缴 {{ '%.2f'|format(T.net) }}。会生成一张结算分录（清零应缴/应收税科目，净额进出银行）。继续？')">记录申报并生成结算分录</button></div></form></section>
+<section class="card"><h2>已记录的申报</h2><table class="tbl small"><thead><tr><th>期间</th><th class="r">GST 收</th><th class="r">GST ITC</th><th class="r">QST 收</th><th class="r">QST ITR</th><th class="r">净额</th><th>申报日</th><th>缴款日</th><th></th></tr></thead><tbody>
+{% for r in fl %}<tr><td>{{ r.period_from }} → {{ r.period_to }}</td><td class="r">{{ r.gst_coll|fm }}</td><td class="r">{{ r.gst_itc|fm }}</td><td class="r">{{ r.qst_coll|fm }}</td><td class="r">{{ r.qst_itc|fm }}</td><td class="r"><b>{{ r.net|fm }}</b></td><td>{{ r.filed_on }}</td><td>{{ r.paid_on or '—' }}</td>
+<td>{% if r.journal_id %}<a href="/accounting/journal/{{ r.journal_id }}">分录</a>{% endif %}<form method="post" action="/accounting/tax/{{ r.id }}/delete" class="inl" onsubmit="return confirm('删除这条申报记录和它的结算分录？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lnk red">删除</button></form></td></tr>
+{% else %}<tr><td colspan="9" class="empty">还没有记录过申报。</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2>这个期间的税明细（{{ det|length }} 笔）</h2><div style="overflow:auto"><table class="tbl small"><thead><tr><th>日期</th><th>来源</th><th>摘要</th><th>往来方</th><th class="r">GST 收</th><th class="r">GST ITC</th><th class="r">QST 收</th><th class="r">QST ITR</th></tr></thead><tbody>
+{% for d in det %}<tr><td>{{ d.date }}</td><td>{{ SRC.get(d.source, d.source) }}</td><td><a href="/accounting/journal/{{ d.id }}">{{ d.memo or '—' }}</a></td><td>{{ d.party }}</td><td class="r">{{ (d.gc or None)|fm }}</td><td class="r">{{ (d.gi or None)|fm }}</td><td class="r">{{ (d.qc or None)|fm }}</td><td class="r">{{ (d.qi or None)|fm }}</td></tr>
+{% else %}<tr><td colspan="8" class="empty">这个期间没有涉及 GST/QST 的分录。</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

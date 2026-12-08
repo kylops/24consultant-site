@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block title %}财务会计{% endblock %}
+{% macro m(v) %}{{ '-' if v < 0 }}${{ '{:,.0f}'.format(v|abs) }}{% endmacro %}
+{% block body %}
+<div class="head"><div><h1>财务会计 Accounting</h1><div class="muted sm">总账、GST/QST、报表。批次费用、付款、销售和亚马逊结算会自动记成分录；账本从 {{ start }} 开始{% if lockd %}，已锁账到 {{ lockd }}{% endif %}。金额均为 CAD。</div></div>
+<div class="acts"><form method="post" action="/accounting/sync" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn ghost sm">重新同步</button></form><a class="btn ghost sm" href="/accounting/settings">设置</a></div></div>
+<div class="acts" style="margin:6px 0 12px;flex-wrap:wrap;gap:8px"><a class="btn sm" href="/accounting/bill">+ 支出 / 账单</a><a class="btn sm" href="/accounting/invoice">+ 销售发票</a><a class="btn sm" href="/accounting/settle">+ 收付款 / 资金进出</a><a class="btn ghost sm" href="/accounting/journal/new">+ 手工分录</a></div>
+{% if warns %}<div class="fnote"><b>需要留意</b>{% for w in warns %}<div>· {{ w }}</div>{% endfor %}</div>{% endif %}
+<div class="fkpi">
+<div><span>银行存款</span><b class="{{ 'neg' if bank<0 }}">{{ m(bank) }}</b><em><a href="/accounting/cash">现金流</a></em></div>
+<div><span>亚马逊待结算</span><b>{{ m(amz) }}</b><em><a href="/accounting/parties?kind=1010">明细</a></em></div>
+<div><span>应收账款</span><b>{{ m(ar) }}</b><em><a href="/accounting/parties?kind=1100">按客户</a></em></div>
+<div><span>应付账款</span><b>{{ m(ap) }}</b><em><a href="/accounting/parties?kind=2000">按供应商</a> · 欠股东/员工 {{ m(owners) }}</em></div>
+<div><span>库存（账面）</span><b>{{ m(led_inv) }}</b><em>库存页 {{ m(ops_inv) }}</em></div>
+<div class="hl"><span>GST+QST 待缴</span><b class="{{ 'neg' if tax.gst+tax.qst<0 }}">{{ m(tax.gst+tax.qst) }}</b><em>GST {{ m(tax.gst) }} · QST {{ m(tax.qst) }} · <a href="/accounting/tax">申报</a></em></div>
+</div>
+<div class="fgrid">
+<section class="card"><h2>利润 <a class="sm" href="/accounting/pl">利润表 →</a></h2><table class="tbl small fpl"><thead><tr><th></th><th class="r">本月</th><th class="r">今年</th></tr></thead><tbody>
+<tr><td>收入</td><td class="r">{{ month.rev|fm }}</td><td class="r">{{ ytd.rev|fm }}</td></tr><tr class="sub"><td>销货成本</td><td class="r">{{ month.cogs|fm }}</td><td class="r">{{ ytd.cogs|fm }}</td></tr>
+<tr class="tot"><td>毛利</td><td class="r">{{ month.gp|fm }}</td><td class="r">{{ ytd.gp|fm }}</td></tr><tr class="sub"><td>费用</td><td class="r">{{ month.exp|fm }}</td><td class="r">{{ ytd.exp|fm }}</td></tr>
+<tr class="grand"><td>净利润</td><td class="r {{ 'neg' if month.net<0 }}">{{ month.net|fm }}</td><td class="r {{ 'neg' if ytd.net<0 }}">{{ ytd.net|fm }}</td></tr></tbody></table></section>
+<section class="card"><h2>近 6 个月 收入 / 支出</h2><div style="display:flex;gap:8px;align-items:flex-end;height:150px">{% for x in trend %}<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="display:flex;gap:3px;align-items:flex-end;height:120px"><i style="width:14px;background:#0e8a6a;border-radius:3px 3px 0 0;height:{{ x.hr }}%"></i><i style="width:14px;background:#e31937;opacity:.75;border-radius:3px 3px 0 0;height:{{ x.he }}%"></i></div><span class="sm muted">{{ x.m[5:] }}</span></div>{% endfor %}</div><div class="sm muted">绿 = 收入　红 = 销货成本 + 费用</div></section>
+</div>
+<section class="card"><h2>最近的分录 <a class="sm" href="/accounting/journal">全部 →</a></h2><table class="tbl small"><tbody>{% for j in recent %}<tr><td>{{ j.date }}</td><td>{{ SRC.get(j.source, j.source) }}</td><td><a href="/accounting/journal/{{ j.id }}">{{ j.memo or '—' }}</a></td><td>{{ j.party }}</td><td class="r">{{ (j.amt or 0)|fm }}</td></tr>
+{% else %}<tr><td class="empty">还没有分录。点上面“重新同步”，或者手工记第一笔。</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2>报表和工具</h2><div class="acts" style="flex-wrap:wrap;gap:8px"><a class="btn ghost sm" href="/accounting/pl">利润表</a><a class="btn ghost sm" href="/accounting/bs">资产负债表</a><a class="btn ghost sm" href="/accounting/trial">试算表</a><a class="btn ghost sm" href="/accounting/cash">现金流</a><a class="btn ghost sm" href="/accounting/ledger">总账明细</a><a class="btn ghost sm" href="/accounting/parties">应收应付</a><a class="btn ghost sm" href="/accounting/tax">GST / QST</a><a class="btn ghost sm" href="/accounting/accounts">科目表</a><a class="btn ghost sm" href="/finance">经营分析（管理口径）</a></div>
+<p class="muted sm">最近同步：{{ info.at or '还没有' }}{% if info %} · 新增 {{ info.new }}、更新 {{ info.upd }}、移除 {{ info.gone }}{% endif %}</p></section>
+{% endblock %}

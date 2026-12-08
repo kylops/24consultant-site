@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}科目表{% endblock %}{% block body %}
+<div class="head"><div><h1>科目表 Chart of accounts</h1><div class="muted sm">系统科目不能删除或停用；可以改名，也可以加自己的科目（比如“6710 车辆费用”）。</div></div><div class="acts"><a class="btn ghost sm" href="/accounting">返回</a></div></div>
+<section class="card" style="overflow:auto"><table class="tbl small"><thead><tr><th>编号</th><th>名称</th><th>English</th><th>类别</th><th class="r">余额</th><th class="r">分录数</th><th></th></tr></thead><tbody>
+{% for r in rows %}{% set a=r.a %}<tr class="{{ 'muted' if not a.active }}">
+<td><form id="f{{ a.id }}" method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ a.id }}"></form><b>{{ a.code }}</b></td><td><input form="f{{ a.id }}" name="name" value="{{ a.name }}"></td><td><input form="f{{ a.id }}" name="name_en" value="{{ a.name_en or '' }}"></td><td>{{ TN[a.type] }}</td><td class="r"><a href="/accounting/ledger?acct={{ a.id }}">{{ r.bal|fm }}</a></td><td class="r">{{ r.n }}</td>
+<td style="white-space:nowrap"><button form="f{{ a.id }}" class="btn ghost sm" name="act" value="rename">保存</button>{% if a.code not in SYSTEM %}<button form="f{{ a.id }}" class="btn ghost sm" name="act" value="toggle">{{ '停用' if a.active else '启用' }}</button>{% if not r.n %}<button form="f{{ a.id }}" class="btn danger sm" name="act" value="delete" onclick="return confirm('删除这个科目？')">删除</button>{% endif %}{% endif %}</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2>添加科目</h2><form method="post" class="rcf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="add">
+<label class="f"><span>编号</span><input name="code" required></label><label class="f"><span>名称</span><input name="name" required></label><label class="f"><span>English</span><input name="name_en"></label>
+<label class="f"><span>类别</span><select name="type">{% for k,n in TYPES %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label><div class="f fbtn"><button class="btn sm">添加</button></div></form></section>
+{% endblock %}

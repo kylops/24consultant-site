@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}{{ R.title }}{% endblock %}
+{% macro cell(v) %}{% if v is none %}{% elif v is number %}<span class="{{ 'neg' if v < 0 }}">{{ v|fm }}</span>{% elif v is sequence and v is not string %}<a href="{{ v[1] }}">{{ v[0] }}</a>{% else %}{{ v }}{% endif %}{% endmacro %}
+{% block body %}
+<div class="head"><div><h1>{{ R.title }}</h1><div class="muted sm">{{ R.sub }}</div></div><div class="acts">{% for l,u in (R.acts or []) %}<a class="btn ghost sm" href="{{ u }}">{{ l }}</a>{% endfor %}<a class="btn ghost sm" href="/accounting">总览</a><a class="btn ghost sm" href="{{ R.csvurl }}">导出 CSV</a></div></div>
+<form method="get" class="card rcf">
+{% if R.quick %}<div class="f wide"><span>期间</span><div class="seg">{% for k,l in QUICK %}<button name="p" value="{{ k }}" class="{{ 'on' if R.key==k }}">{{ l }}</button>{% endfor %}</div></div>
+<label class="f"><span>从</span><input type="date" name="start" value="{{ R.a }}"></label><label class="f"><span>到</span><input type="date" name="end" value="{{ R.b }}"></label>{% endif %}
+{% if R.asof %}<label class="f"><span>截至</span><input type="date" name="asof" value="{{ R.asof }}"></label>{% endif %}
+{% for f in (R.filters or []) %}<label class="f"><span>{{ f.label }}</span>{% if f.type=='select' %}<select name="{{ f.name }}">{% for k,n in f.opts %}<option value="{{ k }}" {{ 'selected' if f.value==k|string }}>{{ n }}</option>{% endfor %}</select>{% else %}<input name="{{ f.name }}" value="{{ f.value }}">{% endif %}</label>{% endfor %}
+<div class="f fbtn"><button class="btn sm" {% if R.quick %}name="p" value="custom"{% endif %}>查看</button></div></form>
+<div class="card" style="overflow:auto"><table class="tbl small fpl"><thead><tr>{% for k,l,c in R.cols %}<th class="{{ c }}">{{ l }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in R.rows %}<tr class="{{ r.kind or '' }}">{% if r.kind=='head' %}<td colspan="{{ R.cols|length }}"><b>{{ cell(r.cells[0]) }}</b></td>{% else %}{% for v in r.cells %}<td class="{{ R.cols[loop.index0][2] }}">{{ cell(v) }}</td>{% endfor %}{% endif %}</tr>
+{% else %}<tr><td colspan="{{ R.cols|length }}" class="empty">这个期间没有记录。</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
