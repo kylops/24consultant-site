@@ -1642,7 +1642,9 @@ def send_guide(uid):
     if not is_admin(): abort(403)
     t = mq1('SELECT * FROM users WHERE id=?', uid)
     if not t or not _can_see_user(t): abort(403)
-    lang = request.form.get('lang') if request.form.get('lang') in dict(DOC_LANGS) else 'zh'
+    # the e-mail and the guide go out in the recipient's own language setting, unless the sender picked one
+    lang = request.form.get('lang') if request.form.get('lang') in dict(DOC_LANGS) else NT.user_lang(t)
+    if lang not in dict(DOC_LANGS): lang = 'en'
     ds = [d for d in DOCS if t['role'] in d['roles']]
     to = t['notify_email'] or (t['username'] if '@' in t['username'] else None)
     if not ds or not to: flash(_('这个用户没有对应的使用指南，或没有邮箱。')); return redirect(url_for('users'))
@@ -1902,7 +1904,7 @@ def login_settings():
             if (f.get('sms_monthly_limit') or '').strip().isdigit(): gput('sms_monthly_limit', str(min(int(f.get('sms_monthly_limit')), 100000)))
             flash(_('短信设置已保存。'))
             if f.get('test') and me()['phone']:
-                try: ok = NT.send_sms(me()['phone'], _('24 Portal 测试短信：收到说明短信已开通。'))
+                try: ok = NT.send_sms(me()['phone'], _in(NT.user_lang(me()), '24 Portal 测试短信：收到说明短信已开通。'))
                 except Exception as e_: ok = False; flash(str(e_)[:200])
                 flash(_('测试短信已发出。') if ok else _('测试短信没有发出，请检查 SID、Token 和发送号码。'))
         elif f.get('act') == 'twilio_clear':

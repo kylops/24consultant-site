@@ -7,7 +7,7 @@
     row.querySelectorAll('input').forEach(function (i) { i.value = ''; });
     row.querySelectorAll('select').forEach(function (s) { if (s.name !== 'ccur') s.selectedIndex = 0; });
     var h = row.querySelector('.trhave'); if (h) h.textContent = '';
-    box.appendChild(row); refresh();
+    box.appendChild(row); if (window.combo) window.combo.reset(row); refresh();
   }
   function refresh() {
     var loc = from.value, total = 0;

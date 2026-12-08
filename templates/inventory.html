@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% block title %}库存{% endblock %}
-{% macro psel() %}<select name="product_id" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>{% endmacro %}
+{% macro psel() %}<select name="product_id" data-combo data-ph="输入 SKU 或名称搜索" data-none="没有匹配的产品" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>{% endmacro %}
 {% macro wsel(lab='仓库') %}{% if WLOCS|length > 1 %}<select name="wloc" aria-label="{{ lab }}">{% for k,l in WLOCS %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>{% endif %}{% endmacro %}
 {% block body %}<div class="head"><h1>总库存</h1><div class="acts"><a class="btn ghost" href="/warehouses#transfer">仓库间调拨</a><a class="btn ghost" href="#op-to_fba">发往 FBA</a><a class="btn" href="#op-sale">记录售出</a></div></div>
 <p class="muted" style="max-width:820px">这里是所有货的总账。总库存 = 本地总仓 + 亚马逊 FBA。发往 FBA 只是换位置，总库存不变；任何渠道卖出才会减少。</p>

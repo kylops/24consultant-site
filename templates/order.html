@@ -49,7 +49,7 @@
 <td><form method="post" action="/orders/{{ o.id }}/line" class="inl" onsubmit="return confirm('从这一批移除这个 SKU？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ l.id }}"><button name="act" value="delete" class="lnk red">移除</button></form></td></tr>
 {% else %}<tr><td colspan="10" class="empty sm">还没有加 SKU。加了之后，费用会自动分摊到每个产品。</td></tr>{% endfor %}</tbody></table>
 {% if allp %}<form method="post" action="/orders/{{ o.id }}/line" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}">
-<select name="product_id" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>
+<select name="product_id" data-combo data-ph="输入 SKU 或名称搜索" data-none="没有匹配的产品" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>
 {% if cv %}<input name="qty" inputmode="numeric" placeholder="数量" required><input name="unit_price" inputmode="decimal" placeholder="单价 {{ o.price_currency }}"><button class="btn sm">加入这一批</button></form>{% endif %}</section>{% endif %}
 
 {% if cv %}<section class="card" id="fx"><h2>汇率（折合 {{ base }}）</h2>
@@ -107,7 +107,7 @@
 <span><b>{{ l.sku }}</b><br><span class="muted sm">还差 {{ l.qty - l.received }} 件</span></span><input name="qty" inputmode="numeric" value="{{ l.qty - l.received }}" required><input type="date" name="date" value="{{ today }}">{% if whs|length > 1 %}<select name="warehouse_id" aria-label="入哪个仓库">{% for w in whs %}<option value="{{ w.id }}" {{ 'selected' if w.id == (o.warehouse_id or whs[0].id) }}>{{ w.code }}</option>{% endfor %}</select>{% endif %}
 {% if cv %}<label class="check sm"><input type="checkbox" name="setcost" checked> 产品成本更新为这一批的 ${{ l.unit_landed|money }}</label>{% endif %}<button class="btn sm">入库</button></form>{% endfor %}
 {% if not c.lines and allp %}<form method="post" action="/orders/{{ o.id }}/receive" class="form addout"><input type="hidden" name="_csrf" value="{{ csrf() }}">
-<select name="product_id" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>
+<select name="product_id" data-combo data-ph="输入 SKU 或名称搜索" data-none="没有匹配的产品" required><option value="">选择产品 SKU</option>{% for p in allp %}<option value="{{ p.id }}">{{ p.sku }} · {{ p.name }}{% if p.variant %} · {{ p.variant }}{% endif %}</option>{% endfor %}</select>
 <input name="qty" inputmode="numeric" placeholder="入库数量" required><input type="date" name="date" value="{{ today }}">
 {% if cv %}<label class="check sm"><input type="checkbox" name="setcost"> 用本单单件落地成本（${{ c.unit|money }}）更新产品成本</label>{% endif %}<button class="btn sm">入库</button></form>{% endif %}
 {% if not allp %}<p class="muted">还没有产品。先到<a href="/products">产品</a>页添加或导入。</p>{% endif %}</section>

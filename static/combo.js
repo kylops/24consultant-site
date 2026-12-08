@@ -8,6 +8,8 @@
     inp.placeholder = sel.getAttribute('data-ph') || 'Type to search…';
     var list = document.createElement('div'); list.className = 'combo-list'; list.hidden = true;
     sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(inp); wrap.appendChild(list); wrap.appendChild(sel); sel.hidden = true;
+    // a hidden required <select> can't show the browser's "please choose" bubble, so the visible box carries it
+    if (sel.required) { sel.required = false; inp.required = true; sel.dataset.comboReq = '1'; }
     var opts = [].map.call(sel.options, function (o) { return { v: o.value, t: o.textContent, k: o.textContent.toLowerCase() }; });
     var act = -1, items = [];
     function label() { var o = sel.selectedOptions[0]; return o && o.value ? o.textContent : ''; }
@@ -52,6 +54,16 @@
     sel.addEventListener('change', sync); sel._sync = sync;
     sync();
   }
-  function all() { document.querySelectorAll('select[data-combo]').forEach(init); }
+  function all(root) { (root && root.querySelectorAll ? root : document).querySelectorAll('select[data-combo]').forEach(init); }
+  // for rows copied with cloneNode: take the <select> back out of the copied search box, then build a fresh one
+  function reset(root) {
+    root.querySelectorAll('.combo').forEach(function (w) {
+      var sel = w.querySelector('select'); if (!sel) { w.remove(); return; }
+      w.parentNode.insertBefore(sel, w); w.remove(); sel.hidden = false; delete sel.dataset.comboDone;
+      if (sel.dataset.comboReq) { sel.required = true; delete sel.dataset.comboReq; }
+    });
+    all(root);
+  }
+  window.combo = { init: all, reset: reset };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
 })();

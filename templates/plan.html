@@ -48,5 +48,4 @@
 {% for k,n in CAT %}{% set es = evs|selectattr('cat','equalto',k)|list %}{% if es %}<h3 class="ovh">{{ n }}</h3><div class="evl">{% for e in es %}
 <a class="evi" href="/plan?event={{ e.key }}{{ ('&pid=' ~ a.pid ~ '&qty=' ~ (a.qty or '') ~ '&dest=' ~ (a.dest or 'fba')) if a.pid }}"><b>{{ e.name }}</b><span>{{ e.start }}{{ (' – ' ~ e.end) if e.end!=e.start }}</span>{% if e.note %}<em>{{ e.note }}</em>{% endif %}</a>{% endfor %}</div>{% endif %}{% endfor %}
 <p class="muted sm">标"估计"的日期是往年的常见时间，平台公布后请在<a href="/plan/settings">设置</a>里加上准确日期。</p></section>
-<script src="{{ url_for('static', filename='combo.js') }}?v=1"></script>
 {% endblock %}

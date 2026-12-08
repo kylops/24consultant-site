@@ -11,6 +11,7 @@
 {% if isp %}{% set NAV=[('门户',[('/p','home','首页',('partner_home',))]+([('/p/team','users','团队',('partner_team',))] if me.role=='partner_admin' else [])),('账户',[('/me/notify','user','我的账户',('my_notify','password'))])] %}{% endif %}
 <!doctype html><html lang="{{ {'zh':'zh-CN','en':'en','fr':'fr'}[lang] }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="24 Portal">
+<script src="{{ url_for('static', filename='combo.js') }}?v=3"></script>
 <title>{% block title %}Portal{% endblock %} | 24 Consultant</title>
 <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}"><link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-180.png') }}"><link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=37"></head>
