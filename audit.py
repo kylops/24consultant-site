@@ -39,7 +39,35 @@ def register(A):
         for k in request.files:
             names = [f.filename for f in request.files.getlist(k) if f and f.filename]
             if names: out[k] = ['📎 ' + n for n in names]
+        out.update(getattr(g, '_audit_extra', None) or {})
         return json.dumps(out, ensure_ascii=False)[:2000]
+
+    # sensitive changes: keep the old value next to the new one (prices), and what exactly was deleted
+    PRICE = ('msrp', 'price', 'cost', 'ship', 'fee_pct', 'wholesale', 'wholesale_ship', 'amazon_price', 'coupon')
+    TARGET = {'product_edit': ('products', 'pid', 'sku'), 'order_delete': ('orders', 'oid', 'code'), 'partner_view': ('partners', 'xid', 'name')}
+
+    @app.before_request
+    def _snap():
+        try:
+            if request.method != 'POST' or not session.get('uid'): return
+            ep, va = request.endpoint, request.view_args or {}
+            extra = {}
+            if ep in TARGET and va.get(TARGET[ep][1]):
+                tb, key, lab = TARGET[ep]
+                row = A.q1('SELECT * FROM %s WHERE id=?' % tb, va[key])
+                if row:
+                    if ep == 'order_delete' or request.form.get('act') == 'delete': extra['_deleted'] = row[lab]
+                    if ep == 'product_edit':
+                        ch = {k: [row[k], request.form.get(k)] for k in PRICE if k in request.form and k in row.keys()
+                              and str(row[k] if row[k] is not None else '') != (request.form.get(k) or '').strip()
+                              and A.num(request.form.get(k)) != row[k]}
+                        if ch: extra['_price_change'] = {k: '%s → %s' % (a if a is not None else '—', b or '—') for k, (a, b) in ch.items()}
+            if request.form.get('act') == 'delete' and ep == 'warehouses' and A.inum(request.form.get('id')):
+                w = A.q1('SELECT code, name FROM warehouses WHERE id=?', A.inum(request.form.get('id')))
+                if w: extra['_deleted'] = w['name'] or w['code']
+            if extra: g._audit_extra = extra
+        except Exception:
+            pass
 
     @app.after_request
     def _log(resp):

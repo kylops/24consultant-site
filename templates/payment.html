@@ -76,7 +76,7 @@
 <label class="full">备注<textarea name="notes" rows="2">{{ p.notes or '' }}</textarea></label>
 <div class="full actsrow"><button class="btn">{{ '保存' if r else '保存付款' }}</button>
 {% if not accts %}<span class="muted sm">还没有付款人？先去 <a href="/payments/accounts">添加股东、员工和公司账户</a>。</span>{% endif %}</div></form>
-{% if r %}<form method="post" class="inl delrow" onsubmit="return confirm('删除这笔付款和它的转账、报销、凭证？它自动加到批次的货款也会一起删除。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="delete"><button class="lnk red">删除这笔付款</button></form>{% endif %}
+{% if r %}<form method="post" class="inl delrow" data-type-confirm="{{ r.p.code or r.p.id }}" data-msg="删除这笔付款和它的转账、报销、凭证？它自动加到批次的货款也会一起删除。"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="delete"><button class="lnk red">删除这笔付款</button></form>{% endif %}
 </section>
 <script>(function(){var s=document.getElementById('pyscen'),b=document.querySelector('.pyreimb');function u(){if(b)b.hidden=s.value==='company'}if(s){s.addEventListener('change',u);u()}})();</script>
 {% endblock %}

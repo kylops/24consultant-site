@@ -9,7 +9,7 @@
 {% for it in items %}{% set r=it.r %}<tr><td>{{ r.at[:10] }}<div class="muted sm">{{ r.at[11:16] }}</div></td>
 <td>{{ (it.who.display_name or it.who.username) if it.who else '—' }}{% if it.imp %}<div class="muted sm">由 {{ it.imp.display_name or it.imp.username }} 代操作</div>{% endif %}</td>
 <td>{{ it.area }}</td><td><a href="{{ r.path }}" class="muted sm">{{ r.path }}</a></td>
-<td><div class="actd">{% for k,v in it.d.items() if v not in ('', [], none) %}<span><em>{{ k }}</em> {{ v if v is string else v|join(', ') }}</span>{% endfor %}</div></td>
+<td><div class="actd">{% if it.d._deleted %}<span class="actsens">🗑 删除了：<b>{{ it.d._deleted }}</b></span>{% endif %}{% if it.d._price_change %}<span class="actsens">💲 改价：{% for k,v in it.d._price_change.items() %}<b>{{ k }}</b> {{ v }}{{ '；' if not loop.last }}{% endfor %}</span>{% endif %}{% for k,v in it.d.items() if v not in ('', [], none) and not k.startswith('_') %}<span><em>{{ k }}</em> {{ v if v is string else v|join(', ') }}</span>{% endfor %}</div></td>
 <td class="r mh">{% if r.status < 400 %}<span class="tag2 ok">成功</span>{% else %}<span class="tag2 bad">{{ r.status }}</span>{% endif %}</td></tr>
 {% else %}<tr><td colspan="6" class="empty">还没有记录。</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

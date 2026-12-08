@@ -125,5 +125,5 @@
 {% if cv %}<label>单价（未拆 SKU 时用）<input name="unit_price" value="{{ o.unit_price }}"></label>{% endif %}<input type="hidden" name="sku" value="{{ o.sku or '' }}">
 {% else %}<input type="hidden" name="product" value="{{ o.product or '' }}"><input type="hidden" name="qty" value="{{ o.qty }}"><input type="hidden" name="unit_price" value="{{ o.unit_price }}"><input type="hidden" name="sku" value="{{ o.sku or '' }}">{% endif %}
 <label class="full">备注<textarea name="notes" rows="2">{{ o.notes or '' }}</textarea></label><div class="full"><button class="btn sm">保存</button></div></form>
-{% if me.role=='admin' %}<form method="post" action="/orders/{{ o.id }}/delete" onsubmit="return confirm('确定删除整个批次及其所有费用、收据？此操作不能撤销。')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger sm">删除此批次</button></form>{% endif %}</details>
+{% if me.role in ('admin','super') %}<form method="post" action="/orders/{{ o.id }}/delete" data-type-confirm="{{ o.code }}" data-msg="确定删除整个批次及其所有费用、收据？此操作不能撤销。"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger sm">删除此批次</button></form>{% endif %}</details>
 {% endblock %}

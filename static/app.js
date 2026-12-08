@@ -121,3 +121,36 @@
   document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target))set(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
 })();
+
+// sensitive changes: (1) big deletes must be confirmed by typing the record's code; (2) price changes on a product are listed and confirmed
+(function () {
+  var lg = (document.documentElement.lang || 'zh').slice(0, 2);
+  var T = {
+    zh: { type: '为了防止误删，请输入 “{c}” 确认：', wrong: '输入的内容不对，没有删除。', price: '你改了这些价格：\n\n{l}\n\n确定保存吗？' },
+    en: { type: 'To prevent mistakes, type “{c}” to confirm:', wrong: 'That did not match, so nothing was deleted.', price: 'You changed these prices:\n\n{l}\n\nSave the changes?' },
+    fr: { type: 'Pour éviter une erreur, tapez « {c} » pour confirmer :', wrong: 'Ce n’est pas identique : rien n’a été supprimé.', price: 'Vous avez modifié ces prix :\n\n{l}\n\nEnregistrer ?' }
+  }[lg] || null;
+  if (!T) return;
+  document.addEventListener('submit', function (e) {
+    var f = e.target, b = e.submitter;
+    var code = (b && b.getAttribute('data-type-confirm')) || f.getAttribute('data-type-confirm');
+    if (code) {
+      var msg = (b && b.getAttribute('data-msg')) || f.getAttribute('data-msg') || '';
+      var got = window.prompt((msg ? msg + '\n\n' : '') + T.type.replace('{c}', code), '');
+      if (got === null) { e.preventDefault(); return; }
+      if (got.trim() !== code) { e.preventDefault(); window.alert(T.wrong); return; }
+      return;
+    }
+    if (f.hasAttribute('data-price-watch') && !(b && b.name === 'act' && b.value === 'delete')) {
+      var ch = [];
+      f.querySelectorAll('input[data-orig]').forEach(function (i) {
+        var a = i.getAttribute('data-orig'), v = i.value.trim();
+        if (a !== v && !(a === '' && v === '')) {
+          var lab = i.closest('label'); var name = lab ? lab.firstChild.textContent.trim() : i.name;
+          ch.push(name + ': ' + (a || '—') + ' → ' + (v || '—'));
+        }
+      });
+      if (ch.length && !window.confirm(T.price.replace('{l}', ch.join('\n')))) e.preventDefault();
+    }
+  }, true);
+})();

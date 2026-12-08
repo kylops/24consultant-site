@@ -32,7 +32,7 @@
 {% else %}<p class="muted sm">这个仓库里还没有库存。</p>{% endif %}
 {% if w.lat %}<details class="whmap"><summary>地图与街景</summary><div class="whmaps"><iframe loading="lazy" title="street view" src="https://www.google.com/maps?layer=c&cbll={{ w.lat }},{{ w.lng }}&cbp=12,0,0,0,0&output=svembed" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
 <iframe loading="lazy" title="map" src="https://www.openstreetmap.org/export/embed.html?bbox={{ w.lng-0.004 }}%2C{{ w.lat-0.0025 }}%2C{{ w.lng+0.004 }}%2C{{ w.lat+0.0025 }}&layer=mapnik&marker={{ w.lat }}%2C{{ w.lng }}"></iframe></div></details>{% endif %}
-{% if is_admin %}<form method="post" class="inl" onsubmit="return confirm('删除这个仓库？')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ w.id }}"><button name="act" value="delete" class="lnk red">删除仓库</button></form>{% endif %}</section>
+{% if is_admin %}<form method="post" class="inl" data-type-confirm="{{ w.code or w.name }}" data-msg="删除这个仓库？"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ w.id }}"><button name="act" value="delete" class="lnk red">删除仓库</button></form>{% endif %}</section>
 {% else %}<div class="card empty">还没有仓库。在下面添加。</div>{% endfor %}
 <section class="card" id="transfer"><div class="head"><h2>仓库间调拨</h2></div>
 <p class="muted sm">把货从一个仓库搬到另一个仓库（也可以和亚马逊 FBA 之间调）。可以一次调多个 SKU，并记下这次搬运的费用：租车、工人、托盘、油费等。总库存不变，只是换位置。</p>

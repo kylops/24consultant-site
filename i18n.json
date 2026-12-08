@@ -9334,5 +9334,25 @@
  "个）· 填上每天卖多少就会开始计算": {
   "en": ") · enter sales per day to start the calculation",
   "fr": ") · saisissez les ventes par jour pour lancer le calcul"
+ },
+ "删除了：": {
+  "en": "Deleted:",
+  "fr": "Supprimé :"
+ },
+ "改价：": {
+  "en": "Price change:",
+  "fr": "Changement de prix :"
+ },
+ "删除这个产品？此操作不能撤销。": {
+  "en": "Delete this product? This cannot be undone.",
+  "fr": "Supprimer ce produit ? Action irréversible."
+ },
+ "💲 改价：": {
+  "en": "💲 Price change:",
+  "fr": "💲 Changement de prix :"
+ },
+ "🗑 删除了：": {
+  "en": "🗑 Deleted:",
+  "fr": "🗑 Supprimé :"
  }
 }
