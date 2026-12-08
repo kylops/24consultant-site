@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\DocsController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +27,11 @@ $pages = function () {
     // partner list (the partner page /partners/{id} is still Python)
     Route::get('/partners', [PartnerController::class, 'index'])->defaults('ep', 'partners');
     Route::post('/partners', [PartnerController::class, 'post'])->defaults('ep', 'partners');
+
+    // product list (adding / editing a product is still the Python page /products/{id}) and the stock ledger
+    Route::get('/products', [ProductController::class, 'index'])->defaults('ep', 'products');
+    Route::get('/inventory', [InventoryController::class, 'index'])->defaults('ep', 'inventory');
+    Route::post('/inventory', [InventoryController::class, 'post'])->defaults('ep', 'inventory');
 };
 
 Route::middleware(['portal', 'audit'])->group($pages);

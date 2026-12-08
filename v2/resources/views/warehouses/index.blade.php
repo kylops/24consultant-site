@@ -70,7 +70,7 @@
 @foreach ($trlog as $r)<tr><td class="nw">{{ $r['t']->date }}</td><td>{{ $r['a'] }} → <b>{{ $r['b'] }}</b>@if ($r['t']->notes)<div class="muted sm">{{ $r['t']->notes }}</div>@endif</td><td>@foreach ($r['lines'] as $l)<div class="sm">{{ $l->sku }} × {{ $l->qty }}</div>@endforeach</td><td class="r">{{ $r['qty'] }}</td>
 <td>@forelse ($r['costs'] as $c)<div class="sm">{{ $trKinds[$c->kind] ?? $c->kind }}@if ($c->label) · {{ $c->label }}@endif @if ($c->vendor) · {{ $c->vendor }}@endif：{{ number_format($c->amount, 2) }} {{ $c->currency }}</div>@empty<span class="muted sm">—</span>@endforelse</td>
 <td class="r"><b>{{ $r['costs'] ? '$'.number_format($r['total'], 2) : '—' }}</b>@if ($r['costs'] && $r['qty'])<div class="muted sm">{{ __('每件') }} ${{ sprintf('%.2f', $r['total'] / $r['qty']) }}</div>@endif</td>
-<td>@if ($me->isAdmin())<form method="post" onsubmit="return confirm('{{ __('撤销这次调拨？库存会退回原仓库，费用记录也会删除。') }}')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="act" value="transfer_delete"><input type="hidden" name="id" value="{{ $r['t']->id }}"><button class="lnk red">{{ __('撤销') }}</button></form>@endif</td></tr>@endforeach</tbody></table></div>@endif
+<td>@if ($me->isAdmin())<form method="post" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('撤销这次调拨？库存会退回原仓库，费用记录也会删除。')) }})"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="act" value="transfer_delete"><input type="hidden" name="id" value="{{ $r['t']->id }}"><button class="lnk red">{{ __('撤销') }}</button></form>@endif</td></tr>@endforeach</tbody></table></div>@endif
 </section>
 
 @php($e = $edit)

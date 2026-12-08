@@ -43,4 +43,15 @@ class Portal
 
         return $prefix.'/'.ltrim($path, '/');
     }
+
+    /** translate a Python-style text with {name} placeholders: Portal::tr('{sku} 已入库', ['sku' => 'A-1']) */
+    public static function tr(string $key, array $repl = []): string
+    {
+        $m = [];
+        foreach ($repl as $k => $v) {
+            $m['{'.$k.'}'] = (string) $v;
+        }
+
+        return strtr(__($key), $m);
+    }
 }

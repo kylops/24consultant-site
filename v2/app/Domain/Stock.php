@@ -77,10 +77,24 @@ class Stock
     }
 
     public static function addMove(int $pid, string $type, int $qty, ?string $from = null, ?string $to = null, ?string $date = null,
-        ?string $channel = null, ?string $ref = null, ?float $price = null, ?string $notes = null, ?int $orderId = null): void
+        ?string $channel = null, ?string $ref = null, ?float $price = null, ?string $notes = null, ?int $orderId = null, ?int $partnerId = null): int
     {
-        self::db()->insert('INSERT INTO moves(product_id,date,type,from_loc,to_loc,qty,channel,ref,price,notes,order_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
-            [$pid, $date ?: date('Y-m-d'), $type, $from, $to, $qty, $channel, $ref, $price, $notes, $orderId, date('Y-m-d\TH:i:s')]);
+        self::db()->insert('INSERT INTO moves(product_id,date,type,from_loc,to_loc,qty,channel,ref,price,notes,order_id,partner_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            [$pid, $date ?: date('Y-m-d'), $type, $from, $to, $qty, $channel, $ref, $price, $notes, $orderId, $partnerId, date('Y-m-d\TH:i:s')]);
+
+        return (int) self::db()->getPdo()->lastInsertId();
+    }
+
+    /** [product_id => units sold in the last N days] */
+    public static function soldMap(int $days = 30): array
+    {
+        $since = date('Y-m-d', strtotime("-$days days"));
+        $m = [];
+        foreach (self::db()->select("SELECT product_id, SUM(qty) n FROM moves WHERE type='sale' AND date>=? GROUP BY product_id", [$since]) as $r) {
+            $m[$r->product_id] = (int) $r->n;
+        }
+
+        return $m;
     }
 
     /** cubic metres one unit takes: carton size / units per carton, else the item's own size; null if unknown */
