@@ -8906,5 +8906,145 @@
  "发现、控制、调查、报告（24 小时内通知亚马逊）和恢复的步骤、分工与联系方式；每 6 个月复查。": {
   "en": "Steps, roles and contacts for detecting, containing, investigating, reporting (Amazon within 24 hours) and recovering; reviewed every 6 months.",
   "fr": "Étapes, rôles et coordonnées pour détecter, contenir, analyser, signaler (Amazon dans les 24 heures) et rétablir; révisé tous les 6 mois."
+ },
+ "· 🧪 测试钥匙已连接": {
+  "en": "· 🧪 test keys connected",
+  "fr": "· 🧪 clés de test connectées"
+ },
+ "上次同步：": {
+  "en": "Last sync:",
+  "fr": "Dernière synchronisation :"
+ },
+ "个订单": {
+  "en": "orders",
+  "fr": "commandes"
+ },
+ "切换只改变 portal 显示和使用哪一边的数据。两边的钥匙和数据都保留着，随时可以切回来。": {
+  "en": "Switching only changes which side the portal shows and uses. Both sets of keys and data are kept, so you can switch back at any time.",
+  "fr": "Basculer change seulement le côté que le portail affiche et utilise. Les deux jeux de clés et de données sont conservés : vous pouvez revenir à tout moment."
+ },
+ "删除这套保存的钥匙？": {
+  "en": "Delete this saved set of keys?",
+  "fr": "Supprimer ce jeu de clés enregistré ?"
+ },
+ "删除这套钥匙": {
+  "en": "Delete these keys",
+  "fr": "Supprimer ces clés"
+ },
+ "卖家 API（SP-API）正式 · 订单、库存、费用、退货": {
+  "en": "Selling Partner API (SP-API) production · orders, inventory, fees, returns",
+  "fr": "API vendeur (SP-API) production · commandes, stock, frais, retours"
+ },
+ "同步最近订单（": {
+  "en": "Sync recent orders (",
+  "fr": "Synchroniser les commandes récentes ("
+ },
+ "检查于": {
+  "en": "Checked",
+  "fr": "Vérifié le"
+ },
+ "正式": {
+  "en": "production",
+  "fr": "production"
+ },
+ "正式数据（Production）·": {
+  "en": "Production data ·",
+  "fr": "Données de production ·"
+ },
+ "正式钥匙（Production）": {
+  "en": "Production keys",
+  "fr": "Clés de production"
+ },
+ "正式（Production）": {
+  "en": "Production",
+  "fr": "Production"
+ },
+ "测试": {
+  "en": "test",
+  "fr": "test"
+ },
+ "测试（Sandbox）": {
+  "en": "Test (Sandbox)",
+  "fr": "Test (Sandbox)"
+ },
+ "清空所有测试数据？正式数据不受影响。": {
+  "en": "Clear all test data? Production data is not affected.",
+  "fr": "Effacer toutes les données de test ? Les données de production ne sont pas touchées."
+ },
+ "清空测试数据": {
+  "en": "Clear test data",
+  "fr": "Effacer les données de test"
+ },
+ "现在用的数据：": {
+  "en": "Data in use:",
+  "fr": "Données utilisées :"
+ },
+ "用审核通过后的真实应用。两套钥匙、两边拉下来的数据都分开保存，切换时谁都不会丢。Sandbox 的 Refresh Token 在应用右边 ▾ →": {
+  "en": "use the live app once it is approved. The two sets of keys, and the data pulled with each, are stored separately, so switching never loses either. The Sandbox Refresh Token is under ▾ on the right of the app →",
+  "fr": "utilisent l’application réelle une fois approuvée. Les deux jeux de clés, et les données récupérées avec chacun, sont stockés à part : basculer ne fait rien perdre. Le Refresh Token Sandbox se trouve sous ▾ à droite de l’application →"
+ },
+ "用应用列表里 Sandbox 状态的应用，数据是亚马逊给的样例；": {
+  "en": "use the app listed with Sandbox status, and the data are Amazon’s samples;",
+  "fr": "utilisent l’application à l’état Sandbox, et les données sont des exemples d’Amazon ;"
+ },
+ "站点": {
+  "en": "Marketplace",
+  "fr": "Place de marché"
+ },
+ "这一边还没有数据。填好钥匙后点“同步最近订单”。": {
+  "en": "No data on this side yet. Enter the keys, then click “Sync recent orders”.",
+  "fr": "Pas encore de données de ce côté. Saisissez les clés, puis cliquez sur « Synchroniser les commandes récentes »."
+ },
+ "这里有两套钥匙：": {
+  "en": "There are two sets of keys here:",
+  "fr": "Il y a deux jeux de clés ici :"
+ },
+ "配送": {
+  "en": "Fulfilment",
+  "fr": "Expédition"
+ },
+ "里拿。": {
+  "en": ".",
+  "fr": "."
+ },
+ "🧪 测试": {
+  "en": "🧪 Test",
+  "fr": "🧪 Test"
+ },
+ "🧪 测试数据（Sandbox）·": {
+  "en": "🧪 Test data (Sandbox) ·",
+  "fr": "🧪 Données de test (Sandbox) ·"
+ },
+ "🧪 测试钥匙（Sandbox）": {
+  "en": "🧪 Test keys (Sandbox)",
+  "fr": "🧪 Clés de test (Sandbox)"
+ },
+ "🧪 测试（Sandbox）": {
+  "en": "🧪 Test (Sandbox)",
+  "fr": "🧪 Test (Sandbox)"
+ },
+ "已切换到正式数据（Production）。": {
+  "en": "Switched to production data.",
+  "fr": "Passage aux données de production."
+ },
+ "已切换到测试数据（Sandbox）。": {
+  "en": "Switched to test data (Sandbox).",
+  "fr": "Passage aux données de test (Sandbox)."
+ },
+ "测试（Sandbox）钥匙连接正常。": {
+  "en": "Test (Sandbox) keys work.",
+  "fr": "Les clés de test (Sandbox) fonctionnent."
+ },
+ "同步了 {n} 个订单（{env}）。": {
+  "en": "Synced {n} orders ({env}).",
+  "fr": "{n} commandes synchronisées ({env})."
+ },
+ "同步没有成功：{e}": {
+  "en": "Sync failed: {e}",
+  "fr": "La synchronisation a échoué : {e}"
+ },
+ "已清空测试数据。正式数据没有动。": {
+  "en": "Test data cleared. Production data was not touched.",
+  "fr": "Données de test effacées. Les données de production n’ont pas été touchées."
  }
 }

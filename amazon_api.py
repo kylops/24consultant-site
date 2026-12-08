@@ -5,6 +5,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 LWA_TOKEN = 'https://api.amazon.com/auth/o2/token'
 SP_HOST = {'na': 'https://sellingpartnerapi-na.amazon.com', 'eu': 'https://sellingpartnerapi-eu.amazon.com', 'fe': 'https://sellingpartnerapi-fe.amazon.com'}
+SP_SANDBOX_HOST = {'na': 'https://sandbox.sellingpartnerapi-na.amazon.com', 'eu': 'https://sandbox.sellingpartnerapi-eu.amazon.com', 'fe': 'https://sandbox.sellingpartnerapi-fe.amazon.com'}
 ADS_HOST = {'na': 'https://advertising-api.amazon.com', 'eu': 'https://advertising-api-eu.amazon.com', 'fe': 'https://advertising-api-fe.amazon.com'}
 ADS_AUTH = {'na': 'https://www.amazon.com/ap/oa', 'eu': 'https://eu.account.amazon.com/ap/oa', 'fe': 'https://apac.account.amazon.com/ap/oa'}
 MARKETPLACES = {'A2EUQ1WTGCTBG2': 'Amazon.ca', 'ATVPDKIKX0DER': 'Amazon.com', 'A1AM78C64UM0Y8': 'Amazon.com.mx'}
@@ -55,7 +56,8 @@ def exchange_code(client_id, client_secret, code, redirect_uri):
 
 def sp_get(cred, path, params=None):
     tok = lwa_access_token(cred['client_id'], cred['client_secret'], cred['refresh_token'])
-    url = SP_HOST.get(cred.get('region', 'na'), SP_HOST['na']) + path + ('?' + urllib.parse.urlencode(params, doseq=True) if params else '')
+    hosts = SP_SANDBOX_HOST if cred.get('sandbox') else SP_HOST          # the sandbox answers with Amazon's fixed sample data
+    url = hosts.get(cred.get('region', 'na'), hosts['na']) + path + ('?' + urllib.parse.urlencode(params, doseq=True) if params else '')
     st, j = _req(url, headers={'x-amz-access-token': tok, 'Accept': 'application/json'})
     if st >= 300:
         errs = j.get('errors') or [{}]
@@ -70,6 +72,18 @@ def sp_test(cred):
         m = p.get('marketplace', {})
         if p.get('participation', {}).get('isParticipating'): out.append((m.get('id'), m.get('name') or MARKETPLACES.get(m.get('id'), ''), m.get('countryCode')))
     return out
+
+
+def sp_orders(cred, marketplaces, days=30):
+    """recent orders; in the sandbox Amazon only answers its own test case, so ask for that"""
+    from datetime import datetime, timedelta, timezone
+    if cred.get('sandbox'):
+        params = {'MarketplaceIds': 'ATVPDKIKX0DER', 'CreatedAfter': 'TEST_CASE_200'}
+    else:
+        params = {'MarketplaceIds': ','.join(marketplaces) or 'A2EUQ1WTGCTBG2',
+                  'CreatedAfter': (datetime.now(timezone.utc) - timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')}
+    j = sp_get(cred, '/orders/v0/orders', params)
+    return (j.get('payload') or {}).get('Orders') or []
 
 
 def ads_auth_url(cred, redirect_uri, state):

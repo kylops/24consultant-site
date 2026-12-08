@@ -1525,20 +1525,54 @@ def amz_get():
 def amz_put(d):
     ex("INSERT OR REPLACE INTO settings(k,v) VALUES('amazon_cred',?)", AMZ.seal(app.secret_key, d))
 
+AMZ_ENVS = ('prod', 'sandbox')          # two sets of keys, kept apart; data pulled with each is stored apart too
+def amz_env(c=None):
+    c = c if c is not None else amz_get()
+    return c.get('mode') if c.get('mode') in AMZ_ENVS else 'prod'
+def amz_sp(c=None, env=None):
+    """the seller-API keys of one environment (default: the one switched on), with the sandbox flag set"""
+    c = c if c is not None else amz_get(); env = env or amz_env(c)
+    d = dict(c.get('sp' if env == 'prod' else 'sp_sandbox') or {}); d['sandbox'] = env == 'sandbox'; return d
+def amz_store():
+    db().executescript('CREATE TABLE IF NOT EXISTS amz_data(id INTEGER PRIMARY KEY, env TEXT, kind TEXT, key TEXT, data TEXT, synced_at TEXT, UNIQUE(env, kind, key));')
+
 @app.route('/amazon/connect', methods=['GET', 'POST'])
 def amazon_connect():
-    c = amz_get(); sp = c.get('sp', {}); ads = c.get('ads', {})
+    c = amz_get(); ads = c.get('ads', {})
     if request.method == 'POST':
-        f = request.form; act = f.get('act')
+        f = request.form; act = f.get('act'); env = f.get('env') if f.get('env') in AMZ_ENVS else 'prod'
+        slot = 'sp' if env == 'prod' else 'sp_sandbox'; sp = dict(c.get(slot) or {})
+        if act == 'mode':
+            c['mode'] = env; amz_put(c)
+            flash(_('已切换到正式数据（Production）。') if env == 'prod' else _('已切换到测试数据（Sandbox）。'))
+            return redirect(url_for('amazon_connect'))
         if act == 'sp_save':
             sp = dict(client_id=f.get('client_id', '').strip() or sp.get('client_id', ''), client_secret=f.get('client_secret', '').strip() or sp.get('client_secret', ''),
                       refresh_token=f.get('refresh_token', '').strip() or sp.get('refresh_token', ''), region=f.get('region') if f.get('region') in AMZ.SP_HOST else 'na')
             try:
-                mk = AMZ.sp_test(sp); sp.update(ok=True, checked=datetime.now().isoformat(timespec='minutes'), markets=mk, err=None)
-                flash(_('已连接亚马逊卖家账号（SP-API）。'))
+                mk = AMZ.sp_test(dict(sp, sandbox=env == 'sandbox')); sp.update(ok=True, checked=datetime.now().isoformat(timespec='minutes'), markets=mk, err=None)
+                flash(_('已连接亚马逊卖家账号（SP-API）。') if env == 'prod' else _('测试（Sandbox）钥匙连接正常。'))
             except Exception as e_:
                 sp.update(ok=False, checked=datetime.now().isoformat(timespec='minutes'), err=str(e_)[:300]); flash(_('已保存，但连接测试没有通过：{e}').format(e=str(e_)[:200]))
-            c['sp'] = sp; amz_put(c)
+            c[slot] = sp; amz_put(c)
+            return redirect(url_for('amazon_connect') + '#sp-' + env)
+        elif act == 'sp_sync':
+            # pull recent orders with the keys of this environment; rows are stored under the environment, so switching loses nothing
+            amz_store(); n = 0
+            try:
+                cred = amz_sp(c, env)
+                for o in AMZ.sp_orders(cred, [m[0] for m in (cred.get('markets') or [])]):
+                    oid = o.get('AmazonOrderId') or ''
+                    if not oid: continue
+                    ex('INSERT INTO amz_data(env,kind,key,data,synced_at) VALUES(?,?,?,?,?) ON CONFLICT(env,kind,key) DO UPDATE SET data=excluded.data, synced_at=excluded.synced_at',
+                       env, 'order', oid, json.dumps(o), datetime.now().isoformat(timespec='seconds')); n += 1
+                flash(_('同步了 {n} 个订单（{env}）。').format(n=n, env=_('正式') if env == 'prod' else _('测试')))
+            except Exception as e_:
+                flash(_('同步没有成功：{e}').format(e=str(e_)[:200]))
+            return redirect(url_for('amazon_connect') + '#data')
+        elif act == 'sp_clear_test':
+            amz_store(); ex("DELETE FROM amz_data WHERE env='sandbox'"); flash(_('已清空测试数据。正式数据没有动。'))
+            return redirect(url_for('amazon_connect') + '#data')
         elif act == 'ads_save':
             ads = dict(ads, client_id=f.get('client_id', '').strip() or ads.get('client_id', ''), client_secret=f.get('client_secret', '').strip() or ads.get('client_secret', ''),
                        region=f.get('region') if f.get('region') in AMZ.ADS_HOST else 'na')
@@ -1551,10 +1585,20 @@ def amazon_connect():
             except Exception as e_: ads.update(ok=False, err=str(e_)[:300]); flash(_('广告 API 测试没有通过：{e}').format(e=str(e_)[:200]))
             c['ads'] = ads; amz_put(c)
         elif act in ('sp_forget', 'ads_forget'):
-            c.pop('sp' if act == 'sp_forget' else 'ads', None); amz_put(c); flash(_('已删除保存的密钥。'))
+            c.pop(slot if act == 'sp_forget' else 'ads', None); amz_put(c); flash(_('已删除保存的密钥。'))
         return redirect(url_for('amazon_connect'))
     view = lambda d: {k: (AMZ.mask(v) if k in ('client_secret', 'refresh_token') else v) for k, v in d.items()}
-    return render_template('amazon_connect.html', sp=view(sp), ads=view(ads), cb=BASE_URL + '/amazon/ads/callback', base=BASE_URL)
+    amz_store(); mode = amz_env(c)
+    counts = {e: q1("SELECT COUNT(*) n, MAX(synced_at) t FROM amz_data WHERE env=? AND kind='order'", e) for e in AMZ_ENVS}
+    orders = []
+    for r in q("SELECT * FROM amz_data WHERE env=? AND kind='order' ORDER BY synced_at DESC, id DESC LIMIT 50", mode):
+        try: d = json.loads(r['data'])
+        except Exception: d = {}
+        tot = d.get('OrderTotal') or {}
+        orders.append(dict(id=r['key'], date=(d.get('PurchaseDate') or '')[:10], status=d.get('OrderStatus') or '', channel=d.get('FulfillmentChannel') or '',
+                           total=tot.get('Amount'), cur=tot.get('CurrencyCode') or '', market=AMZ.MARKETPLACES.get(d.get('MarketplaceId'), d.get('MarketplaceId') or '')))
+    return render_template('amazon_connect.html', sp=view(c.get('sp') or {}), sps=view(c.get('sp_sandbox') or {}), mode=mode, ads=view(ads),
+                           counts=counts, orders=orders, cb=BASE_URL + '/amazon/ads/callback', base=BASE_URL)
 
 @app.route('/amazon/ads/callback')
 def amazon_ads_cb():
