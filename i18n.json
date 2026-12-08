@@ -8774,5 +8774,137 @@
  "官网后台 ↗": {
   "en": "Website admin ↗",
   "fr": "Admin du site ↗"
+ },
+ "。请设置密码：": {
+  "en": ". Set a password: ",
+  "fr": ". Choisissez un mot de passe : "
+ },
+ "下次可以直接用通行密钥（Passkey）登录，一步完成。": {
+  "en": "Next time, sign in with your passkey — it is one step.",
+  "fr": "La prochaine fois, connectez-vous avec votre clé d’accès, en une seule étape."
+ },
+ "两次输入的密码不一样。": {
+  "en": "The two passwords do not match.",
+  "fr": "Les deux mots de passe ne correspondent pas."
+ },
+ "为了保护账户，登录需要两步。验证码已发到": {
+  "en": "To protect your account, sign-in has two steps. A code was sent to",
+  "fr": "Pour protéger votre compte, la connexion se fait en deux étapes. Un code a été envoyé à"
+ },
+ "你现在的密码不符合新的安全要求。": {
+  "en": "Your current password does not meet the new security rules.",
+  "fr": "Votre mot de passe actuel ne respecte pas les nouvelles règles de sécurité."
+ },
+ "你用验证码登录了。第二步，请输入你的密码。": {
+  "en": "You signed in with a code. Second step: enter your password.",
+  "fr": "Vous vous êtes connecté avec un code. Deuxième étape : saisissez votre mot de passe."
+ },
+ "你的密码已经用了": {
+  "en": "Your password has been in use for",
+  "fr": "Votre mot de passe est utilisé depuis"
+ },
+ "你的账户还没有密码。为了两步验证，请现在设置一个：": {
+  "en": "Your account has no password yet. For two-step sign-in, set one now: ",
+  "fr": "Votre compte n’a pas encore de mot de passe. Pour la connexion en deux étapes, choisissez-en un : "
+ },
+ "天，按安全规定需要换一个新密码。": {
+  "en": "days; the security rules ask you to choose a new one.",
+  "fr": "jours ; les règles de sécurité demandent d’en choisir un nouveau."
+ },
+ "密码不正确。": {
+  "en": "Incorrect password.",
+  "fr": "Mot de passe incorrect."
+ },
+ "密码至少 12 位。": {
+  "en": "The password needs at least 12 characters.",
+  "fr": "Le mot de passe doit avoir au moins 12 caractères."
+ },
+ "密码要同时有字母和数字。": {
+  "en": "The password needs both letters and digits.",
+  "fr": "Le mot de passe doit contenir des lettres et des chiffres."
+ },
+ "密码要至少有一个特殊字符，例如 ! @ # $ % & * ?": {
+  "en": "The password needs at least one special character, e.g. ! @ # $ % & * ?",
+  "fr": "Le mot de passe doit contenir au moins un caractère spécial, ex. ! @ # $ % & * ?"
+ },
+ "想省掉这一步？登录后在\"我的账户\"里添加通行密钥（Passkey），以后用指纹或面容一步登录。": {
+  "en": "Want to skip this step? Add a passkey in \"My account\" and sign in with your fingerprint or face in one step.",
+  "fr": "Pour éviter cette étape, ajoutez une clé d’accès dans « Mon compte » et connectez-vous en une étape avec votre empreinte ou votre visage."
+ },
+ "换个账号登录": {
+  "en": "Sign in with another account",
+  "fr": "Se connecter avec un autre compte"
+ },
+ "新密码不能和旧密码一样。": {
+  "en": "The new password must differ from the old one.",
+  "fr": "Le nouveau mot de passe doit être différent de l’ancien."
+ },
+ "新密码要求：": {
+  "en": "New password: ",
+  "fr": "Nouveau mot de passe : "
+ },
+ "新密码（": {
+  "en": "New password (",
+  "fr": "Nouveau mot de passe ("
+ },
+ "更新密码": {
+  "en": "Update password",
+  "fr": "Mettre à jour le mot de passe"
+ },
+ "没收到？重新发送": {
+  "en": "Didn’t get it? Send again",
+  "fr": "Pas reçu ? Renvoyer"
+ },
+ "登录验证": {
+  "en": "Sign-in check",
+  "fr": "Vérification de connexion"
+ },
+ "第二步验证": {
+  "en": "Second step",
+  "fr": "Deuxième étape"
+ },
+ "至少 12 位，要有字母、数字和特殊字符（例如 ! @ # $ %）。": {
+  "en": "at least 12 characters, with letters, digits and a special character (e.g. ! @ # $ %).",
+  "fr": "au moins 12 caractères, avec des lettres, des chiffres et un caractère spécial (ex. ! @ # $ %)."
+ },
+ "设置后即可用邮箱和密码登录。": {
+  "en": "Then you can sign in with your e-mail and password.",
+  "fr": "Vous pourrez ensuite vous connecter avec votre courriel et ce mot de passe."
+ },
+ "请更新密码": {
+  "en": "Please update your password",
+  "fr": "Veuillez mettre à jour votre mot de passe"
+ },
+ "请稍等一会儿再重新发送。": {
+  "en": "Please wait a moment before sending again.",
+  "fr": "Veuillez patienter avant de renvoyer."
+ },
+ "这是为了符合亚马逊等平台对数据安全的要求。": {
+  "en": "This keeps us in line with the data security rules of Amazon and other platforms.",
+  "fr": "Cela nous conforme aux règles de sécurité des données d’Amazon et d’autres plateformes."
+ },
+ "这是你登录 24 Portal 的第二步验证码，请勿告诉任何人。": {
+  "en": "This is the second-step code for signing in to 24 Portal. Do not share it with anyone.",
+  "fr": "Voici le code de deuxième étape pour vous connecter à 24 Portal. Ne le communiquez à personne."
+ },
+ "验证并进入": {
+  "en": "Verify and continue",
+  "fr": "Vérifier et continuer"
+ },
+ "验证超时或次数太多，请重新登录。": {
+  "en": "The check timed out or had too many tries. Please sign in again.",
+  "fr": "Délai dépassé ou trop d’essais. Veuillez vous reconnecter."
+ },
+ "，10 分钟内有效。": {
+  "en": ", valid for 10 minutes.",
+  "fr": ", valable 10 minutes."
+ },
+ "安全事件应急预案": {
+  "en": "Security incident response plan",
+  "fr": "Plan de réponse aux incidents de sécurité"
+ },
+ "发现、控制、调查、报告（24 小时内通知亚马逊）和恢复的步骤、分工与联系方式；每 6 个月复查。": {
+  "en": "Steps, roles and contacts for detecting, containing, investigating, reporting (Amazon within 24 hours) and recovering; reviewed every 6 months.",
+  "fr": "Étapes, rôles et coordonnées pour détecter, contenir, analyser, signaler (Amazon dans les 24 heures) et rétablir; révisé tous les 6 mois."
  }
 }

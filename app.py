@@ -912,10 +912,11 @@ def setup_link(token):
         return render_template('auth.html', prov=providers(), expired=True), 410
     if request.method == 'POST':
         p, p2 = request.form['password'], request.form['password2']
-        if len(p) < 10 or p != p2:
-            flash(_('密码至少 10 位，并且两次输入一致。'))
+        err = pw_problem(p) or (None if p == p2 else _('两次输入的密码不一样。'))
+        if err:
+            flash(err)
         else:
-            mex('UPDATE users SET pw_hash=?, setup_token=NULL, setup_expires=NULL WHERE id=?', generate_password_hash(p), u['id'])
+            mex('UPDATE users SET pw_hash=?, setup_token=NULL, setup_expires=NULL, pw_changed_at=?, pw_weak=0 WHERE id=?', generate_password_hash(p), datetime.now().isoformat(timespec='seconds'), u['id'])
             do_login(u); return redirect('/')
     return render_template('setpw.html', email=u['username'])
 
@@ -929,9 +930,9 @@ def password():
         u = mq1('SELECT * FROM users WHERE id=?', session['uid'])
         n1, n2 = request.form['new'], request.form['new2']
         if u['pw_hash'] and not check_password_hash(u['pw_hash'], request.form['old']): flash(_('当前密码不正确。'))
-        elif len(n1) < 10 or n1 != n2: flash(_('新密码至少 10 位，并且两次输入一致。'))
+        elif pw_problem(n1) or n1 != n2: flash(pw_problem(n1) or _('两次输入的密码不一样。'))
         else:
-            mex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash(_('密码已更新。'))
+            mex('UPDATE users SET pw_hash=?, pw_changed_at=?, pw_weak=0 WHERE id=?', generate_password_hash(n1), datetime.now().isoformat(timespec='seconds'), u['id']); flash(_('密码已更新。'))
             return redirect('/')
     return redirect('/me/notify#password')
 
@@ -1135,8 +1136,8 @@ def my_account():
     elif act == 'password':
         n1, n2 = f.get('new', ''), f.get('new2', '')
         if u['pw_hash'] and not check_password_hash(u['pw_hash'], f.get('old', '')): flash(_('当前密码不正确。'))
-        elif len(n1) < 10 or n1 != n2: flash(_('新密码至少 10 位，并且两次输入一致。'))
-        else: mex('UPDATE users SET pw_hash=? WHERE id=?', generate_password_hash(n1), u['id']); flash(_('密码已更新。'))
+        elif pw_problem(n1) or n1 != n2: flash(pw_problem(n1) or _('两次输入的密码不一样。'))
+        else: mex('UPDATE users SET pw_hash=?, pw_changed_at=?, pw_weak=0 WHERE id=?', generate_password_hash(n1), datetime.now().isoformat(timespec='seconds'), u['id']); flash(_('密码已更新。'))
         return redirect('/me/notify#password')
     return redirect('/me/notify#' + ('avatar' if act == 'avatar' else 'profile'))
 
@@ -1572,7 +1573,10 @@ def amazon_ads_cb():
 DOC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs')
 DOCS = [dict(key='buyer', roles=('buyer',), title=N_('采购与物流专员使用指南'), desc=N_('订货、发货、海运、费用与收据；登录、微信通知、通行密钥、待办。'),
              files={'zh': ('guide-buyer-zh.pdf', '24 Portal 使用指南 - 采购与物流专员.pdf'), 'en': ('guide-buyer-en.pdf', '24 Portal guide - Purchasing and logistics.pdf'),
-                    'fr': ('guide-buyer-fr.pdf', 'Guide 24 Portal - Achats et logistique.pdf')})]
+                    'fr': ('guide-buyer-fr.pdf', 'Guide 24 Portal - Achats et logistique.pdf')}),
+        dict(key='incident', roles=('executive',), title=N_('安全事件应急预案'), desc=N_('发现、控制、调查、报告（24 小时内通知亚马逊）和恢复的步骤、分工与联系方式；每 6 个月复查。'),
+             files={'zh': ('incident-response-zh.pdf', '安全事件应急预案 - Deux-Quatre Consultant.pdf'), 'en': ('incident-response-en.pdf', 'Security incident response plan - Deux-Quatre Consultant.pdf'),
+                    'fr': ('incident-response-fr.pdf', 'Plan de réponse aux incidents - Deux-Quatre Consultant.pdf')})]
 DOC_LANGS = (('zh', '中文'), ('en', 'English'), ('fr', 'Français'))
 
 def docs_for(role):
@@ -1609,7 +1613,7 @@ def send_guide(uid):
         fn, nice = d['files'][lang]
         with open(os.path.join(DOC_DIR, fn), 'rb') as fh: att.append((nice, fh.read(), 'application/pdf'))
     try:
-        NT.send_email(to, subj, body, attachments=att, reply_to=me()['notify_email'] or me()['username'])
+        NT.send_email(to, subj, body, attachments=att, reply_to=me()['notify_email'] or me()['username'], lang=lang)   # header, footer and button in the guide's language
         flash(_('已把使用指南发到 {to}。').format(to=to))
     except Exception as e_:
         app.logger.warning('guide mail failed: %s', e_); flash(_('邮件没有发出去：{e}').format(e=str(e_)[:150]))
@@ -3783,7 +3787,8 @@ def receipts_zip():
     return Response(buf.getvalue(), mimetype='application/zip', headers={'Content-Disposition': 'attachment; filename=receipts.zip'})
 
 # ---- modules kept in their own files ----
-import sys as _sys, payments as _payments, shipping as _shipping, audit as _audit, planning as _planning
+import sys as _sys, payments as _payments, shipping as _shipping, audit as _audit, planning as _planning, security as _security
+_security.register(_sys.modules[__name__])
 _audit.register(_sys.modules[__name__])
 _planning.register(_sys.modules[__name__])
 _payments.register(_sys.modules[__name__])

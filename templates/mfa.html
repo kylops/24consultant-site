@@ -1,0 +1,17 @@
+{% extends 'auth_base.html' %}{% block title %}登录验证{% endblock %}
+{% block authbody %}<h1>第二步验证</h1>
+{% if ask=='code' %}<p class="muted sub">为了保护账户，登录需要两步。验证码已发到 <b>{{ masked }}</b>，10 分钟内有效。</p>
+<form method="post" class="form authform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>6 位验证码<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus></label>
+<button class="btn wide">验证并进入</button></form>
+<form method="post" class="authform" style="margin-top:10px"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="resend"><button class="lnk">没收到？重新发送</button></form>
+{% elif ask=='password' %}<p class="muted sub">你用验证码登录了。第二步，请输入你的密码。</p>
+<form method="post" class="form authform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>密码<input type="password" name="password" autocomplete="current-password" required autofocus></label><button class="btn wide">验证并进入</button></form>
+{% else %}<p class="muted sub">你的账户还没有密码。为了两步验证，请现在设置一个：{{ PW_RULE() }}</p>
+<form method="post" class="form authform"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>新密码<input type="password" name="new" autocomplete="new-password" minlength="12" required autofocus></label>
+<label>再输入一次<input type="password" name="new2" autocomplete="new-password" minlength="12" required></label><button class="btn wide">保存并进入</button></form>{% endif %}
+<form method="post" action="/logout" style="margin-top:14px"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lnk">换个账号登录</button></form>
+{% endblock %}
+{% block authhelp %}{% if not has_pk %}想省掉这一步？登录后在"我的账户"里添加通行密钥（Passkey），以后用指纹或面容一步登录。{% else %}下次可以直接用通行密钥（Passkey）登录，一步完成。{% endif %}{% endblock %}

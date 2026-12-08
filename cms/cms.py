@@ -14,6 +14,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import htmledit as H
 import notify as NT
+import mails as MAIL
+TEAM_LANG = os.environ.get('CMS_LANG', 'zh') if os.environ.get('CMS_LANG', 'zh') in ('zh', 'en', 'fr') else 'zh'
 
 DATA = os.environ.get('CMS_DATA', '/var/lib/24cms')
 SITE_ROOT = os.environ.get('SITE_ROOT', '/var/www/24consultant')
@@ -129,10 +131,10 @@ def send_setup(u, reset=False):
     tok = secrets.token_urlsafe(32)
     ex('UPDATE users SET setup_token=?, setup_until=? WHERE id=?', hashlib.sha256(tok.encode()).hexdigest(), (datetime.now() + timedelta(hours=48)).isoformat(timespec='seconds'), u['id'])
     link = '%s/setpw/%s' % (BASE_URL, tok)
-    subj = '重设 24 Consultant 官网后台密码' if reset else '设置你的 24 Consultant 官网后台账户'
+    subj, text, htm = MAIL.account_mail('reset' if reset else 'setup', TEAM_LANG, link)
     ok = False
     if NT.has_email():
-        try: ok = NT.send_email(u['email'], subj, '点下面的链接设置密码（48 小时内有效）。', link=link, button='设置密码')
+        try: ok = NT.send_email(u['email'], subj, text, html=htm)
         except Exception: ok = False
     return ok, link
 
@@ -151,7 +153,8 @@ def setpw(tok):
     if not u or (u['setup_until'] or '') < now(): return render_template('message.html', title='链接已失效', text='这个链接已经用过或过期了。请在登录页点"忘记密码"重新获取。'), 410
     if request.method == 'POST':
         pw = request.form.get('password', '')
-        if len(pw) < 10: flash('密码至少 10 位。')
+        if len(pw) < 12 or not re.search(r'[A-Za-z]', pw) or not re.search(r'\d', pw) or not re.search(r'[^A-Za-z0-9]', pw):
+            flash('密码至少 12 位，要有字母、数字和特殊字符（例如 ! @ # $ %）。')
         elif pw != request.form.get('password2'): flash('两次输入的密码不一样。')
         else:
             ex('UPDATE users SET pw=?, setup_token=NULL, setup_until=NULL WHERE id=?', generate_password_hash(pw), u['id'])
@@ -167,12 +170,16 @@ def _cors(r):
     r.headers['Vary'] = 'Origin'; return r
 
 def _notify_inquiry(row):
+    """the team gets an alert in the admin language; the person who wrote gets a receipt in the language of the page they used"""
     if not NT.has_email(): return
-    subj = ('Job application: %s — %s' % (row['role'], row['name'])) if row['kind'] == 'apply' else ('Website contact: %s' % row['name'])
-    labels = dict(name='Name', email='Email', phone='Phone', company='Company', role='Position', lang='Language')
-    text = '\n'.join('%s: %s' % (labels[k], row[k]) for k in labels if row.get(k)) + ('\n\n' + row['message'] if row['message'] else '')
-    try: NT.send_email(os.environ.get('INQUIRY_TO', 'info@24consultant.ca'), subj, text, reply_to=row['email'], link=BASE_URL + '/inbox', button='Open inbox')
-    except Exception as e_: app.logger.warning('inquiry mail failed: %s', e_)
+    try:
+        subj, text, htm = MAIL.team_alert(row, TEAM_LANG, BASE_URL + '/inbox')
+        NT.send_email(os.environ.get('INQUIRY_TO', 'info@24consultant.ca'), subj, text, reply_to=row['email'], html=htm)
+    except Exception as e_: app.logger.warning('inquiry alert failed: %s', e_)
+    try:
+        subj, text, htm = MAIL.confirmation(row)
+        NT.send_email(row['email'], subj, text, reply_to=os.environ.get('INQUIRY_TO', 'info@24consultant.ca'), html=htm)
+    except Exception as e_: app.logger.warning('inquiry receipt failed: %s', e_)
 
 @app.route('/web/form', methods=['POST'])
 def web_form():

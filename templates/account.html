@@ -35,8 +35,8 @@
 <h2 id="password">密码</h2>
 <form method="post" action="/me/account" class="card form grid3" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="password">
 {% if u.pw_hash %}<label>当前密码<input type="password" name="old" autocomplete="current-password" required></label>{% endif %}
-<label>新密码（至少 10 位）<input type="password" name="new" autocomplete="new-password" required minlength="10"></label>
-<label>再输入一次<input type="password" name="new2" autocomplete="new-password" required minlength="10"></label>
+<label>新密码（{{ PW_RULE() }}）<input type="password" name="new" autocomplete="new-password" required minlength="12"></label>
+<label>再输入一次<input type="password" name="new2" autocomplete="new-password" required minlength="12"></label>
 <div class="full"><button class="btn">{{ '修改密码' if u.pw_hash else '设置密码' }}</button></div></form>
 
 <h2 id="passkeys">通行密钥（指纹 / 面容登录）</h2><div class="card"><p class="muted sm" style="margin-top:0">在常用的手机或电脑上各设置一次，以后登录不用输密码，用指纹或面容确认即可。比密码和验证码更安全。</p>

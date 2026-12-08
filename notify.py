@@ -73,7 +73,7 @@ def email_html(title, text, link=None, button=None, lang='zh'):
     table, paras = '', out
     btn = ('<a href="%s" style="display:inline-block;background:%s;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 22px;border-radius:8px">%s</a>'
            % (e(link), RED, e(button or {'zh': '打开 Portal', 'en': 'Open the portal', 'fr': 'Ouvrir le portail'}.get(lang, 'Open the portal')))) if link else ''
-    return ('<!doctype html><html><body style="margin:0;padding:0;background:#f3f4f6">'
+    return ('<!doctype html><html lang="%(lg)s"><body style="margin:0;padding:0;background:#f3f4f6">'
             '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 12px"><tr><td align="center">'
             '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'PingFang SC\',\'Microsoft YaHei\',Arial,sans-serif">'
             '<tr><td style="background:#000;border-top:4px solid %(r)s;padding:18px 28px"><span style="font-size:24px;font-weight:300;color:%(r)s;letter-spacing:.3px">24</span><span style="font-size:24px;font-weight:300;color:#fff;letter-spacing:.3px">consultant</span>'
@@ -81,7 +81,7 @@ def email_html(title, text, link=None, button=None, lang='zh'):
             '<tr><td style="padding:26px 28px 8px"><h1 style="margin:0 0 14px;font-size:20px;line-height:1.35;color:%(k)s">%(t)s</h1>%(tb)s%(p)s<div style="margin:18px 0 8px">%(b)s</div></td></tr>'
             '<tr><td style="padding:16px 28px 22px;border-top:1px solid #f0f0f0;color:#9ca3af;font-size:11px;line-height:1.6">Deux-Quatre Consultant · portal.24consultant.ca<br>'
             '%(f)s</td></tr>'
-            '</table></td></tr></table></body></html>') % dict(r=RED, k=INK, t=e(title), tb=table, p=''.join(paras), b=btn, f=FOOT.get(lang, FOOT['en']))
+            '</table></td></tr></table></body></html>') % dict(r=RED, k=INK, t=e(title), tb=table, p=''.join(paras), b=btn, f=FOOT.get(lang, FOOT['en']), lg=lang)
 
 FOOT = {'zh': '这是系统自动发出的通知，可以在“我的账户 → 通知与语言”里调整接收方式和语言。',
         'en': 'Automatic notification. Change how you receive these, and their language, in My account → Notifications &amp; language.',
@@ -97,7 +97,7 @@ def code_email_html(title, intro, code, minutes, lang='zh'):
     e = lambda s: H.escape(s or '')
     lab, valid, note = CODE_TXT.get(lang, CODE_TXT['en'])
     spaced = ' '.join([code[:3], code[3:]]) if len(code) == 6 else code
-    return ('<!doctype html><html><body style="margin:0;padding:0;background:#f3f4f6">'
+    return ('<!doctype html><html lang="%(lg)s"><body style="margin:0;padding:0;background:#f3f4f6">'
             '<div style="display:none;max-height:0;overflow:hidden">%(lab)s: %(code)s</div>'
             '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 12px"><tr><td align="center">'
             '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'PingFang SC\',\'Microsoft YaHei\',Arial,sans-serif">'
@@ -112,7 +112,7 @@ def code_email_html(title, intro, code, minutes, lang='zh'):
             '<tr><td style="padding:22px 36px 30px"><div style="border-top:1px solid #f0f0f0;padding-top:18px;font-size:13px;line-height:1.65;color:%(m)s;text-align:center">%(note)s</div></td></tr>'
             '<tr><td style="padding:14px 28px 20px;background:#fafafa;color:#9ca3af;font-size:11px;line-height:1.6;text-align:center">Deux-Quatre Consultant · portal.24consultant.ca</td></tr>'
             '</table></td></tr></table></body></html>') % dict(r=RED, k=INK, m=MUTED, t=e(title), lab=e(lab), code=e(code), sp=e(spaced),
-                                                             valid=e(valid.format(m=minutes)), note=e(note),
+                                                             valid=e(valid.format(m=minutes)), note=e(note), lg=lang,
                                                              intro=('<p style="margin:0;font-size:14px;line-height:1.6;color:#444;text-align:center">%s</p>' % e(intro)) if intro else '')
 
 def send_code_email(to, title, code, minutes=10, intro='', lang='zh'):
