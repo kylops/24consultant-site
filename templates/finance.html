@@ -29,7 +29,7 @@
 {% for k,l in [('goods','工厂货款'),('freight','运费（装柜、海运、内陆）'),('duty','关税与清关'),('storage','仓储'),('moving','仓库间调拨（租车、人工等）')] %}<tr><td>{{ l }}</td><td class="r">{{ m(c.buy[k]) }}</td><td class="r muted">{{ m(p.buy[k]) }}</td><td class="fbarc"><i style="width:{{ (c.buy[k] / c.buy_total * 100)|round(1) if c.buy_total else 0 }}%"></i></td></tr>{% endfor %}
 <tr class="tot"><td>合计</td><td class="r">{{ m(c.buy_total) }}</td><td class="r muted">{{ m(p.buy_total) }}</td><td></td></tr></tbody></table>
 <h2 style="margin-top:18px">按渠道</h2><table class="tbl small fpl"><thead><tr><th>渠道</th><th class="r">销售额</th><th class="r">毛利</th><th class="r">件数</th></tr></thead><tbody>
-{% for k,v in c.ch.items() if v.rev or v.units %}<tr><td>{{ '亚马逊' if k=='amazon' else k }}</td><td class="r">{{ m(v.rev) }}</td><td class="r">{{ m(v.rev + v.promo - v.cogs) }}</td><td class="r">{{ v.units }}</td></tr>{% else %}<tr><td colspan="4" class="muted">这个时间段没有销售记录</td></tr>{% endfor %}</tbody></table></section>
+{% for k,v in c.ch.items() if v.rev or v.units %}<tr><td>{{ '亚马逊' if k=='amazon' else (CH[k] if k in CH else k) }}</td><td class="r">{{ m(v.rev) }}</td><td class="r">{{ m(v.rev + v.promo - v.cogs) }}</td><td class="r">{{ v.units }}</td></tr>{% else %}<tr><td colspan="4" class="muted">这个时间段没有销售记录</td></tr>{% endfor %}</tbody></table></section>
 </div>
 
 <section class="card"><div class="ghead"><h2>近 12 个月</h2><div class="tlleg"><span><i class="fl1"></i>净销售额</span><span><i class="fl2"></i>经营利润</span><span><i class="fl3"></i>采购付款</span></div></div>
@@ -41,4 +41,15 @@
 <section class="card"><h2>亏钱的产品</h2>{% if R.worst %}<table class="tbl small fpl"><thead><tr><th>产品</th><th class="r">件数</th><th class="r">销售额</th><th class="r">亏损</th></tr></thead><tbody>
 {% for d in R.worst %}<tr><td><a href="/pricing/{{ d.p.id }}">{{ d.p.sku }}</a><div class="muted sm">{{ d.p.name }}</div></td><td class="r">{{ d.units }}</td><td class="r">{{ m(d.rev) }}</td><td class="r"><b class="neg">{{ m(d.profit) }}</b></td></tr>{% endfor %}</tbody></table><p class="muted sm">点产品看定价与成本，调整售价、优惠券或广告。</p>{% else %}<p class="muted">✅ 这个时间段没有亏钱的产品。</p>{% endif %}
 {% if c.acct %}<details><summary class="lnk">亚马逊账户级费用明细</summary><table class="tbl small">{% for k,v in c.acct %}<tr><td>{{ k }}</td><td class="r">{{ m(v) }}</td></tr>{% endfor %}</table></details>{% endif %}</section>
-</div>{% endblock %}
+</div>
+<div class="fgrid">
+<section class="card"><h2>原币种</h2><p class="muted sm" style="margin-top:0">这个时间段实际付出去的钱和下给工厂的货款，按原来的币种，不换算。</p>
+<table class="tbl small fpl"><thead><tr><th>付款</th><th class="r">笔数</th><th class="r">金额</th></tr></thead><tbody>
+{% for r in X.paid %}<tr><td>{{ r.cur }}</td><td class="r">{{ r.n }}</td><td class="r">{{ r.amt|money }} {{ r.cur }}</td></tr>{% else %}<tr><td colspan="3" class="muted">没有付款记录</td></tr>{% endfor %}</tbody></table>
+<table class="tbl small fpl" style="margin-top:12px"><thead><tr><th>下给工厂的货款</th><th class="r">批次</th><th class="r">金额</th></tr></thead><tbody>
+{% for r in X.ordered %}<tr><td>{{ r.cur }}</td><td class="r">{{ r.n }}</td><td class="r">{{ r.amt|money }} {{ r.cur }}</td></tr>{% else %}<tr><td colspan="3" class="muted">这个时间段没有新批次</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2>按经销商 / 客户</h2><table class="tbl small fpl"><thead><tr><th>伙伴</th><th class="r">单数</th><th class="r">件数</th><th class="r">销售额 CAD</th></tr></thead><tbody>
+{% for r in X.partners %}<tr><td><a href="/partners/{{ r.id }}">{{ r.name }}</a></td><td class="r">{{ r.orders }}</td><td class="r">{{ r.units }}</td><td class="r">{{ m(r.rev) }}</td></tr>{% else %}<tr><td colspan="4" class="muted">这个时间段没有经销商或客户的销售</td></tr>{% endfor %}</tbody></table>
+<p class="muted sm"><a href="/porders">经销商订单</a> · <a href="/plan/watch">补货预警</a></p></section>
+</div>
+{% endblock %}

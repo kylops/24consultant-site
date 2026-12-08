@@ -9574,5 +9574,41 @@
  "一件代发到我的客户": {
   "en": "Drop-ship to my customer",
   "fr": "Livraison directe à mon client"
+ },
+ "原币种": {
+  "en": "Original currencies",
+  "fr": "Devises d’origine"
+ },
+ "这个时间段实际付出去的钱和下给工厂的货款，按原来的币种，不换算。": {
+  "en": "Money actually paid out in this period and goods ordered from factories, in their original currencies, not converted.",
+  "fr": "Sommes réellement payées sur la période et marchandises commandées aux usines, dans leur devise d’origine, sans conversion."
+ },
+ "没有付款记录": {
+  "en": "No payments",
+  "fr": "Aucun paiement"
+ },
+ "下给工厂的货款": {
+  "en": "Goods ordered from factories",
+  "fr": "Marchandises commandées aux usines"
+ },
+ "这个时间段没有新批次": {
+  "en": "No new batches in this period",
+  "fr": "Aucun nouveau lot sur la période"
+ },
+ "按经销商 / 客户": {
+  "en": "By distributor / customer",
+  "fr": "Par distributeur / client"
+ },
+ "单数": {
+  "en": "Orders",
+  "fr": "Commandes"
+ },
+ "销售额 CAD": {
+  "en": "Sales CAD",
+  "fr": "Ventes CAD"
+ },
+ "这个时间段没有经销商或客户的销售": {
+  "en": "No distributor or customer sales in this period",
+  "fr": "Aucune vente distributeur ou client sur la période"
  }
 }

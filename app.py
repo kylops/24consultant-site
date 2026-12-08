@@ -3461,11 +3461,26 @@ def finance_report(key, start=None, end=None):
     return dict(key=key, a=a, b=b, pa=pa, pb=pb, cur=cur, prev=prev, inv_val=inv_val, inv_units=inv_units,
                 doi=inv_val / daily_cogs if daily_cogs else None, trend=trend, best=prods[:8], worst=[d for d in reversed(prods) if d['profit'] < 0][:5], notes=notes)
 
+def finance_extra(a, b):
+    """the same period in the original currencies (what was actually paid and ordered), and sales per distributor / customer"""
+    a, b = str(a), str(b)
+    out = dict(paid=[], ordered=[], partners=[])
+    try:
+        out['paid'] = [dict(cur=r['currency'] or 'CAD', amt=r['amt'] or 0, n=r['n']) for r in
+                       q("SELECT currency, SUM(amount) amt, COUNT(*) n FROM payments WHERE pay_date>=? AND pay_date<=? GROUP BY currency ORDER BY amt DESC", a, b)]
+    except sqlite3.OperationalError: pass                               # payments not set up for this company yet
+    out['ordered'] = [dict(cur=r['cur'] or 'CNY', amt=r['amt'] or 0, n=r['n']) for r in
+                      q("SELECT o.price_currency cur, SUM(l.qty*l.unit_price) amt, COUNT(DISTINCT o.id) n FROM orders o JOIN order_lines l ON l.order_id=o.id "
+                        "WHERE COALESCE(o.is_test,0)=0 AND o.order_date>=? AND o.order_date<=? GROUP BY o.price_currency ORDER BY amt DESC", a, b)]
+    out['partners'] = q("SELECT p.id, p.name, p.type, SUM(m.qty) units, SUM(m.qty*COALESCE(m.price,0)) rev, COUNT(DISTINCT m.ref) orders FROM moves m JOIN partners p ON p.id=m.partner_id "
+                        "WHERE m.type='sale' AND m.date>=? AND m.date<=? GROUP BY p.id ORDER BY rev DESC", a, b)
+    return out
+
 @app.route('/finance')
 def finance():
     k = request.args.get('p', 'month')
     R = finance_report(k, request.args.get('start'), request.args.get('end'))
-    return render_template('finance.html', R=R)
+    return render_template('finance.html', R=R, X=finance_extra(R['a'], R['b']), CH=dict(CHANNELS))
 
 @app.route('/finance.csv')
 def finance_csv():
