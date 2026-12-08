@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DocsController;
+use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,10 @@ $pages = function () {
     Route::get('/warehouses/{wid}/photo', [WarehouseController::class, 'photo'])->whereNumber('wid')->defaults('ep', 'wh_photo');
     Route::post('/api/warehouse/sizes', [WarehouseController::class, 'sizes'])->defaults('ep', 'wh_sizes');
     Route::post('/api/warehouse/vendor/delete', [WarehouseController::class, 'vendorDelete'])->defaults('ep', 'wh_vendor_delete');
+
+    // partner list (the partner page /partners/{id} is still Python)
+    Route::get('/partners', [PartnerController::class, 'index'])->defaults('ep', 'partners');
+    Route::post('/partners', [PartnerController::class, 'post'])->defaults('ep', 'partners');
 };
 
 Route::middleware(['portal', 'audit'])->group($pages);
