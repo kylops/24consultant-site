@@ -1,0 +1,64 @@
+{% extends 'base.html' %}{% block title %}补货预警{% endblock %}{% block body %}
+<div class="head"><div><h1>补货预警</h1><div class="muted sm">按每个产品最近的销量，算出现有库存加上在途批次什么时候卖完，再按慢船、快船、空运倒推最晚哪天必须向工厂下单。系统每天检查两次，有新的预警会加到待办，并发通知给公司管理员。</div></div>
+<div class="acts"><a class="btn ghost" href="/plan">备货计划</a><a class="btn ghost" href="/plan/settings">运价与活动设置</a></div></div>
+
+{% set n_late = W.rows|selectattr('status','equalto','late')|list|length %}{% set n_warn = W.rows|selectattr('status','equalto','warn')|list|length %}
+<div class="kpis">
+<div class="kpi {{ 'warn' if n_late }}"><b>{{ n_late }}</b><span>来不及补货</span></div>
+<div class="kpi {{ 'warn' if n_warn }}"><b>{{ n_warn }}</b><span>要尽快下单</span></div>
+<div class="kpi {{ 'warn' if W.delays }}"><b>{{ W.delays|length }}</b><span>批次晚到会断货</span></div>
+<div class="kpi"><b>{{ whf|length }}</b><span>仓库提醒</span></div>
+</div>
+
+<h2>产品</h2>
+{% macro prow(r) %}<tr id="p{{ r.p.id }}" class="{{ 'rowred' if r.status=='late' else 'rowwarn' if r.status=='warn' }}">
+<td><b>{{ r.p.sku }}</b> <span class="muted">{{ r.p.name or '' }}{% if r.p.variant %} · {{ r.p.variant }}{% endif %}</span></td>
+<td class="r">{{ r.stock }}</td><td class="r">{{ r.transit or '' }}</td>
+<td class="r"><form method="post" class="inl rateform"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="rate"><input type="hidden" name="pid" value="{{ r.p.id }}">
+<input name="rate" inputmode="decimal" value="{{ '%.1f'|format(r.rate) if r.rate else '' }}" placeholder="0" title="最近 {{ W.w.window }} 天实际：{{ '%.2f'|format(r.auto) }} 件/天" style="width:64px">
+{% if r.manual %}<button class="lnk sm" name="auto" value="1" title="改回按实际销量">↺</button>{% endif %}</form>
+<div class="muted xs">{{ '手动' if r.manual else '实际' }}</div></td>
+<td>{% if r.out %}{{ r.out }}<div class="muted xs">还有 {{ r.days }} 天</div>{% else %}<span class="muted">没有销量</span>{% endif %}</td>
+<td>{% if r.status=='late' %}<span class="red">现在下单哪种运输都赶不上</span><div class="muted xs">最快空运 {{ r.lanes[-1].arrive }} 到</div>
+{% elif r.lane %}最晚 <b>{{ r.order_by }}</b> 走{{ r.lane.name }}下单 <b>{{ r.qty }}</b> 件<div class="muted xs">够卖 {{ W.w.cover }} 天 · {% for l in r.lanes %}{{ l.name }}{{ ' ' ~ l.order_by if l.ok else ' 来不及' }}{{ '；' if not loop.last }}{% endfor %}</div>
+{% else %}<span class="muted">—</span>{% endif %}</td>
+<td>{% if r.lane %}<a class="btn sm" href="/plan/draft?pid={{ r.p.id }}&qty={{ r.qty }}&lane={{ r.lane.key }}&why={{ ('补货预警 · 预计 ' ~ r.out ~ ' 卖完')|urlencode }}">生成采购草稿</a>{% endif %}</td></tr>{% endmacro %}
+<div class="card tblwrap"><table class="tbl small">
+<tr><th>产品</th><th class="r">库存</th><th class="r">在途</th><th class="r">每天卖</th><th>预计卖完</th><th>建议</th><th></th></tr>
+{% for r in W.rows if r.rate %}{{ prow(r) }}{% else %}<tr><td colspan="7" class="muted">还没有产品有销量。在下面给产品填上每天卖多少，就会开始计算。</td></tr>{% endfor %}
+</table></div>
+{% set idle = W.rows|rejectattr("rate")|list %}{% if idle %}<details class="card"><summary>没有销量的产品（{{ idle|length }} 个）· 填上每天卖多少就会开始计算</summary><div class="tblwrap"><table class="tbl small"><tr><th>产品</th><th class="r">库存</th><th class="r">在途</th><th class="r">每天卖</th><th>预计卖完</th><th>建议</th><th></th></tr>{% for r in idle %}{{ prow(r) }}{% endfor %}</table></div></details>{% endif %}
+<p class="muted sm">每天卖多少：默认用最近 {{ W.w.window }} 天在“库存”里登记的销售算；也可以直接改成你预计的数字（比如旺季），点 ↺ 改回实际值。亚马逊接口接通以后会自动用亚马逊的销量。</p>
+
+<h2 id="delay">批次晚到会断货</h2>
+{% if W.delays %}<div class="card tblwrap"><table class="tbl small">
+<tr><th>批次</th><th>产品</th><th>预计到货</th><th>不算这批，卖完日期</th><th class="r">断货天数</th><th>补救</th></tr>
+{% for d in W.delays %}<tr class="rowwarn"><td><a href="/orders/{{ d.b.id }}">{{ d.b.code }}</a></td><td>{{ d.p.sku }}</td><td>{{ d.eta }}</td><td>{{ d.out }}</td><td class="r">{{ d.gap }}</td>
+<td>{% if d.air_helps %}拆 <b>{{ d.qty }}</b> 件走空运：{% if d.air_by %}最晚 {{ d.air_by }} 下单，可以不断货{% else %}今天下单 {{ d.air_now }} 到，能缩短断货{% endif %}
+<a class="btn sm ghost" href="/plan/draft?pid={{ d.p.id }}&qty={{ d.qty }}&lane=air&why={{ ('批次 ' ~ d.b.code ~ ' 晚到，空运补货')|urlencode }}">生成空运草稿</a>
+{% else %}空运也不会比这批更早到，只能催工厂和货代，或者先调别的仓库的货{% endif %}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">没有：所有在途批次都能在库存卖完之前到。</p>{% endif %}
+
+<h2>到货放哪个仓</h2>
+{% if whp %}<div class="card tblwrap"><table class="tbl small">
+<tr><th>批次</th><th>预计到货</th><th class="r">体积</th><th>建议仓库</th><th>其他仓库</th></tr>
+{% for x in whp %}<tr class="{{ 'rowwarn' if x.short or not x.best }}"><td><a href="/orders/{{ x.b.id }}">{{ x.b.code }}</a></td><td>{{ x.eta or '—' }}</td>
+<td class="r">{{ '%.1f'|format(x.vol) }} m³{% if x.nodim %}<div class="muted xs">{{ x.nodim }} 个产品没有尺寸</div>{% endif %}</td>
+<td>{% if x.short %}<span class="red">已指定 {{ x.cur.w.name or x.cur.w.code }}，放不下（只剩 {{ '%.1f'|format(x.cur.free) }} m³）</span>{% if x.best %}<div>改放 <b>{{ x.best.w.name or x.best.w.code }}</b></div>{% endif %}
+{% elif x.cur %}{{ x.cur.w.name or x.cur.w.code }} <span class="muted xs">已指定，放得下</span>
+{% elif x.best %}<b>{{ x.best.w.name or x.best.w.code }}</b> <span class="muted xs">剩 {{ '%.1f'|format(x.best.free) }} m³{% if cv and x.best.rate %} · ${{ x.best.rate|money(2) }}/m³/月{% endif %}</span>
+{% else %}<span class="red">所有仓库都放不下</span>{% endif %}</td>
+<td class="muted xs">{% for o in x.opts if not (x.best and o.w.id==x.best.w.id) and not (x.cur and o.w.id==x.cur.w.id) %}{{ o.w.name or o.w.code }}：剩 {{ '%.1f'|format(o.free) }} m³{% if cv and o.rate %}，${{ o.rate|money(2) }}/m³{% endif %}{{ '；' if not loop.last }}{% endfor %}</td></tr>{% endfor %}
+</table></div><p class="muted sm">按仓库可用容积减去现有库存和先到批次算剩余空间；放得下的里面选每立方米最便宜的。</p>
+{% else %}<p class="muted">没有在途批次，或还没有登记仓库容积。</p>{% endif %}
+
+{% if whf %}<h2>仓库提醒</h2><div class="card"><ul class="alist">{% for f in whf %}<li>{% if f.kind=='full' %}<b>{{ f.s.w.name or f.s.w.code }}</b> 快满了：已用 {{ (f.s.pct*100)|round|int }}%。{% else %}<b>{{ f.s.w.name or f.s.w.code }}</b> 几乎空了：只用了 {{ (f.s.pct*100)|round|int }}%{% if cv and f.s.idle %}，每月约 ${{ f.s.idle|money(0) }} 租金空着{% endif %}，可以考虑退租或换小一点的。{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+
+<h2>设置</h2>
+<form method="post" class="card form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="cfg">
+<label>按最近几天的销量算<input name="window" inputmode="numeric" value="{{ W.w.window }}"></label>
+<label>每次补货够卖几天<input name="cover" inputmode="numeric" value="{{ W.w.cover }}"></label>
+<label>提前几天提醒<input name="warn_days" inputmode="numeric" value="{{ W.w.warn_days }}"></label>
+<div class="full"><button class="btn">保存</button></div></form>
+<script>document.querySelectorAll('.rateform input[name=rate]').forEach(function(i){i.addEventListener('change',function(){i.form.submit()})})</script>
+{% endblock %}

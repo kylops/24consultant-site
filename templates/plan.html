@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block title %}备货计划{% endblock %}{% block body %}
 <div class="head"><div><h1>备货计划</h1><div class="muted sm">选一个销售活动和想卖多少件，系统扣掉现有库存和赶得上的在途货，按慢船、快船、空运倒推最晚哪天必须向工厂下单。用的是和批次时间线同一套运输模型，并按你们自己过往批次的实际用时校准。</div></div>
-<div class="acts"><a class="btn ghost" href="/eta">运输线路与时间模型</a><a class="btn ghost" href="/plan/settings">运价与活动设置</a></div></div>
+<div class="acts"><a class="btn ghost" href="/plan/watch">补货预警</a><a class="btn ghost" href="/eta">运输线路与时间模型</a><a class="btn ghost" href="/plan/settings">运价与活动设置</a></div></div>
 
 <form method="get" class="card form grid3 planf" id="planf">
 <label>销售活动<select name="event"><option value="">— 选择活动 —</option>{% for k,n in CAT %}<optgroup label="{{ n }}">{% for e in evs if e.cat==k %}<option value="{{ e.key }}" {{ 'selected' if a.event==e.key }}>{{ e.name }} · {{ e.start.isoformat()[5:] }}{{ ('–' ~ e.end.isoformat()[5:]) if e.end!=e.start }} {{ e.start.year }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
@@ -29,7 +29,8 @@
 <dt>运费估计</dt><dd>{% if l.freight is none %}<span class="muted">{{ l.basis }}</span>{% elif r.gap %}${{ l.freight|money(0) }} CAD <span class="muted sm">{{ l.basis }}{% if l.per_unit %} · 每件 ${{ l.per_unit|money(2) }}{% endif %}</span>{% else %}—{% endif %}</dd></dl>
 {% if l.ok and r.gap %}<form method="post" action="/plan/remind" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="ref" value="{{ r.p.id }}-{{ r.ev.key or r.ev.start }}-{{ l.key }}">
 <input type="hidden" name="title" value="{{ l.todo }}"><input type="hidden" name="due" value="{{ l.order_by }}">
-<input type="hidden" name="link" value="{{ request.full_path }}"><button class="btn sm ghost">加到待办提醒</button></form>{% endif %}
+<input type="hidden" name="link" value="{{ request.full_path }}"><button class="btn sm ghost">加到待办提醒</button></form>
+<a class="btn sm" href="/plan/draft?pid={{ r.p.id }}&qty={{ r.gap }}&lane={{ l.key }}&why={{ (r.ev.name ~ ' · ' ~ l.name)|urlencode }}">生成采购草稿</a>{% endif %}
 </div>{% endfor %}</div>
 
 <h3 class="ovh">时间线（按{{ '较保守的 80% 把握' }}估算）</h3>

@@ -9046,5 +9046,293 @@
  "已清空测试数据。正式数据没有动。": {
   "en": "Test data cleared. Production data was not touched.",
   "fr": "Données de test effacées. Les données de production n’ont pas été touchées."
+ },
+ " 卖完": {
+  "en": " sell-out",
+  "fr": " rupture"
+ },
+ " 晚到，空运补货": {
+  "en": " late — air top-up",
+  "fr": " en retard — complément par avion"
+ },
+ " 来不及": {
+  "en": " too late",
+  "fr": " trop tard"
+ },
+ "%。": {
+  "en": "%.",
+  "fr": " %."
+ },
+ "/m³/月": {
+  "en": "/m³/month",
+  "fr": "/m³/mois"
+ },
+ "m³）": {
+  "en": "m³ left)",
+  "fr": "m³ libres)"
+ },
+ "下单，可以不断货": {
+  "en": "and stock never runs out",
+  "fr": "et pas de rupture"
+ },
+ "不算这批，卖完日期": {
+  "en": "Sells out without this batch",
+  "fr": "Rupture sans ce lot"
+ },
+ "个产品没有尺寸": {
+  "en": "products without dimensions",
+  "fr": "produits sans dimensions"
+ },
+ "今天下单": {
+  "en": "Ordered today, it arrives",
+  "fr": "Commandé aujourd’hui, arrivée le"
+ },
+ "仓库提醒": {
+  "en": "Warehouse alerts",
+  "fr": "Alertes entrepôt"
+ },
+ "件/天": {
+  "en": "units/day",
+  "fr": "unités/jour"
+ },
+ "件走空运：": {
+  "en": "units by air:",
+  "fr": "unités par avion :"
+ },
+ "体积": {
+  "en": "Volume",
+  "fr": "Volume"
+ },
+ "其他仓库": {
+  "en": "Other warehouses",
+  "fr": "Autres entrepôts"
+ },
+ "几乎空了：只用了": {
+  "en": "is nearly empty: only",
+  "fr": "est presque vide : seulement"
+ },
+ "到货放哪个仓": {
+  "en": "Where to put arriving batches",
+  "fr": "Où stocker les lots qui arrivent"
+ },
+ "到，能缩短断货": {
+  "en": ", which shortens the stock-out",
+  "fr": ", ce qui raccourcit la rupture"
+ },
+ "剩": {
+  "en": "free",
+  "fr": "libre"
+ },
+ "在途": {
+  "en": "In transit",
+  "fr": "En transit"
+ },
+ "够卖": {
+  "en": "covers",
+  "fr": "couvre"
+ },
+ "天 ·": {
+  "en": "days ·",
+  "fr": "jours ·"
+ },
+ "天在“库存”里登记的销售算；也可以直接改成你预计的数字（比如旺季），点 ↺ 改回实际值。亚马逊接口接通以后会自动用亚马逊的销量。": {
+  "en": "days of sales recorded in Inventory. You can type your own forecast instead (for a busy season, say); click ↺ to go back to actual sales. Once the Amazon connection is live, Amazon sales are used automatically.",
+  "fr": "jours de ventes saisies dans Stock. Vous pouvez saisir votre propre prévision (par exemple en haute saison) ; cliquez sur ↺ pour revenir aux ventes réelles. Une fois Amazon connecté, ses ventes sont utilisées automatiquement."
+ },
+ "天实际：": {
+  "en": "days actual:",
+  "fr": "jours réels :"
+ },
+ "已指定": {
+  "en": "Assigned to",
+  "fr": "Affecté à"
+ },
+ "已指定，放得下": {
+  "en": "assigned, fits",
+  "fr": "affecté, ça rentre"
+ },
+ "建议": {
+  "en": "Suggestion",
+  "fr": "Suggestion"
+ },
+ "建议仓库": {
+  "en": "Suggested warehouse",
+  "fr": "Entrepôt suggéré"
+ },
+ "快满了：已用": {
+  "en": "is nearly full:",
+  "fr": "est presque plein :"
+ },
+ "所有仓库都放不下": {
+  "en": "No warehouse has room",
+  "fr": "Aucun entrepôt n’a la place"
+ },
+ "手动": {
+  "en": "manual",
+  "fr": "manuel"
+ },
+ "批次 ": {
+  "en": "Batch ",
+  "fr": "Lot "
+ },
+ "批次晚到会断货": {
+  "en": "Late batches that cause a stock-out",
+  "fr": "Lots en retard qui causent une rupture"
+ },
+ "拆": {
+  "en": "Send",
+  "fr": "Envoyer"
+ },
+ "按仓库可用容积减去现有库存和先到批次算剩余空间；放得下的里面选每立方米最便宜的。": {
+  "en": "Free space = usable volume minus current stock and batches arriving earlier; among those with room, the cheapest per cubic metre is suggested.",
+  "fr": "Espace libre = volume utilisable moins le stock actuel et les lots arrivant avant ; parmi ceux qui ont la place, le moins cher au mètre cube est proposé."
+ },
+ "按最近几天的销量算": {
+  "en": "Days of sales history to use",
+  "fr": "Jours d’historique de ventes"
+ },
+ "按每个产品最近的销量，算出现有库存加上在途批次什么时候卖完，再按慢船、快船、空运倒推最晚哪天必须向工厂下单。系统每天检查两次，有新的预警会加到待办，并发通知给公司管理员。": {
+  "en": "From each product’s recent sales, works out when stock plus batches on the way will run out, then the last day to order from the factory by slow boat, fast boat or air. Checked twice a day; new alerts go to the to-do list and are sent to the company admins.",
+  "fr": "À partir des ventes récentes de chaque produit, calcule quand le stock et les lots en route seront épuisés, puis la dernière date de commande à l’usine par bateau lent, bateau rapide ou avion. Vérifié deux fois par jour ; les nouvelles alertes vont dans les tâches et sont envoyées aux administrateurs."
+ },
+ "提前几天提醒": {
+  "en": "Warn this many days earlier",
+  "fr": "Prévenir ce nombre de jours plus tôt"
+ },
+ "改回按实际销量": {
+  "en": "Back to actual sales",
+  "fr": "Revenir aux ventes réelles"
+ },
+ "改放": {
+  "en": "Put it in",
+  "fr": "Mettre dans"
+ },
+ "断货天数": {
+  "en": "Days out of stock",
+  "fr": "Jours de rupture"
+ },
+ "最快空运": {
+  "en": "Fastest, by air, arrives",
+  "fr": "Le plus rapide, par avion, arrive le"
+ },
+ "最晚": {
+  "en": "By",
+  "fr": "Au plus tard le"
+ },
+ "最近": {
+  "en": "Last",
+  "fr": "Derniers"
+ },
+ "来不及补货": {
+  "en": "Too late to restock",
+  "fr": "Trop tard pour réapprovisionner"
+ },
+ "每天卖": {
+  "en": "Sold per day",
+  "fr": "Ventes par jour"
+ },
+ "每天卖多少：默认用最近": {
+  "en": "Sold per day: by default, from the last",
+  "fr": "Ventes par jour : par défaut, d’après les"
+ },
+ "每次补货够卖几天": {
+  "en": "Days each reorder should cover",
+  "fr": "Jours couverts par chaque commande"
+ },
+ "没有在途批次，或还没有登记仓库容积。": {
+  "en": "No batches on the way, or no warehouse volume entered yet.",
+  "fr": "Aucun lot en route, ou aucun volume d’entrepôt saisi."
+ },
+ "没有销量": {
+  "en": "No sales",
+  "fr": "Aucune vente"
+ },
+ "没有：所有在途批次都能在库存卖完之前到。": {
+  "en": "None: every batch on the way arrives before stock runs out.",
+  "fr": "Aucun : tous les lots en route arrivent avant la rupture."
+ },
+ "现在下单哪种运输都赶不上": {
+  "en": "No shipping option can arrive in time if ordered now",
+  "fr": "Aucun transport n’arrive à temps si l’on commande maintenant"
+ },
+ "生成空运草稿": {
+  "en": "Draft an air order",
+  "fr": "Préparer une commande par avion"
+ },
+ "生成采购草稿": {
+  "en": "Draft a purchase order",
+  "fr": "Préparer une commande"
+ },
+ "租金空着": {
+  "en": "of rent unused",
+  "fr": "de loyer inutilisé"
+ },
+ "空运也不会比这批更早到，只能催工厂和货代，或者先调别的仓库的货": {
+  "en": "Air would not arrive before this batch; chase the factory and forwarder, or move stock from another warehouse",
+  "fr": "L’avion n’arriverait pas avant ce lot ; relancez l’usine et le transitaire, ou transférez du stock d’un autre entrepôt"
+ },
+ "补救": {
+  "en": "Fix",
+  "fr": "Solution"
+ },
+ "补货预警": {
+  "en": "Restock watch",
+  "fr": "Alertes de stock"
+ },
+ "补货预警 · 预计 ": {
+  "en": "Restock watch · expected ",
+  "fr": "Alertes de stock · prévu "
+ },
+ "要尽快下单": {
+  "en": "Order soon",
+  "fr": "À commander bientôt"
+ },
+ "走": {
+  "en": "by",
+  "fr": "par"
+ },
+ "预计到货": {
+  "en": "Expected arrival",
+  "fr": "Arrivée prévue"
+ },
+ "，$": {
+  "en": ", $",
+  "fr": ", $"
+ },
+ "，可以考虑退租或换小一点的。": {
+  "en": "; consider ending the lease or moving to a smaller space.",
+  "fr": " ; envisagez de résilier ou de prendre plus petit."
+ },
+ "，放不下（只剩": {
+  "en": ", does not fit (only",
+  "fr": ", ne rentre pas (seulement"
+ },
+ "，每月约 $": {
+  "en": ", about $",
+  "fr": ", environ $"
+ },
+ "：剩": {
+  "en": ": free",
+  "fr": " : libre"
+ },
+ "已按备货计划填好，请核对数量、单价和工厂后再创建；创建后会通知采购（Rachel）向工厂下单。": {
+  "en": "Filled in from the stock plan. Check the quantity, price and factory, then create it; the buyer (Rachel) is then told to order from the factory.",
+  "fr": "Rempli d’après le plan de stock. Vérifiez la quantité, le prix et l’usine, puis créez-le ; l’acheteuse (Rachel) sera prévenue de commander à l’usine."
+ },
+ "备货计划生成的采购草稿": {
+  "en": "Purchase draft from the stock plan",
+  "fr": "Brouillon de commande issu du plan de stock"
+ },
+ "还没有产品有销量。在下面给产品填上每天卖多少，就会开始计算。": {
+  "en": "No product has sales yet. Enter how many a product sells per day below and the calculation starts.",
+  "fr": "Aucun produit n’a encore de ventes. Saisissez ci-dessous les ventes par jour d’un produit pour lancer le calcul."
+ },
+ "没有销量的产品（": {
+  "en": "Products without sales (",
+  "fr": "Produits sans ventes ("
+ },
+ "个）· 填上每天卖多少就会开始计算": {
+  "en": ") · enter sales per day to start the calculation",
+  "fr": ") · saisissez les ventes par jour pour lancer le calcul"
  }
 }
