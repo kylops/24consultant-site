@@ -267,7 +267,7 @@ def register(A):
             nx = f.get('next', '')
             return redirect(nx if nx.startswith('/payments') else '/payments/accounts')
         rows = q('SELECT * FROM pay_accounts ORDER BY active DESC, kind, name')
-        use = {r['a']: r['n'] for r in q('SELECT a, COUNT(*) n FROM (SELECT payer_acct a FROM payments UNION ALL SELECT from_acct FROM payment_legs UNION ALL SELECT to_acct FROM payment_legs UNION ALL SELECT reimb_to FROM payments) GROUP BY a')}
+        use = {r['a']: r['n'] for r in q('SELECT a, COUNT(*) n FROM (SELECT payer_acct a FROM payments UNION ALL SELECT from_acct FROM payment_legs UNION ALL SELECT to_acct FROM payment_legs UNION ALL SELECT reimb_to FROM payments) u GROUP BY a')}
         return render_template('pay_accounts.html', rows=rows, use=use, **opts())
 
     # ---------- used on the batch and supplier pages ----------

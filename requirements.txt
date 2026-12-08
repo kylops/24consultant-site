@@ -1,3 +1,4 @@
 flask>=3.0
 gunicorn>=21
 pyjwt[crypto]>=2.8
+PyMySQL>=1.1

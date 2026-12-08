@@ -1,6 +1,7 @@
 import os, re, json, sqlite3, secrets, uuid, csv, io, urllib.request, urllib.parse, time, hashlib
 import eta as ETA
 import notify as NT
+import dbx                                   # SQLite files or MariaDB, chosen by PORTAL_DB
 from datetime import date, datetime, timedelta
 from functools import wraps
 from flask import (Flask, g, request, redirect, url_for, session, render_template, abort,
@@ -160,7 +161,7 @@ CREATE TABLE IF NOT EXISTS todos(id INTEGER PRIMARY KEY, company_id INTEGER, use
 def comp_path(cid): return os.path.join(COMP_DIR, f'{int(cid)}.db')
 
 def init_company_db(path):
-    c = sqlite3.connect(path); c.executescript(SCHEMA)
+    c = dbx.connect(path); c.executescript(SCHEMA)
     c.executescript('''CREATE TABLE IF NOT EXISTS wh_transfers(id INTEGER PRIMARY KEY, date TEXT, from_loc TEXT, to_loc TEXT, notes TEXT, created_by INTEGER, created_at TEXT);
         CREATE TABLE IF NOT EXISTS wh_transfer_lines(id INTEGER PRIMARY KEY, transfer_id INTEGER, product_id INTEGER, qty INTEGER);
         CREATE TABLE IF NOT EXISTS wh_transfer_costs(id INTEGER PRIMARY KEY, transfer_id INTEGER, kind TEXT, label TEXT, vendor TEXT, amount REAL, currency TEXT);
@@ -191,8 +192,8 @@ def init_company_db(path):
     c.commit(); c.close()
 
 def init_master():
-    first = not os.path.exists(MASTER)
-    c = sqlite3.connect(MASTER); c.executescript(MASTER_SCHEMA)
+    first = not dbx.exists(MASTER)
+    c = dbx.connect(MASTER); c.executescript(MASTER_SCHEMA)
     uc = {r[1] for r in c.execute('PRAGMA table_info(users)')}
     if 'company_id' not in uc: c.execute('ALTER TABLE users ADD COLUMN company_id INTEGER')
     for col, typ in (('notify_email', 'TEXT'), ('phone', 'TEXT'), ('wechat_key', 'TEXT'), ('notify_ch', "TEXT DEFAULT 'email,sms,wechat'"), ('phone_ok', 'INTEGER DEFAULT 0'), ('display_name', 'TEXT'), ('perms', 'TEXT'), ('pk_ask', 'INTEGER DEFAULT 0'), ('pk_next', 'TEXT'), ('lang', 'TEXT'), ('avatar', 'TEXT')):
@@ -238,7 +239,7 @@ _inited = set()
 # master DB (people and companies) and company DB (all business data) are separate connections
 def mdb():
     if 'mdb' not in g:
-        g.mdb = sqlite3.connect(MASTER); g.mdb.row_factory = sqlite3.Row
+        g.mdb = dbx.connect(MASTER); g.mdb.row_factory = sqlite3.Row
     return g.mdb
 
 def cur_cid():
@@ -252,7 +253,7 @@ def db():
         if not cid: abort(403)
         p = comp_path(cid)
         if cid not in _inited: init_company_db(p); _inited.add(cid)
-        g.db = sqlite3.connect(p); g.db.row_factory = sqlite3.Row
+        g.db = dbx.connect(p); g.db.row_factory = sqlite3.Row
         g.db.execute('PRAGMA foreign_keys=ON')
     return g.db
 
@@ -521,8 +522,8 @@ def eta_calibrate():
     pool = {}
     for c in mq('SELECT id FROM companies WHERE COALESCE(is_test,0)=0'):
         p = comp_path(c['id'])
-        if not os.path.exists(p): continue
-        conn = sqlite3.connect(p); conn.row_factory = sqlite3.Row
+        if not dbx.exists(p): continue
+        conn = dbx.connect(p); conn.row_factory = sqlite3.Row
         try:
             for k, v in _done_steps(conn).items(): pool.setdefault(k, []).extend(v)
         finally: conn.close()
@@ -800,7 +801,7 @@ def sms_quota_alert():
 def _setting_raw(k):
     """settings lookup that also works in background threads (no Flask context)"""
     try:
-        c = sqlite3.connect(MASTER, timeout=5)
+        c = dbx.connect(MASTER, timeout=5)
         try: r = c.execute('SELECT v FROM settings WHERE k=?', (k,)).fetchone()
         finally: c.close()
         if not r or not r[0]: return None
@@ -812,7 +813,7 @@ NT.setting = _setting_raw
 def _sms_take_raw():
     """count one SMS against today's cap, from any thread. -> True if allowed"""
     try:
-        c = sqlite3.connect(MASTER, timeout=5)
+        c = dbx.connect(MASTER, timeout=5)
         try:
             k = 'sms_count:' + date.today().isoformat()
             lim = SMS.daily_limit(lambda x: os.environ.get(x.upper()) or _setting_raw(x))
@@ -1246,7 +1247,7 @@ def pk_login_verify():
 
 # ---- to-do centre ----
 def _raw(path):
-    c = sqlite3.connect(path); c.row_factory = sqlite3.Row; return c
+    c = dbx.connect(path); c.row_factory = sqlite3.Row; return c
 
 def todo_add(m, cid, kind, ref, title, link, role=None, user_id=None, body='', auto=1, by=None, due=None):
     """one open to-do per (company, kind, ref, target); returns id when it was created"""
@@ -1346,7 +1347,7 @@ def _digest_loop():
                 if m.execute('INSERT OR IGNORE INTO settings(k,v) VALUES(?,?)', (key, '1')).rowcount != 1: m.commit(); continue
                 m.commit()
                 for co in m.execute('SELECT id, name FROM companies').fetchall():
-                    if os.path.exists(comp_path(co['id'])):
+                    if dbx.exists(comp_path(co['id'])):
                         c = _raw(comp_path(co['id']))
                         try: todo_sync(m, c, co['id'])
                         finally: c.close()
@@ -1884,7 +1885,7 @@ def companies():
     for c in mq('SELECT * FROM companies ORDER BY id'):
         n_users = mq1('SELECT COUNT(*) n FROM memberships WHERE company_id=?', c['id'])['n'] + mq1('SELECT COUNT(*) n FROM users WHERE company_id=?', c['id'])['n']
         try:
-            d = sqlite3.connect(comp_path(c['id'])); n_prod = d.execute('SELECT COUNT(*) FROM products').fetchone()[0]; n_ord = d.execute('SELECT COUNT(*) FROM orders').fetchone()[0]; d.close()
+            d = dbx.connect(comp_path(c['id'])); n_prod = d.execute('SELECT COUNT(*) FROM products').fetchone()[0]; n_ord = d.execute('SELECT COUNT(*) FROM orders').fetchone()[0]; d.close()
         except sqlite3.Error: n_prod = n_ord = 0
         rows.append(dict(c=c, users=n_users, products=n_prod, orders=n_ord))
     return render_template('companies.html', rows=rows)
@@ -2365,7 +2366,7 @@ MTYPE = {'opening': N_('期初'), 'receive': N_('入库'), 'transfer': N_('调�
 def inv_map():
     m = {}
     for r in q('''SELECT product_id, loc, SUM(x) n FROM (SELECT product_id, to_loc loc, qty x FROM moves WHERE to_loc IS NOT NULL
-                  UNION ALL SELECT product_id, from_loc, -qty FROM moves WHERE from_loc IS NOT NULL) GROUP BY product_id, loc'''):
+                  UNION ALL SELECT product_id, from_loc, -qty FROM moves WHERE from_loc IS NOT NULL) mv GROUP BY product_id, loc'''):
         m.setdefault(r['product_id'], {})[r['loc']] = r['n'] or 0
     for v in m.values():     # 'local' = every own warehouse together ('warehouse' is the main one, 'wh:<id>' the others)
         v['local'] = sum(n for k, n in v.items() if k == 'warehouse' or (k or '').startswith('wh:'))

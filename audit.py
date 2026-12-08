@@ -26,7 +26,7 @@ def register(A):
     app = A.app
     from flask import request, session, g, render_template, abort
     import sqlite3
-    c = sqlite3.connect(A.MASTER); c.executescript(SCHEMA); c.commit(); c.close()
+    c = A.dbx.connect(A.MASTER); c.executescript(SCHEMA); c.commit(); c.close()
 
     def summarize():
         out = {}

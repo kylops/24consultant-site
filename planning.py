@@ -449,7 +449,7 @@ def register(A):
                     if m.execute('INSERT OR IGNORE INTO settings(k,v) VALUES(?,?)', ('alerts:%s:%s' % (cid, slot), '1')).rowcount == 1: mine.append(cid)
                 m.commit(); m.close()
                 for cid in mine:
-                    if not os.path.exists(A.comp_path(cid)): continue
+                    if not A.dbx.exists(A.comp_path(cid)): continue
                     with app.test_request_context('/plan/watch'):
                         A.g.cid = cid
                         try: alerts_sync(cid)

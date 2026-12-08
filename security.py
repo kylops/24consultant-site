@@ -28,7 +28,7 @@ def register(A):
     _ = A._
 
     import sqlite3
-    c = sqlite3.connect(A.MASTER)
+    c = A.dbx.connect(A.MASTER)
     for col, typ in (('pw_changed_at', 'TEXT'), ('pw_weak', 'INTEGER DEFAULT 0')):
         try: c.execute('ALTER TABLE users ADD COLUMN %s %s' % (col, typ))
         except sqlite3.OperationalError: pass                          # already there
