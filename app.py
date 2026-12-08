@@ -3857,5 +3857,7 @@ _payments.register(_sys.modules[__name__])
 _shipping.register(_sys.modules[__name__])
 import porders as _porders
 _porders.register(_sys.modules[__name__])
+import bridge as _bridge                     # sign-in check and page frame for the new Laravel pages (v2/)
+_bridge.register(_sys.modules[__name__])
 import accounting as _accounting
 _accounting.register(_sys.modules[__name__])
