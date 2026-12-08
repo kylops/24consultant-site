@@ -9610,5 +9610,9 @@
  "这个时间段没有经销商或客户的销售": {
   "en": "No distributor or customer sales in this period",
   "fr": "Aucune vente distributeur ou client sur la période"
+ },
+ "这个仓库有 ": {
+  "en": "This warehouse has ",
+  "fr": "Cet entrepôt a "
  }
 }

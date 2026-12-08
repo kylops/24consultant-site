@@ -16,6 +16,9 @@ return [
     // MariaDB database names: people and companies in <prefix>master, each company's data in <prefix>c<id>
     'db_prefix' => env('PORTAL_DB_PREFIX', 'portal_'),
 
+    // uploaded files (warehouse photos, receipts...), shared with the Python portal
+    'uploads_dir' => env('PORTAL_UPLOADS_DIR', '/var/lib/24portal/uploads'),
+
     // folder with the PDF guides (shared with the Python portal)
     'docs_dir' => env('PORTAL_DOCS_DIR', base_path('../docs')),
 

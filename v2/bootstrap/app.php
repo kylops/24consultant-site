@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // who is signed in, from nginx (see app/Http/Middleware/PortalIdentity.php)
-        $middleware->alias(['portal' => \App\Http\Middleware\PortalIdentity::class]);
+        $middleware->alias(['portal' => \App\Http\Middleware\PortalIdentity::class, 'audit' => \App\Http\Middleware\AuditLog::class]);
+        // the portal's forms send the anti-forgery token as _csrf
+        $middleware->web(prepend: [\App\Http\Middleware\LegacyCsrfField::class]);
         // the Python portal's cookies (session, lang) are not Laravel's: leave them as they are
         $middleware->encryptCookies(except: ['session', 'lang', 'dv']);
     })

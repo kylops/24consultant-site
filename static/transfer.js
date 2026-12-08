@@ -12,7 +12,7 @@
   function refresh() {
     var loc = from.value, total = 0;
     f.querySelectorAll('.trline').forEach(function (r) {
-      var o = r.querySelector('.trp').selectedOptions[0], h = r.querySelector('.trhave'), q = parseInt(r.querySelector('[name=qty]').value || '0', 10);
+      var o = r.querySelector('.trp').selectedOptions[0], h = r.querySelector('.trhave'), q = parseInt(r.querySelector('[name=qty],[name="qty[]"]').value || '0', 10);
       if (!o || !o.value) { h.textContent = ''; return; }
       var at = {}; try { at = JSON.parse(o.getAttribute('data-at')); } catch (e) {}
       var n = at[loc] || 0; total += q || 0;
