@@ -101,7 +101,7 @@ class WarehouseTest extends TestCase
         $this->as('finance', true, '{"cost":2}')->post('/warehouses', ['act' => 'delete', 'id' => 2])->assertForbidden();
         $this->as('admin')->post('/warehouses', ['act' => 'delete', 'id' => 2])->assertRedirect();
         $this->assertNull(DB::connection('company')->selectOne('SELECT id FROM warehouses WHERE id=2'));
-        $this->assertStringContainsString('Second', DB::connection('master')->table('activity_log')->value('summary'));
+        $this->assertStringContainsString('Second', DB::connection('master')->table('activity_log')->orderByDesc('id')->value('summary'));
     }
 
     public function test_size_reader_refuses_the_private_network(): void
