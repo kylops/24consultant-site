@@ -23,11 +23,11 @@
 <div class="sm muted" id="tot" style="margin:8px 0"></div>{% endif %}
 <datalist id="pl">{% for p in parties %}<option value="{{ p }}">{% endfor %}</datalist>
 <div style="margin-top:12px"><button class="btn">记账</button></div></form>
-{% if mode!='settle' %}<script>(function(){var R={{ RATES|tojson }};var m={gst:false,qst:false};var $=function(i){return document.getElementById(i)};
+{% if mode!='settle' %}<span id="actx" hidden data-t0="税前 " data-t1=" = 合计 "></span><script>var _T=(function(){var e=document.getElementById('actx');return [e.getAttribute('data-t0'),e.getAttribute('data-t1')]})();(function(){var R={{ RATES|tojson }};var m={gst:false,qst:false};var $=function(i){return document.getElementById(i)};
 ['gst','qst'].forEach(function(k){$(k).addEventListener('input',function(){m[k]=$(k).value!==''&&true;u()})});
 function n(v){return parseFloat((v||'0').replace(/,/g,''))||0}
 function u(){var r=R[$('prov').value]||[0,0],s=n($('sub').value),inc=$('incl').checked;if(inc)s=s/(1+r[0]+r[1]);
 if(!m.gst)$('gst').placeholder=(s*r[0]).toFixed(2);if(!m.qst)$('qst').placeholder=(s*r[1]).toFixed(2);
-var g=m.gst?n($('gst').value):s*r[0],q=m.qst?n($('qst').value):s*r[1];$('tot').textContent='税前 '+s.toFixed(2)+' + GST/HST '+g.toFixed(2)+' + QST '+q.toFixed(2)+' = 合计 '+(s+g+q).toFixed(2);}
+var g=m.gst?n($('gst').value):s*r[0],q=m.qst?n($('qst').value):s*r[1];$('tot').textContent=_T[0]+s.toFixed(2)+' + GST/HST '+g.toFixed(2)+' + QST '+q.toFixed(2)+_T[1]+(s+g+q).toFixed(2);}
 ['sub','prov','incl'].forEach(function(i){$(i).addEventListener('input',u);$(i).addEventListener('change',u)});u();})();</script>{% endif %}
 {% endblock %}

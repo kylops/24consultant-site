@@ -6,7 +6,7 @@
 {% for i in range(4) %}<tr><td><select name="acct"><option value="">—</option>{% for a in accts %}<option value="{{ a.id }}">{{ a.code }} {{ a.name }}</option>{% endfor %}</select></td><td><input name="debit" class="r jd" inputmode="decimal"></td><td><input name="credit" class="r jc" inputmode="decimal"></td></tr>{% endfor %}</tbody>
 <tfoot><tr><td><button type="button" class="btn ghost sm" id="addrow">+ 加一行</button></td><td class="r"><b id="td">0.00</b></td><td class="r"><b id="tc">0.00</b></td></tr><tr><td colspan="3" id="bal" class="muted sm"></td></tr></tfoot></table>
 <div style="margin-top:12px"><button class="btn">记账</button></div></form>
-<script>(function(){var b=document.getElementById('jl');function s(c){var t=0;b.querySelectorAll(c).forEach(function(e){t+=parseFloat((e.value||'0').replace(/,/g,''))||0});return t}
-function u(){var d=s('.jd'),c=s('.jc');document.getElementById('td').textContent=d.toFixed(2);document.getElementById('tc').textContent=c.toFixed(2);var x=document.getElementById('bal');x.textContent=Math.abs(d-c)<0.005?(d?'✓ 平衡':''):'差额 '+(d-c).toFixed(2);}
+<span id="actx" hidden data-t0="✓ 平衡" data-t1="差额 "></span><script>var _T=(function(){var e=document.getElementById('actx');return [e.getAttribute('data-t0'),e.getAttribute('data-t1')]})();(function(){var b=document.getElementById('jl');function s(c){var t=0;b.querySelectorAll(c).forEach(function(e){t+=parseFloat((e.value||'0').replace(/,/g,''))||0});return t}
+function u(){var d=s('.jd'),c=s('.jc');document.getElementById('td').textContent=d.toFixed(2);document.getElementById('tc').textContent=c.toFixed(2);var x=document.getElementById('bal');x.textContent=Math.abs(d-c)<0.005?(d?_T[0]:''):_T[1]+(d-c).toFixed(2);}
 b.addEventListener('input',u);document.getElementById('addrow').onclick=function(){b.appendChild(b.rows[0].cloneNode(true));[].forEach.call(b.rows[b.rows.length-1].querySelectorAll('input'),function(i){i.value=''});}})();</script>
 {% endblock %}

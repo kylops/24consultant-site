@@ -328,7 +328,7 @@ def register(A):
         led_inv = B('1200'); ops_inv = ops_inventory()
         try: info = json.loads(S('sync_info', '{}'))
         except Exception: info = {}
-        unb = q1('SELECT COUNT(*) n FROM (SELECT journal_id FROM ac_lines GROUP BY journal_id HAVING ABS(SUM(debit)-SUM(credit))>0.01)')['n']
+        unb = q1('SELECT COUNT(*) n FROM (SELECT journal_id FROM ac_lines GROUP BY journal_id HAVING ABS(SUM(debit)-SUM(credit))>0.01) ub')['n']
         warns = []
         if info.get('miss_fx'): warns.append('缺汇率，这些币种的记录没有入账：' + '、'.join(info['miss_fx']))
         if info.get('undated'): warns.append('%d 条记录没有日期，没有入账。' % info['undated'])
