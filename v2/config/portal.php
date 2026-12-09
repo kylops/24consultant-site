@@ -17,6 +17,8 @@ return [
     'db_prefix' => env('PORTAL_DB_PREFIX', 'portal_'),
 
     // uploaded files (warehouse photos, receipts...), shared with the Python portal
+    'allowed_uploads' => ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'heic', 'gif', 'xlsx', 'xls', 'csv', 'docx'],
+    'secret_file' => env('PORTAL_SECRET_FILE', '/var/lib/24portal/secret.key'),
     'uploads_dir' => env('PORTAL_UPLOADS_DIR', '/var/lib/24portal/uploads'),
 
     // folder with the PDF guides (shared with the Python portal)

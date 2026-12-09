@@ -10478,5 +10478,165 @@
  "在承运商网站打的面单，把运单号贴在这里，每行一个：订单号 承运商 运单号（承运商可省略，默认 Canada Post）。": {
   "en": "For labels printed on a carrier’s website, paste the tracking numbers here, one per line: order number, carrier, tracking number (carrier optional, default Canada Post).",
   "fr": "Pour les étiquettes imprimées sur le site d’un transporteur, collez les numéros de suivi ici, un par ligne : numéro de commande, transporteur, numéro de suivi (transporteur facultatif, Postes Canada par défaut)."
+ },
+ "80% 把握在 {d} 前": {
+  "en": "80% sure before {d}",
+  "fr": "80 % de certitude avant le {d}"
+ },
+ "80% 把握在 {d} 前完成": {
+  "en": "80% sure to finish before {d}",
+  "fr": "80 % de certitude de finir avant le {d}"
+ },
+ "{d} 完成": {
+  "en": "done {d}",
+  "fr": "terminé le {d}"
+ },
+ "{n} 天": {
+  "en": "{n} days",
+  "fr": "{n} jours"
+ },
+ "{sku} {name}：现有 {stock} 件，每天卖约 {daily} 件，预计 {runout} 卖完，比这批货能上架早 {gap} 天 → 建议先空运或从其他仓调约 {air} 件": {
+  "en": "{sku} {name}: {stock} in stock, selling about {daily} a day, sold out around {runout}, {gap} days before this batch can be on sale → air-ship or move about {air} from another warehouse first",
+  "fr": "{sku} {name} : {stock} en stock, environ {daily} vendus par jour, épuisé vers le {runout}, {gap} jours avant que ce lot soit en vente → expédier par avion ou transférer environ {air} d’un autre entrepôt d’abord"
+ },
+ "{sku} 可卖到 {d}": {
+  "en": "{sku} lasts until {d}",
+  "fr": "{sku} tient jusqu’au {d}"
+ },
+ "{sku}：断货 {n} 天": {
+  "en": "{sku}: out of stock {n} days",
+  "fr": "{sku} : rupture {n} jours"
+ },
+ "{sku}：现有 {n} 件": {
+  "en": "{sku}: {n} in stock",
+  "fr": "{sku} : {n} en stock"
+ },
+ "。所有金额按此设置折合 {c}，随时可切换。": {
+  "en": ". All amounts are converted to {c} this way; you can switch at any time.",
+  "fr": ". Tous les montants sont convertis en {c} ainsi ; vous pouvez changer à tout moment."
+ },
+ "产品成本更新为这一批的 ${c}": {
+  "en": "Set the product cost to this batch's ${c}",
+  "fr": "Mettre le coût du produit à ${c} (ce lot)"
+ },
+ "今天开始": {
+  "en": "starts today",
+  "fr": "commence aujourd’hui"
+ },
+ "付款节点": {
+  "en": "Payments",
+  "fr": "Paiements"
+ },
+ "你的实际": {
+  "en": "your actual",
+  "fr": "votre date réelle"
+ },
+ "你的预计": {
+  "en": "your estimate",
+  "fr": "votre estimation"
+ },
+ "到仓：": {
+  "en": "At warehouse:",
+  "fr": "À l’entrepôt :"
+ },
+ "参考比你的预计早 {n} 天": {
+  "en": "reference is {n} days earlier than yours",
+  "fr": "la référence est {n} jours plus tôt que la vôtre"
+ },
+ "参考比你的预计晚 {n} 天": {
+  "en": "reference is {n} days later than yours",
+  "fr": "la référence est {n} jours plus tard que la vôtre"
+ },
+ "基本吻合": {
+  "en": "about the same",
+  "fr": "à peu près pareil"
+ },
+ "建议先空运约 {n} 件": {
+  "en": "air-ship about {n} first",
+  "fr": "expédier environ {n} par avion d’abord"
+ },
+ "折合 {c}": {
+  "en": "In {c}",
+  "fr": "En {c}"
+ },
+ "按每天 {n} 件，可卖到 {d}": {
+  "en": "at {n} a day, lasts until {d}",
+  "fr": "à {n} par jour, tient jusqu’au {d}"
+ },
+ "推迟 {n} 天": {
+  "en": "{n} days late",
+  "fr": "{n} jours de retard"
+ },
+ "整批费用按件数分摊到每个 SKU，得出这一批每个产品的落地成本。分摊方式在页面底部\"批次信息\"里改。": {
+  "en": "All batch costs are split over the SKUs by units, giving each product's landed cost for this batch. Change the split at the bottom, under \"Batch details\".",
+  "fr": "Tous les coûts du lot sont répartis sur les SKU selon les unités, ce qui donne le coût rendu de chaque produit. Changez la répartition en bas, dans « Détails du lot »."
+ },
+ "整批费用按货值（数量 × 单价）分摊到每个 SKU，得出这一批每个产品的落地成本。分摊方式在页面底部\"批次信息\"里改。": {
+  "en": "All batch costs are split over the SKUs by value (qty × unit price), giving each product's landed cost for this batch. Change the split at the bottom, under \"Batch details\".",
+  "fr": "Tous les coûts du lot sont répartis sur les SKU selon la valeur (qté × prix unitaire), ce qui donne le coût rendu de chaque produit. Changez la répartition en bas, dans « Détails du lot »."
+ },
+ "断货 {n} 天": {
+  "en": "out of stock {n} days",
+  "fr": "rupture {n} jours"
+ },
+ "日期变更记录": {
+  "en": "Date changes",
+  "fr": "Historique des dates"
+ },
+ "最初预计": {
+  "en": "first estimate",
+  "fr": "première estimation"
+ },
+ "比计划早 {n} 天": {
+  "en": "{n} days ahead of plan",
+  "fr": "{n} jours d’avance"
+ },
+ "比计划晚 {n} 天": {
+  "en": "{n} days behind plan",
+  "fr": "{n} jours de retard sur le plan"
+ },
+ "汇率（折合 {c}）": {
+  "en": "Exchange rates (into {c})",
+  "fr": "Taux de change (en {c})"
+ },
+ "用本单单件落地成本（${c}）更新产品成本": {
+  "en": "Set the product cost to this batch's landed cost per unit (${c})",
+  "fr": "Mettre le coût du produit au coût rendu unitaire de ce lot (${c})"
+ },
+ "第 {n} / 约 {m} 天": {
+  "en": "day {n} of about {m}",
+  "fr": "jour {n} sur environ {m}"
+ },
+ "第 {n} 天": {
+  "en": "day {n}",
+  "fr": "jour {n}"
+ },
+ "约 {n} 天": {
+  "en": "about {n} days",
+  "fr": "environ {n} jours"
+ },
+ "订货到到仓 {n} 天": {
+  "en": "order to warehouse {n} days",
+  "fr": "de la commande à l’entrepôt {n} jours"
+ },
+ "货代：": {
+  "en": "Forwarder:",
+  "fr": "Transitaire :"
+ },
+ "还差 {n} 件": {
+  "en": "{n} still to come",
+  "fr": "{n} encore à recevoir"
+ },
+ "还没有日期": {
+  "en": "no dates yet",
+  "fr": "pas encore de dates"
+ },
+ "预计 {d} 完成": {
+  "en": "expected done {d}",
+  "fr": "fin prévue le {d}"
+ },
+ "预计 {d} 开始": {
+  "en": "expected start {d}",
+  "fr": "début prévu le {d}"
  }
 }

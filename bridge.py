@@ -4,6 +4,8 @@
                  check (signed in, 2-step verification, password renewal, partner vs staff). If any of them would
                  send the person elsewhere, the answer is 401 with X-Portal-Redirect = where they must go; otherwise
                  200 with who they are in X-Portal-* headers, which nginx hands to Laravel as server variables.
+/_bridge/call    the Laravel side asks this side to do something only it can do yet (send a message in each person's language
+                 through e-mail / SMS / WeChat). Signed with the portal's secret key (HMAC), only good for 2 minutes.
 /_bridge/shell   the page frame (side menu, top bar, company switcher, languages, to-do count) for the signed-in
                  person, with a marker where Laravel puts its own page. One menu, one look, one translation file.
 """
@@ -14,6 +16,33 @@ from urllib.parse import quote
 def register(A):
     app = A.app
     from flask import request, session, Response, render_template, g
+    import hmac, hashlib, time
+
+    CALLS = {}                                    # kind -> function(data) returning something JSON-able
+
+    def _new_batch(d):
+        return A.notify_new_batch(int(d['oid']))
+    CALLS['new_batch'] = _new_batch
+
+    def _bridge_call():
+        """runs before every other check (no session, no CSRF form field): the signature is the check"""
+        if request.path != '/_bridge/call' or request.method != 'POST': return None
+        body = request.get_data() or b''
+        sig = request.headers.get('X-Bridge-Sig', '')
+        good = hmac.new(app.secret_key.encode(), body, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, good): return Response('bad signature', 403)
+        try: j = json.loads(body)
+        except ValueError: return Response('bad body', 400)
+        if abs(time.time() - float(j.get('ts') or 0)) > 120 or j.get('kind') not in CALLS: return Response('refused', 400)
+        u = A.mq1('SELECT * FROM users WHERE id=?', int(j.get('uid') or 0))
+        if not u or not j.get('cid'): return Response('no user', 400)
+        with app.test_request_context('/'):
+            session['uid'] = u['id']; session['cid'] = int(j['cid']); g.cid = int(j['cid']); g.me = u
+            try: res = CALLS[j['kind']](j.get('data') or {})
+            except Exception as e_:
+                app.logger.warning('bridge call %s failed: %s', j.get('kind'), e_); return Response(json.dumps({'ok': False}), 500, mimetype='application/json')
+        return Response(json.dumps({'ok': True, 'result': res}), 200, mimetype='application/json')
+    app.before_request_funcs.setdefault(None, []).insert(0, _bridge_call)
 
     @app.route('/_bridge/whoami')
     def bridge_whoami():
