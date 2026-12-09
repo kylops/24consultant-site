@@ -204,3 +204,13 @@ a.card.cs{background:#fff;border-top:4px solid #0f7a5c}a.card.cs:hover{border-co
 @media(max-width:1023px){.hv-pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.hv-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-why{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-paper{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-paper div:nth-child(2){border-right:0}.hv-paper div:nth-child(-n+2){border-bottom:1px solid #ddd}}
 @media(max-width:860px){.hv-flow{grid-template-columns:1fr}.hv-legs{grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.hv-legs li{scroll-snap-align:start}.hv-panel .cmp{grid-template-columns:1fr}.hv-panel .was{border-right:0;border-bottom:1px solid #ddd}.hv-save{grid-template-columns:1fr}}
 @media(max-width:600px){.hv-pgrid,.hv-cgrid,.hv-why,.hv-paper{grid-template-columns:1fr}.hv-paper div{border-right:0;border-bottom:1px solid #ddd}}
+/* home v3: short overview — pain, solution, change, result */
+.hv-step{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.12em;color:#e31937}
+.hv-pains,.hv-sols,.hv-chg{display:grid;gap:16px;margin-top:22px}.hv-pains{grid-template-columns:repeat(4,minmax(0,1fr))}.hv-sols,.hv-chg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hv-pains div{border-top:4px solid #000;padding:18px 0 0}.hv-pains h3,.hv-sols h3,.hv-chg h3{margin:0 0 8px;font-size:21px}.hv-pains p,.hv-sols p,.hv-chg p{margin:0;color:#555;font-size:17px}
+.hv-sols div{background:#fff;padding:24px;border-top:4px solid #e31937}
+.hv-chg div{padding:22px;background:#111;color:#fff}.hv-chg h3{color:#fff}.hv-chg p{color:#cfcfcf}
+.hv-more{margin:22px 0 0;font-size:18px}
+.hv-res .hv-save{background:#ddd;margin-top:22px;max-width:none}.hv-res .hv-save div{background:#fff;padding:22px 24px}.hv-res .hv-save b{color:#000;font-size:22px}.hv-res .hv-save span{color:#555;font-size:17px}
+@media(max-width:1023px){.hv-pains{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hv-pains,.hv-sols,.hv-chg{grid-template-columns:1fr}.hv-res .hv-save{grid-template-columns:1fr}}
