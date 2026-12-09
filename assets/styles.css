@@ -236,3 +236,19 @@ a.card.cs{background:#fff;border-top:4px solid #0f7a5c}a.card.cs:hover{border-co
  .hv-st-c{grid-template-columns:1fr;gap:10px}.hv-st-c div{padding:14px 16px}.hv-st-c h3{font-size:18px}.hv-st-c p{font-size:15px}
  .hv-next{display:block;width:100%;margin-top:6px;font:inherit;font-weight:700;background:#000;color:#fff;border:0;padding:14px;min-height:48px;cursor:pointer}
 }
+/* step bar v2: one segmented control, four equal tabs */
+@media(max-width:860px){
+ .hv-bar{gap:0;padding:6px;margin:10px 0 6px;background:#111;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);top:70px}
+ .hv-bar li{display:flex}
+ .hv-bar button{height:60px;min-height:0;padding:6px 4px;border:0;border-radius:10px;background:transparent;color:#cfcfcf;justify-content:center;gap:3px;transition:background .2s,color .2s}
+ .hv-bar b{font-size:11px;letter-spacing:.08em;color:#8a8a8a;font-weight:700}
+ .hv-bar span{font-size:13px;font-weight:600;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+ .hv-bar button[aria-selected=true]{background:#e31937;color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(227,25,55,.45)}
+ .hv-bar button[aria-selected=true] b{color:#fff;opacity:.85}
+ .hv-bar li+li button:not([aria-selected=true]){position:relative}
+ .hv-bar li+li button:not([aria-selected=true])::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:#333}
+ .hv-bar li:has(button[aria-selected=true])+li button::before{display:none}
+ .hv-bar button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+}
+@media (prefers-reduced-motion:reduce){.hv-bar button{transition:none}}
+@media(max-width:860px){.hv-bar{top:calc(var(--hdr-h,81px) + 8px)}}
