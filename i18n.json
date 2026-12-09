@@ -9767,10 +9767,6 @@
   "en": "What to look at today. Only self-shipped (FBM) orders are synced for now; other data will show on its own page once connected.",
   "fr": "À voir aujourd’hui. Seules les commandes expédiées par vous (FBM) sont synchronisées pour l’instant ; les autres données apparaîtront sur leur page une fois connectées."
  },
- "从 Ship123 复制，每行一个：订单号 承运商 运单号（承运商可省略，默认 Canada Post）。": {
-  "en": "Copy from Ship123, one per line: order number, carrier, tracking number (carrier optional, default Canada Post).",
-  "fr": "Copiez depuis Ship123, une par ligne : numéro de commande, transporteur, numéro de suivi (transporteur facultatif, Postes Canada par défaut)."
- },
  "仓库发货": {
   "en": "Warehouse shipping",
   "fr": "Expédition entrepôt"
@@ -10279,10 +10275,6 @@
   "en": "Current price, break-even, Buy Box price, lowest competitor price, high-price warnings, price history. Price changes go through approval; below break-even cannot be approved.",
   "fr": "Prix actuel, seuil de rentabilité, prix Buy Box, prix concurrent le plus bas, alertes de prix élevé, historique. Les changements passent par l’approbation ; sous le seuil de rentabilité, impossible d’approuver."
  },
- "现在面单在 Ship123（或 Seller Central）里打。打好后点下面的按钮，订单进入第 2 步。拣货单和装箱单可以直接打印。": {
-  "en": "Labels are printed in Ship123 (or Seller Central) for now. When done, press the button below and the orders move to step 2. Pick lists and packing slips print from here.",
-  "fr": "Les étiquettes s’impriment pour l’instant dans Ship123 (ou Seller Central). Ensuite, appuyez sur le bouton ci-dessous et les commandes passent à l’étape 2. Listes de prélèvement et bordereaux s’impriment d’ici."
- },
  "现金流": {
   "en": "Cash flow",
   "fr": "Flux de trésorerie"
@@ -10478,5 +10470,13 @@
  "频率": {
   "en": "Frequency",
   "fr": "Fréquence"
+ },
+ "面单由员工手动打：在 Seller Central 用亚马逊“购买配送”，或在承运商网站上打。打好后点下面的按钮，订单进入第 2 步。在 Seller Central 买的面单，亚马逊会自动确认发货，这里同步后会自动变成已发货，不用再填运单号。": {
+  "en": "Staff print labels by hand: with Amazon Buy Shipping in Seller Central, or on the carrier’s website. When done, press the button below and the orders move to step 2. Labels bought in Seller Central confirm the shipment on Amazon automatically; after the next sync they show as shipped here and need no tracking number.",
+  "fr": "Le personnel imprime les étiquettes à la main : avec l’Achat d’expédition d’Amazon dans Seller Central, ou sur le site du transporteur. Ensuite, appuyez sur le bouton ci-dessous et les commandes passent à l’étape 2. Les étiquettes achetées dans Seller Central confirment l’expédition automatiquement ; après la prochaine synchronisation, elles apparaissent ici comme expédiées, sans numéro de suivi à saisir."
+ },
+ "在承运商网站打的面单，把运单号贴在这里，每行一个：订单号 承运商 运单号（承运商可省略，默认 Canada Post）。": {
+  "en": "For labels printed on a carrier’s website, paste the tracking numbers here, one per line: order number, carrier, tracking number (carrier optional, default Canada Post).",
+  "fr": "Pour les étiquettes imprimées sur le site d’un transporteur, collez les numéros de suivi ici, un par ligne : numéro de commande, transporteur, numéro de suivi (transporteur facultatif, Postes Canada par défaut)."
  }
 }

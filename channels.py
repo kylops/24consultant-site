@@ -304,7 +304,7 @@ def register(A):
             except Exception as e_:
                 cput('last_err_%d' % chid, str(e_)[:300])
                 return _('同步没有成功：{e}').format(e=str(e_)[:200])
-        if act == 'labels':          # labels for every open order printed (Ship123 or Seller Central)
+        if act == 'labels':          # labels for every open order printed by hand (Seller Central Buy Shipping or the carrier's site)
             ids = [int(x) for x in f.getlist('oid') if x.isdigit()]
             for o in q("SELECT * FROM ch_orders WHERE channel_id=? AND env=? AND status IN ('Unshipped','PartiallyShipped') AND label_at IS NULL", chid, env()):
                 if not ids or o['id'] in ids: ex('UPDATE ch_orders SET label_at=?, label_by=? WHERE id=?', now(), session.get('uid'), o['id'])
@@ -318,7 +318,7 @@ def register(A):
             if o['confirm_status'] == 'done': abort(400)
             ex('UPDATE ch_orders SET packed_at=NULL, packed_by=NULL WHERE id=?', o['id'])
             return None
-        if act == 'track':          # one order, or lines pasted from Ship123: order-id carrier tracking
+        if act == 'track':          # one order, or pasted lines: order-id carrier tracking
             n = 0
             if f.get('id'):
                 o = order(int(f.get('id')))

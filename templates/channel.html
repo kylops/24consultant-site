@@ -32,11 +32,11 @@
 <select name="carrier" aria-label="承运商">{% for cr in CARRIERS %}<option {{ 'selected' if cr==(o.carrier or 'Canada Post') }}>{{ cr }}</option>{% endfor %}</select> <input name="tracking" value="{{ o.tracking or '' }}" placeholder="运单号" style="width:11em" aria-label="运单号"> <button class="lnk sm">保存</button></form></td></tr>
 {% else %}<tr><td colspan="7" class="empty">没有待发的 FBM 订单。</td></tr>{% endfor %}</table></div>
 {% if todo %}
-<div class="card"><h3>① 打面单（晚上）</h3><p class="sm muted">现在面单在 Ship123（或 Seller Central）里打。打好后点下面的按钮，订单进入第 2 步。拣货单和装箱单可以直接打印。</p>
+<div class="card"><h3>① 打面单（晚上）</h3><p class="sm muted">面单由员工手动打：在 Seller Central 用亚马逊“购买配送”，或在承运商网站上打。打好后点下面的按钮，订单进入第 2 步。在 Seller Central 买的面单，亚马逊会自动确认发货，这里同步后会自动变成已发货，不用再填运单号。</p>
 <div class="acts"><a class="btn ghost sm" href="/channels/{{ c.id }}/ship/print?k=pick" target="_blank">打印拣货单</a><a class="btn ghost sm" href="/channels/{{ c.id }}/ship/print?k=slip" target="_blank">打印装箱单</a>
 <form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="back" value="list"><button class="btn sm" name="act" value="labels" {{ 'disabled' if not nl }}>{{ nl }} 张面单已打好</button></form></div></div>
 <div class="card"><h3>拣货单（按 SKU 合并）</h3><table class="tbl small"><tr><th>SKU</th><th>商品</th><th class="r">总件数</th></tr>{% for k,v in pick %}<tr><td><b>{{ k }}</b></td><td>{{ v[0] }}</td><td class="r"><b>{{ v[1] }}</b></td></tr>{% endfor %}</table></div>
-<div class="card"><h3>批量填运单号</h3><p class="sm muted">从 Ship123 复制，每行一个：订单号 承运商 运单号（承运商可省略，默认 Canada Post）。</p>
+<div class="card"><h3>批量填运单号</h3><p class="sm muted">在承运商网站打的面单，把运单号贴在这里，每行一个：订单号 承运商 运单号（承运商可省略，默认 Canada Post）。</p>
 <form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="track"><textarea name="bulk" rows="4" placeholder="702-4418231 Canada Post 7023 1234 5678 90"></textarea><div><button class="btn ghost sm">保存运单号</button></div></form></div>
 <div class="card"><h3>③ 确认发货</h3><p class="sm muted">已打包、有运单号的订单一起回传亚马逊。{% if not wh %}在“设置”里可以选择不用等批准直接回传。{% endif %}亚马逊不接受就停下，原因写在订单上，不会换参数重试。</p>
 <form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" name="act" value="confirm" {{ 'disabled' if not nc }}>回传运单号，确认发货（{{ nc }}）</button></form></div>
