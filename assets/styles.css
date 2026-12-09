@@ -214,3 +214,4 @@ a.card.cs{background:#fff;border-top:4px solid #0f7a5c}a.card.cs:hover{border-co
 .hv-res .hv-save{background:#ddd;margin-top:22px;max-width:none}.hv-res .hv-save div{background:#fff;padding:22px 24px}.hv-res .hv-save b{color:#000;font-size:22px}.hv-res .hv-save span{color:#555;font-size:17px}
 @media(max-width:1023px){.hv-pains{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.hv-pains,.hv-sols,.hv-chg{grid-template-columns:1fr}.hv-res .hv-save{grid-template-columns:1fr}}
+.hv-sols.hv-4{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.hv-sols.hv-4{grid-template-columns:1fr}}
