@@ -16,3 +16,8 @@ for cid in cids:
         r = c.get(p)
         body = r.get_data(as_text=True)
         print('company %s %-28s %s %s%s' % (cid, p, r.status_code, r.headers.get('Location') or '', ' TRACEBACK' if 'Traceback' in body else ''))
+    if os.environ.get('SMOKE_AMZ'):          # which Amazon key slots are saved (names only, never values)
+        with A.app.test_request_context('/'):
+            A.g.cid = cid
+            k = A.amz_get()
+            print('company %s amazon slots: %s; sp: %s; sp_sandbox: %s' % (cid, sorted(k), sorted((k.get('sp') or {})), sorted((k.get('sp_sandbox') or {}))))
