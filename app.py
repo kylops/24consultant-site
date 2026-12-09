@@ -1685,7 +1685,7 @@ def can_view_as(t):
     u = me()
     if not u or not t or t['id'] == u['id'] or session.get('imp_from'): return False
     if u['role'] == 'super': return True
-    return u['role'] == 'admin' and t['role'] in ('executive', 'finance', 'operator', 'buyer') + PARTNER_ROLES and _can_see_user(t)
+    return u['role'] == 'admin' and t['role'] in ('executive', 'finance', 'operator', 'buyer', 'warehouse') + PARTNER_ROLES and _can_see_user(t)
 
 @app.route('/users/<int:uid>/view-as', methods=['POST'])
 def imp_start(uid):
@@ -3861,3 +3861,5 @@ import bridge as _bridge                     # sign-in check and page frame for 
 _bridge.register(_sys.modules[__name__])
 import accounting as _accounting
 _accounting.register(_sys.modules[__name__])
+import channels as _channels                 # 渠道: Amazon stores, websites, distributors; FBM shipping desk and the warehouse role
+_channels.register(_sys.modules[__name__])

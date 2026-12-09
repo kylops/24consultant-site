@@ -9614,5 +9614,869 @@
  "这个仓库有 ": {
   "en": "This warehouse has ",
   "fr": "Cet entrepôt a "
+ },
+ "A-to-z 与索赔": {
+  "en": "A-to-z and claims",
+  "fr": "A-à-z et réclamations"
+ },
+ "A-to-z、拒付、SAFE-T 索赔和截止日。": {
+  "en": "A-to-z, chargebacks, SAFE-T claims and their deadlines.",
+  "fr": "A-à-z, rétrofacturations, réclamations SAFE-T et leurs échéances."
+ },
+ "Ads API 搜索词报告": {
+  "en": "Ads API search term report",
+  "fr": "Rapport des termes de recherche (Ads API)"
+ },
+ "Ads API（要单独申请）": {
+  "en": "Ads API (needs its own application)",
+  "fr": "Ads API (demande d’accès séparée)"
+ },
+ "Brand Analytics 报表（要品牌备案）": {
+  "en": "Brand Analytics reports (needs Brand Registry)",
+  "fr": "Rapports Brand Analytics (Brand Registry requis)"
+ },
+ "FBM 发货": {
+  "en": "FBM shipping",
+  "fr": "Expédition FBM"
+ },
+ "FBM 待发": {
+  "en": "FBM to ship",
+  "fr": "FBM à expédier"
+ },
+ "FBM 待发订单": {
+  "en": "FBM orders to ship",
+  "fr": "Commandes FBM à expédier"
+ },
+ "FBM 订单": {
+  "en": "FBM orders",
+  "fr": "Commandes FBM"
+ },
+ "Finances API + 结算报告 + 进货批次成本": {
+  "en": "Finances API + settlement reports + batch costs",
+  "fr": "Finances API + rapports de règlement + coûts des lots"
+ },
+ "Product Pricing、Product Fees API；成本来自进货批次": {
+  "en": "Product Pricing and Product Fees APIs; cost from purchase batches",
+  "fr": "API Product Pricing et Product Fees ; coût tiré des lots d’achat"
+ },
+ "Promotions API（目前只能读）+ 手动录入": {
+  "en": "Promotions API (read-only for now) + manual entry",
+  "fr": "Promotions API (lecture seule pour l’instant) + saisie manuelle"
+ },
+ "Reports API（销售与流量报表）": {
+  "en": "Reports API (sales and traffic report)",
+  "fr": "Reports API (rapport ventes et trafic)"
+ },
+ "· 截止": {
+  "en": "· due",
+  "fr": "· échéance"
+ },
+ "· 还有": {
+  "en": "·",
+  "fr": "·"
+ },
+ "· 风险：": {
+  "en": "· Risk:",
+  "fr": "· Risque :"
+ },
+ "① 打面单（晚上）": {
+  "en": "① Print labels (evening)",
+  "fr": "① Imprimer les étiquettes (le soir)"
+ },
+ "③ 确认发货": {
+  "en": "③ Confirm shipment",
+  "fr": "③ Confirmer l’expédition"
+ },
+ "业务报告": {
+  "en": "Business reports",
+  "fr": "Rapports d’activité"
+ },
+ "个订单等买家付款，付款后才会出现在下面": {
+  "en": "orders are waiting for the buyer to pay; they appear below once paid",
+  "fr": "commandes attendent le paiement de l’acheteur ; elles apparaîtront ci-dessous une fois payées"
+ },
+ "为什么要手动": {
+  "en": "Why it must be done by hand",
+  "fr": "Pourquoi c’est manuel"
+ },
+ "买家消息、A-to-z、政策警告": {
+  "en": "Buyer messages, A-to-z, policy warnings",
+  "fr": "Messages acheteurs, A-à-z, avertissements de politique"
+ },
+ "事项": {
+  "en": "Item",
+  "fr": "Tâche"
+ },
+ "亚马逊不接受就停下，原因写在订单上，不会换参数重试。": {
+  "en": "If Amazon refuses, it stops and the reason is written on the order; it never retries with other values.",
+  "fr": "Si Amazon refuse, tout s’arrête et la raison est notée sur la commande ; aucune nouvelle tentative avec d’autres valeurs."
+ },
+ "亚马逊已收到发货确认。": {
+  "en": "Amazon has received the shipment confirmation.",
+  "fr": "Amazon a reçu la confirmation d’expédition."
+ },
+ "亚马逊店铺": {
+  "en": "Amazon store",
+  "fr": "Boutique Amazon"
+ },
+ "亚马逊店铺：在“亚马逊”页面连好卖家账号后自动出现在这里。每个店铺是一家公司，用右上角切换公司。": {
+  "en": "Amazon stores appear here once the seller account is connected on the Amazon page. Each store is one company; switch companies at the top right.",
+  "fr": "Les boutiques Amazon apparaissent ici une fois le compte vendeur connecté sur la page Amazon. Chaque boutique est une entreprise ; changez d’entreprise en haut à droite."
+ },
+ "亚马逊没接受": {
+  "en": "Refused by Amazon",
+  "fr": "Refusé par Amazon"
+ },
+ "亚马逊没有 API、只能在 Seller Central 做的事：回复买家、退货退款、A-to-z、身份验证、政策警告。": {
+  "en": "Things Amazon has no API for and that must be done in Seller Central: buyer replies, returns and refunds, A-to-z, account verification, policy warnings.",
+  "fr": "Ce qu’Amazon ne permet pas par API et qui se fait dans Seller Central : réponses aux acheteurs, retours et remboursements, A-à-z, vérification du compte, avertissements de politique."
+ },
+ "亚马逊没有排名 API，要接第三方工具或读取搜索结果页": {
+  "en": "Amazon has no ranking API; needs a third-party tool or reading search result pages",
+  "fr": "Amazon n’a pas d’API de classement ; il faut un outil tiers ou lire les pages de résultats"
+ },
+ "亚马逊没有接受：{e}": {
+  "en": "Amazon did not accept it: {e}",
+  "fr": "Amazon n’a pas accepté : {e}"
+ },
+ "亚马逊状态": {
+  "en": "Amazon status",
+  "fr": "Statut Amazon"
+ },
+ "亚马逊等渠道的数据、待批准、人工待办": {
+  "en": "Data, approvals and manual to-dos for Amazon and other channels",
+  "fr": "Données, approbations et tâches manuelles d’Amazon et des autres canaux"
+ },
+ "亚马逊订单": {
+  "en": "Amazon order",
+  "fr": "Commande Amazon"
+ },
+ "人工待办": {
+  "en": "Manual to-dos",
+  "fr": "Tâches manuelles"
+ },
+ "人工待办（全部渠道）": {
+  "en": "Manual to-dos (all channels)",
+  "fr": "Tâches manuelles (tous les canaux)"
+ },
+ "今天必须发": {
+  "en": "Must ship today",
+  "fr": "À expédier aujourd’hui"
+ },
+ "今天要看的事。订单目前只同步自发货（FBM）订单；其他数据接上后会显示在各自的页面。": {
+  "en": "What to look at today. Only self-shipped (FBM) orders are synced for now; other data will show on its own page once connected.",
+  "fr": "À voir aujourd’hui. Seules les commandes expédiées par vous (FBM) sont synchronisées pour l’instant ; les autres données apparaîtront sur leur page une fois connectées."
+ },
+ "从 Ship123 复制，每行一个：订单号 承运商 运单号（承运商可省略，默认 Canada Post）。": {
+  "en": "Copy from Ship123, one per line: order number, carrier, tracking number (carrier optional, default Canada Post).",
+  "fr": "Copiez depuis Ship123, une par ligne : numéro de commande, transporteur, numéro de suivi (transporteur facultatif, Postes Canada par défaut)."
+ },
+ "仓库发货": {
+  "en": "Warehouse shipping",
+  "fr": "Expédition entrepôt"
+ },
+ "仓库发货员工": {
+  "en": "Warehouse shipping staff",
+  "fr": "Personnel d’expédition"
+ },
+ "价格与利润": {
+  "en": "Price and profit",
+  "fr": "Prix et profit"
+ },
+ "优惠券、Deal、Prime 专享折扣：资格、费用、带来的销量；大促报名日历。": {
+  "en": "Coupons, Deals, Prime exclusive discounts: eligibility, fees, sales they brought; big-event sign-up calendar.",
+  "fr": "Coupons, Deals, remises Prime : admissibilité, frais, ventes générées ; calendrier d’inscription aux grands événements."
+ },
+ "会改动亚马逊的操作先在这里排队。系统先自动检查，你批准后才执行；执行后核对结果；亚马逊报错就停下，原文写在这里，不会换参数重试。": {
+  "en": "Anything that changes Amazon waits here first. The system checks it, it runs only after you approve, and the result is verified; if Amazon returns an error it stops, the exact message is kept here, and nothing is retried with other values.",
+  "fr": "Tout ce qui modifie Amazon attend ici. Le système vérifie, l’action ne s’exécute qu’après votre approbation et le résultat est contrôlé ; en cas d’erreur d’Amazon, tout s’arrête, le message exact est conservé ici et rien n’est réessayé avec d’autres valeurs."
+ },
+ "会计总览": {
+  "en": "Accounting overview",
+  "fr": "Aperçu comptable"
+ },
+ "低风险": {
+  "en": "Low risk",
+  "fr": "Risque faible"
+ },
+ "低风险操作（确认发货）不用等批准，直接回传亚马逊": {
+  "en": "Low-risk actions (shipment confirmations) go to Amazon without waiting for approval",
+  "fr": "Les actions à faible risque (confirmations d’expédition) partent vers Amazon sans attendre d’approbation"
+ },
+ "你要盯的竞品 ASIN：价格及变化、类目排名、评论数、星级。": {
+  "en": "Competitor ASINs you follow: price and changes, category rank, review count, rating.",
+  "fr": "ASIN concurrents suivis : prix et variations, classement, nombre d’avis, note."
+ },
+ "例如 elpheco.ca": {
+  "en": "e.g. elpheco.ca",
+  "fr": "p. ex. elpheco.ca"
+ },
+ "促销与大促": {
+  "en": "Promotions and events",
+  "fr": "Promotions et événements"
+ },
+ "保存运单号": {
+  "en": "Save tracking numbers",
+  "fr": "Enregistrer les numéros de suivi"
+ },
+ "关键词排名": {
+  "en": "Keyword rank",
+  "fr": "Classement par mot-clé"
+ },
+ "出错": {
+  "en": "Error",
+  "fr": "Erreur"
+ },
+ "动钱或对外": {
+  "en": "Money or public-facing",
+  "fr": "Argent ou externe"
+ },
+ "单已打包": {
+  "en": "packed",
+  "fr": "emballées"
+ },
+ "单待打包": {
+  "en": "to pack",
+  "fr": "à emballer"
+ },
+ "单还没打": {
+  "en": "not printed yet",
+  "fr": "pas encore imprimées"
+ },
+ "卖家绩效报表（每天请求一次，不是实时）；警告没有 API": {
+  "en": "Seller performance report (requested daily, not real time); warnings have no API",
+  "fr": "Rapport de performance vendeur (demandé chaque jour, pas en temps réel) ; pas d’API pour les avertissements"
+ },
+ "去 FBM 发货": {
+  "en": "Go to FBM shipping",
+  "fr": "Aller à l’expédition FBM"
+ },
+ "去后台": {
+  "en": "Open Seller Central",
+  "fr": "Ouvrir Seller Central"
+ },
+ "去批准": {
+  "en": "Review",
+  "fr": "Examiner"
+ },
+ "发货": {
+  "en": "Shipment",
+  "fr": "Expédition"
+ },
+ "只进 FBM 发货：看订单、打面单、打包、确认发货；看不到价格和其他页面": {
+  "en": "FBM shipping only: see orders, print labels, pack, confirm shipment; no prices or other pages",
+  "fr": "Expédition FBM seulement : commandes, étiquettes, emballage, confirmation ; aucun prix ni autre page"
+ },
+ "可以发 Request a Review 的订单（送达 5–30 天、没有退货、没有发过）。": {
+  "en": "Orders eligible for Request a Review (delivered 5–30 days ago, not returned, not requested yet).",
+  "fr": "Commandes admissibles à « Demander un avis » (livrées il y a 5 à 30 jours, sans retour, jamais demandé)."
+ },
+ "可售、在途、可卖天数、补货建议（和补货预警同一套数）；IPI、仓储额度、长期仓储费、超过 180 天的库存；入库货件。": {
+  "en": "Sellable, inbound, days of cover, restock advice (same numbers as Restock watch); IPI, storage limits, long-term storage fees, stock over 180 days; inbound shipments.",
+  "fr": "Vendable, en transit, jours de couverture, conseils de réassort (mêmes chiffres que les alertes de stock) ; IPI, limites de stockage, frais de stockage longue durée, stock de plus de 180 jours ; expéditions entrantes."
+ },
+ "同步完成，新订单 {n} 个。": {
+  "en": "Sync done, {n} new orders.",
+  "fr": "Synchronisation terminée, {n} nouvelles commandes."
+ },
+ "售后与健康": {
+  "en": "After-sales and health",
+  "fr": "Après-vente et santé"
+ },
+ "商品": {
+  "en": "Products",
+  "fr": "Produits"
+ },
+ "商品与 Listing": {
+  "en": "Products and listings",
+  "fr": "Produits et fiches"
+ },
+ "回传运单号，确认发货（": {
+  "en": "Send tracking and confirm shipment (",
+  "fr": "Envoyer le suivi et confirmer l’expédition ("
+ },
+ "在“设置”里可以选择不用等批准直接回传。": {
+  "en": "In Settings you can let them go through without approval.",
+  "fr": "Dans Paramètres, vous pouvez les envoyer sans approbation."
+ },
+ "增长": {
+  "en": "Growth",
+  "fr": "Croissance"
+ },
+ "定价与促销": {
+  "en": "Pricing and promotions",
+  "fr": "Prix et promotions"
+ },
+ "寄往": {
+  "en": "Ship to",
+  "fr": "Destination"
+ },
+ "寄往：": {
+  "en": "Ship to:",
+  "fr": "Destination :"
+ },
+ "已填运单号 {n} 个。": {
+  "en": "{n} tracking numbers saved.",
+  "fr": "{n} numéros de suivi enregistrés."
+ },
+ "已打包": {
+  "en": "Packed",
+  "fr": "Emballé"
+ },
+ "已打包、有运单号的订单一起回传亚马逊。": {
+  "en": "Packed orders with a tracking number go to Amazon together.",
+  "fr": "Les commandes emballées avec un numéro de suivi partent vers Amazon ensemble."
+ },
+ "已执行": {
+  "en": "Done",
+  "fr": "Exécuté"
+ },
+ "已执行。": {
+  "en": "Done.",
+  "fr": "Exécuté."
+ },
+ "已拒绝": {
+  "en": "Rejected",
+  "fr": "Refusé"
+ },
+ "已拒绝。": {
+  "en": "Rejected.",
+  "fr": "Refusé."
+ },
+ "已接通": {
+  "en": "Connected",
+  "fr": "Connecté"
+ },
+ "已放进待批准 {n} 个。": {
+  "en": "{n} added to the approval queue.",
+  "fr": "{n} ajoutées à la file d’approbation."
+ },
+ "已标记面单已打。": {
+  "en": "Labels marked as printed.",
+  "fr": "Étiquettes marquées comme imprimées."
+ },
+ "已确认": {
+  "en": "Confirmed",
+  "fr": "Confirmé"
+ },
+ "已确认发货 {n} 个；没成功 {e} 个（原因写在订单上）。": {
+  "en": "{n} shipments confirmed; {e} failed (reason shown on the order).",
+  "fr": "{n} expéditions confirmées ; {e} échecs (raison indiquée sur la commande)."
+ },
+ "已过发货截止": {
+  "en": "Past ship-by date",
+  "fr": "Date limite d’expédition dépassée"
+ },
+ "广告": {
+  "en": "Advertising",
+  "fr": "Publicité"
+ },
+ "广告搜索词与否词": {
+  "en": "Ad search terms and negatives",
+  "fr": "Termes de recherche et mots-clés négatifs"
+ },
+ "广告搜索词的点击、花费、订单、ACOS；建议加投或加否词。": {
+  "en": "Clicks, spend, orders and ACOS per ad search term; advice to bid up or add as negative.",
+  "fr": "Clics, dépenses, commandes et ACOS par terme ; conseil d’augmenter l’enchère ou d’exclure."
+ },
+ "广告活动": {
+  "en": "Ad campaigns",
+  "fr": "Campagnes publicitaires"
+ },
+ "库存与 FBA": {
+  "en": "Inventory and FBA",
+  "fr": "Stock et FBA"
+ },
+ "应收 / 应付": {
+  "en": "Receivables / payables",
+  "fr": "Comptes clients / fournisseurs"
+ },
+ "店铺总览": {
+  "en": "Store overview",
+  "fr": "Aperçu de la boutique"
+ },
+ "张面单已打好": {
+  "en": "labels printed",
+  "fr": "étiquettes imprimées"
+ },
+ "当前渠道": {
+  "en": "Current channel",
+  "fr": "Canal actuel"
+ },
+ "待打单": {
+  "en": "Label to print",
+  "fr": "Étiquette à imprimer"
+ },
+ "待批准": {
+  "en": "Pending approval",
+  "fr": "En attente d’approbation"
+ },
+ "待批准（全部渠道）": {
+  "en": "Pending approval (all channels)",
+  "fr": "En attente d’approbation (tous les canaux)"
+ },
+ "总件数": {
+  "en": "Total units",
+  "fr": "Unités au total"
+ },
+ "总览": {
+  "en": "Overview",
+  "fr": "Aperçu"
+ },
+ "截止前必须确认发货": {
+  "en": "Confirm shipment before this",
+  "fr": "Confirmer l’expédition avant cette date"
+ },
+ "打印": {
+  "en": "Print",
+  "fr": "Imprimer"
+ },
+ "打印拣货单": {
+  "en": "Print pick list",
+  "fr": "Imprimer la liste de prélèvement"
+ },
+ "打印装箱单": {
+  "en": "Print packing slips",
+  "fr": "Imprimer les bordereaux"
+ },
+ "打面单": {
+  "en": "Print labels",
+  "fr": "Imprimer les étiquettes"
+ },
+ "批准并执行": {
+  "en": "Approve and run",
+  "fr": "Approuver et exécuter"
+ },
+ "批量填运单号": {
+  "en": "Paste tracking numbers",
+  "fr": "Coller les numéros de suivi"
+ },
+ "找不到这些订单：": {
+  "en": "Orders not found:",
+  "fr": "Commandes introuvables :"
+ },
+ "承运商 / 运单号": {
+  "en": "Carrier / tracking",
+  "fr": "Transporteur / suivi"
+ },
+ "拒绝": {
+  "en": "Reject",
+  "fr": "Refuser"
+ },
+ "拣货、打包、核对": {
+  "en": "Pick, pack, check",
+  "fr": "Prélever, emballer, vérifier"
+ },
+ "拣货单": {
+  "en": "Pick list",
+  "fr": "Liste de prélèvement"
+ },
+ "拣货单 ·": {
+  "en": "Pick list ·",
+  "fr": "Liste de prélèvement ·"
+ },
+ "拣货单（按 SKU 合并）": {
+  "en": "Pick list (by SKU)",
+  "fr": "Liste de prélèvement (par SKU)"
+ },
+ "按 ASIN：访问量、转化率、Buy Box 占有率、销量、销售额，和上周、上月比；自动判断是流量问题还是转化问题。": {
+  "en": "By ASIN: sessions, conversion, Buy Box share, units and sales vs last week and month; flags whether a drop is traffic or conversion.",
+  "fr": "Par ASIN : sessions, conversion, part de Buy Box, unités et ventes vs semaine et mois précédents ; indique si une baisse vient du trafic ou de la conversion."
+ },
+ "按 SKU：销量、销售额、平台费用、广告、落地成本、利润。": {
+  "en": "By SKU: units, sales, Amazon fees, ads, landed cost, profit.",
+  "fr": "Par SKU : unités, ventes, frais Amazon, publicité, coût rendu, profit."
+ },
+ "控制": {
+  "en": "Control",
+  "fr": "Contrôle"
+ },
+ "提出时间": {
+  "en": "Proposed at",
+  "fr": "Proposé le"
+ },
+ "搜索词": {
+  "en": "Search terms",
+  "fr": "Termes de recherche"
+ },
+ "撤销打包": {
+  "en": "Undo packed",
+  "fr": "Annuler l’emballage"
+ },
+ "改价、广告预算、优惠券、Deal、退款和对外消息，永远要管理员批准。": {
+  "en": "Price changes, ad budgets, coupons, Deals, refunds and outside messages always need an admin’s approval.",
+  "fr": "Les changements de prix, budgets publicitaires, coupons, Deals, remboursements et messages externes exigent toujours l’approbation d’un administrateur."
+ },
+ "数据": {
+  "en": "Data",
+  "fr": "Données"
+ },
+ "数据来源与同步": {
+  "en": "Data sources and sync",
+  "fr": "Sources de données et synchronisation"
+ },
+ "数据来源：": {
+  "en": "Data source:",
+  "fr": "Source des données :"
+ },
+ "日记账": {
+  "en": "Journal",
+  "fr": "Journal"
+ },
+ "星级与差评": {
+  "en": "Ratings and bad reviews",
+  "fr": "Notes et avis négatifs"
+ },
+ "星级趋势；差评按问题归类（尺寸、质量、包装、物流）。": {
+  "en": "Rating trend; bad reviews grouped by issue (size, quality, packaging, delivery).",
+  "fr": "Tendance des notes ; avis négatifs regroupés par problème (taille, qualité, emballage, livraison)."
+ },
+ "更新频率：": {
+  "en": "Updated:",
+  "fr": "Mise à jour :"
+ },
+ "最早截止": {
+  "en": "Earliest ship-by",
+  "fr": "Première échéance"
+ },
+ "最近同步到的 FBM 订单，包括已发货和已取消的。": {
+  "en": "FBM orders synced recently, including shipped and cancelled ones.",
+  "fr": "Commandes FBM synchronisées récemment, y compris expédiées et annulées."
+ },
+ "有承运商和运单号": {
+  "en": "Has carrier and tracking number",
+  "fr": "Transporteur et numéro de suivi présents"
+ },
+ "有新 FBM 订单时也通知公司管理员（仓库发货员工总会收到）": {
+  "en": "Also tell company admins about new FBM orders (warehouse staff are always told)",
+  "fr": "Prévenir aussi les administrateurs des nouvelles commandes FBM (le personnel d’entrepôt est toujours prévenu)"
+ },
+ "来源": {
+  "en": "Source",
+  "fr": "Source"
+ },
+ "标题、五点、图片数、A+、后台关键词是否完整；有没有被压制、缺属性。改文案先进待批准。": {
+  "en": "Whether title, bullets, images, A+ and backend keywords are complete; suppressed listings and missing attributes. Copy changes go through approval.",
+  "fr": "Titre, puces, images, A+ et mots-clés complets ou non ; fiches supprimées et attributs manquants. Les changements de texte passent par l’approbation."
+ },
+ "核心关键词下的自然排名和广告排名。": {
+  "en": "Organic and sponsored rank for your main keywords.",
+  "fr": "Classement organique et sponsorisé pour vos mots-clés principaux."
+ },
+ "检查没通过": {
+  "en": "Checks failed",
+  "fr": "Vérifications échouées"
+ },
+ "正式数据": {
+  "en": "Live data",
+  "fr": "Données réelles"
+ },
+ "每 5 分钟": {
+  "en": "Every 5 minutes",
+  "fr": "Toutes les 5 minutes"
+ },
+ "每 5 分钟自动同步一次。": {
+  "en": "Synced automatically every 5 minutes.",
+  "fr": "Synchronisation automatique toutes les 5 minutes."
+ },
+ "每两周": {
+  "en": "Every two weeks",
+  "fr": "Toutes les deux semaines"
+ },
+ "每个卖货的地方一个渠道：每个亚马逊店铺、每个网站、经销商。每个渠道的数据分开放，这里只看汇总和要你处理的事。": {
+  "en": "One channel per place you sell: each Amazon store, each website, distributors. Each channel's data is kept apart; this page shows only totals and what needs you.",
+  "fr": "Un canal par lieu de vente : chaque boutique Amazon, chaque site, les distributeurs. Les données de chaque canal restent séparées ; cette page montre seulement les totaux et ce qui vous attend."
+ },
+ "每个活动的日预算、花费、ACOS、ROAS、点击率、转化率、预算几点用完；预算改动记录；库存低时提醒暂停。": {
+  "en": "Per campaign: daily budget, spend, ACOS, ROAS, CTR, conversion, when the budget runs out; budget change log; pause alert when stock is low.",
+  "fr": "Par campagne : budget quotidien, dépenses, ACOS, ROAS, CTR, conversion, heure d’épuisement du budget ; historique des budgets ; alerte de pause si le stock est bas."
+ },
+ "每周": {
+  "en": "Weekly",
+  "fr": "Chaque semaine"
+ },
+ "每天": {
+  "en": "Daily",
+  "fr": "Chaque jour"
+ },
+ "每天的节奏：白天新单自动进来（每 5 分钟），有新单会通知你；晚上把所有待发订单的面单打出来；第二天早上照拣货单拿货、打包、核对；交给快递后把运单号回传亚马逊，确认发货。": {
+  "en": "The daily rhythm: new orders come in during the day (every 5 minutes) and you are told; in the evening print labels for every order to ship; next morning pick from the pick list, pack and check; after handing parcels to the carrier, send the tracking numbers to Amazon to confirm shipment.",
+  "fr": "Le rythme quotidien : les nouvelles commandes arrivent dans la journée (toutes les 5 minutes) et vous êtes prévenu ; le soir, imprimez les étiquettes de toutes les commandes ; le lendemain matin, prélevez selon la liste, emballez et vérifiez ; après la remise au transporteur, envoyez les numéros de suivi à Amazon pour confirmer l’expédition."
+ },
+ "每小时": {
+  "en": "Hourly",
+  "fr": "Toutes les heures"
+ },
+ "每小时 / 每周": {
+  "en": "Hourly / weekly",
+  "fr": "Toutes les heures / chaque semaine"
+ },
+ "每期销售、退款、佣金、FBA 费用、仓储费、广告扣款、到账；费用标准变化提醒。": {
+  "en": "Per settlement: sales, refunds, referral fees, FBA fees, storage, ad charges, payout; alerts when fee rates change.",
+  "fr": "Par règlement : ventes, remboursements, commissions, frais FBA, stockage, publicité, versement ; alerte quand les tarifs changent."
+ },
+ "每类数据从哪里来、多久更新一次。做不到实时的会写明。": {
+  "en": "Where each kind of data comes from and how often it updates. Anything not real time says so.",
+  "fr": "D’où vient chaque type de données et à quelle fréquence il est mis à jour. Ce qui n’est pas en temps réel est indiqué."
+ },
+ "没有 API": {
+  "en": "No API",
+  "fr": "Pas d’API"
+ },
+ "没有 API，放进人工待办": {
+  "en": "No API; goes to manual to-dos",
+  "fr": "Pas d’API ; va dans les tâches manuelles"
+ },
+ "没有待办。": {
+  "en": "No to-dos.",
+  "fr": "Aucune tâche."
+ },
+ "没有待发的 FBM 订单。": {
+  "en": "No FBM orders to ship.",
+  "fr": "Aucune commande FBM à expédier."
+ },
+ "没有待发订单。": {
+  "en": "No orders to ship.",
+  "fr": "Aucune commande à expédier."
+ },
+ "没有待批准的事。": {
+  "en": "Nothing waiting for approval.",
+  "fr": "Rien en attente d’approbation."
+ },
+ "没有明细": {
+  "en": "No line items",
+  "fr": "Aucun article"
+ },
+ "没有评论 API，要读取商品页": {
+  "en": "No reviews API; read from the product page",
+  "fr": "Pas d’API d’avis ; lecture de la page produit"
+ },
+ "测试数据（Sandbox）": {
+  "en": "Test data (Sandbox)",
+  "fr": "Données de test (Sandbox)"
+ },
+ "添加待办": {
+  "en": "Add to-do",
+  "fr": "Ajouter une tâche"
+ },
+ "添加网站渠道": {
+  "en": "Add a website channel",
+  "fr": "Ajouter un canal site web"
+ },
+ "渠道内页面": {
+  "en": "Channel pages",
+  "fr": "Pages du canal"
+ },
+ "渠道总览": {
+  "en": "Channels",
+  "fr": "Canaux"
+ },
+ "渠道运营": {
+  "en": "Channel operations",
+  "fr": "Opérations des canaux"
+ },
+ "现价、保本价、Buy Box 价、最低竞品价、价格过高警告、价格历史。改价先进待批准，低于保本价的不能批准。": {
+  "en": "Current price, break-even, Buy Box price, lowest competitor price, high-price warnings, price history. Price changes go through approval; below break-even cannot be approved.",
+  "fr": "Prix actuel, seuil de rentabilité, prix Buy Box, prix concurrent le plus bas, alertes de prix élevé, historique. Les changements passent par l’approbation ; sous le seuil de rentabilité, impossible d’approuver."
+ },
+ "现在面单在 Ship123（或 Seller Central）里打。打好后点下面的按钮，订单进入第 2 步。拣货单和装箱单可以直接打印。": {
+  "en": "Labels are printed in Ship123 (or Seller Central) for now. When done, press the button below and the orders move to step 2. Pick lists and packing slips print from here.",
+  "fr": "Les étiquettes s’impriment pour l’instant dans Ship123 (ou Seller Central). Ensuite, appuyez sur le bouton ci-dessous et les commandes passent à l’étape 2. Listes de prélèvement et bordereaux s’impriment d’ici."
+ },
+ "现金流": {
+  "en": "Cash flow",
+  "fr": "Flux de trésorerie"
+ },
+ "确认发货：": {
+  "en": "Confirm shipment:",
+  "fr": "Confirmer l’expédition :"
+ },
+ "科目表与设置": {
+  "en": "Chart of accounts and settings",
+  "fr": "Plan comptable et paramètres"
+ },
+ "立即同步": {
+  "en": "Sync now",
+  "fr": "Synchroniser"
+ },
+ "竞品对比": {
+  "en": "Competitors",
+  "fr": "Concurrents"
+ },
+ "第 1 步 · 晚上": {
+  "en": "Step 1 · evening",
+  "fr": "Étape 1 · le soir"
+ },
+ "第 2 步 · 早上": {
+  "en": "Step 2 · morning",
+  "fr": "Étape 2 · le matin"
+ },
+ "第 3 步": {
+  "en": "Step 3",
+  "fr": "Étape 3"
+ },
+ "等批准": {
+  "en": "Awaiting approval",
+  "fr": "En attente d’approbation"
+ },
+ "等第一次同步": {
+  "en": "Waiting for first sync",
+  "fr": "En attente de la première synchronisation"
+ },
+ "管理密钥": {
+  "en": "Manage keys",
+  "fr": "Gérer les clés"
+ },
+ "经销商总览": {
+  "en": "Distributor overview",
+  "fr": "Aperçu distributeurs"
+ },
+ "结算与费用": {
+  "en": "Settlements and fees",
+  "fr": "Règlements et frais"
+ },
+ "结算报告、Finances API": {
+  "en": "Settlement reports, Finances API",
+  "fr": "Rapports de règlement, Finances API"
+ },
+ "网站名称": {
+  "en": "Website name",
+  "fr": "Nom du site"
+ },
+ "网站总览": {
+  "en": "Website overview",
+  "fr": "Aperçu du site"
+ },
+ "自发货订单、面单、打包、确认发货": {
+  "en": "Self-shipped orders, labels, packing, shipment confirmation",
+  "fr": "Commandes expédiées par vous, étiquettes, emballage, confirmation"
+ },
+ "装箱单": {
+  "en": "Packing slip",
+  "fr": "Bordereau d’emballage"
+ },
+ "要做的事": {
+  "en": "What to do",
+  "fr": "À faire"
+ },
+ "订单属于这个店铺": {
+  "en": "Order belongs to this store",
+  "fr": "La commande appartient à cette boutique"
+ },
+ "订单缺陷率、迟发率、有效追踪率、回复率；账户健康评级、政策警告。": {
+  "en": "Order defect rate, late shipment rate, valid tracking rate, response rate; account health rating, policy warnings.",
+  "fr": "Taux de défaut, taux d’expédition tardive, taux de suivi valide, taux de réponse ; note de santé du compte, avertissements."
+ },
+ "评论": {
+  "en": "Reviews",
+  "fr": "Avis"
+ },
+ "评论请求": {
+  "en": "Review requests",
+  "fr": "Demandes d’avis"
+ },
+ "试算表": {
+  "en": "Trial balance",
+  "fr": "Balance de vérification"
+ },
+ "请写清要做的事。": {
+  "en": "Please say what needs doing.",
+  "fr": "Veuillez préciser la tâche."
+ },
+ "财务": {
+  "en": "Finance",
+  "fr": "Finances"
+ },
+ "财务会计": {
+  "en": "Accounting",
+  "fr": "Comptabilité"
+ },
+ "账户健康": {
+  "en": "Account health",
+  "fr": "Santé du compte"
+ },
+ "资产负债表": {
+  "en": "Balance sheet",
+  "fr": "Bilan"
+ },
+ "运单号回传、确认发货": {
+  "en": "Send tracking, confirm shipment",
+  "fr": "Envoyer le suivi, confirmer"
+ },
+ "运营": {
+  "en": "Operations",
+  "fr": "Opérations"
+ },
+ "返回 FBM 发货": {
+  "en": "Back to FBM shipping",
+  "fr": "Retour à l’expédition FBM"
+ },
+ "还没接": {
+  "en": "Not connected yet",
+  "fr": "Pas encore connecté"
+ },
+ "还没有。在“用户与权限”里添加用户，身份选“仓库发货”。": {
+  "en": "None yet. Add a user in Users and permissions and choose the Warehouse shipping role.",
+  "fr": "Aucun pour l’instant. Ajoutez un utilisateur dans Utilisateurs et droits avec le rôle Expédition entrepôt."
+ },
+ "还没有同步": {
+  "en": "Not synced yet",
+  "fr": "Pas encore synchronisé"
+ },
+ "还没有渠道。": {
+  "en": "No channels yet.",
+  "fr": "Aucun canal pour l’instant."
+ },
+ "还没有连接亚马逊卖家账号（SP-API）。": {
+  "en": "No Amazon seller account (SP-API) is connected yet.",
+  "fr": "Aucun compte vendeur Amazon (SP-API) n’est encore connecté."
+ },
+ "这一页会显示：": {
+  "en": "This page will show:",
+  "fr": "Cette page affichera :"
+ },
+ "这个渠道的规则。所有操作都记在“操作日志”里。": {
+  "en": "Rules for this channel. Every action is recorded in the Activity log.",
+  "fr": "Règles de ce canal. Chaque action est inscrite au journal d’activité."
+ },
+ "这个订单没有商品明细，先同步一次。": {
+  "en": "This order has no line items; sync first.",
+  "fr": "Cette commande n’a pas d’articles ; synchronisez d’abord."
+ },
+ "这家公司还没有连接亚马逊店铺。请管理员先在“亚马逊”页面连好卖家账号。": {
+  "en": "This company has no Amazon store connected yet. An admin needs to connect the seller account on the Amazon page first.",
+  "fr": "Cette entreprise n’a pas encore de boutique Amazon connectée. Un administrateur doit d’abord connecter le compte vendeur sur la page Amazon."
+ },
+ "这部分数据还没有接上，接上后会自动出现在这里。": {
+  "en": "This data is not connected yet; it will appear here once it is.",
+  "fr": "Ces données ne sont pas encore connectées ; elles apparaîtront ici ensuite."
+ },
+ "进度": {
+  "en": "Progress",
+  "fr": "Avancement"
+ },
+ "退货列表、退货率、按原因归类。授权退货和退款要去后台做，会放进人工待办。": {
+  "en": "Returns, return rate, grouped by reason. Authorising returns and refunds is done in Seller Central and goes to manual to-dos.",
+  "fr": "Retours, taux de retour, regroupés par motif. Autoriser un retour et rembourser se fait dans Seller Central et va dans les tâches manuelles."
+ },
+ "退货报表（一次最多 60 天）": {
+  "en": "Returns report (60 days at a time)",
+  "fr": "Rapport des retours (60 jours maximum)"
+ },
+ "销售与流量": {
+  "en": "Sales and traffic",
+  "fr": "Ventes et trafic"
+ },
+ "面单已打": {
+  "en": "Label printed",
+  "fr": "Étiquette imprimée"
+ },
+ "顾客用哪些搜索词找到你、你的点击和购买份额、点击第一的商品。": {
+  "en": "Search terms customers use to find you, your click and purchase share, and the top-clicked product.",
+  "fr": "Termes utilisés par les clients pour vous trouver, votre part de clics et d’achats, et le produit le plus cliqué."
+ },
+ "频率": {
+  "en": "Frequency",
+  "fr": "Fréquence"
  }
 }

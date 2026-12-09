@@ -86,6 +86,58 @@ def sp_orders(cred, marketplaces, days=30):
     return (j.get('payload') or {}).get('Orders') or []
 
 
+def sp_call(cred, method, path, params=None, body=None):
+    """any SP-API call; body is sent as JSON. Raises with Amazon's own error text."""
+    tok = lwa_access_token(cred['client_id'], cred['client_secret'], cred['refresh_token'])
+    hosts = SP_SANDBOX_HOST if cred.get('sandbox') else SP_HOST
+    url = hosts.get(cred.get('region', 'na'), hosts['na']) + path + ('?' + urllib.parse.urlencode(params, doseq=True) if params else '')
+    h = {'x-amz-access-token': tok, 'Accept': 'application/json'}
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode(); h['Content-Type'] = 'application/json'
+    st, j = _req(url, data=data, headers=h, method=method)
+    if st >= 300:
+        errs = (j or {}).get('errors') or [{}]
+        raise RuntimeError('%s %s' % (st, errs[0].get('message') or errs[0].get('code') or ''))
+    return j or {}
+
+
+def sp_mfn_orders(cred, marketplaces, days=7):
+    """orders we ship ourselves (FBM / MFN) changed in the last few days, whatever their status (so shipped and cancelled ones
+    are seen too). Each comes back with city, province and postal code;
+    the buyer's name and street need Amazon's restricted role and are not asked for here."""
+    from datetime import datetime, timedelta, timezone
+    if cred.get('sandbox'):
+        params = {'MarketplaceIds': 'ATVPDKIKX0DER', 'CreatedAfter': 'TEST_CASE_200'}
+    else:
+        params = {'MarketplaceIds': ','.join(marketplaces) or 'A2EUQ1WTGCTBG2', 'FulfillmentChannels': 'MFN',
+                  'LastUpdatedAfter': (datetime.now(timezone.utc) - timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')}
+    out, token = [], None
+    for _ in range(10):                      # at most 10 pages of 100
+        p = dict(params, NextToken=token) if token else params
+        j = sp_call(cred, 'GET', '/orders/v0/orders', p)
+        pl = j.get('payload') or {}
+        out += pl.get('Orders') or []
+        token = pl.get('NextToken')
+        if not token: break
+    return out
+
+
+def sp_order_items(cred, order_id):
+    j = sp_call(cred, 'GET', '/orders/v0/orders/%s/orderItems' % urllib.parse.quote(order_id))
+    return (j.get('payload') or {}).get('OrderItems') or []
+
+
+def sp_confirm_shipment(cred, order_id, marketplace_id, items, carrier, tracking, ship_date, method=''):
+    """tell Amazon an FBM order has gone out, with the tracking number. items: [(order_item_id, qty)]"""
+    body = {'marketplaceId': marketplace_id, 'packageDetail': {
+        'packageReferenceId': '1', 'carrierCode': carrier, 'carrierName': carrier, 'shippingMethod': method or carrier,
+        'trackingNumber': tracking, 'shipDate': ship_date,
+        'orderItems': [{'orderItemId': i, 'quantity': q} for i, q in items]}}
+    sp_call(cred, 'POST', '/orders/v0/orders/%s/shipmentConfirmation' % urllib.parse.quote(order_id), body=body)
+    return True
+
+
 def ads_auth_url(cred, redirect_uri, state):
     return ADS_AUTH.get(cred.get('region', 'na'), ADS_AUTH['na']) + '?' + urllib.parse.urlencode(dict(
         client_id=cred['client_id'], scope='advertising::campaign_management', response_type='code', redirect_uri=redirect_uri, state=state))
