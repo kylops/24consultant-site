@@ -179,7 +179,7 @@ def register(A):
                    'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', *vals, chid, e, oid, now())
                 if o.get('OrderStatus') in OPEN: new.append(oid)
         cput('last_sync_%d' % chid, now()); cput('last_err_%d' % chid, '')
-        if new: tell_warehouse(chid, new)
+        if new and e == 'prod': tell_warehouse(chid, new)          # Amazon's sandbox sample orders are not real: nobody is told
         return new
 
     def tell_warehouse(chid, new):
