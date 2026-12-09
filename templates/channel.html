@@ -5,60 +5,67 @@
 .chbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--red-l);border-radius:var(--r);padding:8px 12px;margin:0 0 14px;font-size:14px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}.steps .kpi.on{border-color:var(--red-d)}
 @media(max-width:760px){.chw{grid-template-columns:1fr;gap:8px}.chs{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:4px}.chs h4{display:none}.chs a{border:1px solid var(--line);flex:none}.chs a.on{box-shadow:none;border-color:currentColor}}</style>
-{% if nothing %}<div class="head"><h1>FBM 发货</h1></div><div class="card empty">这家公司还没有连接亚马逊店铺。请管理员先在“亚马逊”页面连好卖家账号。</div>{% else %}
+{% if nothing %}<div class="head"><h1>发货</h1></div><div class="card empty">这家公司还没有连接亚马逊或 Best Buy 店铺。请管理员先在“渠道”页面连好。</div>{% else %}
 <div class="chbar"><span class="muted">当前渠道</span><b>{{ c.name }}</b><span class="tag2 {{ 'warn' if env=='sandbox' else 'ok' }}">{{ '测试数据（Sandbox）' if env=='sandbox' else '正式数据' }}</span>{% if not wh %}<a href="/channels" style="margin-left:auto">全部渠道</a>{% endif %}</div>
-<div class="chw"><nav class="chs" aria-label="渠道内页面">{% for g,items in menu %}<h4>{{ _(g) }}</h4>{% for k,l in items %}{% set cnt = n.ships if k=='ship' else n.props if k=='appr' else n.tasks if k=='todo' else 0 %}<a href="/channels/{{ c.id }}/{{ k }}" class="{{ 'on' if k==page }}">{{ _(l) }}{% if cnt %}<span class="n">{{ cnt }}</span>{% endif %}</a>{% endfor %}{% endfor %}</nav><div>
+<div class="chw"><nav class="chs" aria-label="渠道内页面">{% for g,items in menu %}<h4>{{ _(g) }}</h4>{% for k,l in items %}{% set cnt = n.ships if k=='ship' else n.accept if k=='orders' and c.kind=='bestbuy' else n.props if k=='appr' else n.tasks if k=='todo' else 0 %}<a href="/channels/{{ c.id }}/{{ k }}" class="{{ 'on' if k==page }}">{{ _(l) }}{% if cnt %}<span class="n">{{ cnt }}</span>{% endif %}</a>{% endfor %}{% endfor %}</nav><div>
 
 {% if page=='ov' %}
-<div class="head"><div><h1>{{ c.name }}</h1><div class="muted sm">今天要看的事。订单目前只同步自发货（FBM）订单；其他数据接上后会显示在各自的页面。</div></div></div>
-<div class="kpis"><div class="kpi"><b>{{ todo|length }}</b><span>FBM 待发订单</span></div><div class="kpi"><b class="{{ 'bad' if late }}">{{ late|length }}</b><span>已过发货截止</span></div><div class="kpi"><b>{{ due_today|length }}</b><span>今天必须发</span></div><div class="kpi"><b>{{ n.props }}</b><span>待批准</span></div><div class="kpi"><b>{{ n.tasks }}</b><span>人工待办</span></div></div>
+<div class="head"><div><h1>{{ c.name }}</h1><div class="muted sm">今天要看的事。{% if c.kind=='amazon' %}订单目前只同步自发货（FBM）订单；{% endif %}其他数据接上后会显示在各自的页面。</div></div></div>
+{% if c.kind=='bestbuy' and not bb.has_key %}<div class="card"><b>还没有连接 Best Buy。</b> <a href="/channels/{{ c.id }}/set">去设置里保存 API Key</a></div>{% endif %}
+<div class="kpis">{% if c.kind=='bestbuy' %}<div class="kpi"><b class="{{ 'bad' if toaccept }}">{{ toaccept|length }}</b><span>待接单</span></div>{% endif %}<div class="kpi"><b>{{ todo|length }}</b><span>{{ 'FBM 待发订单' if c.kind=='amazon' else '待发货' }}</span></div><div class="kpi"><b class="{{ 'bad' if late }}">{{ late|length }}</b><span>已过发货截止</span></div><div class="kpi"><b>{{ due_today|length }}</b><span>今天必须发</span></div><div class="kpi"><b>{{ n.props }}</b><span>待批准</span></div><div class="kpi"><b>{{ n.tasks }}</b><span>人工待办</span></div></div>
 <div class="card"><b>上次同步：</b>{{ last_sync[:16]|replace('T',' ') if last_sync else '还没有同步' }}{% if last_err %}<div class="bad sm">{{ last_err }}</div>{% endif %}<div class="sm muted" style="margin-top:6px">每 5 分钟自动同步一次。</div></div>
-{% if late %}<div class="card"><h3>已过发货截止</h3><ul>{% for o in late %}<li><b>{{ o.order_id }}</b> · 截止 {{ o.ship_by|replace('T',' ') }}</li>{% endfor %}</ul><a href="/channels/{{ c.id }}/ship">去 FBM 发货</a></div>{% endif %}
+{% if late %}<div class="card"><h3>已过发货截止</h3><ul>{% for o in late %}<li><b>{{ o.order_id }}</b> · 截止 {{ o.ship_by|replace('T',' ') }}</li>{% endfor %}</ul><a href="/channels/{{ c.id }}/ship">去发货</a></div>{% endif %}
 
 {% elif page=='ship' %}
-<div class="head"><div><h1>FBM 发货</h1><div class="muted sm">每天的节奏：白天新单自动进来（每 5 分钟），有新单会通知你；晚上把所有待发订单的面单打出来；第二天早上照拣货单拿货、打包、核对；交给快递后把运单号回传亚马逊，确认发货。</div></div>
+{% if ship_chs|length > 1 %}<div class="acts" style="margin-bottom:10px">{% for x in ship_chs %}<a class="btn sm {{ '' if x.c.id==c.id else 'ghost' }}" href="/channels/{{ x.c.id }}/ship">{{ x.c.name }}{% if x.n.ships %} · {{ x.n.ships }}{% endif %}</a>{% endfor %}</div>{% endif %}
+<div class="head"><div><h1>{{ 'FBM 发货' if c.kind=='amazon' else '发货 · Best Buy' }}</h1><div class="muted sm">每天的节奏：白天新单自动进来（每 5 分钟），有新单会通知你；{% if c.kind=='bestbuy' %}Best Buy 的新单要先接单；{% endif %}晚上把所有待发订单的面单打出来；第二天早上照拣货单拿货、打包、核对；交给快递后把运单号回传{{ pname }}，确认发货。</div></div>
 <div class="acts"><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn ghost sm" name="act" value="sync">立即同步</button></form></div></div>
 {% set nl = todo|selectattr('label_at','none')|list|length %}{% set np = todo|rejectattr('label_at','none')|selectattr('packed_at','none')|list|length %}{% set nc = todo|rejectattr('packed_at','none')|list|length %}
 <div class="steps"><div class="kpi {{ 'on' if nl }}"><span>第 1 步 · 晚上</span><b>打面单</b><span>{{ nl }} 单还没打</span></div><div class="kpi {{ 'on' if not nl and np }}"><span>第 2 步 · 早上</span><b>拣货、打包、核对</b><span>{{ np }} 单待打包</span></div><div class="kpi {{ 'on' if nc }}"><span>第 3 步</span><b>运单号回传、确认发货</b><span>{{ nc }} 单已打包</span></div>
 <div class="kpi"><span>最早截止</span><b class="{{ 'bad' if late }}">{{ (todo[0].ship_by|replace('T',' '))[:16] if todo and todo[0].ship_by else '—' }}</b><span>截止前必须确认发货</span></div></div>
 <div class="sm muted" style="margin:-4px 0 12px">上次同步：{{ last_sync[:16]|replace('T',' ') if last_sync else '还没有同步' }}{% if last_err %} · <span class="bad">{{ last_err }}</span>{% endif %}{% if pending %} · 还有 {{ pending|length }} 个订单等买家付款，付款后才会出现在下面{% endif %}</div>
+{% if toaccept %}<div class="card" id="accept" style="border-color:var(--red-d)"><h3>待接单（{{ toaccept|length }}）</h3><p class="sm muted">Best Buy 要求先接单，接了才能发货；超时不接会被自动取消，影响店铺评分。拒单要管理员批准。</p>
+<table class="tbl small"><tr><th>订单号</th><th>商品</th><th>下单</th><th>状态</th><th></th></tr>{% for o in toaccept %}<tr><td><b>{{ o.order_id }}</b></td><td>{% for i in o.it %}<div><b>{{ i.sku }}</b> × {{ i.qty }} {{ i.title }}</div>{% endfor %}</td><td>{{ o.purchased_at|replace('T',' ') }}</td>
+<td>{% if o.accept_status=='pending' %}<span class="tag2 warn">等批准</span>{% elif o.accept_status=='error' %}<span class="tag2 bad">Best Buy 没接受</span><div class="sm bad">{{ o.accept_err }}</div>{% elif o.accept_status=='accepted' %}<span class="tag2 ok">已接单，等扣款</span>{% else %}<span class="tag2 bad">待接单</span>{% endif %}</td>
+<td>{% if o.accept_status not in ('pending','accepted') %}<form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ o.id }}"><input type="hidden" name="back" value="accept"><button class="btn sm" name="act" value="accept">接单</button> <button class="lnk sm" name="act" value="refuse">拒单…</button></form>{% endif %}</td></tr>{% endfor %}</table>
+{% if toaccept|length > 1 %}<form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="back" value="accept"><button class="btn ghost sm" name="act" value="accept_all">全部接单</button></form>{% endif %}</div>{% endif %}
 <div class="card tblwrap" id="list"><table class="tbl small"><tr><th>订单号</th><th>商品</th><th class="r">数量</th><th>寄往</th><th>截止</th><th>进度</th><th>承运商 / 运单号</th></tr>
 {% for o in todo %}<tr><td><b>{{ o.order_id }}</b>{% if o.first_seen and o.first_seen[:10]==today %} <span class="tag2 bad">新</span>{% endif %}<div class="muted sm">{{ o.purchased_at|replace('T',' ') }}</div></td>
 <td>{% for i in o.it %}<div><b>{{ i.sku }}</b> {{ i.title }}</div>{% else %}<span class="muted">没有明细</span>{% endfor %}</td><td class="r">{{ o.it|sum(attribute='qty') }}</td><td>{{ o.city }} {{ o.region }}<div class="muted sm">{{ o.postal }}</div></td>
 <td class="{{ 'bad' if o.ship_by and o.ship_by[:10] < today }}">{{ o.ship_by|replace('T',' ') }}</td>
-<td>{% if o.confirm_status=='pending' %}<span class="tag2 warn">等批准</span>{% elif o.confirm_status=='error' %}<span class="tag2 bad">亚马逊没接受</span><div class="sm bad">{{ o.confirm_err }}</div>{% elif o.packed_at %}<span class="tag2 ok">已打包</span>{% elif o.label_at %}<span class="tag2 warn">面单已打</span>{% else %}<span class="tag2">待打单</span>{% endif %}
+<td>{% if o.confirm_status=='pending' %}<span class="tag2 warn">等批准</span>{% elif o.confirm_status=='error' %}<span class="tag2 bad">{{ pname }}没接受</span><div class="sm bad">{{ o.confirm_err }}</div>{% elif o.packed_at %}<span class="tag2 ok">已打包</span>{% elif o.label_at %}<span class="tag2 warn">面单已打</span>{% else %}<span class="tag2">待打单</span>{% endif %}
 {% if o.label_at %}<form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ o.id }}"><input type="hidden" name="back" value="list">{% if o.packed_at %}{% if o.confirm_status not in ('pending',) %}<button class="lnk sm" name="act" value="unpack">撤销打包</button>{% endif %}{% else %}<button class="btn sm" name="act" value="pack">已打包</button>{% endif %}</form>{% endif %}</td>
 <td><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ o.id }}"><input type="hidden" name="act" value="track"><input type="hidden" name="back" value="list">
 <select name="carrier" aria-label="承运商">{% for cr in CARRIERS %}<option {{ 'selected' if cr==(o.carrier or 'Canada Post') }}>{{ cr }}</option>{% endfor %}</select> <input name="tracking" value="{{ o.tracking or '' }}" placeholder="运单号" style="width:11em" aria-label="运单号"> <button class="lnk sm">保存</button></form></td></tr>
-{% else %}<tr><td colspan="7" class="empty">没有待发的 FBM 订单。</td></tr>{% endfor %}</table></div>
+{% else %}<tr><td colspan="7" class="empty">没有待发的订单。</td></tr>{% endfor %}</table></div>
 {% if todo %}
-<div class="card"><h3>① 打面单（晚上）</h3><p class="sm muted">面单由员工手动打：在 Seller Central 用亚马逊“购买配送”，或在承运商网站上打。打好后点下面的按钮，订单进入第 2 步。在 Seller Central 买的面单，亚马逊会自动确认发货，这里同步后会自动变成已发货，不用再填运单号。</p>
+<div class="card"><h3>① 打面单（晚上）</h3>{% if c.kind=='bestbuy' %}<p class="sm muted">面单由员工在承运商网站上手动打。打好后点下面的按钮，订单进入第 2 步。</p>{% else %}<p class="sm muted">面单由员工手动打：在 Seller Central 用亚马逊“购买配送”，或在承运商网站上打。打好后点下面的按钮，订单进入第 2 步。在 Seller Central 买的面单，亚马逊会自动确认发货，这里同步后会自动变成已发货，不用再填运单号。</p>{% endif %}
 <div class="acts"><a class="btn ghost sm" href="/channels/{{ c.id }}/ship/print?k=pick" target="_blank">打印拣货单</a><a class="btn ghost sm" href="/channels/{{ c.id }}/ship/print?k=slip" target="_blank">打印装箱单</a>
 <form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="back" value="list"><button class="btn sm" name="act" value="labels" {{ 'disabled' if not nl }}>{{ nl }} 张面单已打好</button></form></div></div>
 <div class="card"><h3>拣货单（按 SKU 合并）</h3><table class="tbl small"><tr><th>SKU</th><th>商品</th><th class="r">总件数</th></tr>{% for k,v in pick %}<tr><td><b>{{ k }}</b></td><td>{{ v[0] }}</td><td class="r"><b>{{ v[1] }}</b></td></tr>{% endfor %}</table></div>
 <div class="card"><h3>批量填运单号</h3><p class="sm muted">在承运商网站打的面单，把运单号贴在这里，每行一个：订单号 承运商 运单号（承运商可省略，默认 Canada Post）。</p>
 <form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="track"><textarea name="bulk" rows="4" placeholder="702-4418231 Canada Post 7023 1234 5678 90"></textarea><div><button class="btn ghost sm">保存运单号</button></div></form></div>
-<div class="card"><h3>③ 确认发货</h3><p class="sm muted">已打包、有运单号的订单一起回传亚马逊。{% if not wh %}在“设置”里可以选择不用等批准直接回传。{% endif %}亚马逊不接受就停下，原因写在订单上，不会换参数重试。</p>
+<div class="card"><h3>③ 确认发货</h3><p class="sm muted">已打包、有运单号的订单一起回传{{ pname }}{% if c.kind=='bestbuy' %}（先填运单号，再确认发货；成功后从仓库扣库存）{% endif %}。{% if not wh %}在“设置”里可以选择不用等批准直接回传。{% endif %}{{ pname }}不接受就停下，原因写在订单上，不会换参数重试。</p>
 <form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" name="act" value="confirm" {{ 'disabled' if not nc }}>回传运单号，确认发货（{{ nc }}）</button></form></div>
 {% endif %}
 
 {% elif page=='orders' %}
-<div class="head"><div><h1>订单</h1><div class="muted sm">最近同步到的 FBM 订单，包括已发货和已取消的。</div></div></div>
-<div class="card tblwrap"><table class="tbl small"><tr><th>订单号</th><th>下单</th><th>商品</th><th>亚马逊状态</th><th>发货</th>{% if fin and not wh %}<th class="r">金额</th>{% endif %}</tr>
-{% for o in all_orders %}<tr><td><b>{{ o.order_id }}</b></td><td>{{ o.purchased_at|replace('T',' ') }}</td><td>{% for i in o.it %}<div>{{ i.sku }} × {{ i.qty }}</div>{% endfor %}</td><td>{{ o.status }}</td>
+<div class="head"><div><h1>订单</h1><div class="muted sm">最近同步到的{{ ' FBM' if c.kind=='amazon' }}订单，包括已发货和已取消的。</div></div></div>
+<div class="card tblwrap"><table class="tbl small"><tr><th>订单号</th><th>下单</th><th>商品</th><th>{{ pname }}状态</th><th>发货</th>{% if fin and not wh %}<th class="r">金额</th>{% endif %}</tr>
+{% for o in all_orders %}<tr><td><b>{{ o.order_id }}</b></td><td>{{ o.purchased_at|replace('T',' ') }}</td><td>{% for i in o.it %}<div>{{ i.sku }} × {{ i.qty }}</div>{% endfor %}</td><td>{{ STZ.get(o.pstate, o.pstate) if c.kind=='bestbuy' else o.status }}</td>
 <td>{% if o.confirm_status=='done' %}<span class="tag2 ok">已确认</span> {{ o.carrier }} {{ o.tracking }}{% elif o.status in ('Unshipped','PartiallyShipped') %}<span class="tag2 warn">待发</span>{% endif %}</td>{% if fin and not wh %}<td class="r">{{ '%.2f'|format(o.total) if o.total is not none }} {{ o.currency }}</td>{% endif %}</tr>
 {% else %}<tr><td colspan="6" class="empty">还没有订单。</td></tr>{% endfor %}</table></div>
 
 {% elif page=='appr' %}
-<div class="head"><div><h1>待批准</h1><div class="muted sm">会改动亚马逊的操作先在这里排队。系统先自动检查，你批准后才执行；执行后核对结果；亚马逊报错就停下，原文写在这里，不会换参数重试。</div></div></div>
-{% for p in props %}<div class="card"><div class="head" style="margin:0"><div><b>{% if p.kind=='confirm_ship' %}确认发货：{{ p.ref_order }}{% else %}{{ p.title }}{% endif %}</b><div class="muted sm">{{ p.why }} · 风险：{{ '低风险' if p.risk=='low' else '动钱或对外' }} · {{ p.created_at[:16]|replace('T',' ') }}</div></div>
-<span class="tag2 {{ 'warn' if p.status=='open' else 'ok' if p.status=='done' else 'bad' }}">{{ {'open':'待批准','done':'已执行','failed':'亚马逊没接受','rejected':'已拒绝','blocked':'检查没通过'}.get(p.status, p.status) }}</span></div>
-<ul class="sm">{% for ck in p.ck %}<li class="{{ '' if ck[1] else 'bad' }}">{{ '✓' if ck[1] else '✗' }} {{ _(ck[0]) }}</li>{% endfor %}</ul>{% if p.status=='done' %}<div class="sm">亚马逊已收到发货确认。</div>{% elif p.result %}<div class="sm bad">{{ p.result }}</div>{% endif %}
+<div class="head"><div><h1>待批准</h1><div class="muted sm">会改动{{ pname }}的操作先在这里排队。系统先自动检查，你批准后才执行；执行后核对结果；{{ pname }}报错就停下，原文写在这里，不会换参数重试。</div></div></div>
+{% for p in props %}<div class="card"><div class="head" style="margin:0"><div><b>{% if p.kind=='confirm_ship' %}确认发货：{{ p.ref_order }}{% else %}{{ p.title }}{% endif %}</b><div class="muted sm">{{ p.why }} · 风险：{{ '低风险' if p.risk=='low' else '影响店铺评分，只有管理员能批准' if p.risk=='high' else '动钱或对外，只有管理员能批准' }} · {{ p.created_at[:16]|replace('T',' ') }}</div></div>
+<span class="tag2 {{ 'warn' if p.status=='open' else 'ok' if p.status=='done' else 'bad' }}">{{ {'open':'待批准','done':'已执行','failed':pname+'没接受','rejected':'已拒绝','blocked':'检查没通过'}.get(p.status, p.status) }}</span></div>
+<ul class="sm">{% for ck in p.ck %}<li class="{{ '' if ck[1] else 'bad' }}">{{ '✓' if ck[1] else '✗' }} {{ _(ck[0]) }}</li>{% endfor %}</ul>{% if p.status=='done' %}<div class="sm">{{ p.result or (pname + '已收到发货确认。') }}</div>{% elif p.result %}<div class="sm bad">{{ p.result }}</div>{% endif %}
 {% if p.status=='open' %}<form method="post" class="acts"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ p.id }}"><button class="btn sm" name="act" value="approve">批准并执行</button><button class="btn ghost sm" name="act" value="reject">拒绝</button></form>{% endif %}</div>
 {% else %}<div class="card empty">没有待批准的事。</div>{% endfor %}
 
 {% elif page=='todo' %}
-<div class="head"><div><h1>人工待办</h1><div class="muted sm">亚马逊没有 API、只能在 Seller Central 做的事：回复买家、退货退款、A-to-z、身份验证、政策警告。</div></div></div>
+<div class="head"><div><h1>人工待办</h1><div class="muted sm">{% if c.kind=='bestbuy' %}要在 Best Buy 后台手动做的事：已批准的改价、没对应到产品的扣库存、退货和事件（第 3 期会自动拉进来）。{% else %}亚马逊没有 API、只能在 Seller Central 做的事：回复买家、退货退款、A-to-z、身份验证、政策警告。{% endif %}</div></div></div>
 <div class="card tblwrap"><table class="tbl small"><tr><th>事项</th><th>截止</th><th></th></tr>{% for t in tasks %}<tr class="{{ 'muted' if t.done_at }}"><td><b>{{ t.title }}</b>{% if t.why %}<div class="sm muted">{{ t.why }}</div>{% endif %}</td><td>{{ t.due or '' }}</td>
 <td>{% if t.done_at %}已完成 {{ t.done_at[:10] }}{% else %}<a href="{{ t.link }}" target="_blank" rel="noopener">去后台</a> <form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ t.id }}"><button class="lnk" name="act" value="task_done">完成</button></form>{% endif %}</td></tr>
 {% else %}<tr><td colspan="3" class="empty">没有待办。</td></tr>{% endfor %}</table></div>
@@ -67,19 +74,53 @@
 {% elif page=='sync' %}
 <div class="head"><div><h1>数据来源与同步</h1><div class="muted sm">每类数据从哪里来、多久更新一次。做不到实时的会写明。</div></div></div>
 <div class="card tblwrap"><table class="tbl small"><tr><th>数据</th><th>来源</th><th>频率</th><th>状态</th></tr>
-<tr><td><b>FBM 订单</b></td><td>SP-API Orders</td><td>每 5 分钟</td><td>{% if last_err %}<span class="tag2 bad">出错</span> <span class="sm">{{ last_err }}</span>{% elif last_sync %}<span class="tag2 ok">已接通</span> {{ last_sync[:16]|replace('T',' ') }}{% else %}<span class="tag2 warn">等第一次同步</span>{% endif %}</td></tr>
+{% if c.kind=='bestbuy' %}<tr><td><b>订单</b></td><td>Mirakl OR11</td><td>每 5 分钟</td><td>{% if last_err %}<span class="tag2 bad">出错</span> <span class="sm">{{ last_err }}</span>{% elif last_sync %}<span class="tag2 ok">已接通</span> {{ last_sync[:16]|replace('T',' ') }}{% else %}<span class="tag2 warn">等第一次同步</span>{% endif %}</td></tr>
+<tr><td><b>接单、运单号、确认发货</b></td><td>Mirakl OR21、OR23、OR24</td><td>每单一次</td><td>{{ '不用等批准' if auto_low else '先进待批准' }}</td></tr>
+<tr><td><b>承运商列表</b></td><td>Mirakl SH21</td><td>每周</td><td>{{ bb.carriers|length }} 家</td></tr>
+<tr><td><b>报价与库存</b></td><td>Mirakl OF21（读）、STO01（推送库存）</td><td>每小时</td><td>{% if bb.offers_at %}<span class="tag2 ok">已接通</span> {{ bb.offers_at[:16]|replace('T',' ') }}{% else %}<span class="tag2 warn">还没读取</span>{% endif %}</td></tr>
+{% else %}<tr><td><b>FBM 订单</b></td><td>SP-API Orders</td><td>每 5 分钟</td><td>{% if last_err %}<span class="tag2 bad">出错</span> <span class="sm">{{ last_err }}</span>{% elif last_sync %}<span class="tag2 ok">已接通</span> {{ last_sync[:16]|replace('T',' ') }}{% else %}<span class="tag2 warn">等第一次同步</span>{% endif %}</td></tr>
+{% endif %}
 {% for g,items in menu %}{% for k,l in items %}{% if SPEC[k] %}<tr><td>{{ _(l) }}</td><td>{{ _(SPEC[k][1]) }}</td><td>{{ _(SPEC[k][2]) }}</td><td><span class="tag2">还没接</span></td></tr>{% endif %}{% endfor %}{% endfor %}
-<tr><td>买家消息、A-to-z、政策警告</td><td>没有 API</td><td>—</td><td>人工待办</td></tr></table></div>
+{% if c.kind=='amazon' %}<tr><td>买家消息、A-to-z、政策警告</td><td>没有 API</td><td>—</td><td>人工待办</td></tr>{% endif %}</table></div>
+{% if c.kind=='bestbuy' %}<div class="card tblwrap"><div class="head" style="margin:0"><h3>库存推送记录</h3><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn ghost sm" name="act" value="jobs_check">更新结果</button></form></div>
+<table class="tbl small"><tr><th>时间</th><th>导入号</th><th>结果</th><th>内容</th></tr>{% for j in jobs %}<tr><td>{{ j.created_at[:16]|replace('T',' ') }}</td><td>{{ j.ref }}</td><td><span class="tag2 {{ 'ok' if j.status=='COMPLETE' else 'bad' if j.status in ('error','FAILED') else 'warn' }}">{{ {'sent':'已发送','COMPLETE':'完成','error':'有错误','FAILED':'失败'}.get(j.status, j.status) }}</span></td><td class="sm" style="white-space:pre-wrap">{{ (j.detail or '')[:400] }}</td></tr>{% else %}<tr><td colspan="4" class="empty">还没有推送过。</td></tr>{% endfor %}</table></div>{% endif %}
 
 {% elif page=='set' %}
 <div class="head"><div><h1>设置</h1><div class="muted sm">这个渠道的规则。所有操作都记在“操作日志”里。</div></div></div>
 <form method="post" class="card form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="settings">
-<label class="row"><input type="checkbox" name="auto_low" {{ 'checked' if auto_low }}> 低风险操作（确认发货）不用等批准，直接回传亚马逊</label>
-<label class="row"><input type="checkbox" name="notify_admins" {{ 'checked' if notify_admins }}> 有新 FBM 订单时也通知公司管理员（仓库发货员工总会收到）</label>
+<label class="row"><input type="checkbox" name="auto_low" {{ 'checked' if auto_low }}> 低风险操作（{{ '接单、确认发货' if c.kind=='bestbuy' else '确认发货' }}）不用等批准，直接回传{{ pname }}</label>
+<label class="row"><input type="checkbox" name="notify_admins" {{ 'checked' if notify_admins }}> 有新订单时也通知公司管理员（仓库发货员工总会收到）</label>
 <div class="sm muted">改价、广告预算、优惠券、Deal、退款和对外消息，永远要管理员批准。</div>
 {% if me.role in ('admin','super') %}<div><button class="btn sm">保存</button></div>{% endif %}</form>
 <div class="card"><h3>仓库发货员工</h3>{% if ship_users %}<ul>{% for u in ship_users %}<li>{{ u.display_name or u.username }}</li>{% endfor %}</ul>{% else %}<p class="sm muted">还没有。在“用户与权限”里添加用户，身份选“仓库发货”。</p>{% endif %}</div>
-<div class="card"><h3>亚马逊连接</h3><p class="sm">{{ '测试数据（Sandbox）' if env=='sandbox' else '正式数据' }} · <a href="/amazon/connect">管理密钥</a> · <a href="/activity">操作日志</a></p></div>
+{% if c.kind=='bestbuy' %}
+<form method="post" class="card form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="bb_settings"><h3>Best Buy 规则</h3>
+<label class="row"><input type="checkbox" name="auto_accept" {{ 'checked' if bb.auto_accept }}> 有货自动接单（每个商品都对应到 Portal 产品、仓库有足够库存时才接）</label>
+<label class="row"><input type="checkbox" name="auto_stock" {{ 'checked' if bb.auto_stock }}> 库存每小时自动推送到 Best Buy（不勾就进待批准）</label>
+<label>Best Buy 订单从哪个仓库发<select name="loc">{% for k,l in LOCS %}<option value="{{ k }}" {{ 'selected' if k==bb.loc }}>{{ l }}</option>{% endfor %}</select></label>
+<label>默认安全库存（每个产品留多少件不推到 Best Buy）<input name="safety" value="{{ bb.safety }}" inputmode="numeric" style="width:6em"></label>
+{% if me.role in ('admin','super') %}<div><button class="btn sm">保存</button></div>{% endif %}</form>
+<div class="card"><h3>Best Buy 连接</h3>
+<p class="sm">{% if bb.has_key %}{% if bb.ok %}<span class="tag2 ok">已连接</span> {{ bb.shop }}{% if bb.shop_id %}（店铺号 {{ bb.shop_id }}）{% endif %}{% else %}<span class="tag2 bad">连接测试没通过</span> <span class="bad">{{ bb.err }}</span>{% endif %} · {{ '测试环境' if bb.mode=='test' else '正式环境' }} · 上次检查 {{ bb.checked|replace('T',' ') }}{% else %}还没有保存 API Key。{% endif %}</p>
+{% if me.role in ('admin','super') %}<form method="post" class="form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="bb_connect">
+<label class="full">API Key（在 Best Buy 后台右上角头像 → Personal settings → API key 生成；保存后不再显示{% if bb.has_key %}，留空就保持原来的{% endif %}）<input name="key" type="password" autocomplete="off" spellcheck="false"></label>
+<label>环境<select name="mode"><option value="prod" {{ 'selected' if bb.mode=='prod' }}>正式（marketplace.bestbuy.ca）</option><option value="test" {{ 'selected' if bb.mode=='test' }}>测试</option></select></label>
+<div class="full"><button class="btn sm">保存并测试连接</button></div></form>{% endif %}
+<p class="sm muted">Key 只存在服务器上，加密保存。离职或泄露时在 Best Buy 后台重新生成，再贴到这里。<a href="/activity">操作日志</a></p></div>
+{% else %}<div class="card"><h3>亚马逊连接</h3><p class="sm">{{ '测试数据（Sandbox）' if env=='sandbox' else '正式数据' }} · <a href="/amazon/connect">管理密钥</a> · <a href="/activity">操作日志</a></p></div>{% endif %}
+
+{% elif page=='offers' %}
+<div class="head"><div><h1>报价与库存</h1><div class="muted sm">每个 Best Buy 报价对应一个 Portal 产品。应推数量 = {{ bb.loc }} 仓的库存 − 安全库存。推送库存{{ '每小时自动进行' if bb.auto_stock else '先进待批准' }}；改价永远要管理员批准。</div></div>
+<div class="acts"><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn ghost sm" name="act" value="offers_sync">从 Best Buy 读取</button> <button class="btn sm" name="act" value="push">推送库存（{{ offers|selectattr('diff')|list|length }}）</button></form></div></div>
+<div class="sm muted" style="margin:-4px 0 12px">上次读取：{{ bb.offers_at[:16]|replace('T',' ') if bb.offers_at else '还没有读取' }}</div>
+<div class="card tblwrap"><table class="tbl small"><tr><th>报价 SKU</th><th>商品</th><th>对应 Portal 产品</th><th class="r">Best Buy 价格</th><th class="r">Best Buy 数量</th><th class="r">仓库库存</th><th class="r">安全库存</th><th class="r">应推数量</th><th>改价</th></tr>
+{% for o in offers %}<tr class="{{ 'muted' if not o.active }}"><td><b>{{ o.offer_sku }}</b><div class="sm muted">{{ o.product_sku }}{% if o.upc %} · UPC {{ o.upc }}{% endif %}</div>{% if o.state and o.state!='11' %}<div class="sm muted">状态 {{ o.state }}</div>{% endif %}</td><td>{{ o.title }}</td>
+<td><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="map"><input type="hidden" name="id" value="{{ o.id }}"><select name="product_id" onchange="this.form.submit()" aria-label="对应产品"><option value="">— 还没对应 —</option>{% for p in prods %}<option value="{{ p.id }}" {{ 'selected' if p.id==o.product_id }}>{{ p.sku }} {{ p.name }}</option>{% endfor %}</select></form></td>
+<td class="r">{{ '$%.2f'|format(o.price) if o.price is not none }}{% if o.disc_price %}<div class="sm ok">折扣 ${{ '%.2f'|format(o.disc_price) }}</div>{% endif %}</td><td class="r">{{ o.qty }}</td><td class="r">{{ o.have if o.have is not none else '—' }}</td>
+<td class="r"><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="safety"><input type="hidden" name="id" value="{{ o.id }}"><input name="safety" value="{{ o.safety if o.safety is not none else '' }}" placeholder="{{ o.sf }}" inputmode="numeric" style="width:4em" aria-label="安全库存" onchange="this.form.submit()"></form></td>
+<td class="r {{ 'bad' if o.diff }}"><b>{{ o.should if o.should is not none else '—' }}</b>{% if o.pushed_at %}<div class="sm muted">上次推 {{ o.pushed_qty }} · {{ o.pushed_at[5:16]|replace('T',' ') }}</div>{% endif %}</td>
+<td><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="price"><input type="hidden" name="id" value="{{ o.id }}"><input name="price" inputmode="decimal" placeholder="新价格" style="width:6em" aria-label="新价格"> <button class="lnk sm">提议</button></form></td></tr>
+{% else %}<tr><td colspan="9" class="empty">还没有报价。点“从 Best Buy 读取”。</td></tr>{% endfor %}</table></div>
 
 {% elif SPEC[page] %}
 {% set s = SPEC[page] %}<div class="head"><div><h1>{% for g,items in menu %}{% for k,l in items %}{% if k==page %}{{ _(l) }}{% endif %}{% endfor %}{% endfor %}</h1></div></div>

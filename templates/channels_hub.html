@@ -1,11 +1,14 @@
 {% extends 'base.html' %}{% block title %}渠道{% endblock %}{% block body %}
 <div class="head"><div><h1>渠道</h1><div class="muted sm">每个卖货的地方一个渠道：每个亚马逊店铺、每个网站、经销商。每个渠道的数据分开放，这里只看汇总和要你处理的事。</div></div></div>
-<div class="kpis"><div class="kpi"><b>{{ n.ships }}</b><span>FBM 待发订单</span></div><div class="kpi"><b>{{ n.props }}</b><span>待批准</span></div><div class="kpi"><b>{{ n.tasks }}</b><span>人工待办</span></div><div class="kpi"><b>{{ '测试数据' if env=='sandbox' else '正式数据' }}</b><span>亚马逊连接</span></div></div>
-<div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>类型</th><th class="r">FBM 待发</th><th class="r">待批准</th><th class="r">人工待办</th><th></th></tr>
+<div class="kpis"><div class="kpi"><b>{{ n.ships }}</b><span>待发订单</span></div><div class="kpi"><b>{{ n.props }}</b><span>待批准</span></div><div class="kpi"><b>{{ n.tasks }}</b><span>人工待办</span></div><div class="kpi"><b>{{ '测试数据' if env=='sandbox' else '正式数据' }}</b><span>亚马逊连接</span></div></div>
+<div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>类型</th><th class="r">待发</th><th class="r">待批准</th><th class="r">人工待办</th><th></th></tr>
 {% for r in rows %}<tr><td><b>{{ _(r.c.name) if r.c.kind=='dist' else r.c.name }}</b></td><td>{{ _(KINDS.get(r.c.kind, r.c.kind)) }}</td><td class="r">{{ r.n.ships or '' }}</td><td class="r">{{ r.n.props or '' }}</td><td class="r">{{ r.n.tasks or '' }}</td>
 <td>{% if r.c.kind=='dist' %}<a href="/porders">打开</a>{% else %}<a href="/channels/{{ r.c.id }}/{{ 'ov' }}">打开</a>{% endif %}</td></tr>{% endfor %}
 {% if not rows %}<tr><td colspan="6" class="empty">还没有渠道。</td></tr>{% endif %}</table></div>
 <p class="muted sm">亚马逊店铺：在“亚马逊”页面连好卖家账号后自动出现在这里。每个店铺是一家公司，用右上角切换公司。</p>
+{% if me.role in ('admin','super') and not rows|selectattr('c.kind','equalto','bestbuy')|list %}<h2>连接 Best Buy 店铺</h2><form method="post" action="/channels/bestbuy" class="card form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label class="full">API Key（Best Buy 后台右上角头像 → Personal settings → API key；保存后不再显示）<input name="key" type="password" autocomplete="off" spellcheck="false" required></label>
+<label>环境<select name="mode"><option value="prod">正式（marketplace.bestbuy.ca）</option><option value="test">测试</option></select></label><div class="full"><button class="btn">保存并测试连接</button></div></form>{% endif %}
 {% if props %}<h2>待批准（全部渠道）</h2><div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>内容</th><th>提出时间</th><th></th></tr>
 {% for p in props %}<tr><td>{{ p.cname }}</td><td><b>{% if p.kind=='confirm_ship' %}确认发货：{{ p.title.split('：')[-1] }}{% else %}{{ p.title }}{% endif %}</b><div class="muted sm">{{ p.why }}</div></td><td>{{ p.created_at[:16]|replace('T',' ') }}</td><td><a href="/channels/{{ p.channel_id }}/appr">去批准</a></td></tr>{% endfor %}</table></div>{% endif %}
 {% if tasks %}<h2>人工待办（全部渠道）</h2><div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>事项</th><th>截止</th><th></th></tr>

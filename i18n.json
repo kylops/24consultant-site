@@ -10638,5 +10638,93 @@
  "预计 {d} 开始": {
   "en": "expected start {d}",
   "fr": "début prévu le {d}"
+ },
+ "Best Buy": {
+  "en": "Best Buy",
+  "fr": "Best Buy"
+ },
+ "Best Buy 上的数量已经和 Portal 一致，不用推送。": {
+  "en": "Quantities on Best Buy already match the portal; nothing to push.",
+  "fr": "Les quantités sur Best Buy correspondent déjà au portail; rien à envoyer."
+ },
+ "Best Buy 已收到拒单。": {
+  "en": "Best Buy received the refusal.",
+  "fr": "Best Buy a reçu le refus."
+ },
+ "Best Buy 已收到接单。": {
+  "en": "Best Buy received the acceptance.",
+  "fr": "Best Buy a reçu l’acceptation."
+ },
+ "Best Buy 没有接受：{e}": {
+  "en": "Best Buy did not accept it: {e}",
+  "fr": "Best Buy ne l’a pas accepté : {e}"
+ },
+ "{p} 已收到发货确认。": {
+  "en": "{p} received the shipment confirmation.",
+  "fr": "{p} a reçu la confirmation d’expédition."
+ },
+ "{p} 没有接受：{e}": {
+  "en": "{p} did not accept it: {e}",
+  "fr": "{p} ne l’a pas accepté : {e}"
+ },
+ "已批准，已放进人工待办。": {
+  "en": "Approved and added to the manual to-dos.",
+  "fr": "Approuvé et ajouté aux tâches manuelles."
+ },
+ "已接单 {n} 个；没成功 {e} 个（原因写在订单上）。": {
+  "en": "{n} orders accepted; {e} failed (the reason is on the order).",
+  "fr": "{n} commandes acceptées; {e} en échec (la raison est inscrite sur la commande)."
+ },
+ "已推送 {n} 个报价的库存（导入号 {i}），结果在“数据来源与同步”里看。": {
+  "en": "Stock pushed for {n} offers (import {i}); see the result under Data sources and sync.",
+  "fr": "Stock envoyé pour {n} offres (import {i}); voir le résultat dans Sources de données et synchronisation."
+ },
+ "已推送，导入号 {i}。": {
+  "en": "Pushed, import {i}.",
+  "fr": "Envoyé, import {i}."
+ },
+ "已放进待批准。": {
+  "en": "Added to approvals.",
+  "fr": "Ajouté aux approbations."
+ },
+ "已更新导入结果。": {
+  "en": "Import results updated.",
+  "fr": "Résultats des imports mis à jour."
+ },
+ "已读取 {n} 个报价。": {
+  "en": "{n} offers read.",
+  "fr": "{n} offres lues."
+ },
+ "已连接 Best Buy 店铺：{s}": {
+  "en": "Connected to the Best Buy shop: {s}",
+  "fr": "Connecté à la boutique Best Buy : {s}"
+ },
+ "拒单已放进待批准，由管理员决定。": {
+  "en": "The refusal is waiting for an admin to approve it.",
+  "fr": "Le refus attend l’approbation d’un administrateur."
+ },
+ "改价已放进待批准，由管理员决定。": {
+  "en": "The price change is waiting for an admin to approve it.",
+  "fr": "Le changement de prix attend l’approbation d’un administrateur."
+ },
+ "请填写新价格。": {
+  "en": "Please enter the new price.",
+  "fr": "Veuillez saisir le nouveau prix."
+ },
+ "请粘贴 Best Buy API Key。": {
+  "en": "Please paste the Best Buy API key.",
+  "fr": "Veuillez coller la clé API Best Buy."
+ },
+ "读取没有成功：{e}": {
+  "en": "Reading failed: {e}",
+  "fr": "La lecture a échoué : {e}"
+ },
+ "还没有保存 Best Buy API Key。": {
+  "en": "No Best Buy API key saved yet.",
+  "fr": "Aucune clé API Best Buy enregistrée."
+ },
+ "还没有承运商和运单号。": {
+  "en": "No carrier and tracking number yet.",
+  "fr": "Pas encore de transporteur ni de numéro de suivi."
  }
 }
