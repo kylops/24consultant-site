@@ -2,6 +2,7 @@
 each page's status, so a deploy can be checked without signing in. Usage, as root:
   set -a; . /etc/24portal.env; set +a; PORTAL_CHSYNC=0 PORTAL_ALERTS=0 /opt/24portal/venv/bin/python deploy/smoke.py /channels /channels/ship ..."""
 import os, sys, re
+os.environ.setdefault('PORTAL_DATA', '/var/lib/24portal')    # same folder as the service (secret key, uploads)
 os.environ.setdefault('PORTAL_CHSYNC', '0'); os.environ.setdefault('PORTAL_ALERTS', '0')
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import app as A
