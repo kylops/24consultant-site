@@ -2,8 +2,7 @@
 Only the calls the portal uses: account (connection test), orders (OR11), accept / refuse (OR21), tracking (OR23), ship (OR24),
 carriers (SH21), offers (OF21), stock import (STO01) and its status (STO02).
 A refusal from Best Buy raises with Best Buy's own words; nothing here retries with other values."""
-import csv, io, json, os
-import requests
+import csv, io, json, os, uuid, urllib.request, urllib.parse, urllib.error
 
 BASES = {'prod': 'https://marketplace.bestbuy.ca', 'test': 'https://bby-dev.mirakl.net'}
 STATES = {  # Mirakl order state -> what the shipping desk does with it
@@ -29,21 +28,30 @@ def _call(cred, method, path, params=None, body=None, files=None, raw=False):
     if not cred.get('key'): raise BBError('还没有保存 Best Buy API Key。')
     p = dict(params or {})
     if cred.get('shop_id'): p.setdefault('shop_id', cred['shop_id'])
+    url = base_of(cred) + path + ('?' + urllib.parse.urlencode(p) if p else '')
     h = {'Authorization': cred['key'], 'Accept': 'application/json'}
-    kw = dict(params=p, headers=h, timeout=40)
-    if files is not None: kw['files'] = files
-    elif body is not None: kw['json'] = body
-    elif method in ('PUT', 'POST'): kw['data'] = b''          # Mirakl wants Content-Length: 0 on empty PUTs (OR24)
-    r = requests.request(method, base_of(cred) + path, **kw)
-    if r.status_code >= 400:
-        msg = r.text[:400]
+    data = b''                                   # Mirakl wants Content-Length: 0 on empty PUTs (OR24)
+    if files is not None:
+        bnd = uuid.uuid4().hex; parts = []
+        for name, (fn, content, ctype) in files.items():
+            parts.append(('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\nContent-Type: %s\r\n\r\n' % (bnd, name, fn, ctype)).encode() + content + b'\r\n')
+        data = b''.join(parts) + ('--%s--\r\n' % bnd).encode(); h['Content-Type'] = 'multipart/form-data; boundary=' + bnd
+    elif body is not None:
+        data = json.dumps(body).encode(); h['Content-Type'] = 'application/json'
+    req = urllib.request.Request(url, data=data if method in ('PUT', 'POST') else None, headers=h, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r: content = r.read()
+    except urllib.error.HTTPError as e:
+        txt = e.read().decode('utf-8', 'replace'); msg = txt[:400]
         try:
-            j = r.json(); msg = j.get('message') or json.dumps(j, ensure_ascii=False)[:400]
+            j = json.loads(txt); msg = j.get('message') or json.dumps(j, ensure_ascii=False)[:400]
         except ValueError: pass
-        raise BBError('Best Buy %s：%s' % (r.status_code, msg))
-    if raw: return r.content
-    if not r.content: return {}
-    try: return r.json()
+        raise BBError('Best Buy %s：%s' % (e.code, msg))
+    except urllib.error.URLError as e:
+        raise BBError('连不上 Best Buy：%s' % e.reason)
+    if raw: return content
+    if not content: return {}
+    try: return json.loads(content)
     except ValueError: return {}
 
 
