@@ -5,7 +5,7 @@
 <header class="top"><a class="brand" href="/"><b>24</b>consultant<span>官网后台</span></a>
 <nav class="nav">{% set ep = request.endpoint %}
 <a href="/" class="{{ 'on' if ep=='home' }}">首页</a><a href="/inbox" class="{{ 'on' if ep=='inbox' }}">留言与求职</a><a href="/jobs" class="{{ 'on' if ep=='jobs' }}">招聘职位</a>
-<a href="/pages" class="{{ 'on' if ep in ('pages','page','block','search') }}">网站内容</a><a href="/history" class="{{ 'on' if ep=='history' }}">修改记录</a><a href="/users" class="{{ 'on' if ep=='users' }}">账户</a></nav>
+<a href="/pages" class="{{ 'on' if ep in ('pages','page','block','search') }}">网站内容</a><a href="/history" class="{{ 'on' if ep=='history' }}">修改记录</a>{% if (me()['role'] if me() else '') != 'content' %}<a href="/users" class="{{ 'on' if ep=='users' }}">账户</a>{% endif %}</nav>
 <div class="who"><a href="{{ SITE_URL }}" target="_blank" rel="noopener">打开官网 ↗</a><span>{{ me().name }}</span><form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lnk">退出</button></form></div>
 </header>{% endif %}
 <main class="wrap">{% with ms = get_flashed_messages() %}{% for m in ms %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}

@@ -13018,5 +13018,37 @@
  "（推荐），或者上传卖家后台的“日期范围报告”CSV。导入的数据会同时用在这一页、经营分析和财务会计（总账、利润表、GST/QST）里，每一行都标明销售渠道（比如 Amazon.ca）。每个 SKU 用最新批次的落地成本算利润。": {
   "en": " (recommended), or upload the Seller Central “Date Range Report” CSV. The data is used on this page, in business analysis and in accounting (ledger, income statement, GST/QST), and each row shows its sales channel (for example Amazon.ca). Profit per SKU uses the landed cost of the latest batch.",
   "fr": " (recommandé), ou téléversez le CSV « Rapport par plage de dates » de Seller Central. Les données servent sur cette page, dans l’analyse d’exploitation et en comptabilité (grand livre, état des résultats, TPS/TVQ), et chaque ligne indique son canal de vente (par exemple Amazon.ca). Le profit par SKU utilise le coût rendu du dernier lot."
+ },
+ "官网后台": {
+  "en": "Website admin",
+  "fr": "Admin du site"
+ },
+ "进入网站后台 →": {
+  "en": "Open the website admin →",
+  "fr": "Ouvrir l’admin du site →"
+ },
+ "你的账号是内容管理员：管理 24consultant.ca 的文字、图片、职位和表单留言。用现在这个账号直接进入，不用再输一次密码。": {
+  "en": "Your account is a content manager: you manage the text, images, job openings and form messages of 24consultant.ca. You go in with this account, no second password.",
+  "fr": "Votre compte est gestionnaire de contenu : vous gérez les textes, images, offres d’emploi et messages de formulaire de 24consultant.ca. Vous entrez avec ce compte, sans second mot de passe."
+ },
+ "已更新 {who} 的网站后台权限。": {
+  "en": "Website admin access updated for {who}.",
+  "fr": "Accès à l’admin du site mis à jour pour {who}."
+ },
+ "🌐 可以进网站后台": {
+  "en": "🌐 Can open the website admin",
+  "fr": "🌐 Peut ouvrir l’admin du site"
+ },
+ "内容管理员": {
+  "en": "Content manager",
+  "fr": "Gestionnaire de contenu"
+ },
+ "只管官网内容：只能进网站后台，看不到公司数据": {
+  "en": "Website content only: opens the website admin, sees no company data",
+  "fr": "Contenu du site seulement : ouvre l’admin du site, ne voit aucune donnée de l’entreprise"
+ },
+ "🌐 网站后台：可以进": {
+  "en": "🌐 Website admin: allowed",
+  "fr": "🌐 Admin du site : autorisé"
  }
 }

@@ -3950,3 +3950,5 @@ import accounting as _accounting
 _accounting.register(_sys.modules[__name__])
 import channels as _channels                 # 渠道: Amazon stores, websites, distributors; FBM shipping desk and the warehouse role
 _channels.register(_sys.modules[__name__])
+import websso as _websso                       # website admin through the portal sign-in, and the content-manager role
+_websso.register(_sys.modules[__name__])

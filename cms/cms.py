@@ -20,6 +20,7 @@ TEAM_LANG = os.environ.get('CMS_LANG', 'zh') if os.environ.get('CMS_LANG', 'zh')
 DATA = os.environ.get('CMS_DATA', '/var/lib/24cms')
 SITE_ROOT = os.environ.get('SITE_ROOT', '/var/www/24consultant')
 BASE_URL = os.environ.get('CMS_URL', 'https://cms.24consultant.ca')
+PORTAL_URL = os.environ.get('PORTAL_URL', 'https://portal.24consultant.ca').rstrip('/')
 SITE_URL = os.environ.get('SITE_URL', 'https://www.24consultant.ca')
 os.makedirs(DATA, exist_ok=True)
 INQ_DIR = os.path.join(DATA, 'inquiries'); os.makedirs(INQ_DIR, exist_ok=True)
@@ -93,7 +94,7 @@ def csrf():
     if '_csrf' not in session: session['_csrf'] = secrets.token_hex(16)
     return session['_csrf']
 app.jinja_env.globals.update(csrf=csrf, me=me, LANGS=LANGS, LN=LN, SITE_URL=SITE_URL, JOB_ST=JOB_ST)
-PUBLIC = {'login', 'setpw', 'forgot', 'web_form', 'web_jobs', 'static', 'health'}
+PUBLIC = {'login', 'setpw', 'forgot', 'web_form', 'web_jobs', 'static', 'health', 'sso'}
 @app.before_request
 def _guard():
     if request.method == 'POST' and request.endpoint not in ('web_form',):
@@ -121,7 +122,34 @@ def login():
             return redirect(nx if nx.startswith('/') and not nx.startswith('//') else '/')
         ex('INSERT INTO logins(ip,at) VALUES(?,?)', ip, now())
         flash('邮箱或密码不对。')
-    return render_template('login.html')
+    return render_template('login.html', portal=PORTAL_URL)
+
+@app.route('/sso')
+def sso():
+    """signed in from the portal: the portal gave a one-time ticket; ask the portal (server to server) whose it is"""
+    t = request.args.get('t', '')
+    if not t or len(t) > 100: return redirect(url_for('login'))
+    try:
+        import urllib.request
+        req = urllib.request.Request(PORTAL_URL + '/_bridge/sso', data=urllib.parse.urlencode({'t': t}).encode(), method='POST',
+                                     headers={'Content-Type': 'application/x-www-form-urlencoded'})
+        with urllib.request.urlopen(req, timeout=10) as r: j = json.loads(r.read())
+    except Exception:
+        j = {}
+    if not j.get('ok') or not j.get('email'):
+        flash('Portal 登录链接已失效，请从 Portal 再点一次“官网后台”。'); return redirect(url_for('login'))
+    em = j['email'].strip().lower(); role = 'content' if j.get('role') == 'content' else 'admin'
+    u = q1('SELECT * FROM users WHERE email=?', em)
+    if not u:
+        ex('INSERT INTO users(email,name,role,created_at) VALUES(?,?,?,?)', em, j.get('name') or em, role, now()); u = q1('SELECT * FROM users WHERE email=?', em)
+        logit('通过 Portal 登录，自动建立账号 ' + em)
+    elif not u['active']:
+        flash('这个账号在网站后台已被停用。'); return redirect(url_for('login'))
+    else:
+        ex('UPDATE users SET role=?, name=COALESCE(NULLIF(name,\'\'),?) WHERE id=?', role, j.get('name') or em, u['id'])
+    session.clear(); session.permanent = True; session['uid'] = u['id']
+    ex('UPDATE users SET last_login=? WHERE id=?', now(), u['id'])
+    return redirect('/')
 
 @app.route('/logout', methods=['POST'])
 def logout():
@@ -458,6 +486,7 @@ def export():
 # ---------- people who can sign in here ----------
 @app.route('/users', methods=['GET', 'POST'])
 def users():
+    if (me()['role'] or 'admin') == 'content': abort(403)          # content managers edit the site, admins manage accounts
     if request.method == 'POST':
         act = request.form.get('act')
         if act == 'add':

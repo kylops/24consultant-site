@@ -1,6 +1,8 @@
 {% extends 'base.html' %}{% block title %}登录{% endblock %}{% block body %}
 <div class="authbox"><div class="brand big"><b>24</b>consultant<span>官网后台</span></div>
-<p class="muted">管理官网的留言、求职、招聘职位和网站文字。和 Portal 分开登录。</p>
+<p class="muted">管理官网的留言、求职、招聘职位和网站文字。</p>
+<p><a class="btn wide" href="{{ portal }}/website">用 Portal 账号登录</a></p>
+<p class="muted sm">已经登录 Portal 的话会直接进来，不用再输密码。没有 Portal 账号的，用下面网站后台自己的账号登录：</p>
 <form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <label>邮箱<input name="email" type="email" autocomplete="username" required autofocus></label>
 <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
