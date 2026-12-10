@@ -292,7 +292,14 @@ def register(A):
         qs = request.query_string.decode(); R['csvurl'] = request.path + '?' + (qs + '&' if qs else '') + 'csv=1'
         return render_template('ac_report.html', R=R, QUICK=QUICK, args=request.args)
 
-    def acct_label(a): return '%s %s' % (a['code'], a['name'])
+    def aname(a):
+        """an account's name in the page language: Chinese as entered, English from name_en, French from the shared translations"""
+        lg = A.cur_lang(); n = a['name']; en = (a['name_en'] if 'name_en' in a.keys() else '') or ''
+        if lg == 'zh': return n
+        if lg == 'fr': return (A.TR.get(n) or {}).get('fr') or A.TR.get(en, {}).get('fr') or en or n
+        return en or n
+    app.jinja_env.globals['aname'] = aname
+    def acct_label(a): return '%s %s' % (a['code'], aname(a))
 
     # ------------------------------------------------------------------ overview
     def ops_inventory():
@@ -330,14 +337,14 @@ def register(A):
         except Exception: info = {}
         unb = q1('SELECT COUNT(*) n FROM (SELECT journal_id FROM ac_lines GROUP BY journal_id HAVING ABS(SUM(debit)-SUM(credit))>0.01) ub')['n']
         warns = []
-        if info.get('miss_fx'): warns.append('缺汇率，这些币种的记录没有入账：' + '、'.join(info['miss_fx']))
-        if info.get('undated'): warns.append('%d 条记录没有日期，没有入账。' % info['undated'])
-        if info.get('nocost'): warns.append('这些 SKU 没有落地成本，销货成本没有入账：' + '、'.join(info['nocost'][:10]))
-        if info.get('unbalanced'): warns.append('%d 条自动分录借贷不平，没有入账。' % info['unbalanced'])
-        if info.get('locked'): warns.append('%d 条记录在已锁账期间，变化没有同步。' % info['locked'])
-        if unb: warns.append('有 %d 张分录借贷不平，请检查。' % unb)
-        if abs(led_inv - ops_inv) > 1: warns.append('总账库存 %s 和库存页按落地成本算的 %s 不一致（差 %s）：多半是库存里有还没记费用的货，或费用日期早于账本起始日。' % (fm(led_inv), fm(ops_inv), fm(led_inv - ops_inv)))
-        if not S('gst_no') or not S('qst_no'): warns.append('还没填 GST/HST 和 QST 注册号，到“设置”里补上。')
+        if info.get('miss_fx'): warns.append(_('缺汇率，这些币种的记录没有入账：') + '、'.join(info['miss_fx']))
+        if info.get('undated'): warns.append(_('%d 条记录没有日期，没有入账。') % info['undated'])
+        if info.get('nocost'): warns.append(_('这些 SKU 没有落地成本，销货成本没有入账：') + '、'.join(info['nocost'][:10]))
+        if info.get('unbalanced'): warns.append(_('%d 条自动分录借贷不平，没有入账。') % info['unbalanced'])
+        if info.get('locked'): warns.append(_('%d 条记录在已锁账期间，变化没有同步。') % info['locked'])
+        if unb: warns.append(_('有 %d 张分录借贷不平，请检查。') % unb)
+        if abs(led_inv - ops_inv) > 1: warns.append(_('总账库存 %s 和库存页按落地成本算的 %s 不一致（差 %s）：多半是库存里有还没记费用的货，或费用日期早于账本起始日。') % (fm(led_inv), fm(ops_inv), fm(led_inv - ops_inv)))
+        if not S('gst_no') or not S('qst_no'): warns.append(_('还没填 GST/HST 和 QST 注册号，到“设置”里补上。'))
         recent = q('SELECT j.*, (SELECT SUM(debit) FROM ac_lines WHERE journal_id=j.id) amt FROM ac_journal j ORDER BY j.date DESC, j.id DESC LIMIT 8')
         return render_template('ac_home.html', ytd=ytd, month=month, trend=trend, tax=tax, led_inv=led_inv, ops_inv=ops_inv, warns=warns, info=info, recent=recent, SRC=SRC,
                                bank=B('1000'), amz=B('1010'), ar=B('1100'), ap=B('2000'), owners=B('2200') + B('2210'), lockd=lock(), start=books_start(), njr=q1('SELECT COUNT(*) n FROM ac_journal')['n'])
@@ -371,7 +378,7 @@ def register(A):
         if a.get('acct'): sql += ' AND j.id IN (SELECT journal_id FROM ac_lines WHERE account_id=?)'; par.append(inum(a['acct']))
         if a.get('q'): sql += ' AND (j.memo LIKE ? OR j.party LIKE ? OR j.ref LIKE ?)'; par += ['%' + a['q'] + '%'] * 3
         rows = q(sql + ' ORDER BY j.date DESC, j.id DESC LIMIT 600', *par)
-        R = dict(title='日记账 Journal', sub='%s → %s · 最多显示 600 条' % (d1, d2), quick=True, key=key, a=d1, b=d2,
+        R = dict(title='日记账 Journal', sub=_('%s → %s · 最多显示 600 条') % (d1, d2), quick=True, key=key, a=d1, b=d2,
                  filters=[dict(name='src', label='来源', type='select', value=a.get('src', ''), opts=[('', '全部')] + list(SRC.items())),
                           dict(name='acct', label='科目', type='select', value=a.get('acct', ''), opts=[('', '全部')] + [(str(x['id']), acct_label(x)) for x in accts()]),
                           dict(name='q', label='搜索', type='text', value=a.get('q', ''))],
@@ -389,7 +396,7 @@ def register(A):
             if j['source'] == 'taxpay': ex('UPDATE ac_tax_filings SET journal_id=NULL, paid_on=NULL WHERE journal_id=?', jid)
             ex('DELETE FROM ac_lines WHERE journal_id=?', jid); ex('DELETE FROM ac_journal WHERE id=?', jid)
             flash(A._('已删除。')); return redirect('/accounting/journal')
-        lines = q('SELECT l.*, a.code, a.name FROM ac_lines l JOIN ac_accounts a ON a.id=l.account_id WHERE l.journal_id=? ORDER BY l.id', jid)
+        lines = q('SELECT l.*, a.code, a.name, a.name_en FROM ac_lines l JOIN ac_accounts a ON a.id=l.account_id WHERE l.journal_id=? ORDER BY l.id', jid)
         return render_template('ac_journal_view.html', j=j, lines=lines, src=SRC.get(j['source'], j['source']), auto=j['source'] in AUTO, origin=origin(j), locked=bool(lock() and j['date'] <= lock()),
                                td=sum(x['debit'] for x in lines), tc=sum(x['credit'] for x in lines))
 
@@ -496,8 +503,8 @@ def register(A):
             if abs(n) < 0.005 and not d and not c: continue
             dd, cc = (n if n > 0 else 0.0), (-n if n < 0 else 0.0); td += dd; tc += cc
             rows.append(dict(cells=[(acct_label(ac), '/accounting/ledger?acct=%d' % ac['id']), dict(TYPES)[ac['type']], dd, cc]))
-        rows.append(dict(kind='grand', cells=['合计', '', td, tc]))
-        R = dict(title='试算表 Trial balance', sub='截至 %s · 借方合计 %s / 贷方合计 %s %s' % (asof, fm(td), fm(tc), '✓ 平衡' if abs(td - tc) < 0.01 else '✗ 不平'), asof=asof,
+        rows.append(dict(kind='grand', cells=[_('合计'), '', td, tc]))
+        R = dict(title='试算表 Trial balance', sub=_('截至 %s · 借方合计 %s / 贷方合计 %s %s') % (asof, fm(td), fm(tc), _('✓ 平衡') if abs(td - tc) < 0.01 else _('✗ 不平')), asof=asof,
                  cols=[('a', '科目', ''), ('t', '类别', ''), ('d', '借方', 'r'), ('c', '贷方', 'r')], rows=rows)
         return show(R, 'trial_balance')
 
@@ -513,13 +520,13 @@ def register(A):
                 x, y = bal_of(ac, cur), bal_of(ac, prv)
                 if abs(x) < 0.005 and abs(y) < 0.005: continue
                 rows.append(dict(cells=[(acct_label(ac), '/accounting/ledger?acct=%d&p=custom&start=%s&end=%s' % (ac['id'], d1, d2)), x, y])); tot[0] += x; tot[1] += y
-            rows.append(dict(kind='total', cells=['合计 ' + label, tot[0], tot[1]])); return tot
+            rows.append(dict(kind='total', cells=[_('合计') + ' ' + _(label), tot[0], tot[1]])); return tot
         rev = block('revenue', '收入 Revenue'); cg = block('cogs', '销货成本 COGS')
         gp = [rev[0] - cg[0], rev[1] - cg[1]]; rows.append(dict(kind='grand', cells=['毛利 Gross profit', gp[0], gp[1]]))
         ex_ = block('expense', '费用 Expenses'); net = [gp[0] - ex_[0], gp[1] - ex_[1]]
         rows.append(dict(kind='grand', cells=['净利润 Net income', net[0], net[1]]))
         rows.append(dict(kind='sub', cells=['毛利率 / 净利率', '%s / %s' % (('%.1f%%' % (gp[0] / rev[0] * 100)) if rev[0] else '—', ('%.1f%%' % (net[0] / rev[0] * 100)) if rev[0] else '—'), '']))
-        R = dict(title='利润表 Income statement', sub='%s → %s，对比上一期 %s → %s · 权责发生制，CAD' % (d1, d2, pa, pb), quick=True, key=key, a=d1, b=d2,
+        R = dict(title='利润表 Income statement', sub=_('%s → %s，对比上一期 %s → %s · 权责发生制，CAD') % (d1, d2, pa, pb), quick=True, key=key, a=d1, b=d2,
                  cols=[('a', '科目', ''), ('c', '本期', 'r'), ('p', '上一期', 'r')], rows=rows)
         return show(R, 'income_statement')
 
@@ -540,10 +547,10 @@ def register(A):
             tot = 0.0; rows.append(dict(kind='head', cells=[label, None]))
             for ac, v in out[t]: rows.append(dict(cells=[(acct_label(ac), '/accounting/ledger?acct=%d' % ac['id']), v])); tot += v
             if extra: rows.append(dict(cells=[extra[0], extra[1]])); tot += extra[1]
-            rows.append(dict(kind='total', cells=['合计 ' + label, tot])); return tot
+            rows.append(dict(kind='total', cells=[_('合计') + ' ' + _(label), tot])); return tot
         A_ = sect('asset', '资产 Assets'); L_ = sect('liability', '负债 Liabilities'); E_ = sect('equity', '权益 Equity', ('累计利润（开账至今）Earnings to date', earn))
         rows.append(dict(kind='grand', cells=['负债 + 权益', L_ + E_]))
-        R = dict(title='资产负债表 Balance sheet', sub='截至 %s · 资产 %s = 负债 + 权益 %s %s' % (asof, fm(A_), fm(L_ + E_), '✓' if abs(A_ - L_ - E_) < 0.01 else '✗ 不平'), asof=asof,
+        R = dict(title='资产负债表 Balance sheet', sub=_('截至 %s · 资产 %s = 负债 + 权益 %s %s') % (asof, fm(A_), fm(L_ + E_), '✓' if abs(A_ - L_ - E_) < 0.01 else _('✗ 不平')), asof=asof,
                  cols=[('a', '科目', ''), ('v', '金额 CAD', 'r')], rows=rows)
         return show(R, 'balance_sheet')
 
@@ -559,7 +566,7 @@ def register(A):
         for s_, (d, c) in sorted(grp.items(), key=lambda kv: -(kv[1][0] + kv[1][1])):
             rows.append(dict(cells=[SRC.get(s_, s_), d, c, d - c])); tin += d; tout += c
         rows.append(dict(kind='total', cells=['本期净变化', tin, tout, tin - tout])); rows.append(dict(kind='grand', cells=['期末现金', None, None, opening + tin - tout]))
-        R = dict(title='现金流 Cash flow（银行科目）', sub='%s → %s · 按来源汇总银行存款的流入和流出' % (d1, d2), quick=True, key=key, a=d1, b=d2,
+        R = dict(title='现金流 Cash flow（银行科目）', sub=_('%s → %s · 按来源汇总银行存款的流入和流出') % (d1, d2), quick=True, key=key, a=d1, b=d2,
                  cols=[('s', '来源', ''), ('i', '流入', 'r'), ('o', '流出', 'r'), ('n', '净额', 'r')], rows=rows)
         return show(R, 'cash_flow')
 
@@ -572,8 +579,8 @@ def register(A):
             v = (r['d'] - r['c']) if ac['type'] in DEBIT_NORMAL else (r['c'] - r['d'])
             if abs(v) < 0.005: continue
             rows.append(dict(cells=[r['p'], r['first'], v])); tot += v
-        rows.append(dict(kind='grand', cells=['合计', '', tot]))
-        R = dict(title='往来明细 · %s' % acct_label(ac), sub='截至 %s · 每个往来方的未结余额' % asof, asof=asof,
+        rows.append(dict(kind='grand', cells=[_('合计'), '', tot]))
+        R = dict(title=_('往来明细 · %s') % acct_label(ac), sub=_('截至 %s · 每个往来方的未结余额') % asof, asof=asof,
                  filters=[dict(name='kind', label='账户', type='select', value=code, opts=[('1100', '应收账款（客户欠我们）'), ('2000', '应付账款（欠供应商）'), ('2200', '欠股东款'), ('2210', '欠员工款'), ('1010', '亚马逊待结算款')])],
                  cols=[('p', '往来方', ''), ('f', '最早一笔', ''), ('v', '余额', 'r')], rows=rows)
         return show(R, 'parties')

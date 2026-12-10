@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block title %}产品{% endblock %}
 {% block body %}<div class="head"><h1>产品</h1><div class="acts">{% if fin %}<a class="btn ghost" href="/import">导入数据包</a>{% endif %}<a class="btn" href="/products/new">+ 添加产品</a></div></div>
-<div class="tabs"><a href="/products?by={{ by }}" class="{{ 'on' if not brand }}">全部品牌</a>{% for b in brands %}<a href="/products?brand={{ b|urlencode }}&by={{ by }}" class="{{ 'on' if b==brand }}">{{ b }}（{{ stats[b].n }}）</a>{% endfor %}</div>
+<div class="tabs"><a href="/products?by={{ by }}" class="{{ 'on' if not brand }}">全部品牌</a>{% for b in brands if b and b in stats %}<a href="/products?brand={{ b|urlencode }}&by={{ by }}" class="{{ 'on' if b==brand }}">{{ b }}（{{ stats[b].n }}）</a>{% endfor %}</div>
 <div class="toolbar"><input class="search" data-filter placeholder="搜索 SKU、产品名或规格" aria-label="搜索"></div>
 <div class="tabs sm"><span class="muted">分类方式：</span>{% for k,l in [('category','品牌 › 类别'),('supplier','按工厂'),('brand','按品牌'),('status','按状态')] %}<a href="/products?by={{ k }}{% if brand %}&brand={{ brand|urlencode }}{% endif %}" class="{{ 'on' if by==k }}">{{ l }}</a>{% endfor %}</div>
 <div class="card"><table class="tbl small nofilter"><thead><tr><th>分类</th><th class="r">SKU</th><th class="r">总库存</th>{% if fin %}<th class="r">库存成本 CAD</th>{% endif %}<th class="r">近 30 天售出</th>{% if fin %}<th class="r">平均毛利率</th><th class="r">亏损 SKU</th>{% endif %}</tr></thead><tbody>

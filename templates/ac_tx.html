@@ -10,7 +10,7 @@
 {% else %}
 <label class="f"><span>{{ '供应商' if mode=='bill' else '客户' }}</span><input name="party" list="pl" value="{{ f.get('party','') }}"></label>
 <label class="f"><span>{{ '账单 / 发票号' if mode=='bill' else '发票号' }}</span><input name="ref" value="{{ f.get('ref','') }}"></label>
-<label class="f"><span>{{ '费用类别' if mode=='bill' else '收入科目' }}</span><select name="acct">{% for a in choices %}<option value="{{ a.id }}" {{ 'selected' if f.get('acct')==a.id|string }}>{{ a.code }} {{ a.name }}</option>{% endfor %}</select></label>
+<label class="f"><span>{{ '费用类别' if mode=='bill' else '收入科目' }}</span><select name="acct">{% for a in choices %}<option value="{{ a.id }}" {{ 'selected' if f.get('acct')==a.id|string }}>{{ a.code }} {{ aname(a) }}</option>{% endfor %}</select></label>
 <label class="f"><span>{{ '供应商所在省 / 税率' if mode=='bill' else '客户所在省 / 税率' }}</span><select name="prov" id="prov">{% for k,n in PROV.items() %}<option value="{{ k }}" {{ 'selected' if (f.get('prov') or prov)==k }}>{{ n }}</option>{% endfor %}</select></label>
 <label class="f"><span>金额（不含税）CAD</span><input name="subtotal" id="sub" inputmode="decimal" value="{{ f.get('subtotal','') }}" required></label>
 <label class="f"><span>GST / HST</span><input name="gst" id="gst" inputmode="decimal" value="{{ f.get('gst','') }}"></label>

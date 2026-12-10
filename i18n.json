@@ -10726,5 +10726,2005 @@
  "还没有承运商和运单号。": {
   "en": "No carrier and tracking number yet.",
   "fr": "Pas encore de transporteur ni de numéro de suivi."
+ },
+ "家": {
+  "en": "carriers",
+  "fr": "transporteurs"
+ },
+ "上季": {
+  "en": "Last quarter",
+  "fr": "Trimestre précédent"
+ },
+ "事件": {
+  "en": "Incidents",
+  "fr": "Incidents"
+ },
+ "余额": {
+  "en": "Balance",
+  "fr": "Solde"
+ },
+ "借方": {
+  "en": "Debit",
+  "fr": "Débit"
+ },
+ "净额": {
+  "en": "Net",
+  "fr": "Net"
+ },
+ "分录": {
+  "en": "Entries",
+  "fr": "Écritures"
+ },
+ "利息": {
+  "en": "Interest",
+  "fr": "Intérêts"
+ },
+ "员工": {
+  "en": "Employee",
+  "fr": "Employé"
+ },
+ "售后": {
+  "en": "After-sales",
+  "fr": "Après-vente"
+ },
+ "失败": {
+  "en": "Failed",
+  "fr": "Échec"
+ },
+ "差额": {
+  "en": "Difference",
+  "fr": "Écart"
+ },
+ "快船": {
+  "en": "Fast ship",
+  "fr": "Navire rapide"
+ },
+ "慢船": {
+  "en": "Slow ship",
+  "fr": "Navire lent"
+ },
+ "截至": {
+  "en": "As of",
+  "fr": "Au"
+ },
+ "接单": {
+  "en": "Accept",
+  "fr": "Accepter"
+ },
+ "提议": {
+  "en": "Propose",
+  "fr": "Proposer"
+ },
+ "摘要": {
+  "en": "Description",
+  "fr": "Libellé"
+ },
+ "支出": {
+  "en": "Expenses",
+  "fr": "Dépenses"
+ },
+ "收入": {
+  "en": "Revenue",
+  "fr": "Revenus"
+ },
+ "改价": {
+  "en": "Change price",
+  "fr": "Changer le prix"
+ },
+ "明细": {
+  "en": "Details",
+  "fr": "Détail"
+ },
+ "期间": {
+  "en": "Period",
+  "fr": "Période"
+ },
+ "未填": {
+  "en": "Not filled",
+  "fr": "Non rempli"
+ },
+ "权益": {
+  "en": "Equity",
+  "fr": "Capitaux propres"
+ },
+ "柜号": {
+  "en": "Container no.",
+  "fr": "N° de conteneur"
+ },
+ "每季": {
+  "en": "Quarterly",
+  "fr": "Trimestriel"
+ },
+ "每年": {
+  "en": "Yearly",
+  "fr": "Annuel"
+ },
+ "每月": {
+  "en": "Monthly",
+  "fr": "Mensuel"
+ },
+ "流入": {
+  "en": "Inflows",
+  "fr": "Entrées"
+ },
+ "流出": {
+  "en": "Outflows",
+  "fr": "Sorties"
+ },
+ "消息": {
+  "en": "Messages",
+  "fr": "Messages"
+ },
+ "环境": {
+  "en": "Environment",
+  "fr": "Environnement"
+ },
+ "申报": {
+  "en": "Return",
+  "fr": "Déclaration"
+ },
+ "科目": {
+  "en": "Account",
+  "fr": "Compte"
+ },
+ "税前": {
+  "en": "Before tax",
+  "fr": "Avant taxes"
+ },
+ "笔）": {
+  "en": " entries)",
+  "fr": " écritures)"
+ },
+ "订阅": {
+  "en": "Subscriptions",
+  "fr": "Abonnements"
+ },
+ "记录": {
+  "en": "Records",
+  "fr": "Enregistrements"
+ },
+ "记账": {
+  "en": "Post",
+  "fr": "Comptabiliser"
+ },
+ "负债": {
+  "en": "Liabilities",
+  "fr": "Passifs"
+ },
+ "贷方": {
+  "en": "Credit",
+  "fr": "Crédit"
+ },
+ "资产": {
+  "en": "Assets",
+  "fr": "Actifs"
+ },
+ "返回": {
+  "en": "Back",
+  "fr": "Retour"
+ },
+ "销售": {
+  "en": "Sales",
+  "fr": "Ventes"
+ },
+ "、更新": {
+  "en": ", updated",
+  "fr": ", mises à jour"
+ },
+ "、移除": {
+  "en": ", removed",
+  "fr": ", supprimées"
+ },
+ "上次推": {
+  "en": "Last pushed",
+  "fr": "Dernier envoi"
+ },
+ "交货期": {
+  "en": "Lead time",
+  "fr": "Délai"
+ },
+ "产品行": {
+  "en": "Product lines",
+  "fr": "Lignes de produits"
+ },
+ "会改动": {
+  "en": "changes",
+  "fr": "modifient"
+ },
+ "净利润": {
+  "en": "Net income",
+  "fr": "Bénéfice net"
+ },
+ "分录数": {
+  "en": "Entries",
+  "fr": "Écritures"
+ },
+ "创建人": {
+  "en": "Created by",
+  "fr": "Créé par"
+ },
+ "去发货": {
+  "en": "Go to shipping",
+  "fr": "Aller à l’expédition"
+ },
+ "合计 ": {
+  "en": "Total ",
+  "fr": "Total "
+ },
+ "处理中": {
+  "en": "Processing",
+  "fr": "En traitement"
+ },
+ "导入号": {
+  "en": "Import no.",
+  "fr": "N° d’import"
+ },
+ "已发送": {
+  "en": "Sent",
+  "fr": "Envoyé"
+ },
+ "已收货": {
+  "en": "Received",
+  "fr": "Reçu"
+ },
+ "已连接": {
+  "en": "Connected",
+  "fr": "Connecté"
+ },
+ "广告费": {
+  "en": "Advertising",
+  "fr": "Publicité"
+ },
+ "库存页": {
+  "en": "Inventory page",
+  "fr": "Page Stock"
+ },
+ "往来方": {
+  "en": "Counterparty",
+  "fr": "Tiers"
+ },
+ "待发货": {
+  "en": "To ship",
+  "fr": "À expédier"
+ },
+ "待取件": {
+  "en": "To collect",
+  "fr": "À collecter"
+ },
+ "待扣款": {
+  "en": "Awaiting debit",
+  "fr": "En attente de débit"
+ },
+ "待接单": {
+  "en": "To accept",
+  "fr": "À accepter"
+ },
+ "拒单…": {
+  "en": "Refuse…",
+  "fr": "Refuser…"
+ },
+ "按客户": {
+  "en": "By customer",
+  "fr": "Par client"
+ },
+ "提单号": {
+  "en": "B/L no.",
+  "fr": "N° de connaissement"
+ },
+ "支出单": {
+  "en": "Expense",
+  "fr": "Dépense"
+ },
+ "收付款": {
+  "en": "Payments",
+  "fr": "Encaissements / paiements"
+ },
+ "新价格": {
+  "en": "New price",
+  "fr": "Nouveau prix"
+ },
+ "有错误": {
+  "en": "Has errors",
+  "fr": "Erreurs"
+ },
+ "没接受": {
+  "en": "Not accepted",
+  "fr": "Non accepté"
+ },
+ "派发人": {
+  "en": "Assigned by",
+  "fr": "Assigné par"
+ },
+ "申报日": {
+  "en": "Filing date",
+  "fr": "Date de déclaration"
+ },
+ "科目表": {
+  "en": "Chart of accounts",
+  "fr": "Plan comptable"
+ },
+ "缴款日": {
+  "en": "Payment date",
+  "fr": "Date de paiement"
+ },
+ "还没有": {
+  "en": "None yet",
+  "fr": "Aucun pour l’instant"
+ },
+ "预付款": {
+  "en": "Prepayments",
+  "fr": "Paiements anticipés"
+ },
+ "魁北克": {
+  "en": "Quebec",
+  "fr": "Québec"
+ },
+ "%d 件": {
+  "en": "%d units",
+  "fr": "%d unités"
+ },
+ "= 合计": {
+  "en": "= Total",
+  "fr": "= Total"
+ },
+ "· 新增": {
+  "en": "· New",
+  "fr": "· Nouvelles"
+ },
+ "⏰ 截止": {
+  "en": "⏰ Due",
+  "fr": "⏰ Échéance"
+ },
+ "✓ 平衡": {
+  "en": "✓ Balanced",
+  "fr": "✓ Équilibré"
+ },
+ "✗ 不平": {
+  "en": "✗ Out of balance",
+  "fr": "✗ Déséquilibré"
+ },
+ "【紧急】": {
+  "en": "[URGENT]",
+  "fr": "[URGENT]"
+ },
+ "仓库库存": {
+  "en": "Warehouse stock",
+  "fr": "Stock en entrepôt"
+ },
+ "会计设置": {
+  "en": "Accounting settings",
+  "fr": "Paramètres comptables"
+ },
+ "全部 →": {
+  "en": "All →",
+  "fr": "Tout →"
+ },
+ "全部接单": {
+  "en": "Accept all",
+  "fr": "Tout accepter"
+ },
+ "出货运费": {
+  "en": "Shipping out",
+  "fr": "Frais d’expédition"
+ },
+ "分录 #": {
+  "en": "Entry #",
+  "fr": "Écriture n°"
+ },
+ "合伙企业": {
+  "en": "Partnership",
+  "fr": "Société de personnes"
+ },
+ "员工代付": {
+  "en": "Paid by employee",
+  "fr": "Payé par un employé"
+ },
+ "安全库存": {
+  "en": "Safety stock",
+  "fr": "Stock de sécurité"
+ },
+ "对应产品": {
+  "en": "Product",
+  "fr": "Produit"
+ },
+ "已记账。": {
+  "en": "Posted.",
+  "fr": "Comptabilisé."
+ },
+ "应付账款": {
+  "en": "Accounts payable",
+  "fr": "Comptes fournisseurs"
+ },
+ "应推数量": {
+  "en": "Quantity to push",
+  "fr": "Quantité à envoyer"
+ },
+ "应收应付": {
+  "en": "Receivables / payables",
+  "fr": "Clients / fournisseurs"
+ },
+ "应收账款": {
+  "en": "Accounts receivable",
+  "fr": "Comptes clients"
+ },
+ "待发订单": {
+  "en": "Orders to ship",
+  "fr": "Commandes à expédier"
+ },
+ "待接单（": {
+  "en": "To accept (",
+  "fr": "À accepter ("
+ },
+ "总账明细": {
+  "en": "General ledger",
+  "fr": "Grand livre"
+ },
+ "手工分录": {
+  "en": "Manual entry",
+  "fr": "Écriture manuelle"
+ },
+ "批次费用": {
+  "en": "Batch costs",
+  "fr": "Coûts des lots"
+ },
+ "折扣 $": {
+  "en": "Discount $",
+  "fr": "Rabais $"
+ },
+ "按供应商": {
+  "en": "By supplier",
+  "fr": "Par fournisseur"
+ },
+ "收入科目": {
+  "en": "Revenue account",
+  "fr": "Compte de revenus"
+ },
+ "收款方式": {
+  "en": "Payment method",
+  "fr": "Mode de paiement"
+ },
+ "新待办：": {
+  "en": "New to-do: ",
+  "fr": "Nouvelle tâche : "
+ },
+ "更新结果": {
+  "en": "Update results",
+  "fr": "Mettre à jour les résultats"
+ },
+ "最早一笔": {
+  "en": "Earliest",
+  "fr": "Le plus ancien"
+ },
+ "期初余额": {
+  "en": "Opening balance",
+  "fr": "Solde d’ouverture"
+ },
+ "期初现金": {
+  "en": "Opening cash",
+  "fr": "Trésorerie d’ouverture"
+ },
+ "期末余额": {
+  "en": "Closing balance",
+  "fr": "Solde de clôture"
+ },
+ "期末现金": {
+  "en": "Closing cash",
+  "fr": "Trésorerie de clôture"
+ },
+ "欠员工款": {
+  "en": "Owed to employees",
+  "fr": "Dû aux employés"
+ },
+ "欠股东款": {
+  "en": "Owed to shareholders",
+  "fr": "Dû aux actionnaires"
+ },
+ "正式环境": {
+  "en": "Live",
+  "fr": "Production"
+ },
+ "每单一次": {
+  "en": "Once per order",
+  "fr": "Une fois par commande"
+ },
+ "测试环境": {
+  "en": "Test",
+  "fr": "Test"
+ },
+ "添加科目": {
+  "en": "Add account",
+  "fr": "Ajouter un compte"
+ },
+ "申报日期": {
+  "en": "Filing date",
+  "fr": "Date de déclaration"
+ },
+ "申报频率": {
+  "en": "Filing frequency",
+  "fr": "Fréquence de déclaration"
+ },
+ "确认发货": {
+  "en": "Confirm shipment",
+  "fr": "Confirmer l’expédition"
+ },
+ "税款申报": {
+  "en": "Tax returns",
+  "fr": "Déclarations de taxes"
+ },
+ "费用类别": {
+  "en": "Expense category",
+  "fr": "Catégorie de dépense"
+ },
+ "还没读取": {
+  "en": "Not read yet",
+  "fr": "Pas encore lu"
+ },
+ "选择科目": {
+  "en": "Choose account",
+  "fr": "Choisir un compte"
+ },
+ "重新同步": {
+  "en": "Sync again",
+  "fr": "Resynchroniser"
+ },
+ "银行存款": {
+  "en": "Bank",
+  "fr": "Banque"
+ },
+ "销售发票": {
+  "en": "Sales invoice",
+  "fr": "Facture de vente"
+ },
+ "销货成本": {
+  "en": "Cost of goods sold",
+  "fr": "Coût des marchandises vendues"
+ },
+ "需要留意": {
+  "en": "Needs attention",
+  "fr": "À surveiller"
+ },
+ "（店铺号": {
+  "en": "(shop no. ",
+  "fr": "(boutique n° "
+ },
+ "+ 加一行": {
+  "en": "+ Add a line",
+  "fr": "+ Ajouter une ligne"
+ },
+ "+ 支出单": {
+  "en": "+ Expense",
+  "fr": "+ Dépense"
+ },
+ "+ 收付款": {
+  "en": "+ Payment",
+  "fr": "+ Paiement"
+ },
+ "GST 收": {
+  "en": "GST collected",
+  "fr": "TPS perçue"
+ },
+ "QST 收": {
+  "en": "QST collected",
+  "fr": "TVQ perçue"
+ },
+ "上次读取：": {
+  "en": "Last read: ",
+  "fr": "Dernière lecture : "
+ },
+ "不用等批准": {
+  "en": "no approval needed",
+  "fr": "sans approbation"
+ },
+ "个体工商户": {
+  "en": "Sole trader",
+  "fr": "Travailleur autonome"
+ },
+ "亚马逊结算": {
+  "en": "Amazon settlement",
+  "fr": "Règlement Amazon"
+ },
+ "供应商付款": {
+  "en": "Supplier payment",
+  "fr": "Paiement fournisseur"
+ },
+ "先进待批准": {
+  "en": "goes to approvals first",
+  "fr": "passe d’abord par les approbations"
+ },
+ "利润表 →": {
+  "en": "Income statement →",
+  "fr": "État des résultats →"
+ },
+ "原因：%s": {
+  "en": "Reason: %s",
+  "fr": "Raison : %s"
+ },
+ "已从银行付": {
+  "en": "Paid from the bank",
+  "fr": "Payé par la banque"
+ },
+ "已收到银行": {
+  "en": "Received in the bank",
+  "fr": "Reçu à la banque"
+ },
+ "承运商列表": {
+  "en": "Carrier list",
+  "fr": "Liste des transporteurs"
+ },
+ "折扣与退货": {
+  "en": "Discounts and returns",
+  "fr": "Rabais et retours"
+ },
+ "报价与库存": {
+  "en": "Offers and stock",
+  "fr": "Offres et stock"
+ },
+ "报表和工具": {
+  "en": "Reports and tools",
+  "fr": "Rapports et outils"
+ },
+ "拒单：%s": {
+  "en": "Refuse: %s",
+  "fr": "Refus : %s"
+ },
+ "接单：%s": {
+  "en": "Accept: %s",
+  "fr": "Acceptation : %s"
+ },
+ "推送库存（": {
+  "en": "Push stock (",
+  "fr": "Envoyer le stock ("
+ },
+ "改价：%s": {
+  "en": "Price change: %s",
+  "fr": "Changement de prix : %s"
+ },
+ "日期不对。": {
+  "en": "Invalid date.",
+  "fr": "Date invalide."
+ },
+ "最近同步：": {
+  "en": "Last sync: ",
+  "fr": "Dernière synchro : "
+ },
+ "最近的分录": {
+  "en": "Latest entries",
+  "fr": "Dernières écritures"
+ },
+ "本期净变化": {
+  "en": "Net change this period",
+  "fr": "Variation nette de la période"
+ },
+ "港口停工令": {
+  "en": "Port stoppage order",
+  "fr": "Ordonnance d’arrêt portuaire"
+ },
+ "结算与利润": {
+  "en": "Settlements and profit",
+  "fr": "Règlements et profit"
+ },
+ "育空 YT": {
+  "en": "Yukon YT",
+  "fr": "Yukon YT"
+ },
+ "软件与订阅": {
+  "en": "Software and subscriptions",
+  "fr": "Logiciels et abonnements"
+ },
+ "返回日记账": {
+  "en": "Back to the journal",
+  "fr": "Retour au journal"
+ },
+ "还没有读取": {
+  "en": "Not read yet",
+  "fr": "Pas encore lu"
+ },
+ "退货与事件": {
+  "en": "Returns and incidents",
+  "fr": "Retours et incidents"
+ },
+ "，已锁账到": {
+  "en": ", locked until",
+  "fr": ", verrouillé jusqu’au"
+ },
+ "+ 手工分录": {
+  "en": "+ Manual entry",
+  "fr": "+ Écriture manuelle"
+ },
+ "+ 销售发票": {
+  "en": "+ Sales invoice",
+  "fr": "+ Facture de vente"
+ },
+ "· 上次检查": {
+  "en": "· last checked",
+  "fr": "· dernière vérification"
+ },
+ "· 建议最晚": {
+  "en": "· latest by",
+  "fr": "· au plus tard le"
+ },
+ "· 申报频率": {
+  "en": "· filing frequency",
+  "fr": "· fréquence de déclaration"
+ },
+ "个人独资企业": {
+  "en": "Sole proprietorship",
+  "fr": "Entreprise individuelle"
+ },
+ "亚马逊待结算": {
+  "en": "Amazon receivable",
+  "fr": "À recevoir d’Amazon"
+ },
+ "仓储与物流费": {
+  "en": "Storage and logistics",
+  "fr": "Entreposage et logistique"
+ },
+ "价格大于 0": {
+  "en": "Price above 0",
+  "fr": "Prix supérieur à 0"
+ },
+ "低风险操作（": {
+  "en": "Low-risk actions (",
+  "fr": "Actions à faible risque ("
+ },
+ "先选一个科目": {
+  "en": "Choose an account first",
+  "fr": "Choisissez d’abord un compte"
+ },
+ "同时把账锁到": {
+  "en": "Also lock the books until",
+  "fr": "Verrouiller aussi les livres jusqu’au"
+ },
+ "已添加科目。": {
+  "en": "Account added.",
+  "fr": "Compte ajouté."
+ },
+ "已记录的申报": {
+  "en": "Recorded returns",
+  "fr": "Déclarations enregistrées"
+ },
+ "库存推送记录": {
+  "en": "Stock push history",
+  "fr": "Historique des envois de stock"
+ },
+ "库存（账面）": {
+  "en": "Inventory (books)",
+  "fr": "Stock (livres)"
+ },
+ "归还员工垫款": {
+  "en": "Repay employee advance",
+  "fr": "Remboursement d’avance d’employé"
+ },
+ "归还股东垫款": {
+  "en": "Repay shareholder advance",
+  "fr": "Remboursement d’avance d’actionnaire"
+ },
+ "报价 SKU": {
+  "en": "Offer SKU",
+  "fr": "SKU de l’offre"
+ },
+ "最近同步到的": {
+  "en": "Latest synced",
+  "fr": "Dernières synchronisées :"
+ },
+ "有限责任公司": {
+  "en": "Limited liability company",
+  "fr": "Société à responsabilité limitée"
+ },
+ "查看来源记录": {
+  "en": "See source record",
+  "fr": "Voir l’enregistrement source"
+ },
+ "没有说明原因": {
+  "en": "No reason given",
+  "fr": "Aucune raison donnée"
+ },
+ "的申报：应缴": {
+  "en": "return: due",
+  "fr": "déclaration : à payer"
+ },
+ "股东投入资金": {
+  "en": "Shareholder contribution",
+  "fr": "Apport des actionnaires"
+ },
+ "股份有限公司": {
+  "en": "Corporation",
+  "fr": "Société par actions"
+ },
+ "请填写日期。": {
+  "en": "Please enter a date.",
+  "fr": "Veuillez saisir une date."
+ },
+ "魁北克 QC": {
+  "en": "Quebec QC",
+  "fr": "Québec QC"
+ },
+ "，确认发货。": {
+  "en": ", confirm the shipment.",
+  "fr": ", confirmez l’expédition."
+ },
+ "QST 注册号": {
+  "en": "QST number",
+  "fr": "Numéro de TVQ"
+ },
+ "不低于落地成本": {
+  "en": "Not below landed cost",
+  "fr": "Pas sous le coût rendu"
+ },
+ "亚马逊待结算款": {
+  "en": "Amazon receivable",
+  "fr": "Montant à recevoir d’Amazon"
+ },
+ "亚马逊销售的税": {
+  "en": "Tax on Amazon sales",
+  "fr": "Taxes sur les ventes Amazon"
+ },
+ "亚马逊销货成本": {
+  "en": "Amazon cost of goods sold",
+  "fr": "Coût des ventes Amazon"
+ },
+ "产品明细见系统": {
+  "en": "Product details in the system",
+  "fr": "Détail des produits dans le système"
+ },
+ "今天要看的事。": {
+  "en": "What to look at today.",
+  "fr": "À regarder aujourd’hui."
+ },
+ "删除这个科目？": {
+  "en": "Delete this account?",
+  "fr": "Supprimer ce compte?"
+ },
+ "办公及其他费用": {
+  "en": "Office and other expenses",
+  "fr": "Frais de bureau et autres"
+ },
+ "努纳武特 NU": {
+  "en": "Nunavut NU",
+  "fr": "Nunavut NU"
+ },
+ "单据号（选填）": {
+  "en": "Document no. (optional)",
+  "fr": "N° de pièce (facultatif)"
+ },
+ "已批准的改价：": {
+  "en": "Approved price change: ",
+  "fr": "Changement de prix approuvé : "
+ },
+ "已接单，等扣款": {
+  "en": "Accepted, awaiting debit",
+  "fr": "Acceptée, en attente de débit"
+ },
+ "往来方（选填）": {
+  "en": "Counterparty (optional)",
+  "fr": "Tiers (facultatif)"
+ },
+ "报销 · %s": {
+  "en": "Reimbursement · %s",
+  "fr": "Remboursement · %s"
+ },
+ "接单、确认发货": {
+  "en": "accept and confirm shipment",
+  "fr": "acceptation et confirmation d’expédition"
+ },
+ "日期格式不对：": {
+  "en": "Invalid date format: ",
+  "fr": "Format de date invalide : "
+ },
+ "曼尼托巴 MB": {
+  "en": "Manitoba MB",
+  "fr": "Manitoba MB"
+ },
+ "每 15 分钟": {
+  "en": "Every 15 minutes",
+  "fr": "Toutes les 15 minutes"
+ },
+ "每小时自动进行": {
+  "en": "runs every hour on its own",
+  "fr": "se fait chaque heure automatiquement"
+ },
+ "确认发货：%s": {
+  "en": "Confirm shipment: %s",
+  "fr": "Confirmer l’expédition : %s"
+ },
+ "西北地区 NT": {
+  "en": "Northwest Territories NT",
+  "fr": "Territoires du Nord-Ouest NT"
+ },
+ "订单还在待接单": {
+  "en": "Order still waiting for acceptance",
+  "fr": "Commande encore à accepter"
+ },
+ "负债 + 权益": {
+  "en": "Liabilities + equity",
+  "fr": "Passifs + capitaux propres"
+ },
+ "还没有推送过。": {
+  "en": "Nothing pushed yet.",
+  "fr": "Rien envoyé pour l’instant."
+ },
+ "连接测试没通过": {
+  "en": "Connection test failed",
+  "fr": "Le test de connexion a échoué"
+ },
+ "阿尔伯塔 AB": {
+  "en": "Alberta AB",
+  "fr": "Alberta AB"
+ },
+ "🔴 紧急待办：": {
+  "en": "🔴 Urgent to-do: ",
+  "fr": "🔴 Tâche urgente : "
+ },
+ "· 欠股东/员工": {
+  "en": "· owed to shareholders/employees",
+  "fr": "· dû aux actionnaires / employés"
+ },
+ "— 还没对应 —": {
+  "en": "— not mapped yet —",
+  "fr": "— pas encore associé —"
+ },
+ "两大铁路公司停工": {
+  "en": "Strike at both major railways",
+  "fr": "Arrêt de travail des deux grands chemins de fer"
+ },
+ "先挂账（以后付）": {
+  "en": "Record as payable (pay later)",
+  "fr": "Inscrire à payer (payer plus tard)"
+ },
+ "出口 / 零税率": {
+  "en": "Export / zero-rated",
+  "fr": "Exportation / détaxé"
+ },
+ "已收到发货确认。": {
+  "en": "received the shipment confirmation.",
+  "fr": "a reçu la confirmation d’expédition."
+ },
+ "库存（落地成本）": {
+  "en": "Inventory (landed cost)",
+  "fr": "Stock (coût rendu)"
+ },
+ "没有待发的订单。": {
+  "en": "No orders to ship.",
+  "fr": "Aucune commande à expédier."
+ },
+ "留存收益（期初）": {
+  "en": "Retained earnings (opening)",
+  "fr": "Bénéfices non répartis (ouverture)"
+ },
+ "萨斯喀彻温 SK": {
+  "en": "Saskatchewan SK",
+  "fr": "Saskatchewan SK"
+ },
+ "账单 / 发票号": {
+  "en": "Bill / invoice no.",
+  "fr": "N° de facture"
+ },
+ "银行与支付手续费": {
+  "en": "Bank and payment fees",
+  "fr": "Frais bancaires et de paiement"
+ },
+ "+ 支出 / 账单": {
+  "en": "+ Expense / bill",
+  "fr": "+ Dépense / facture"
+ },
+ "· QST 注册号": {
+  "en": "· QST number",
+  "fr": "· numéro de TVQ"
+ },
+ "先挂应收（以后收）": {
+  "en": "Record as receivable (collect later)",
+  "fr": "Inscrire à recevoir (encaisser plus tard)"
+ },
+ "其中自己开票的销售": {
+  "en": "of which sales we invoiced ourselves",
+  "fr": "dont ventes facturées par nous"
+ },
+ "其他应付 / 预提": {
+  "en": "Other payables / accruals",
+  "fr": "Autres créditeurs / charges à payer"
+ },
+ "往来明细 · %s": {
+  "en": "Counterparty details · %s",
+  "fr": "Détail par tiers · %s"
+ },
+ "权益 Equity": {
+  "en": "Equity",
+  "fr": "Capitaux propres"
+ },
+ "毛利率 / 净利率": {
+  "en": "Gross margin / net margin",
+  "fr": "Marge brute / marge nette"
+ },
+ "汇兑损益 / 尾差": {
+  "en": "FX gain/loss / rounding",
+  "fr": "Gain ou perte de change / arrondis"
+ },
+ "确认号 / 参考号": {
+  "en": "Confirmation / reference no.",
+  "fr": "N° de confirmation / référence"
+ },
+ "系统科目不能停用。": {
+  "en": "System accounts cannot be deactivated.",
+  "fr": "Les comptes système ne peuvent pas être désactivés."
+ },
+ "股东提款 / 分红": {
+  "en": "Shareholder withdrawals / dividends",
+  "fr": "Retraits des actionnaires / dividendes"
+ },
+ "股本 / 股东投入": {
+  "en": "Share capital / shareholder contributions",
+  "fr": "Capital-actions / apports des actionnaires"
+ },
+ "资产 Assets": {
+  "en": "Assets",
+  "fr": "Actifs"
+ },
+ "还没有记录过申报。": {
+  "en": "No returns recorded yet.",
+  "fr": "Aucune déclaration enregistrée."
+ },
+ "这个期间没有记录。": {
+  "en": "No records in this period.",
+  "fr": "Aucun enregistrement pour cette période."
+ },
+ "这个期间的税明细（": {
+  "en": "Tax detail for this period (",
+  "fr": "Détail des taxes de la période ("
+ },
+ "这个编号已经有了。": {
+  "en": "This number is already used.",
+  "fr": "Ce numéro existe déjà."
+ },
+ "销货成本 COGS": {
+  "en": "Cost of goods sold (COGS)",
+  "fr": "Coût des marchandises vendues"
+ },
+ "，留空就保持原来的": {
+  "en": ", leave empty to keep the current one",
+  "fr": ", laissez vide pour garder la clé actuelle"
+ },
+ "%Y 年 %-m 月": {
+  "en": "%B %Y",
+  "fr": "%Y-%m"
+ },
+ "GST+QST 待缴": {
+  "en": "GST+QST to pay",
+  "fr": "TPS+TVQ à payer"
+ },
+ "。金额均为 CAD。": {
+  "en": ". All amounts in CAD.",
+  "fr": ". Tous les montants en CAD."
+ },
+ "不列颠哥伦比亚 BC": {
+  "en": "British Columbia BC",
+  "fr": "Colombie-Britannique BC"
+ },
+ "客户所在省 / 税率": {
+  "en": "Customer province / tax rate",
+  "fr": "Province du client / taux"
+ },
+ "应付账款（欠供应商）": {
+  "en": "Accounts payable (owed to suppliers)",
+  "fr": "Comptes fournisseurs (dû aux fournisseurs)"
+ },
+ "应缴 QST（销项）": {
+  "en": "QST payable (collected)",
+  "fr": "TVQ à payer (perçue)"
+ },
+ "收入 Revenue": {
+  "en": "Revenue",
+  "fr": "Revenus"
+ },
+ "经营分析（管理口径）": {
+  "en": "Business analysis (management view)",
+  "fr": "Analyse d’exploitation (vue de gestion)"
+ },
+ "订单 %s 已发货。": {
+  "en": "Order %s has shipped.",
+  "fr": "La commande %s a été expédiée."
+ },
+ "订单 %s 已取消。": {
+  "en": "Order %s was cancelled.",
+  "fr": "La commande %s a été annulée."
+ },
+ "金额（不含税）CAD": {
+  "en": "Amount (before tax) CAD",
+  "fr": "Montant (avant taxes) CAD"
+ },
+ "销售收入 · 亚马逊": {
+  "en": "Sales · Amazon",
+  "fr": "Ventes · Amazon"
+ },
+ "Best Buy 价格": {
+  "en": "Best Buy price",
+  "fr": "Prix Best Buy"
+ },
+ "Best Buy 总览": {
+  "en": "Best Buy overview",
+  "fr": "Aperçu Best Buy"
+ },
+ "Best Buy 数量": {
+  "en": "Best Buy quantity",
+  "fr": "Quantité Best Buy"
+ },
+ "Best Buy 规则": {
+  "en": "Best Buy rules",
+  "fr": "Règles Best Buy"
+ },
+ "Best Buy 连接": {
+  "en": "Best Buy connection",
+  "fr": "Connexion Best Buy"
+ },
+ "GST/HST 注册号": {
+  "en": "GST/HST number",
+  "fr": "Numéro de TPS/TVH"
+ },
+ "供应商所在省 / 税率": {
+  "en": "Supplier province / tax rate",
+  "fr": "Province du fournisseur / taux"
+ },
+ "元旦 New Year": {
+  "en": "New Year",
+  "fr": "Jour de l’An"
+ },
+ "应收账款（客户欠我们）": {
+  "en": "Accounts receivable (owed by customers)",
+  "fr": "Comptes clients (dû par les clients)"
+ },
+ "接单、运单号、确认发货": {
+  "en": "Accept, tracking number, confirm shipment",
+  "fr": "Acceptation, numéro de suivi, confirmation d’expédition"
+ },
+ "推送库存：%d 个报价": {
+  "en": "Push stock: %d offers",
+  "fr": "Envoi de stock : %d offres"
+ },
+ "日记账 Journal": {
+  "en": "Journal",
+  "fr": "Journal"
+ },
+ "记录申报并生成结算分录": {
+  "en": "Record the return and create the settlement entry",
+  "fr": "Enregistrer la déclaration et créer l’écriture de règlement"
+ },
+ "记录这一期的申报和缴款": {
+  "en": "Record this period’s return and payment",
+  "fr": "Enregistrer la déclaration et le paiement de la période"
+ },
+ "请选择科目并填写金额。": {
+  "en": "Please choose an account and enter an amount.",
+  "fr": "Veuillez choisir un compte et saisir un montant."
+ },
+ "请选择类型并填写金额。": {
+  "en": "Please choose a type and enter an amount.",
+  "fr": "Veuillez choisir un type et saisir un montant."
+ },
+ "费用 Expenses": {
+  "en": "Expenses",
+  "fr": "Dépenses"
+ },
+ "）不用等批准，直接回传": {
+  "en": ") without approval, sent straight back to",
+  "fr": ") sans approbation, envoyées directement à"
+ },
+ "%.0f kg（计费重）": {
+  "en": "%.0f kg (chargeable weight)",
+  "fr": "%.0f kg (poids taxable)"
+ },
+ "+ 收付款 / 资金进出": {
+  "en": "+ Payment / money in or out",
+  "fr": "+ Paiement / entrée ou sortie d’argent"
+ },
+ "Best Buy 没接受": {
+  "en": "Best Buy did not accept",
+  "fr": "Best Buy n’a pas accepté"
+ },
+ "Footwear / 鞋": {
+  "en": "Footwear",
+  "fr": "Chaussures"
+ },
+ "Jewelry / 珠宝": {
+  "en": "Jewelry",
+  "fr": "Bijoux"
+ },
+ "Watches / 手表": {
+  "en": "Watches",
+  "fr": "Montres"
+ },
+ "删除这张分录？不能恢复。": {
+  "en": "Delete this entry? This cannot be undone.",
+  "fr": "Supprimer cette écriture? C’est irréversible."
+ },
+ "圣诞 Christmas": {
+  "en": "Christmas",
+  "fr": "Noël"
+ },
+ "对应 Portal 产品": {
+  "en": "Portal product",
+  "fr": "Produit du portail"
+ },
+ "温哥华/鲁珀特王子港罢工": {
+  "en": "Vancouver / Prince Rupert port strike",
+  "fr": "Grève aux ports de Vancouver / Prince Rupert"
+ },
+ "目的地公众假期（%s）：": {
+  "en": "Public holiday at destination (%s): ",
+  "fr": "Jour férié à destination (%s) : "
+ },
+ "请填写编号、名称和类别。": {
+  "en": "Please enter the number, name and category.",
+  "fr": "Veuillez saisir le numéro, le nom et la catégorie."
+ },
+ "销售收入 · 网站及其他": {
+  "en": "Sales · website and other",
+  "fr": "Ventes · site Web et autres"
+ },
+ "；改价永远要管理员批准。": {
+  "en": "; price changes always need an admin’s approval.",
+  "fr": "; les changements de prix exigent toujours l’approbation d’un administrateur."
+ },
+ "205 本期收取的 QST": {
+  "en": "205 QST collected this period",
+  "fr": "205 TVQ perçue pour la période"
+ },
+ "亚马逊佣金与 FBA 费用": {
+  "en": "Amazon referral and FBA fees",
+  "fr": "Commissions Amazon et frais FBA"
+ },
+ "从 Best Buy 读取": {
+  "en": "Read from Best Buy",
+  "fr": "Lire depuis Best Buy"
+ },
+ "保存后会重新同步一遍总账。": {
+  "en": "The ledger is synced again after saving.",
+  "fr": "Le grand livre est resynchronisé après l’enregistrement."
+ },
+ "借贷不平，或者金额为 0。": {
+  "en": "Debits and credits do not balance, or the amount is 0.",
+  "fr": "Débits et crédits non équilibrés, ou montant à 0."
+ },
+ "发货 · Best Buy": {
+  "en": "Shipping · Best Buy",
+  "fr": "Expédition · Best Buy"
+ },
+ "收到客户付款（冲应收账款）": {
+  "en": "Customer payment received (clears receivable)",
+  "fr": "Paiement client reçu (solde le compte client)"
+ },
+ "新经销商订单：%s（%s）": {
+  "en": "New distributor order: %s (%s)",
+  "fr": "Nouvelle commande distributeur : %s (%s)"
+ },
+ "记一笔支出 / 供应商账单": {
+  "en": "Record an expense / supplier bill",
+  "fr": "Enregistrer une dépense / facture fournisseur"
+ },
+ "记一笔收付款 / 资金进出": {
+  "en": "Record a payment / money in or out",
+  "fr": "Enregistrer un paiement / entrée ou sortie d’argent"
+ },
+ "Computers / 电脑": {
+  "en": "Computers",
+  "fr": "Ordinateurs"
+ },
+ "Furniture / 家具": {
+  "en": "Furniture",
+  "fr": "Mobilier"
+ },
+ "GST + QST 合计应缴": {
+  "en": "GST + QST total payable",
+  "fr": "TPS + TVQ total à payer"
+ },
+ "净利润 Net income": {
+  "en": "Net income",
+  "fr": "Bénéfice net"
+ },
+ "动钱或对外，只有管理员能批准": {
+  "en": "Moves money or is public; only an admin can approve",
+  "fr": "Touche l’argent ou est public; seul un administrateur peut approuver"
+ },
+ "劳动节 Labour Day": {
+  "en": "Labour Day",
+  "fr": "Fête du Travail"
+ },
+ "去设置里保存 API Key": {
+  "en": "Save the API key in Settings",
+  "fr": "Enregistrer la clé API dans Paramètres"
+ },
+ "应缴 GST/HST（销项）": {
+  "en": "GST/HST payable (collected)",
+  "fr": "TPS/TVH à payer (perçue)"
+ },
+ "承运商：%s\\n运单号：%s": {
+  "en": "Carrier: %s\nTracking: %s",
+  "fr": "Transporteur : %s\nSuivi : %s"
+ },
+ "收到亚马逊打款（冲待结算款）": {
+  "en": "Amazon payout received (clears Amazon receivable)",
+  "fr": "Versement Amazon reçu (solde le montant à recevoir)"
+ },
+ "自动记销售时默认的客户所在省": {
+  "en": "Default customer province for sales recorded automatically",
+  "fr": "Province du client par défaut pour les ventes enregistrées automatiquement"
+ },
+ "订单，包括已发货和已取消的。": {
+  "en": "orders, including shipped and cancelled ones.",
+  "fr": "commandes, y compris expédiées et annulées."
+ },
+ "负债 Liabilities": {
+  "en": "Liabilities",
+  "fr": "Passifs"
+ },
+ "近 6 个月 收入 / 支出": {
+  "en": "Last 6 months: revenue / expenses",
+  "fr": "6 derniers mois : revenus / dépenses"
+ },
+ "还没有保存 API Key。": {
+  "en": "No API key saved yet.",
+  "fr": "Aucune clé API enregistrée."
+ },
+ "这笔在已锁账期间，不能删除。": {
+  "en": "This entry is in a locked period and cannot be deleted.",
+  "fr": "Cette écriture est dans une période verrouillée et ne peut pas être supprimée."
+ },
+ "连接 Best Buy 店铺": {
+  "en": "Connect a Best Buy shop",
+  "fr": "Connecter une boutique Best Buy"
+ },
+ "销售 · %s × %d%s": {
+  "en": "Sale · %s × %d%s",
+  "fr": "Vente · %s × %d%s"
+ },
+ "（以后不能再改这之前的分录）": {
+  "en": "(entries before this date can no longer be changed)",
+  "fr": "(les écritures antérieures ne pourront plus être modifiées)"
+ },
+ "109 应缴（负数 = 应退）": {
+  "en": "109 to pay (negative = refund)",
+  "fr": "109 à payer (négatif = remboursement)"
+ },
+ "209 应缴（负数 = 应退）": {
+  "en": "209 to pay (negative = refund)",
+  "fr": "209 à payer (négatif = remboursement)"
+ },
+ "Mattresses / 床垫": {
+  "en": "Mattresses",
+  "fr": "Matelas"
+ },
+ "专业服务费（会计、法律、咨询）": {
+  "en": "Professional fees (accounting, legal, consulting)",
+  "fr": "Honoraires professionnels (comptabilité, juridique, conseil)"
+ },
+ "仓库快满：%s 已用 %d%%": {
+  "en": "Warehouse almost full: %s at %d%%",
+  "fr": "Entrepôt presque plein : %s à %d %%"
+ },
+ "在伙伴门户里可以看到订单详情。": {
+  "en": "You can see the order details in the partner portal.",
+  "fr": "Vous pouvez voir le détail de la commande dans le portail partenaire."
+ },
+ "已删除申报记录和它的结算分录。": {
+  "en": "The return and its settlement entry were deleted.",
+  "fr": "La déclaration et son écriture de règlement ont été supprimées."
+ },
+ "已打包、有运单号的订单一起回传": {
+  "en": "Packed orders with a tracking number are sent back together to",
+  "fr": "Les commandes emballées avec numéro de suivi sont envoyées ensemble à"
+ },
+ "应收 QST（进项税 ITR）": {
+  "en": "QST receivable (ITR)",
+  "fr": "TVQ à recevoir (RTI)"
+ },
+ "开一张销售发票 / 记一笔收入": {
+  "en": "Create a sales invoice / record income",
+  "fr": "Créer une facture de vente / enregistrer un revenu"
+ },
+ "影响店铺评分，只有管理员能批准": {
+  "en": "Affects the shop rating; only an admin can approve",
+  "fr": "Influe sur la note de la boutique; seul un administrateur peut approuver"
+ },
+ "毛利 Gross profit": {
+  "en": "Gross profit",
+  "fr": "Bénéfice brut"
+ },
+ "财务会计 Accounting": {
+  "en": "Accounting",
+  "fr": "Comptabilité"
+ },
+ "还没有连接 Best Buy。": {
+  "en": "Best Buy is not connected yet.",
+  "fr": "Best Buy n’est pas encore connecté."
+ },
+ "连不上 Best Buy：%s": {
+  "en": "Cannot reach Best Buy: %s",
+  "fr": "Impossible de joindre Best Buy : %s"
+ },
+ "销售收入 · 经销商 / 批发": {
+  "en": "Sales · distributors / wholesale",
+  "fr": "Ventes · distributeurs / gros"
+ },
+ "%d 条记录没有日期，没有入账。": {
+  "en": "%d records have no date and were not posted.",
+  "fr": "%d enregistrements sans date n’ont pas été comptabilisés."
+ },
+ "106 本期可抵扣进项税 ITC": {
+  "en": "106 input tax credits this period (ITC)",
+  "fr": "106 crédits de taxe sur les intrants de la période (CTI)"
+ },
+ "206 本期可退还进项税 ITR": {
+  "en": "206 input tax refunds this period (ITR)",
+  "fr": "206 remboursements de taxe sur les intrants de la période (RTI)"
+ },
+ "亚马逊代收代缴（不进我的应缴税）": {
+  "en": "Collected and remitted by Amazon (not in my tax payable)",
+  "fr": "Perçue et versée par Amazon (hors de mes taxes à payer)"
+ },
+ "仓的库存 − 安全库存。推送库存": {
+  "en": "warehouse stock − safety stock. Stock push",
+  "fr": "stock de l’entrepôt − stock de sécurité. L’envoi du stock"
+ },
+ "删除这条申报记录和它的结算分录？": {
+  "en": "Delete this return and its settlement entry?",
+  "fr": "Supprimer cette déclaration et son écriture de règlement?"
+ },
+ "安大略 ON (HST 13%)": {
+  "en": "Ontario ON (HST 13%)",
+  "fr": "Ontario ON (TVH 13 %)"
+ },
+ "感恩节 Thanksgiving": {
+  "en": "Thanksgiving",
+  "fr": "Action de grâce"
+ },
+ "纽芬兰 NL (HST 15%)": {
+  "en": "Newfoundland NL (HST 15%)",
+  "fr": "Terre-Neuve NL (TVH 15 %)"
+ },
+ "缺汇率，这些币种的记录没有入账：": {
+  "en": "Missing exchange rates; records in these currencies were not posted: ",
+  "fr": "Taux de change manquants; les enregistrements dans ces devises n’ont pas été comptabilisés : "
+ },
+ "账本起始日（这之前的记录不入账）": {
+  "en": "Books start date (records before it are not posted)",
+  "fr": "Date de début des livres (les enregistrements antérieurs ne sont pas comptabilisés)"
+ },
+ "这张分录在已锁账期间，不能删除。": {
+  "en": "This entry is in a locked period and cannot be deleted.",
+  "fr": "Cette écriture est dans une période verrouillée et ne peut pas être supprimée."
+ },
+ "103 本期收取的 GST/HST": {
+  "en": "103 GST/HST collected this period",
+  "fr": "103 TPS/TVH perçue pour la période"
+ },
+ "Best Buy 的新单要先接单；": {
+  "en": "New Best Buy orders must be accepted first; ",
+  "fr": "Les nouvelles commandes Best Buy doivent d’abord être acceptées; "
+ },
+ "Best Buy 订单从哪个仓库发": {
+  "en": "Warehouse that ships Best Buy orders",
+  "fr": "Entrepôt qui expédie les commandes Best Buy"
+ },
+ "其他数据接上后会显示在各自的页面。": {
+  "en": "Other data will show on their pages once connected.",
+  "fr": "Les autres données s’afficheront sur leurs pages une fois connectées."
+ },
+ "已记录这期申报，并生成了结算分录。": {
+  "en": "This period’s return is recorded and the settlement entry was created.",
+  "fr": "La déclaration de la période est enregistrée et l’écriture de règlement créée."
+ },
+ "手动扣库存：Best Buy %s": {
+  "en": "Deduct stock by hand: Best Buy %s",
+  "fr": "Déduire le stock à la main : Best Buy %s"
+ },
+ "支付供应商 / 账单（冲应付账款）": {
+  "en": "Pay a supplier / bill (clears payable)",
+  "fr": "Payer un fournisseur / une facture (solde le compte fournisseur)"
+ },
+ "新斯科舍 NS (HST 15%)": {
+  "en": "Nova Scotia NS (HST 15%)",
+  "fr": "Nouvelle-Écosse NS (TVH 15 %)"
+ },
+ "有 %d 张分录借贷不平，请检查。": {
+  "en": "%d entries do not balance; please check.",
+  "fr": "%d écritures ne sont pas équilibrées; veuillez vérifier."
+ },
+ "系统科目或已有分录的科目不能删除。": {
+  "en": "System accounts and accounts with entries cannot be deleted.",
+  "fr": "Les comptes système et les comptes avec écritures ne peuvent pas être supprimés."
+ },
+ "耶稣受难日 Good Friday": {
+  "en": "Good Friday",
+  "fr": "Vendredi saint"
+ },
+ "订单 %s 已确认，我们正在备货。": {
+  "en": "Order %s is confirmed; we are preparing it.",
+  "fr": "La commande %s est confirmée; nous la préparons."
+ },
+ "试算表 Trial balance": {
+  "en": "Trial balance",
+  "fr": "Balance de vérification"
+ },
+ "锁账日（含当天以前的分录不能再改）": {
+  "en": "Lock date (entries on or before it can no longer change)",
+  "fr": "Date de verrouillage (les écritures jusqu’à cette date ne peuvent plus changer)"
+ },
+ "%d 条自动分录借贷不平，没有入账。": {
+  "en": "%d automatic entries do not balance and were not posted.",
+  "fr": "%d écritures automatiques non équilibrées n’ont pas été comptabilisées."
+ },
+ "101 总销售额和其他收入（不含税）": {
+  "en": "101 total sales and other revenue (before tax)",
+  "fr": "101 total des ventes et autres revenus (avant taxes)"
+ },
+ "完成后请在“我的待办”点“已处理”。": {
+  "en": "When done, mark it as handled in My to-dos.",
+  "fr": "Une fois fait, marquez-la comme traitée dans Mes tâches."
+ },
+ "截至 %s · 每个往来方的未结余额": {
+  "en": "As of %s · open balance per counterparty",
+  "fr": "Au %s · solde ouvert par tiers"
+ },
+ "新不伦瑞克 NB (HST 15%)": {
+  "en": "New Brunswick NB (HST 15%)",
+  "fr": "Nouveau-Brunswick NB (TVH 15 %)"
+ },
+ "订单目前只同步自发货（FBM）订单；": {
+  "en": "Only self-shipped (FBM) orders are synced for now; ",
+  "fr": "Seules les commandes expédiées par nous (FBM) sont synchronisées pour l’instant; "
+ },
+ "Pet Products / 宠物用品": {
+  "en": "Pet Products",
+  "fr": "Animalerie"
+ },
+ "Toys and Games / 玩具": {
+  "en": "Toys and Games",
+  "fr": "Jouets et jeux"
+ },
+ "国殇日 Remembrance Day": {
+  "en": "Remembrance Day",
+  "fr": "Jour du Souvenir"
+ },
+ "应收 GST/HST（进项税 ITC）": {
+  "en": "GST/HST receivable (ITC)",
+  "fr": "TPS/TVH à recevoir (CTI)"
+ },
+ "总账明细 General ledger": {
+  "en": "General ledger",
+  "fr": "Grand livre"
+ },
+ "我自己申报（计入应缴 GST/QST）": {
+  "en": "I file myself (counts in GST/QST payable)",
+  "fr": "Je déclare moi-même (compté dans la TPS/TVQ à payer)"
+ },
+ "数量来自 Portal 库存减安全库存": {
+  "en": "Quantity = portal stock minus safety stock",
+  "fr": "Quantité = stock du portail moins stock de sécurité"
+ },
+ "爱德华王子岛 PE (HST 15%)": {
+  "en": "Prince Edward Island PE (HST 15%)",
+  "fr": "Île-du-Prince-Édouard PE (TVH 15 %)"
+ },
+ "现金流 Cash flow（银行科目）": {
+  "en": "Cash flow (bank accounts)",
+  "fr": "Flux de trésorerie (comptes bancaires)"
+ },
+ "资产负债表 Balance sheet": {
+  "en": "Balance sheet",
+  "fr": "Bilan"
+ },
+ "%d 条记录在已锁账期间，变化没有同步。": {
+  "en": "%d records are in a locked period; their changes were not synced.",
+  "fr": "%d enregistrements sont dans une période verrouillée; leurs changements n’ont pas été synchronisés."
+ },
+ "%s → %s · 最多显示 600 条": {
+  "en": "%s → %s · up to 600 rows",
+  "fr": "%s → %s · 600 lignes au maximum"
+ },
+ "Everything Else / 其他": {
+  "en": "Everything Else",
+  "fr": "Tout le reste"
+ },
+ "利润表 Income statement": {
+  "en": "Income statement",
+  "fr": "État des résultats"
+ },
+ "前申报和缴款 · GST/HST 注册号": {
+  "en": "returns and payments · GST/HST number",
+  "fr": "déclarations et paiements · numéro de TPS/TVH"
+ },
+ "周末不清关 / 不收货（%d 个周末日）": {
+  "en": "No customs clearance / receiving on weekends (%d weekend days)",
+  "fr": "Pas de dédouanement ni de réception la fin de semaine (%d jours)"
+ },
+ "绿 = 收入　红 = 销货成本 + 费用": {
+  "en": "Green = revenue　Red = cost of goods + expenses",
+  "fr": "Vert = revenus　Rouge = coût des ventes + dépenses"
+ },
+ "至少两行，并且借方合计必须等于贷方合计。": {
+  "en": "At least two lines, and total debits must equal total credits.",
+  "fr": "Au moins deux lignes, et le total des débits doit égaler celui des crédits."
+ },
+ "这些报价还没对应到 Portal 产品：": {
+  "en": "These offers are not mapped to portal products yet: ",
+  "fr": "Ces offres ne sont pas encore associées à des produits du portail : "
+ },
+ "魁北克国庆 Fête nationale": {
+  "en": "Quebec National Holiday",
+  "fr": "Fête nationale du Québec"
+ },
+ "我输入的金额已含税（系统会反算出税前金额）": {
+  "en": "The amount I enter includes tax (the system works out the pre-tax amount)",
+  "fr": "Le montant saisi inclut les taxes (le système calcule le montant avant taxes)"
+ },
+ "报错就停下，原文写在这里，不会换参数重试。": {
+  "en": "stops on an error and keeps the message here; it never retries with other values.",
+  "fr": "s’arrête en cas d’erreur et garde le message ici; aucune nouvelle tentative avec d’autres valeurs."
+ },
+ "科目表 Chart of accounts": {
+  "en": "Chart of accounts",
+  "fr": "Plan comptable"
+ },
+ "这个期间没有涉及 GST/QST 的分录。": {
+  "en": "No GST/QST entries in this period.",
+  "fr": "Aucune écriture de TPS/TVQ pour cette période."
+ },
+ "Lawn and Garden / 草坪园艺": {
+  "en": "Lawn and Garden",
+  "fr": "Pelouse et jardin"
+ },
+ "Office Products / 办公用品": {
+  "en": "Office Products",
+  "fr": "Fournitures de bureau"
+ },
+ "Home and Kitchen / 家居厨房": {
+  "en": "Home and Kitchen",
+  "fr": "Maison et cuisine"
+ },
+ "不接受就停下，原因写在订单上，不会换参数重试。": {
+  "en": "If it is refused, everything stops and the reason is written on the order; nothing is retried with other values.",
+  "fr": "En cas de refus, tout s’arrête et la raison est inscrite sur la commande; aucune nouvelle tentative avec d’autres valeurs."
+ },
+ "每个商品都对应到 Portal 产品且仓库有货": {
+  "en": "Every item mapped to a portal product and in stock",
+  "fr": "Chaque article associé à un produit du portail et en stock"
+ },
+ "表 1 自己开票的销售额（不含税，含非魁北克）": {
+  "en": "Line 1: sales we invoiced (before tax, including outside Quebec)",
+  "fr": "Ligne 1 : ventes facturées par nous (avant taxes, y compris hors Québec)"
+ },
+ "还没有报价。点“从 Best Buy 读取”。": {
+  "en": "No offers yet. Click “Read from Best Buy”.",
+  "fr": "Aucune offre. Cliquez sur « Lire depuis Best Buy »."
+ },
+ "这些 SKU 没有落地成本，销货成本没有入账：": {
+  "en": "These SKUs have no landed cost, so cost of goods sold was not posted: ",
+  "fr": "Ces SKU n’ont pas de coût rendu; le coût des ventes n’a pas été comptabilisé : "
+ },
+ "（先填运单号，再确认发货；成功后从仓库扣库存）": {
+  "en": "(tracking number first, then shipped; on success stock leaves the warehouse)",
+  "fr": "(numéro de suivi d’abord, puis expédiée; ensuite le stock sort de l’entrepôt)"
+ },
+ "Compact Appliances / 小家电": {
+  "en": "Compact Appliances",
+  "fr": "Petits électroménagers"
+ },
+ "GST/HST（联邦，对应 CRA GST34）": {
+  "en": "GST/HST (federal, CRA GST34)",
+  "fr": "TPS/TVH (fédéral, ARC TPS34)"
+ },
+ "不涉及税的资金进出：收款、付款、股东投入和提款。": {
+  "en": "Money in and out without tax: receipts, payments, shareholder contributions and withdrawals.",
+  "fr": "Entrées et sorties d’argent sans taxes : encaissements, paiements, apports et retraits des actionnaires."
+ },
+ "其中亚马逊平台销售（税由亚马逊收缴时不在这里计）": {
+  "en": "of which Amazon marketplace sales (not counted here when Amazon collects the tax)",
+  "fr": "dont ventes sur Amazon (non comptées ici quand Amazon perçoit la taxe)"
+ },
+ "缴款 / 退税到账日（没到就空着，用申报日入账）": {
+  "en": "Payment / refund date (leave empty if not yet; the filing date is used)",
+  "fr": "Date du paiement / remboursement (laisser vide si pas encore; la date de déclaration est utilisée)"
+ },
+ "这个期间和已记录的申报重叠，先删除旧的申报再记。": {
+  "en": "This period overlaps a recorded return; delete the old one first.",
+  "fr": "Cette période chevauche une déclaration enregistrée; supprimez d’abord l’ancienne."
+ },
+ "这期申报在已锁账期间，先在“设置”里改锁账日期。": {
+  "en": "This return falls in a locked period; change the lock date in Settings first.",
+  "fr": "Cette déclaration tombe dans une période verrouillée; modifiez d’abord la date de verrouillage dans Paramètres."
+ },
+ "%s → %s · 按来源汇总银行存款的流入和流出": {
+  "en": "%s → %s · bank inflows and outflows by source",
+  "fr": "%s → %s · entrées et sorties bancaires par source"
+ },
+ "有新订单时也通知公司管理员（仓库发货员工总会收到）": {
+  "en": "Also notify company admins about new orders (warehouse staff are always told)",
+  "fr": "Avertir aussi les administrateurs des nouvelles commandes (le personnel d’entrepôt est toujours avisé)"
+ },
+ "还没有分录。点上面“重新同步”，或者手工记第一笔。": {
+  "en": "No entries yet. Click “Sync again” above, or record the first one by hand.",
+  "fr": "Aucune écriture. Cliquez sur « Resynchroniser » ci-dessus ou saisissez la première à la main."
+ },
+ "这个日期在已锁账期间（锁账到 {d}），不能再记。": {
+  "en": "This date is in a locked period (locked until {d}); it can no longer be recorded.",
+  "fr": "Cette date est dans une période verrouillée (jusqu’au {d}); impossible de l’enregistrer."
+ },
+ "Full-Size Appliances / 大家电": {
+  "en": "Full-Size Appliances",
+  "fr": "Gros électroménagers"
+ },
+ "Mirakl M11 / M12 消息（第 3 期）": {
+  "en": "Mirakl M11 / M12 messages (phase 3)",
+  "fr": "Messages Mirakl M11 / M12 (phase 3)"
+ },
+ "Mirakl OF21（读）、STO01（推送库存）": {
+  "en": "Mirakl OF21 (read), STO01 (push stock)",
+  "fr": "Mirakl OF21 (lecture), STO01 (envoi du stock)"
+ },
+ "Sports and Outdoors / 运动户外": {
+  "en": "Sports and Outdoors",
+  "fr": "Sports et plein air"
+ },
+ "⚠ %s：预计 %s 卖完，现在下单哪种运输都赶不上": {
+  "en": "⚠ %s: expected to sell out on %s; no shipping mode can make it if ordered now",
+  "fr": "⚠ %s : rupture prévue le %s; aucun mode de transport n’arrivera à temps si on commande maintenant"
+ },
+ "在 Best Buy 后台把 %s 改成 $%.2f": {
+  "en": "In Best Buy, change %s to $%.2f",
+  "fr": "Dans Best Buy, changer %s à %.2f $"
+ },
+ "已记录申报，但结算分录没有生成（日期在锁账期间？）。": {
+  "en": "Return recorded, but the settlement entry was not created (date in a locked period?).",
+  "fr": "Déclaration enregistrée, mais l’écriture de règlement n’a pas été créée (date dans une période verrouillée?)."
+ },
+ "正式（marketplace.bestbuy.ca）": {
+  "en": "Live (marketplace.bestbuy.ca)",
+  "fr": "Production (marketplace.bestbuy.ca)"
+ },
+ "累计利润（开账至今）Earnings to date": {
+  "en": "Earnings to date",
+  "fr": "Bénéfices cumulés"
+ },
+ "Consumer Electronics / 消费电子": {
+  "en": "Consumer Electronics",
+  "fr": "Électronique grand public"
+ },
+ "%s：预计 %s 卖完，最晚 %s 走%s下单 %d 件": {
+  "en": "%s: expected to sell out on %s; order %d units by %s by %s at the latest",
+  "fr": "%s : rupture prévue le %s; commander %d unités par %s au plus tard le %s"
+ },
+ "24 Portal 使用指南 - 采购与物流专员.pdf": {
+  "en": "24 Portal guide - Purchasing and logistics coordinator.pdf",
+  "fr": "Guide 24 Portal - Coordonnateur achats et logistique.pdf"
+ },
+ "GST/HST 和 QST 申报 Tax returns": {
+  "en": "GST/HST and QST returns",
+  "fr": "Déclarations de TPS/TVH et TVQ"
+ },
+ "仓库几乎空了：%s 只用了 %d%%，可以考虑退租或缩小": {
+  "en": "Warehouse almost empty: %s only %d%% used; consider ending or reducing the lease",
+  "fr": "Entrepôt presque vide : %s utilisé à %d %% seulement; envisagez de résilier ou réduire le bail"
+ },
+ "库存每小时自动推送到 Best Buy（不勾就进待批准）": {
+  "en": "Push stock to Best Buy every hour (unticked: goes to approvals)",
+  "fr": "Envoyer le stock à Best Buy chaque heure (décoché : passe par les approbations)"
+ },
+ "截至 %s · 借方合计 %s / 贷方合计 %s %s": {
+  "en": "As of %s · total debits %s / total credits %s %s",
+  "fr": "Au %s · total des débits %s / total des crédits %s %s"
+ },
+ "默认安全库存（每个产品留多少件不推到 Best Buy）": {
+  "en": "Default safety stock (units per product kept off Best Buy)",
+  "fr": "Stock de sécurité par défaut (unités par produit non affichées sur Best Buy)"
+ },
+ "Baby Products / 母婴（≤$15 为 8%）": {
+  "en": "Baby Products (8% up to $15)",
+  "fr": "Bébé (8 % jusqu’à 15 $)"
+ },
+ "Electronic Accessories / 电子配件": {
+  "en": "Electronic Accessories",
+  "fr": "Accessoires électroniques"
+ },
+ "Mirakl RT11 退货、OR62 事件（第 3 期）": {
+  "en": "Mirakl RT11 returns, OR62 incidents (phase 3)",
+  "fr": "Retours Mirakl RT11, incidents OR62 (phase 3)"
+ },
+ "截至 %s · 资产 %s = 负债 + 权益 %s %s": {
+  "en": "As of %s · assets %s = liabilities + equity %s %s",
+  "fr": "Au %s · actifs %s = passifs + capitaux propres %s %s"
+ },
+ "向工厂订货 · Order from factory: %s": {
+  "en": "Order from factory: %s",
+  "fr": "Commander à l’usine : %s"
+ },
+ "Automotive and Powersports / 汽车": {
+  "en": "Automotive and Powersports",
+  "fr": "Automobile et sports motorisés"
+ },
+ "Mirakl IV01 账单、TL02 交易明细（第 3 期）": {
+  "en": "Mirakl IV01 invoices, TL02 transactions (phase 3)",
+  "fr": "Factures Mirakl IV01, transactions TL02 (phase 3)"
+ },
+ "每天的节奏：白天新单自动进来（每 5 分钟），有新单会通知你；": {
+  "en": "Daily rhythm: new orders come in on their own during the day (every 5 minutes) and you are told; ",
+  "fr": "Rythme quotidien : les nouvelles commandes arrivent seules pendant la journée (toutes les 5 minutes) et vous êtes avisé; "
+ },
+ "还没填 GST/HST 和 QST 注册号，到“设置”里补上。": {
+  "en": "GST/HST and QST numbers are missing; add them in Settings.",
+  "fr": "Les numéros de TPS/TVH et de TVQ manquent; ajoutez-les dans Paramètres."
+ },
+ "QST（魁北克，对应 Revenu Québec VD-403）": {
+  "en": "QST (Quebec, Revenu Québec VD-403)",
+  "fr": "TVQ (Québec, Revenu Québec VD-403)"
+ },
+ "%s → %s，对比上一期 %s → %s · 权责发生制，CAD": {
+  "en": "%s → %s, compared with %s → %s · accrual basis, CAD",
+  "fr": "%s → %s, comparé à %s → %s · comptabilité d’exercice, CAD"
+ },
+ "Base Equipment Power Tools / 电动工具": {
+  "en": "Base Equipment Power Tools",
+  "fr": "Outils électriques"
+ },
+ "Musical Instruments and AV / 乐器音响": {
+  "en": "Musical Instruments and AV",
+  "fr": "Instruments de musique et audio-vidéo"
+ },
+ "。会生成一张结算分录（清零应缴/应收税科目，净额进出银行）。继续？": {
+  "en": ". A settlement entry will be created (clears tax payable/receivable, net to the bank). Continue?",
+  "fr": ". Une écriture de règlement sera créée (solde les taxes à payer / à recevoir, net à la banque). Continuer?"
+ },
+ "已同步：新增 {n} 张分录，更新 {u} 张，移除 {g} 张。": {
+  "en": "Synced: {n} new entries, {u} updated, {g} removed.",
+  "fr": "Synchronisé : {n} nouvelles écritures, {u} mises à jour, {g} supprimées."
+ },
+ "Tools and Home Improvement / 工具与家装": {
+  "en": "Tools and Home Improvement",
+  "fr": "Outils et rénovation"
+ },
+ "的操作先在这里排队。系统先自动检查，你批准后才执行；执行后核对结果；": {
+  "en": "actions wait here first. The system checks them, they run only after you approve, and the result is checked;",
+  "fr": "les actions attendent d’abord ici. Le système les vérifie, elles s’exécutent seulement après votre approbation, puis le résultat est vérifié;"
+ },
+ "Amazon Device Accessories / 亚马逊设备配件": {
+  "en": "Amazon Device Accessories",
+  "fr": "Accessoires d’appareils Amazon"
+ },
+ "Grocery and Gourmet / 食品（≤$20 为 8%）": {
+  "en": "Grocery and Gourmet (8% up to $20)",
+  "fr": "Épicerie fine (8 % jusqu’à 20 $)"
+ },
+ "买家和 Best Buy 运营的对话，按订单归类；回复草稿先进待批准。": {
+  "en": "Conversations with buyers and Best Buy operators, by order; reply drafts go to approvals first.",
+  "fr": "Conversations avec les acheteurs et l’équipe Best Buy, par commande; les brouillons de réponse passent d’abord par les approbations."
+ },
+ "每个 Best Buy 报价对应一个 Portal 产品。应推数量 =": {
+  "en": "Each Best Buy offer maps to one portal product. Quantity to push =",
+  "fr": "Chaque offre Best Buy correspond à un produit du portail. Quantité à envoyer ="
+ },
+ "Backpacks, Handbags and Luggage / 箱包": {
+  "en": "Backpacks, Handbags and Luggage",
+  "fr": "Sacs à dos, sacs à main et bagages"
+ },
+ "⏰ 批次 %s 预计 %s 到，%s 会在 %s 卖完，断货约 %d 天": {
+  "en": "⏰ Batch %s arrives around %s; %s will sell out on %s, about %d days out of stock",
+  "fr": "⏰ Le lot %s arrive vers le %s; %s sera en rupture le %s, environ %d jours sans stock"
+ },
+ "这是系统自动生成的分录，改源数据（批次费用、付款、销售等）它会自己更新。": {
+  "en": "This entry is created by the system; it updates when the source data changes (batch costs, payments, sales, etc.).",
+  "fr": "Cette écriture est créée par le système; elle se met à jour quand les données sources changent (coûts des lots, paiements, ventes, etc.)."
+ },
+ "面单由员工在承运商网站上手动打。打好后点下面的按钮，订单进入第 2 步。": {
+  "en": "Labels are printed by staff on the carrier’s website. When done, click the button below; the orders move to step 2.",
+  "fr": "Les étiquettes sont imprimées par le personnel sur le site du transporteur. Ensuite, cliquez sur le bouton ci-dessous; les commandes passent à l’étape 2."
+ },
+ "安全事件应急预案 - Deux-Quatre Consultant.pdf": {
+  "en": "Security incident response plan - Deux-Quatre Consultant.pdf",
+  "fr": "Plan de réponse aux incidents de sécurité - Deux-Quatre Consultant.pdf"
+ },
+ "有货自动接单（每个商品都对应到 Portal 产品、仓库有足够库存时才接）": {
+  "en": "Accept on its own when in stock (only when every item maps to a portal product with enough stock in the warehouse)",
+  "fr": "Accepter automatiquement si en stock (seulement si chaque article correspond à un produit du portail avec assez de stock)"
+ },
+ "每期销售、佣金、运费、退款、到账；按 SKU 的利润（成本来自进货批次）。": {
+  "en": "Sales, commission, shipping, refunds and payouts per period; profit by SKU (cost from purchase batches).",
+  "fr": "Ventes, commissions, frais d’expédition, remboursements et versements par période; profit par SKU (coût des lots d’achat)."
+ },
+ "补传收据 · Upload missing receipts: %s (%d)": {
+  "en": "Upload missing receipts: %s (%d)",
+  "fr": "Téléverser les reçus manquants : %s (%d)"
+ },
+ "Business, Industrial and Scientific / 工业": {
+  "en": "Business, Industrial and Scientific",
+  "fr": "Industriel et scientifique"
+ },
+ "Clothing and Accessories / 服装（<$20 为 10%）": {
+  "en": "Clothing and Accessories (10% under $20)",
+  "fr": "Vêtements et accessoires (10 % sous 20 $)"
+ },
+ "总账、GST/QST、报表。批次费用、付款、销售和亚马逊结算会自动记成分录；账本从": {
+  "en": "General ledger, GST/QST and reports. Batch costs, payments, sales and Amazon settlements become entries on their own; the books start on",
+  "fr": "Grand livre, TPS/TVQ et rapports. Les coûts des lots, paiements, ventes et règlements Amazon deviennent des écritures automatiquement; les livres commencent le"
+ },
+ "这家公司还没有连接亚马逊或 Best Buy 店铺。请管理员先在“渠道”页面连好。": {
+  "en": "This company has no Amazon or Best Buy shop connected yet. Ask an admin to connect one on the Channels page.",
+  "fr": "Cette entreprise n’a pas encore de boutique Amazon ou Best Buy connectée. Demandez à un administrateur de la connecter dans la page Canaux."
+ },
+ "系统科目不能删除或停用；可以改名，也可以加自己的科目（比如“6710 车辆费用”）。": {
+  "en": "System accounts cannot be deleted or deactivated; you can rename them and add your own (for example “6710 Vehicle expenses”).",
+  "fr": "Les comptes système ne peuvent pas être supprimés ni désactivés; vous pouvez les renommer et ajouter les vôtres (par exemple « 6710 Frais de véhicule »)."
+ },
+ "税额会按客户所在省份自动算，记进“应缴 GST/QST”；出口选“出口 / 零税率”。": {
+  "en": "Tax is worked out from the customer’s province and recorded in “GST/QST payable”; for exports choose “Export / zero-rated”.",
+  "fr": "La taxe est calculée selon la province du client et inscrite dans « TPS/TVQ à payer »; pour l’exportation, choisissez « Exportation / détaxé »."
+ },
+ "。只作申报参考，正式申报以会计师和 CRA / Revenu Québec 的表格为准。": {
+  "en": ". For reference only; the official return is what your accountant files on the CRA / Revenu Québec forms.",
+  "fr": ". À titre indicatif seulement; la déclaration officielle est celle produite par votre comptable sur les formulaires de l’ARC / Revenu Québec."
+ },
+ "可以抵扣进项税（供应商是 GST/QST 注册商家、用于经营）。取消勾选则税额计入费用。": {
+  "en": "Input tax can be claimed (the supplier is GST/QST registered and it is a business expense). Untick to add the tax to the expense.",
+  "fr": "Les taxes sur les intrants peuvent être réclamées (fournisseur inscrit à la TPS/TVQ, dépense d’entreprise). Décochez pour ajouter la taxe à la dépense."
+ },
+ "借方合计必须等于贷方合计。常见的收支请用“支出 / 销售发票 / 收付款”，会自动处理税。": {
+  "en": "Total debits must equal total credits. For everyday income and expenses use “Expense / Sales invoice / Payment”, which handle tax for you.",
+  "fr": "Le total des débits doit égaler celui des crédits. Pour les revenus et dépenses courants, utilisez « Dépense / Facture de vente / Paiement », qui gèrent les taxes."
+ },
+ "晚上把所有待发订单的面单打出来；第二天早上照拣货单拿货、打包、核对；交给快递后把运单号回传": {
+  "en": "In the evening print labels for every order waiting; next morning pick from the pick list, pack and check; after handing to the carrier, send the tracking number back to",
+  "fr": "Le soir, imprimez les étiquettes de toutes les commandes en attente; le lendemain matin, prélevez selon la liste, emballez et vérifiez; après la remise au transporteur, renvoyez le numéro de suivi à"
+ },
+ "Best Buy 退货、事件（买家投诉、未收到货）和截止日，自动进人工待办；退款要店主批准。": {
+  "en": "Best Buy returns, incidents (buyer complaints, items not received) and deadlines go to manual to-dos on their own; refunds need the owner’s approval.",
+  "fr": "Les retours, incidents Best Buy (plaintes, colis non reçus) et échéances deviennent des tâches manuelles automatiquement; les remboursements exigent l’approbation du propriétaire."
+ },
+ "这张分录是系统自动生成的，随源记录（批次费用、付款、销售、亚马逊结算）更新；要改请改源记录。": {
+  "en": "This entry is created by the system and follows its source (batch costs, payments, sales, Amazon settlements); to change it, change the source.",
+  "fr": "Cette écriture est créée par le système et suit sa source (coûts des lots, paiements, ventes, règlements Amazon); pour la modifier, modifiez la source."
+ },
+ "Key 只存在服务器上，加密保存。离职或泄露时在 Best Buy 后台重新生成，再贴到这里。": {
+  "en": "The key is kept only on the server, encrypted. If someone leaves or it leaks, generate a new one in Best Buy and paste it here.",
+  "fr": "La clé est conservée uniquement sur le serveur, chiffrée. En cas de départ ou de fuite, générez-en une nouvelle dans Best Buy et collez-la ici."
+ },
+ "经销商订单待确认 · Distributor order to confirm: %s (%s)": {
+  "en": "Distributor order to confirm: %s (%s)",
+  "fr": "Commande distributeur à confirmer : %s (%s)"
+ },
+ "Best Buy 要求先接单，接了才能发货；超时不接会被自动取消，影响店铺评分。拒单要管理员批准。": {
+  "en": "Best Buy asks you to accept each order before shipping; orders not accepted in time are cancelled and hurt the shop rating. Refusing needs an admin’s approval.",
+  "fr": "Best Buy demande d’accepter chaque commande avant l’expédition; les commandes non acceptées à temps sont annulées et nuisent à la note de la boutique. Un refus exige l’approbation d’un administrateur."
+ },
+ "Beauty, Health and Personal Care / 美妆个护（≤$15 为 8%）": {
+  "en": "Beauty, Health and Personal Care (8% up to $15)",
+  "fr": "Beauté, santé et soins personnels (8 % jusqu’à 15 $)"
+ },
+ "税额会按省份自动算，可以手改；有进项税抵扣的，GST/QST 记进“应收 GST/QST（ITC/ITR）”。": {
+  "en": "Tax is worked out from the province and can be edited; claimable input tax goes to “GST/QST receivable (ITC/ITR)”.",
+  "fr": "La taxe est calculée selon la province et peut être modifiée; les taxes sur les intrants récupérables vont dans « TPS/TVQ à recevoir (CTI/RTI) »."
+ },
+ "要在 Best Buy 后台手动做的事：已批准的改价、没对应到产品的扣库存、退货和事件（第 3 期会自动拉进来）。": {
+  "en": "Things to do by hand in Best Buy: approved price changes, stock deductions for unmapped offers, returns and incidents (pulled in automatically in phase 3).",
+  "fr": "À faire à la main dans Best Buy : changements de prix approuvés, déductions de stock pour les offres non associées, retours et incidents (récupérés automatiquement en phase 3)."
+ },
+ "数字来自总账里这个期间的“应缴/应收 GST、QST”科目，不含已记录的申报结算分录。当前账上累计未缴：GST/HST": {
+  "en": "Figures come from the GST and QST payable/receivable accounts in the ledger for this period, excluding recorded return settlements. Currently unpaid on the books: GST/HST",
+  "fr": "Les chiffres proviennent des comptes de TPS et TVQ à payer / à recevoir du grand livre pour la période, hors règlements de déclarations enregistrés. Actuellement impayé aux livres : TPS/TVH"
+ },
+ "总账库存 %s 和库存页按落地成本算的 %s 不一致（差 %s）：多半是库存里有还没记费用的货，或费用日期早于账本起始日。": {
+  "en": "Ledger inventory %s differs from the landed-cost value on the Inventory page %s (difference %s): usually goods whose costs are not recorded yet, or costs dated before the books start date.",
+  "fr": "Le stock aux livres %s diffère de la valeur au coût rendu de la page Stock %s (écart %s) : en général des marchandises dont les coûts ne sont pas encore saisis, ou des coûts datés avant le début des livres."
+ },
+ "API Key（Best Buy 后台右上角头像 → Personal settings → API key；保存后不再显示）": {
+  "en": "API key (Best Buy, avatar at the top right → Personal settings → API key; not shown again after saving)",
+  "fr": "Clé API (Best Buy, avatar en haut à droite → Personal settings → API key; plus affichée après l’enregistrement)"
+ },
+ "API Key（在 Best Buy 后台右上角头像 → Personal settings → API key 生成；保存后不再显示": {
+  "en": "API key (generate it in Best Buy, avatar at the top right → Personal settings → API key; not shown again after saving",
+  "fr": "Clé API (à générer dans Best Buy, avatar en haut à droite → Personal settings → API key; plus affichée après l’enregistrement"
+ },
+ "提示：亚马逊.ca 对加拿大买家的 GST/HST 和 QST 通常由平台代收代缴（marketplace facilitator），这种情况请保持“亚马逊代收代缴”。具体以会计师为准。期初余额（开账时已有的银行存款、库存、欠款）用“手工分录”在账本起始日录入。": {
+  "en": "Tip: for Canadian buyers on Amazon.ca, GST/HST and QST are usually collected and remitted by Amazon (marketplace facilitator); in that case keep “Collected and remitted by Amazon”. Check with your accountant. Opening balances (bank, inventory and debts at the start) are entered as a “Manual entry” on the books start date.",
+  "fr": "Astuce : pour les acheteurs canadiens sur Amazon.ca, la TPS/TVH et la TVQ sont généralement perçues et versées par Amazon (facilitateur de marché); dans ce cas, gardez « Perçue et versée par Amazon ». Vérifiez avec votre comptable. Les soldes d’ouverture (banque, stock et dettes au départ) se saisissent en « Écriture manuelle » à la date de début des livres."
+ },
+ "（未填往来方）": {
+  "en": "(no counterparty)",
+  "fr": "(aucun tiers)"
  }
 }

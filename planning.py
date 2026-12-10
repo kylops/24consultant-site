@@ -151,7 +151,7 @@ def register(A):
         else: return None, A._('产品没有尺寸，算不了运费')
         if lane == 'air':
             ch = max(kg, cbm * 1e6 / 6000.0)
-            return ch * rates['air'], '%.0f kg（计费重）' % ch
+            return ch * rates['air'], A._('%.0f kg（计费重）') % ch
         return max(cbm, 1.0) * rates[lane], '%.2f m³' % cbm
 
     @app.route('/plan', methods=['GET', 'POST'])

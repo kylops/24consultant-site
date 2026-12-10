@@ -2,7 +2,7 @@
 <div class="head"><div><h1>分录 #{{ j.id }}</h1><div class="muted sm">{{ j.date }} · {{ src }}{% if j.party %} · {{ j.party }}{% endif %}{% if j.ref %} · {{ j.ref }}{% endif %}</div></div>
 <div class="acts"><a class="btn ghost sm" href="/accounting/journal">返回日记账</a>{% if origin %}<a class="btn ghost sm" href="{{ origin }}">查看来源记录</a>{% endif %}</div></div>
 <section class="card"><p><b>{{ j.memo or '—' }}</b></p><table class="tbl small"><thead><tr><th>科目</th><th class="r">借方</th><th class="r">贷方</th></tr></thead><tbody>
-{% for l in lines %}<tr><td><a href="/accounting/ledger?acct={{ l.account_id }}">{{ l.code }} {{ l.name }}</a></td><td class="r">{{ (l.debit or None)|fm }}</td><td class="r">{{ (l.credit or None)|fm }}</td></tr>{% endfor %}
+{% for l in lines %}<tr><td><a href="/accounting/ledger?acct={{ l.account_id }}">{{ l.code }} {{ aname(l) }}</a></td><td class="r">{{ (l.debit or None)|fm }}</td><td class="r">{{ (l.credit or None)|fm }}</td></tr>{% endfor %}
 <tr class="tot"><td>合计</td><td class="r">{{ td|fm }}</td><td class="r">{{ tc|fm }}</td></tr></tbody></table></section>
 {% if auto %}<p class="muted sm">这张分录是系统自动生成的，随源记录（批次费用、付款、销售、亚马逊结算）更新；要改请改源记录。</p>
 {% elif locked %}<p class="muted sm">这张分录在已锁账期间，不能删除。</p>

@@ -96,6 +96,18 @@ class _I18nLoader(FileSystemLoader):
 app.jinja_loader = _I18nLoader(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates'))
 app.jinja_env.globals['_'] = _
 app.jinja_env.filters['tr'] = lambda v: _(v) if isinstance(v, str) else v
+_HAN = re.compile('[\u4e00-\u9fff]')
+_KEEP = {n for _k, n in LANGS}          # language names stay in their own language
+def _finalize(v):
+    """every {{ value }} that is Chinese UI text from Python (report titles, column names, account names, flash messages)
+    is shown in the page language when a translation exists; anything without one is shown as it is"""
+    if type(v) is str and v not in _KEEP and _HAN.search(v):
+        t = _(v)
+        if t != v or cur_lang() == 'zh': return t
+        if ' · ' in v: return ' · '.join(_(x) for x in v.split(' · '))     # generated labels such as "销售 · SKU × 2"
+        return v
+    return v
+app.jinja_env.finalize = _finalize
 
 @app.context_processor
 def _lang_ctx():
