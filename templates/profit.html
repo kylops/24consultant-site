@@ -1,11 +1,24 @@
 {% extends 'base.html' %}{% block title %}亚马逊利润{% endblock %}
 {% block body %}<div class="head"><h1>亚马逊利润</h1></div>
-<p class="muted">在卖家后台下载"交易明细"（Transaction / 日期范围报告，CSV），上传到这里。重复的行会自动跳过。每个 SKU 用最新批次的落地成本算利润。</p>
+<p class="muted">亚马逊的销售、退款和费用有两种导入方式：<b>用 API 直接导入</b>（推荐），或者上传卖家后台的“日期范围报告”CSV。导入的数据会同时用在这一页、经营分析和财务会计（总账、利润表、GST/QST）里，每一行都标明销售渠道（比如 Amazon.ca）。每个 SKU 用最新批次的落地成本算利润。</p>
+<section class="card"><h3 style="margin-top:0">从亚马逊 API 导入</h3>
+{% if not sp_ok %}<p class="sm">还没有连接亚马逊卖家 API。先到 <a href="/amazon/connect">亚马逊连接</a> 页面连好（需要勾选 Finance and Accounting 权限）。</p>
+{% elif sp_env=='sandbox' %}<p class="sm">现在用的是测试（Sandbox）钥匙，测试环境没有真实的财务数据。请先在 <a href="/amazon/connect#data">亚马逊连接</a> 切换到正式数据。</p>
+{% else %}<form method="post" class="form rcf"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="api_import">
+<label class="f"><span>从</span><input type="date" name="start" value="{{ fy[0] }}"></label><label class="f"><span>到</span><input type="date" name="end" value="{{ fy[1] }}"></label>
+{% if is_admin %}<div class="f fbtn"><button class="btn sm" onclick="return confirm('从亚马逊导入这段日期的销售、退款和费用？这段日期里以前上传的 CSV 记录会被 API 数据替换。')">开始导入</button></div>{% endif %}</form>
+<p class="muted sm">默认是上一个完整财年（财年在“财务会计 → 设置”里改）。最长两年。亚马逊限制每 2 秒读一页，一年的数据大约要几分钟，可以离开这个页面。已锁账期间的分录不会被改动。</p>{% endif %}
+{% if job.state %}<p class="sm">{% if job.state=='running' %}⏳ 正在导入 {{ job.a }} → {{ job.b }}{% if job.step %} · 进度 {{ job.step }}{% endif %}（刷新页面查看）{% elif job.state=='done' %}✅ 上次导入 {{ job.a }} → {{ job.b }}：{{ job.rows }} 行{% if job.skipped %}，{{ job.skipped }} 条不是加元的记录没有导入{% endif %} · {{ (job.finished or '')[:16]|replace('T',' ') }}{% else %}<span class="bad">⚠ 导入没有完成：{{ job.err }}</span>{% endif %}</p>{% endif %}
+{% if src %}<p class="muted sm">现有记录：{% for k,r in src.items() %}{{ 'API' if k=='api' else 'CSV' }} {{ r.n }} 行（{{ r.a }} → {{ r.b }}）{{ '；' if not loop.last }}{% endfor %}</p>{% endif %}
+</section>
+<h3>或者上传 CSV</h3>
+<p class="muted sm">在卖家后台：<b>报告 → 付款 → 报告存储库</b> → 报告类型选“交易”（日期范围报告），选好日期 → <b>生成报告</b> → 下载 CSV，上传到这里。重复的行会自动跳过。</p>
 <section class="card"><form method="post" enctype="multipart/form-data" class="form addcost"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label class="filebtn">📎 选择 CSV<input type="file" name="file" accept=".csv,.txt" onchange="this.form.submit()"></label>
 <button class="btn ghost sm" name="act" value="relink">重新匹配 SKU</button>{% if is_admin %}<button class="btn danger sm" name="act" value="clear" onclick="return confirm('清空已导入的亚马逊记录？')">清空</button>{% endif %}</form>
 {% if span and span.n %}<p class="muted sm">已导入 {{ span.n }} 行，{{ span.a }} → {{ span.b }}</p>{% endif %}</section>
 {% if n %}<form class="inl" method="get"><select name="d" onchange="this.form.submit()">{% for v,l in [('30','近 30 天'),('90','近 90 天'),('365','近一年'),('all','全部')] %}<option value="{{ v }}" {{ 'selected' if d==v }}>{{ l }}</option>{% endfor %}</select></form>
 <div class="kpis"><div class="kpi"><b>${{ '%.2f'|format(T.sales) }}</b><span>销售额</span></div><div class="kpi"><b>${{ '%.2f'|format(T.net) }}</b><span>亚马逊结算（扣费后）</span></div><div class="kpi"><b>${{ '%.2f'|format(T.cogs) }}</b><span>商品成本</span></div><div class="kpi"><b class="{{ 'neg' if T.profit<0 }}">${{ '%.2f'|format(T.profit) }}{% if T.margin is not none %} ({{ (T.margin*100)|round(1) }}%){% endif %}</b><span>利润（含账户级费用 ${{ '%.2f'|format(T.acct) }}）</span></div></div>
+{% if chans|length > 0 %}<p class="muted sm">按渠道：{% for c in chans %}<b>{{ c.ch }}</b> 销售额 ${{ '%.2f'|format(c.sales or 0) }}（{{ c.n }} 行）{{ '；' if not loop.last }}{% endfor %}</p>{% endif %}
 {% if T.nocost %}<div class="alertbar">这些 SKU 还没有落地成本，没算进利润：{{ T.nocost|join('、') }}</div>{% endif %}
 <div class="card" style="overflow:auto"><table class="tbl small"><thead><tr><th>SKU</th><th class="r">件数</th><th class="r">退货</th><th class="r">销售额</th><th class="r">亚马逊费用</th><th class="r">结算</th><th class="r">成本</th><th class="r">分摊账户费</th><th class="r">利润</th><th class="r">利润率</th><th class="r">每件</th></tr></thead><tbody>
 {% for p,a in rows %}<tr><td>{% if p %}<a href="/pricing/{{ p.id }}">{{ p.sku }}</a>{% else %}{{ a.sku or '?' }}{% endif %}</td><td class="r">{{ a.units }}</td><td class="r">{{ a.refunds }}</td><td class="r">{{ '%.2f'|format(a.sales) }}</td><td class="r">{{ '%.2f'|format(a.fees) }}</td><td class="r">{{ '%.2f'|format(a.net) }}</td><td class="r">{{ ('%.2f'|format(a.cogs)) if a.cogs is not none else '—' }}</td><td class="r">{{ '%.2f'|format(a.alloc) }}</td>

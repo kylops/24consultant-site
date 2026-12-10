@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% block title %}亚马逊连接{% endblock %}
-{% block body %}<h1>亚马逊连接</h1>
+{% block body %}<style>details.howto>summary{cursor:pointer;font-weight:700;padding:12px 16px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);list-style:none;display:flex;gap:8px;align-items:center}details.howto>summary::before{content:"▸";transition:transform .15s}details.howto[open]>summary::before{transform:rotate(90deg)}details.howto[open]>summary{margin-bottom:10px}details.howto>summary::-webkit-details-marker{display:none}</style><h1>亚马逊连接</h1>
 <p class="muted">把亚马逊卖家账号和广告账号连到 portal 后，系统就能自动拉取订单、销售、FBA 库存、费用、退货和每个产品的广告花费。需要申请两个 API：<b>卖家 API（SP-API）</b>和<b>广告 API（Ads API）</b>。按下面的步骤一步一步做，申请都是免费的。</p>
 
 <div class="kpis amzst">
@@ -8,6 +8,7 @@
 </div>
 
 <h2 id="sp">第一部分：卖家 API（SP-API）</h2>
+<details class="howto" {{ '' if sp.ok else 'open' }}><summary>{% if sp.ok %}✅ 已连接 · 连接步骤和钥匙（点开查看）{% else %}连接步骤：照下面一步一步做{% endif %}</summary>
 <div class="card amzsteps">
 <p class="muted sm" style="margin-top:0">适用于“自己的店铺自己用”（私有开发者，Private Developer），不需要发布应用，也不需要网站审核。整个过程大约 30 分钟操作，加上亚马逊审核 1–5 个工作日。</p>
 <ol class="bigsteps">
@@ -50,7 +51,7 @@
  {% if d.err %}<p class="errline">⚠ {{ d.err }}</p>{% endif %}
  </div>{% endfor %}
  <p class="muted sm">留空的密钥栏表示保留原来保存的值。密钥加密保存在服务器上，页面上只显示前后几位。</p></li>
-</ol></div>
+</ol></div></details>
 
 <h2 id="data">现在用的数据：{% if mode=='sandbox' %}<span class="tag test">🧪 测试</span>{% else %}<span class="tag okk">正式</span>{% endif %}</h2>
 <div class="card{{ ' amzenv test' if mode=='sandbox' }}">
@@ -69,6 +70,7 @@
 </div>
 
 <h2 id="ads">第二部分：广告 API（Ads API）</h2>
+<details class="howto" {{ '' if ads.ok else 'open' }}><summary>{% if ads.ok %}✅ 已连接 · 连接步骤和钥匙（点开查看）{% else %}连接步骤：照下面一步一步做{% endif %}</summary>
 <div class="card amzsteps">
 <p class="muted sm" style="margin-top:0">用来拉取每个产品的广告花费、点击、转化和关键词。广告 API 要单独申请，卖家 API 的密钥不能通用。审核通常 1 个工作日左右。</p>
 <ol class="bigsteps">
@@ -96,7 +98,7 @@
  <p class="muted sm">点按钮后会跳到亚马逊登录页，用广告账号登录并点“允许”，会自动回到这里。</p>
  {% if ads.profiles %}<p class="okline">✅ 找到的广告账户：{% for p in ads.profiles %}{{ p[2] or '' }}（{{ p[1] }}，{{ p[3] }}）{{ '、' if not loop.last }}{% endfor %}</p>{% endif %}
  {% if ads.err %}<p class="errline">⚠ {{ ads.err }}</p>{% endif %}</li>
-</ol></div>
+</ol></div></details>
 
 <h2>连上以后能做什么</h2>
 <div class="card"><table class="tbl small">

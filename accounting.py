@@ -216,7 +216,8 @@ def register(A):
             resid = clearing - sum(a for _c, a in comps)
             if abs(resid) > 0.004: comps.append(('6000', resid))
             lines = [('1010', clearing, 0)] + [(c, -a if a < 0 else 0, a if a > 0 else 0) for c, a in comps]
-            put('amz', r['id'], r['date'], 'Amazon · %s %s' % (r['type'] or '', r['sku'] or r['descr'] or ''), lines, 'Amazon', r['order_ref'] or '')
+            chn = (r['channel'] if 'channel' in r.keys() else '') or 'Amazon'
+            put('amz', r['id'], r['date'], '%s · %s %s' % (chn, r['type'] or '', r['sku'] or r['descr'] or ''), lines, chn, r['order_ref'] or '')
             if r['product_id'] and r['qty']:
                 p = prods.get(r['product_id']); t = (r['type'] or '').lower()
                 sign = 1 if ('order' in t or 'commande' in t) else -1 if ('refund' in t or 'rembours' in t) else 0
@@ -224,7 +225,7 @@ def register(A):
                 uc = A.landed_cached(p)
                 if uc is None: st['nocost'].add(p['sku']); continue
                 v = sign * (r['qty'] or 0) * uc
-                put('amzcogs', r['id'], r['date'], 'COGS · %s × %s' % (p['sku'], r['qty'] * sign), [('5000', v, 0), ('1200', 0, v)], 'Amazon', r['order_ref'] or '')
+                put('amzcogs', r['id'], r['date'], 'COGS · %s · %s × %s' % (chn, p['sku'], r['qty'] * sign), [('5000', v, 0), ('1200', 0, v)], chn, r['order_ref'] or '')
         # 5. entries whose source disappeared
         for key, (jid, _h, d) in ex_map.items():
             if key in seen or (lk and d <= lk): continue
@@ -672,12 +673,13 @@ def register(A):
             S_set('freq', f.get('freq') if f.get('freq') in ('monthly', 'quarterly', 'annual') else 'quarterly')
             S_set('sale_prov', f.get('sale_prov') if f.get('sale_prov') in RATES else 'QC')
             S_set('amz_tax', 'seller' if f.get('amz_tax') == 'seller' else 'amazon')
+            S_set('fy_end', f.get('fy_end') if (f.get('fy_end') or '').isdigit() and 1 <= int(f.get('fy_end')) <= 12 else '12')
             for k in ('start', 'lock'):
                 v = f.get(k, '').strip()
                 try: date.fromisoformat(v) if v else None; S_set(k, v)
                 except ValueError: flash(A._('日期格式不对：') + k)
             flash(A._('已保存。')); st = sync(); return redirect('/accounting/settings')
-        return render_template('ac_settings.html', v=dict(gst_no=S('gst_no'), qst_no=S('qst_no'), freq=S('freq', 'quarterly'), sale_prov=S('sale_prov', 'QC'), amz_tax=S('amz_tax', 'amazon'), start=books_start(), lock=lock()), PROV=PROV_NAME)
+        return render_template('ac_settings.html', v=dict(gst_no=S('gst_no'), qst_no=S('qst_no'), freq=S('freq', 'quarterly'), sale_prov=S('sale_prov', 'QC'), amz_tax=S('amz_tax', 'amazon'), fy_end=S('fy_end', '12'), start=books_start(), lock=lock()), PROV=PROV_NAME)
 
     A.FIN_ENDPOINTS |= {'ac_home', 'ac_sync', 'ac_journal', 'ac_journal_view', 'ac_journal_new', 'ac_bill', 'ac_invoice', 'ac_settle', 'ac_ledger', 'ac_trial', 'ac_pl', 'ac_bs',
                         'ac_cash', 'ac_parties', 'ac_tax', 'ac_tax_file', 'ac_tax_del', 'ac_accounts', 'ac_settings'}

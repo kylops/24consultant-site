@@ -12726,5 +12726,297 @@
  "（未填往来方）": {
   "en": "(no counterparty)",
   "fr": "(aucun tiers)"
+ },
+ "✅ 已连接 · 连接步骤和钥匙（点开查看）": {
+  "en": "✅ Connected · setup steps and keys (click to open)",
+  "fr": "✅ Connecté · étapes et clés (cliquez pour ouvrir)"
+ },
+ "连接步骤：照下面一步一步做": {
+  "en": "Setup steps: follow them one by one",
+  "fr": "Étapes de connexion : suivez-les une à une"
+ },
+ "行": {
+  "en": "rows",
+  "fr": "lignes"
+ },
+ "行（": {
+  "en": "rows (",
+  "fr": "lignes ("
+ },
+ "行）": {
+  "en": "rows)",
+  "fr": "lignes)"
+ },
+ "去连接": {
+  "en": "Connect",
+  "fr": "Connecter"
+ },
+ "零售商": {
+  "en": "Retailer",
+  "fr": "Détaillant"
+ },
+ "按渠道：": {
+  "en": "By channel: ",
+  "fr": "Par canal : "
+ },
+ "线上平台": {
+  "en": "Online marketplace",
+  "fr": "Plateforme en ligne"
+ },
+ "· 进度": {
+  "en": "· progress",
+  "fr": "· progression"
+ },
+ "自有网站": {
+  "en": "Own website",
+  "fr": "Site Web propre"
+ },
+ "生成报告": {
+  "en": "Generate report",
+  "fr": "Générer le rapport"
+ },
+ "开始导入": {
+  "en": "Start import",
+  "fr": "Lancer l’import"
+ },
+ "现有记录：": {
+  "en": "Current records: ",
+  "fr": "Enregistrements actuels : "
+ },
+ "销售额 $": {
+  "en": "sales $",
+  "fr": "ventes $"
+ },
+ "在卖家后台：": {
+  "en": "In Seller Central: ",
+  "fr": "Dans Seller Central : "
+ },
+ "✅ 上次导入": {
+  "en": "✅ Last import",
+  "fr": "✅ Dernier import"
+ },
+ "⏳ 正在导入": {
+  "en": "⏳ Importing",
+  "fr": "⏳ Import en cours"
+ },
+ "已连接的渠道": {
+  "en": "Connected channels",
+  "fr": "Canaux connectés"
+ },
+ "财年最后一个月": {
+  "en": "Last month of the fiscal year",
+  "fr": "Dernier mois de l’exercice"
+ },
+ "API 自动同步": {
+  "en": "Synced by API",
+  "fr": "Synchronisé par API"
+ },
+ "切换到正式数据。": {
+  "en": "switch to live data.",
+  "fr": "passez aux données réelles."
+ },
+ "手动 / CSV": {
+  "en": "Manual / CSV",
+  "fr": "Manuel / CSV"
+ },
+ "（刷新页面查看）": {
+  "en": "(refresh the page to see)",
+  "fr": "(actualisez la page pour voir)"
+ },
+ "或者上传 CSV": {
+  "en": "Or upload a CSV",
+  "fr": "Ou téléversez un CSV"
+ },
+ "EDI / 手动": {
+  "en": "EDI / manual",
+  "fr": "EDI / manuel"
+ },
+ "零售商（门店供货）": {
+  "en": "Retailers (store supply)",
+  "fr": "Détaillants (approvisionnement des magasins)"
+ },
+ "⚠ 导入没有完成：": {
+  "en": "⚠ Import did not finish: ",
+  "fr": "⚠ L’import n’a pas abouti : "
+ },
+ "已添加渠道：{n}": {
+  "en": "Channel added: {n}",
+  "fr": "Canal ajouté : {n}"
+ },
+ "Shopify 网站": {
+  "en": "Shopify website",
+  "fr": "Site Shopify"
+ },
+ "用 API 直接导入": {
+  "en": "import directly by API",
+  "fr": "import direct par API"
+ },
+ "从亚马逊 API 导入": {
+  "en": "Import from the Amazon API",
+  "fr": "Importer depuis l’API Amazon"
+ },
+ "请填写开始和结束日期。": {
+  "en": "Please enter the start and end dates.",
+  "fr": "Veuillez saisir les dates de début et de fin."
+ },
+ "上一次导入还在进行中。": {
+  "en": "The previous import is still running.",
+  "fr": "L’import précédent est encore en cours."
+ },
+ "这个渠道已经添加过了。": {
+  "en": "This channel has already been added.",
+  "fr": "Ce canal a déjà été ajouté."
+ },
+ "条不是加元的记录没有导入": {
+  "en": "records not in CAD were not imported",
+  "fr": "enregistrements hors CAD non importés"
+ },
+ "不在列表里？添加其他渠道": {
+  "en": "Not in the list? Add another channel",
+  "fr": "Pas dans la liste? Ajouter un autre canal"
+ },
+ "日期范围不对（最长两年）。": {
+  "en": "Invalid date range (two years at most).",
+  "fr": "Plage de dates invalide (deux ans au maximum)."
+ },
+ "WooCommerce 网站": {
+  "en": "WooCommerce website",
+  "fr": "Site WooCommerce"
+ },
+ "报告 → 付款 → 报告存储库": {
+  "en": "Reports → Payments → Reports Repository",
+  "fr": "Rapports → Paiements → Référentiel de rapports"
+ },
+ "还没有连接亚马逊卖家 API。": {
+  "en": "The Amazon seller API is not connected yet.",
+  "fr": "L’API vendeur Amazon n’est pas encore connectée."
+ },
+ "还没有连接亚马逊卖家 API。先到": {
+  "en": "The Amazon seller API is not connected yet. First connect it on the",
+  "fr": "L’API vendeur Amazon n’est pas encore connectée. Connectez-la d’abord dans la page"
+ },
+ "加拿大常用销售渠道 · 还没连接的": {
+  "en": "Common Canadian sales channels · not connected yet",
+  "fr": "Canaux de vente courants au Canada · pas encore connectés"
+ },
+ "Canadian Tire（门店）": {
+  "en": "Canadian Tire (stores)",
+  "fr": "Canadian Tire (magasins)"
+ },
+ "Walmart Canada（门店）": {
+  "en": "Walmart Canada (stores)",
+  "fr": "Walmart Canada (magasins)"
+ },
+ "亚马逊的销售、退款和费用有两种导入方式：": {
+  "en": "Amazon sales, refunds and fees can be imported two ways: ",
+  "fr": "Les ventes, remboursements et frais Amazon s’importent de deux façons : "
+ },
+ "→ 下载 CSV，上传到这里。重复的行会自动跳过。": {
+  "en": "→ download the CSV and upload it here. Duplicate rows are skipped.",
+  "fr": "→ téléchargez le CSV et téléversez-le ici. Les lignes en double sont ignorées."
+ },
+ "→ 报告类型选“交易”（日期范围报告），选好日期 →": {
+  "en": "→ report type “Transaction” (date range report), choose the dates →",
+  "fr": "→ type de rapport « Transaction » (rapport par plage de dates), choisissez les dates →"
+ },
+ "家装零售商，按供应商合作。先添加，订单可以手动录入或导入。": {
+  "en": "Home improvement retailer, as a supplier. Add it first; orders can be entered by hand or imported.",
+  "fr": "Détaillant en rénovation, en tant que fournisseur. Ajoutez-le d’abord; les commandes peuvent être saisies à la main ou importées."
+ },
+ "线上平台，有卖家 API。先添加，订单可以先用 CSV 导入。": {
+  "en": "Online marketplace with a seller API. Add it first; orders can be imported by CSV to start.",
+  "fr": "Plateforme en ligne avec API vendeur. Ajoutez-la d’abord; les commandes peuvent d’abord être importées en CSV."
+ },
+ "折扣连锁零售商，按供应商合作。先添加，订单可以手动录入或导入。": {
+  "en": "Discount retail chain, as a supplier. Add it first; orders can be entered by hand or imported.",
+  "fr": "Chaîne de magasins à rabais, en tant que fournisseur. Ajoutez-la d’abord; les commandes peuvent être saisies à la main ou importées."
+ },
+ "办公用品零售商，按供应商合作。先添加，订单可以手动录入或导入。": {
+  "en": "Office supplies retailer, as a supplier. Add it first; orders can be entered by hand or imported.",
+  "fr": "Détaillant de fournitures de bureau, en tant que fournisseur. Ajoutez-le d’abord; les commandes peuvent être saisies à la main ou importées."
+ },
+ "西部加拿大的连锁零售商，按供应商合作。先添加，订单可以手动录入或导入。": {
+  "en": "Western Canadian retail chain, as a supplier. Add it first; orders can be entered by hand or imported.",
+  "fr": "Chaîne de l’Ouest canadien, en tant que fournisseur. Ajoutez-la d’abord; les commandes peuvent être saisies à la main ou importées."
+ },
+ "现在用的是测试（Sandbox）钥匙，测试环境没有真实的财务数据。请先在": {
+  "en": "You are using test (Sandbox) keys, which have no real financial data. First, on the",
+  "fr": "Vous utilisez les clés de test (Sandbox), sans données financières réelles. D’abord, dans la page"
+ },
+ "页面连好（需要勾选 Finance and Accounting 权限）。": {
+  "en": "page (the Finance and Accounting role must be ticked).",
+  "fr": "(le rôle Finance and Accounting doit être coché)."
+ },
+ "家装零售商，按供应商合作，订单一般通过 EDI。先添加，订单可以手动录入或导入。": {
+  "en": "Home improvement retailer, as a supplier; orders usually come by EDI. Add it first; orders can be entered by hand or imported.",
+  "fr": "Détaillant en rénovation, en tant que fournisseur; les commandes passent généralement par EDI. Ajoutez-le d’abord; les commandes peuvent être saisies à la main ou importées."
+ },
+ "手工和设计类商品的线上平台，有卖家 API。先添加，订单可以先用 CSV 导入。": {
+  "en": "Marketplace for handmade and design goods, with a seller API. Add it first; orders can be imported by CSV to start.",
+  "fr": "Plateforme pour l’artisanat et le design, avec API vendeur. Ajoutez-la d’abord; les commandes peuvent d’abord être importées en CSV."
+ },
+ "加拿大最大的线上平台。FBA 和自发货（FBM）订单、费用、结算都可以自动同步。": {
+  "en": "Canada’s largest online marketplace. FBA and self-shipped (FBM) orders, fees and settlements can sync on their own.",
+  "fr": "La plus grande plateforme en ligne au Canada. Les commandes FBA et expédiées par vous (FBM), les frais et les règlements se synchronisent automatiquement."
+ },
+ "自己的 Shopify 店铺（比如 elpheco.ca）。订单、库存可以按项目接入。": {
+  "en": "Your own Shopify store (for example elpheco.ca). Orders and stock can be connected project by project.",
+  "fr": "Votre propre boutique Shopify (par exemple elpheco.ca). Commandes et stock peuvent être connectés selon le projet."
+ },
+ "家居类线上零售，按供应商（drop ship）合作。先添加，订单可以先用 CSV 导入。": {
+  "en": "Online home goods retailer, as a drop-ship supplier. Add it first; orders can be imported by CSV to start.",
+  "fr": "Détaillant en ligne d’articles de maison, en livraison directe. Ajoutez-le d’abord; les commandes peuvent d’abord être importées en CSV."
+ },
+ "自己的 WordPress / WooCommerce 店铺。订单、库存可以按项目接入。": {
+  "en": "Your own WordPress / WooCommerce store. Orders and stock can be connected project by project.",
+  "fr": "Votre propre boutique WordPress / WooCommerce. Commandes et stock peuvent être connectés selon le projet."
+ },
+ "大型会员制零售商，按供应商合作，订单和发票一般通过 EDI。先添加，订单可以手动录入或导入。": {
+  "en": "Large membership retailer, as a supplier; orders and invoices usually go by EDI. Add it first; orders can be entered by hand or imported.",
+  "fr": "Grand détaillant à adhésion, en tant que fournisseur; commandes et factures passent généralement par EDI. Ajoutez-le d’abord; les commandes peuvent être saisies à la main ou importées."
+ },
+ "Walmart 门店供货，按供应商合作，订单一般通过 EDI。先添加，订单可以手动录入或导入。": {
+  "en": "Walmart store supply, as a supplier; orders usually come by EDI. Add it first; orders can be entered by hand or imported.",
+  "fr": "Approvisionnement des magasins Walmart, en tant que fournisseur; les commandes passent généralement par EDI. Ajoutez-le d’abord; les commandes peuvent être saisies à la main ou importées."
+ },
+ "已开始从亚马逊导入 {a} → {b}。一年的数据大约要几分钟，可以离开这个页面，回来刷新看结果。": {
+  "en": "Import from Amazon started for {a} → {b}. A year of data takes a few minutes; you can leave this page and refresh later.",
+  "fr": "Import depuis Amazon lancé pour {a} → {b}. Une année de données prend quelques minutes; vous pouvez quitter la page et actualiser plus tard."
+ },
+ "现在用的是测试（Sandbox）钥匙，亚马逊测试环境没有真实的财务数据。请切换到正式数据后再导入。": {
+  "en": "You are using test (Sandbox) keys; Amazon’s test environment has no real financial data. Switch to live data, then import.",
+  "fr": "Vous utilisez les clés de test (Sandbox); l’environnement de test d’Amazon n’a pas de données financières réelles. Passez aux données réelles, puis importez."
+ },
+ "从亚马逊导入这段日期的销售、退款和费用？这段日期里以前上传的 CSV 记录会被 API 数据替换。": {
+  "en": "Import sales, refunds and fees for these dates from Amazon? CSV records already uploaded for these dates will be replaced by API data.",
+  "fr": "Importer depuis Amazon les ventes, remboursements et frais de ces dates? Les enregistrements CSV déjà téléversés pour ces dates seront remplacés par les données de l’API."
+ },
+ "Best Buy 加拿大的第三方卖家平台（Mirakl）。订单、接单、发货回传、库存都可以自动同步。": {
+  "en": "Best Buy Canada’s third-party seller marketplace (Mirakl). Orders, acceptance, shipping updates and stock can sync on their own.",
+  "fr": "La plateforme de vendeurs tiers de Best Buy Canada (Mirakl). Commandes, acceptation, suivi d’expédition et stock se synchronisent automatiquement."
+ },
+ "Canadian Tire 的线上第三方卖家平台。先添加，订单可以先用 CSV 导入，API 按项目接入。": {
+  "en": "Canadian Tire’s online third-party seller marketplace. Add it first; orders can be imported by CSV to start, and the API connected per project.",
+  "fr": "La plateforme en ligne de vendeurs tiers de Canadian Tire. Ajoutez-la d’abord; les commandes peuvent d’abord être importées en CSV, et l’API connectée selon le projet."
+ },
+ "Canadian Tire 门店供货，按供应商合作，订单一般通过 EDI。先添加，订单可以手动录入或导入。": {
+  "en": "Canadian Tire store supply, as a supplier; orders usually come by EDI. Add it first; orders can be entered by hand or imported.",
+  "fr": "Approvisionnement des magasins Canadian Tire, en tant que fournisseur; les commandes passent généralement par EDI. Ajoutez-le d’abord; les commandes peuvent être saisies à la main ou importées."
+ },
+ "Walmart 加拿大的第三方卖家平台，有卖家 API。先添加，订单可以先用 CSV 导入，API 按项目接入。": {
+  "en": "Walmart Canada’s third-party seller marketplace, with a seller API. Add it first; orders can be imported by CSV to start, and the API connected per project.",
+  "fr": "La plateforme de vendeurs tiers de Walmart Canada, avec API vendeur. Ajoutez-la d’abord; les commandes peuvent d’abord être importées en CSV, et l’API connectée selon le projet."
+ },
+ "点“添加”后会出现在上面的“已连接的渠道”里。能用 API 的会自动同步订单；零售商一般通过 EDI 或手动 / CSV 导入。": {
+  "en": "After you click “Add”, it appears under “Connected channels” above. Channels with an API sync orders on their own; retailers usually go through EDI or manual / CSV import.",
+  "fr": "Après « Ajouter », le canal apparaît dans « Canaux connectés » ci-dessus. Les canaux avec API synchronisent les commandes automatiquement; les détaillants passent généralement par EDI ou par import manuel / CSV."
+ },
+ "默认是上一个完整财年（财年在“财务会计 → 设置”里改）。最长两年。亚马逊限制每 2 秒读一页，一年的数据大约要几分钟，可以离开这个页面。已锁账期间的分录不会被改动。": {
+  "en": "By default the last complete fiscal year (change the fiscal year in Accounting → Settings). Two years at most. Amazon allows one page every 2 seconds, so a year takes a few minutes; you can leave this page. Entries in locked periods are not changed.",
+  "fr": "Par défaut, le dernier exercice complet (modifiable dans Comptabilité → Paramètres). Deux ans au maximum. Amazon permet une page toutes les 2 secondes; une année prend donc quelques minutes, vous pouvez quitter la page. Les écritures des périodes verrouillées ne sont pas modifiées."
+ },
+ "（推荐），或者上传卖家后台的“日期范围报告”CSV。导入的数据会同时用在这一页、经营分析和财务会计（总账、利润表、GST/QST）里，每一行都标明销售渠道（比如 Amazon.ca）。每个 SKU 用最新批次的落地成本算利润。": {
+  "en": " (recommended), or upload the Seller Central “Date Range Report” CSV. The data is used on this page, in business analysis and in accounting (ledger, income statement, GST/QST), and each row shows its sales channel (for example Amazon.ca). Profit per SKU uses the landed cost of the latest batch.",
+  "fr": " (recommandé), ou téléversez le CSV « Rapport par plage de dates » de Seller Central. Les données servent sur cette page, dans l’analyse d’exploitation et en comptabilité (grand livre, état des résultats, TPS/TVQ), et chaque ligne indique son canal de vente (par exemple Amazon.ca). Le profit par SKU utilise le coût rendu du dernier lot."
  }
 }

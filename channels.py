@@ -58,8 +58,32 @@ MENU = {
                 ('财务', [('bbfin', '结算与利润')]),
                 ('控制', [('appr', '待批准'), ('todo', '人工待办'), ('sync', '数据来源与同步'), ('set', '设置')])],
 }
-KINDS = [('amazon', '亚马逊店铺'), ('bestbuy', 'Best Buy'), ('website', '网站'), ('dist', '经销商')]
-SHIP_KINDS = ('amazon', 'bestbuy')     # channels whose orders we ship ourselves from the shipping desk
+KINDS = [('amazon', '亚马逊店铺'), ('bestbuy', 'Best Buy'), ('market', '线上平台'), ('website', '网站'), ('retail', '零售商'), ('dist', '经销商')]
+SHIP_KINDS = ('amazon', 'bestbuy')
+# Common Canadian sales channels shown on the hub; ones not connected yet can be added from there.
+# how: api = synced by the portal, edi = retailer EDI (orders through an EDI provider), manual = orders entered / imported as CSV
+CATALOG = [
+    ('online', 'amazon', 'Amazon.ca', 'api', '加拿大最大的线上平台。FBA 和自发货（FBM）订单、费用、结算都可以自动同步。', '/amazon/connect'),
+    ('online', 'bestbuy', 'Best Buy Marketplace', 'api', 'Best Buy 加拿大的第三方卖家平台（Mirakl）。订单、接单、发货回传、库存都可以自动同步。', '#bestbuy'),
+    ('online', 'market', 'Walmart.ca Marketplace', 'api', 'Walmart 加拿大的第三方卖家平台，有卖家 API。先添加，订单可以先用 CSV 导入，API 按项目接入。', ''),
+    ('online', 'market', 'Canadian Tire Marketplace', 'api', 'Canadian Tire 的线上第三方卖家平台。先添加，订单可以先用 CSV 导入，API 按项目接入。', ''),
+    ('online', 'market', 'Wayfair.ca', 'api', '家居类线上零售，按供应商（drop ship）合作。先添加，订单可以先用 CSV 导入。', ''),
+    ('online', 'market', 'eBay.ca', 'api', '线上平台，有卖家 API。先添加，订单可以先用 CSV 导入。', ''),
+    ('online', 'market', 'Etsy', 'api', '手工和设计类商品的线上平台，有卖家 API。先添加，订单可以先用 CSV 导入。', ''),
+    ('own', 'website', 'Shopify 网站', 'api', '自己的 Shopify 店铺（比如 elpheco.ca）。订单、库存可以按项目接入。', ''),
+    ('own', 'website', 'WooCommerce 网站', 'api', '自己的 WordPress / WooCommerce 店铺。订单、库存可以按项目接入。', ''),
+    ('retail', 'retail', 'Costco Canada', 'edi', '大型会员制零售商，按供应商合作，订单和发票一般通过 EDI。先添加，订单可以手动录入或导入。', ''),
+    ('retail', 'retail', 'Walmart Canada（门店）', 'edi', 'Walmart 门店供货，按供应商合作，订单一般通过 EDI。先添加，订单可以手动录入或导入。', ''),
+    ('retail', 'retail', 'Canadian Tire（门店）', 'edi', 'Canadian Tire 门店供货，按供应商合作，订单一般通过 EDI。先添加，订单可以手动录入或导入。', ''),
+    ('retail', 'retail', 'Home Depot Canada', 'edi', '家装零售商，按供应商合作，订单一般通过 EDI。先添加，订单可以手动录入或导入。', ''),
+    ('retail', 'retail', 'RONA / Lowe’s', 'edi', '家装零售商，按供应商合作。先添加，订单可以手动录入或导入。', ''),
+    ('retail', 'retail', 'Staples Canada', 'edi', '办公用品零售商，按供应商合作。先添加，订单可以手动录入或导入。', ''),
+    ('retail', 'retail', 'London Drugs', 'edi', '西部加拿大的连锁零售商，按供应商合作。先添加，订单可以手动录入或导入。', ''),
+    ('retail', 'retail', 'Giant Tiger', 'edi', '折扣连锁零售商，按供应商合作。先添加，订单可以手动录入或导入。', ''),
+]
+CAT_GROUPS = [('online', '线上平台'), ('own', '自有网站'), ('retail', '零售商（门店供货）')]
+HOW = {'api': 'API 自动同步', 'edi': 'EDI / 手动', 'manual': '手动 / CSV'}
+     # channels whose orders we ship ourselves from the shipping desk
 WH_PAGES = ('ship', 'orders')            # all the warehouse role may open
 
 # pages whose data is not connected yet: what they will show, where it comes from, how often
@@ -493,16 +517,25 @@ def register(A):
         rows = []
         for c in q('SELECT * FROM ch_channels WHERE active=1 ORDER BY id'):
             rows.append(dict(c=c, n=counts(c['id'])))
-        return render_template('channels_hub.html', rows=rows, n=counts(), env=env(), KINDS=dict(KINDS),
+        have = {(c['kind'], c['name']) for c in q('SELECT kind, name FROM ch_channels WHERE active=1')}
+        kinds_on = {k for k, _n in have}
+        cat = []
+        for g_, kind, name, how, why, link in CATALOG:
+            on = (kind in ('amazon', 'bestbuy') and kind in kinds_on) or (kind, name) in have
+            cat.append(dict(group=g_, kind=kind, name=name, how=how, why=why, link=link, on=on))
+        return render_template('channels_hub.html', rows=rows, n=counts(), env=env(), KINDS=dict(KINDS), cat=cat, CAT_GROUPS=CAT_GROUPS, HOW=HOW,
                                props=q("SELECT p.*, c.name cname FROM ch_props p JOIN ch_channels c ON c.id=p.channel_id WHERE p.status='open' ORDER BY p.id DESC LIMIT 20"),
                                tasks=q("SELECT t.*, c.name cname FROM ch_tasks t JOIN ch_channels c ON c.id=t.channel_id WHERE t.done_at IS NULL ORDER BY COALESCE(t.due,'9999'), t.id"))
 
     @app.route('/channels/add', methods=['POST'])
     def ch_add():
         ensure()
+        if P('chan') < 2: abort(403)
         k = request.form.get('kind'); nm = (request.form.get('name') or '').strip()[:80]
-        if k != 'website' or not nm: abort(400)          # Amazon stores come from their keys, distributors exist already
+        if k not in ('website', 'market', 'retail') or not nm: abort(400)          # Amazon / Best Buy come from their keys, distributors exist already
+        if q1('SELECT id FROM ch_channels WHERE kind=? AND name=? AND active=1', k, nm): flash(_('这个渠道已经添加过了。')); return redirect('/channels')
         ex('INSERT INTO ch_channels(kind,name,created_at) VALUES(?,?,?)', k, nm, now())
+        flash(_('已添加渠道：{n}').format(n=nm))
         return redirect('/channels')
 
     @app.route('/channels/bestbuy', methods=['POST'])

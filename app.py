@@ -2,7 +2,8 @@ import os, re, json, sqlite3, secrets, uuid, csv, io, urllib.request, urllib.par
 import eta as ETA
 import notify as NT
 import dbx                                   # SQLite files or MariaDB, chosen by PORTAL_DB
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+import threading
 from functools import wraps
 from flask import (Flask, g, request, redirect, url_for, session, render_template, abort,
                    send_from_directory, flash, Response, jsonify)
@@ -3579,13 +3580,87 @@ def profit():
             flash(_('已按最新的 SKU 对照重新匹配。'))
         elif request.form.get('act') == 'clear' and is_admin():
             ex('DELETE FROM amz_tx'); flash(_('已清空导入的亚马逊交易记录。'))
+        elif request.form.get('act') == 'api_import' and is_admin():
+            flash(amz_fin_start(request.form.get('start'), request.form.get('end')))
         return redirect('/profit')
     d = request.args.get('d', '90')
     end = request.args.get('end') or date.today().isoformat()
     start = request.args.get('start') or (date.fromordinal(date.today().toordinal() - int(d)).isoformat() if d.isdigit() else '2000-01-01')
     rows, acct, unk, T, n = profit_report(start, end)
     span = q1('SELECT MIN(date) a, MAX(date) b, COUNT(*) n FROM amz_tx')
-    return render_template('profit.html', rows=rows, acct=acct, unk=unk, T=T, n=n, start=start, end=end, d=d, span=span)
+    amz_tx_cols()
+    src = {r['s']: r for r in q("SELECT COALESCE(src,'csv') s, COUNT(*) n, MIN(date) a, MAX(date) b FROM amz_tx GROUP BY COALESCE(src,'csv')")}
+    chans = q("SELECT COALESCE(NULLIF(channel,''),'Amazon') ch, COUNT(*) n, SUM(sales) sales FROM amz_tx WHERE date BETWEEN ? AND ? GROUP BY 1 ORDER BY 3 DESC", start, end)
+    try: job = json.loads(get_setting('amz_fin_job') or '{}')
+    except Exception: job = {}
+    fy = fiscal_year_default()
+    return render_template('profit.html', rows=rows, acct=acct, unk=unk, T=T, n=n, start=start, end=end, d=d, span=span, src=src, chans=chans, job=job,
+                           fy=fy, sp_ok=bool(amz_sp().get('refresh_token')), sp_env=amz_env())
+
+def get_setting(k):
+    r = q1('SELECT v FROM settings WHERE k=?', k); return r['v'] if r else None
+def set_setting(k, v): ex('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)', k, v)
+
+def amz_tx_cols():
+    """amz_tx keeps where each row came from (CSV upload or the API) and its sales channel (Amazon.ca, ...)"""
+    have = {r['name'] for r in q('PRAGMA table_info(amz_tx)')}
+    for c_ in ('src', 'channel'):
+        if c_ not in have: db().execute('ALTER TABLE amz_tx ADD COLUMN %s TEXT' % c_)
+    db().commit()
+
+def fiscal_year_default():
+    """the last complete fiscal year from the accounting settings (year end month), else the last calendar year"""
+    try: ye = int(get_setting('ac_fy_end') or 12)
+    except ValueError: ye = 12
+    t = date.today(); y = t.year if t.month > ye else t.year - 1
+    end = date(y, ye, 1); end = _month_add(end, 1) - timedelta(days=1)
+    start = _month_add(end.replace(day=1), -11)
+    return start.isoformat(), end.isoformat()
+
+def amz_fin_start(a, b):
+    """start importing Amazon sales, refunds and fees for [a, b] from the Finances API in the background"""
+    try: da, db_ = date.fromisoformat(a), date.fromisoformat(b)
+    except (TypeError, ValueError): return _('请填写开始和结束日期。')
+    if db_ < da or (db_ - da).days > 731: return _('日期范围不对（最长两年）。')
+    cred = amz_sp()
+    if not cred.get('refresh_token'): return _('还没有连接亚马逊卖家 API。')
+    try: job = json.loads(get_setting('amz_fin_job') or '{}')
+    except Exception: job = {}
+    if job.get('state') == 'running' and job.get('beat', '') > (datetime.now() - timedelta(minutes=3)).isoformat(): return _('上一次导入还在进行中。')
+    cid = g.cid; uid = session.get('uid'); env_ = amz_env()
+    set_setting('amz_fin_job', json.dumps(dict(state='running', a=a, b=b, env=env_, started=datetime.now().isoformat(timespec='seconds'), beat=datetime.now().isoformat(timespec='seconds'), step='')))
+    def run():
+        import amazon_fin as AFIN
+        with app.test_request_context('/profit'):
+            g.cid = cid
+            def save(**k):
+                try: j = json.loads(get_setting('amz_fin_job') or '{}')
+                except Exception: j = {}
+                j.update(k, beat=datetime.now().isoformat(timespec='seconds')); set_setting('amz_fin_job', json.dumps(j))
+            try:
+                if cred.get('sandbox'): raise RuntimeError(_('现在用的是测试（Sandbox）钥匙，亚马逊测试环境没有真实的财务数据。请切换到正式数据后再导入。'))
+                ev = AFIN.fetch(cred, datetime(da.year, da.month, da.day, tzinfo=timezone.utc), datetime(db_.year, db_.month, db_.day, tzinfo=timezone.utc) + timedelta(days=1),
+                              progress=lambda i, n, x, y: save(step='%d/%d · %s' % (i, n, x.date().isoformat())))
+                rs, skipped = AFIN.rows(ev)
+                amz_tx_cols()
+                by = {}
+                for p in q('SELECT id, sku, amazon_sku FROM products'):
+                    by[p['sku'].lower()] = p['id']
+                    for s_ in (p['amazon_sku'] or '').split(','):
+                        if s_.strip(): by[s_.strip().lower()] = p['id']
+                bt = datetime.now().isoformat(timespec='seconds')
+                # the API is the record for these dates: rows from earlier CSV uploads or imports in the same dates are replaced
+                db().execute('DELETE FROM amz_tx WHERE date BETWEEN ? AND ?', (a, b))
+                for r in rs:
+                    db().execute('INSERT OR IGNORE INTO amz_tx(h,date,type,order_ref,sku,product_id,qty,fulfil,sales,promo,fees,other,tax,total,descr,batch,created_at,src,channel) '
+                                 'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (r['h'], r['date'], r['type'], r['order_ref'], r['sku'], by.get((r['sku'] or '').lower()),
+                                 r['qty'], r['fulfil'], r['sales'], r['promo'], r['fees'], r['other'], r['tax'], r['total'], r['descr'], bt, bt, 'api', r['channel']))
+                db().commit()
+                save(state='done', rows=len(rs), skipped=skipped, finished=bt, err=None)
+            except Exception as e_:
+                save(state='error', err=str(e_)[:300])
+    threading.Thread(target=run, daemon=True).start()
+    return _('已开始从亚马逊导入 {a} → {b}。一年的数据大约要几分钟，可以离开这个页面，回来刷新看结果。').format(a=a, b=b)
 
 @app.route('/roadmap')
 def roadmap():

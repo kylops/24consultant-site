@@ -6,6 +6,7 @@
 <label class="f"><span>申报频率</span><select name="freq">{% for k,n in [('monthly','每月'),('quarterly','每季'),('annual','每年')] %}<option value="{{ k }}" {{ 'selected' if v.freq==k }}>{{ n }}</option>{% endfor %}</select></label>
 <label class="f"><span>自动记销售时默认的客户所在省</span><select name="sale_prov">{% for k,n in PROV.items() %}<option value="{{ k }}" {{ 'selected' if v.sale_prov==k }}>{{ n }}</option>{% endfor %}</select></label>
 <label class="f"><span>亚马逊销售的税</span><select name="amz_tax"><option value="amazon" {{ 'selected' if v.amz_tax=='amazon' }}>亚马逊代收代缴（不进我的应缴税）</option><option value="seller" {{ 'selected' if v.amz_tax=='seller' }}>我自己申报（计入应缴 GST/QST）</option></select></label>
+<label class="f"><span>财年最后一个月</span><select name="fy_end">{% for m in range(1,13) %}<option value="{{ m }}" {{ 'selected' if v.fy_end==m|string }}>{{ m }}</option>{% endfor %}</select></label>
 <label class="f"><span>账本起始日（这之前的记录不入账）</span><input type="date" name="start" value="{{ v.start }}"></label>
 <label class="f"><span>锁账日（含当天以前的分录不能再改）</span><input type="date" name="lock" value="{{ v.lock }}"></label></div>
 <p class="muted sm">提示：亚马逊.ca 对加拿大买家的 GST/HST 和 QST 通常由平台代收代缴（marketplace facilitator），这种情况请保持“亚马逊代收代缴”。具体以会计师为准。期初余额（开账时已有的银行存款、库存、欠款）用“手工分录”在账本起始日录入。</p>
