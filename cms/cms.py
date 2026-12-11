@@ -20,6 +20,7 @@ TEAM_LANG = os.environ.get('CMS_LANG', 'zh') if os.environ.get('CMS_LANG', 'zh')
 DATA = os.environ.get('CMS_DATA', '/var/lib/24cms')
 SITE_ROOT = os.environ.get('SITE_ROOT', '/var/www/24consultant')
 BASE_URL = os.environ.get('CMS_URL', 'https://cms.24consultant.ca')
+CV_MAX = 5 * 1024 * 1024                      # CVs: PDF only, 5 MB at most
 PORTAL_URL = os.environ.get('PORTAL_URL', 'https://portal.24consultant.ca').rstrip('/')
 SITE_URL = os.environ.get('SITE_URL', 'https://www.24consultant.ca')
 os.makedirs(DATA, exist_ok=True)
@@ -55,7 +56,7 @@ def _secret():
     return open(p).read().strip()
 app.secret_key = os.environ.get('CMS_SECRET') or _secret()
 app.config.update(SESSION_COOKIE_SECURE=BASE_URL.startswith('https'), SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
-                  MAX_CONTENT_LENGTH=12 * 1024 * 1024, PERMANENT_SESSION_LIFETIME=timedelta(days=14))
+                  MAX_CONTENT_LENGTH=8 * 1024 * 1024, PERMANENT_SESSION_LIFETIME=timedelta(days=14))
 
 
 def db():
@@ -197,12 +198,13 @@ def _cors(r):
     if (urllib.parse.urlparse(o).hostname or '') in SITE_HOSTS: r.headers['Access-Control-Allow-Origin'] = o
     r.headers['Vary'] = 'Origin'; return r
 
-def _notify_inquiry(row):
-    """the team gets an alert in the admin language; the person who wrote gets a receipt in the language of the page they used"""
+def _notify_inquiry(row, cv=None):
+    """the team gets an alert in the admin language (with the CV attached); the person who wrote gets a receipt in the language of the page they used"""
     if not NT.has_email(): return
     try:
         subj, text, htm = MAIL.team_alert(row, TEAM_LANG, BASE_URL + '/inbox')
-        NT.send_email(os.environ.get('INQUIRY_TO', 'info@24consultant.ca'), subj, text, reply_to=row['email'], html=htm)
+        NT.send_email(os.environ.get('INQUIRY_TO', 'info@24consultant.ca'), subj, text, reply_to=row['email'], html=htm,
+                      attachments=[(cv[0], cv[1], 'application/pdf')] if cv else None)
     except Exception as e_: app.logger.warning('inquiry alert failed: %s', e_)
     try:
         subj, text, htm = MAIL.confirmation(row)
@@ -222,23 +224,41 @@ def web_form():
     name, email, msg = f.get('name', '').strip()[:120], f.get('email', '').strip()[:160], f.get('message', '').strip()[:5000]
     kind = 'apply' if f.get('kind') == 'apply' else 'contact'
     ip = client_ip()
+    # spam traps that a person never hits: sent within 3 s of opening the page, or a message stuffed with links
+    try: took = time.time() * 1000 - float(f.get('t') or 0)
+    except ValueError: took = None
+    if (f.get('t') and took is not None and 0 <= took < 3000) or len(re.findall(r'https?://|www\.', msg + ' ' + name)) > 3:
+        logit('表单被当作垃圾信息丢弃：%s %s' % (ip, email)); return redirect(back + '?sent=1#form')
+    if kind == 'apply':                                                         # only while the job is open
+        job = q1('SELECT * FROM jobs WHERE slug=?', (f.get('job') or '').strip()[:60]) if f.get('job') else None
+        if f.get('job') and (not job or job['status'] != 'active'): return redirect(back + '?err=4#form')
     if not name or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email) or (kind == 'contact' and not msg):
         return redirect(back + '?err=1#form')
     if q1('SELECT COUNT(*) n FROM inquiries WHERE ip=? AND at>?', ip, (datetime.now() - timedelta(hours=1)).isoformat(timespec='seconds'))['n'] >= 6:
         return redirect(back + '?err=2#form')
-    cv_fn = cv_orig = None; cv = request.files.get('cv')
+    cv_fn = cv_orig = None; cv = request.files.get('cv'); cv_bytes = None
     if cv and cv.filename:
         ext = os.path.splitext(cv.filename)[1].lower()
-        if ext not in ('.pdf', '.doc', '.docx'): return redirect(back + '?err=3#form')
+        data = cv.read(CV_MAX + 1)
+        if ext != '.pdf' or len(data) > CV_MAX or not data.startswith(b'%PDF-'): return redirect(back + '?err=3#form')     # PDF only, 5 MB at most
         cv_fn = uuid.uuid4().hex + ext; cv_orig = secure_filename(cv.filename) or ('cv' + ext)
-        cv.save(os.path.join(INQ_DIR, cv_fn))
+        with open(os.path.join(INQ_DIR, cv_fn), 'wb') as fh: fh.write(data)
+        cv_bytes = data
     elif kind == 'apply': return redirect(back + '?err=3#form')
     row = dict(kind=kind, name=name, email=email, phone=f.get('phone', '').strip()[:60], company=f.get('company', '').strip()[:160],
                role=f.get('role', '').strip()[:160], message=msg, lang=f.get('lang', '')[:8])
     ex('INSERT INTO inquiries(kind,name,email,phone,company,role,message,lang,cv_fn,cv_orig,ip,at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
        kind, name, email, row['phone'], row['company'], row['role'], msg, row['lang'], cv_fn, cv_orig, ip, now())
-    _notify_inquiry(row)
+    _notify_inquiry(row, (cv_orig, cv_bytes) if cv_bytes else None)
     return redirect(back + '?sent=1#form')
+
+@app.errorhandler(413)
+def too_big(e_):
+    """a file over the upload limit: back to the form with the CV message instead of an error page"""
+    if request.path == '/web/form':
+        back = (request.headers.get('Referer') or SITE_URL + '/').split('?')[0].split('#')[0]
+        if (urllib.parse.urlparse(back).hostname or '') in SITE_HOSTS: return redirect(back + '?err=3#form')
+    return 'File too large', 413
 
 @app.route('/web/jobs.json')
 def web_jobs():
