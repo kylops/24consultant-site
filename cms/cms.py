@@ -211,6 +211,20 @@ def _notify_inquiry(row, cv=None):
         NT.send_email(row['email'], subj, text, reply_to=os.environ.get('INQUIRY_TO', 'info@24consultant.ca'), html=htm)
     except Exception as e_: app.logger.warning('inquiry receipt failed: %s', e_)
 
+def _spam_reason(f, name, email, msg):
+    """checks a person filling in the form on the site never trips; returns why it looks like spam, or ''"""
+    try: took = time.time() * 1000 - float(f.get('t') or 0)
+    except ValueError: took = -1
+    if not f.get('t') or took < 0: return 'no page time'                        # posted straight to the endpoint, not from the page
+    if took < 3000: return 'too fast'                                           # filled in under 3 s
+    links = len(re.findall(r'https?://|www\.|\[url|<a\s', msg, re.I))
+    if re.search(r'https?://|www\.|<|>', name, re.I): return 'link in name'
+    if links > 2: return 'links'
+    if msg and not re.search(r'[A-Za-zÀ-ÿ\u4e00-\u9fff\u3040-\u30ff]{2}', msg): return 'no words'
+    if msg and q1('SELECT 1 FROM inquiries WHERE email=? AND message=? AND at>? LIMIT 1', email, msg,
+                  (datetime.now() - timedelta(days=1)).isoformat(timespec='seconds')): return 'repeat'
+    return ''
+
 @app.route('/web/form', methods=['POST'])
 def web_form():
     ref = request.headers.get('Origin') or request.headers.get('Referer') or ''
@@ -224,11 +238,9 @@ def web_form():
     name, email, msg = f.get('name', '').strip()[:120], f.get('email', '').strip()[:160], f.get('message', '').strip()[:5000]
     kind = 'apply' if f.get('kind') == 'apply' else 'contact'
     ip = client_ip()
-    # spam traps that a person never hits: sent within 3 s of opening the page, or a message stuffed with links
-    try: took = time.time() * 1000 - float(f.get('t') or 0)
-    except ValueError: took = None
-    if (f.get('t') and took is not None and 0 <= took < 3000) or len(re.findall(r'https?://|www\.', msg + ' ' + name)) > 3:
-        logit('表单被当作垃圾信息丢弃：%s %s' % (ip, email)); return redirect(back + '?sent=1#form')
+    why = _spam_reason(f, name, email, msg)
+    if why:                                                                     # dropped quietly: the bot still sees "sent"
+        logit('表单被当作垃圾信息丢弃（%s）：%s %s' % (why, ip, email)); return redirect(back + '?sent=1#form')
     if kind == 'apply':                                                         # only while the job is open
         job = q1('SELECT * FROM jobs WHERE slug=?', (f.get('job') or '').strip()[:60]) if f.get('job') else None
         if f.get('job') and (not job or job['status'] != 'active'): return redirect(back + '?err=4#form')
