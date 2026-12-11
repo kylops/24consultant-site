@@ -399,7 +399,7 @@ def inject_me():
     # passkey nudge: right after the first sign-in, again 2 weeks after "later", then once more 6 months on, then never
     pkask = False
     try:
-        if u and request.method == 'GET' and not session.get('imp_from') and request.endpoint not in ('my_notify', 'login', 'setup_link', 'password') \
+        if u and request.method == 'GET' and not session.get('imp_from') and session.get('mfa_ok') and request.endpoint not in ('my_notify', 'login', 'setup_link', 'password', 'mfa_verify', 'pw_renew', 'login_phone') \
                 and (u['pk_ask'] or 0) < 3 and (not u['pk_next'] or u['pk_next'] <= date.today().isoformat()) \
                 and not mq1('SELECT 1 FROM passkeys WHERE user_id=?', u['id']):
             pkask = True
