@@ -2,7 +2,7 @@
 An Amazon store is one company in the portal (its keys live in that company's settings), so stores never mix.
 
 What works today:
-  - FBM shipping desk for the warehouse: Amazon orders we ship ourselves come in every 5 minutes; the warehouse is told about new
+  - FBM shipping desk for the warehouse: Amazon orders we ship ourselves come in every 6 hours (or at once with 立即同步); the warehouse is told about new
     ones; in the evening labels are printed for all of them (with a pick list and packing slips); in the morning each parcel is packed
     and checked; then the tracking numbers go back to Amazon as a shipment confirmation.
   - Approval queue: changes that reach Amazon are proposals first; low-risk ones (shipment confirmations) can be set to go through
@@ -12,7 +12,7 @@ What works today:
 A new role, warehouse (仓库发货), sees only the shipping desk and orders: no prices, costs or other pages.
 
 Best Buy Canada (Mirakl seller API, one API key kept encrypted in the company's settings):
-  - orders every 5 minutes; new ones wait for acceptance (Best Buy asks the shop to accept each order), optionally accepted on their own
+  - orders every 6 hours (or at once); new ones wait for acceptance (Best Buy asks the shop to accept each order), optionally accepted on their own
     when every line is mapped to a product with enough stock; then the same shipping desk as Amazon FBM (labels, packing, tracking);
     tracking + shipped go back to Best Buy; stock leaves the chosen warehouse when the order is confirmed shipped.
   - offers and stock: each Best Buy offer mapped to a portal product; the quantity to show on Best Buy is local stock minus a safety
@@ -163,6 +163,24 @@ def register(A):
         if ep == 'ch_page' and (request.view_args or {}).get('page') in WH_PAGES: return
         if request.method == 'POST': abort(403)
         return redirect('/channels/ship')
+
+    @app.route('/channels/<int:chid>/sync', methods=['POST'])
+    def ch_sync_now(chid):
+        """立即同步 from any channel page: pull this channel's orders (and Best Buy offers) now, then back to the same page"""
+        ensure(); c = chan(chid)
+        if P('chan') < 1 and P('ship') < 1: abort(403)
+        try:
+            if c['kind'] == 'bestbuy':
+                new = bb_sync(chid)
+                try: bb_hourly(chid)
+                except Exception as e_: app.logger.warning('bestbuy now %s: %s', chid, e_)
+            elif c['kind'] == 'amazon': new = sync(chid)
+            else: new = []
+            flash(_('同步完成，新订单 {n} 个。').format(n=len(new)))
+        except Exception as e_:
+            cput('last_err_%d' % chid, str(e_)[:300]); flash(_('同步没有成功：{e}').format(e=str(e_)[:200]))
+        back = request.form.get('next') or '/channels/%d/ov' % chid
+        return redirect(back if back.startswith('/channels/') else '/channels/%d/ov' % chid)
 
     @app.template_filter('loct')
     def loct(v):
@@ -665,7 +683,7 @@ def register(A):
         return redirect('/channels/%d/ship' % (busy or chs)[0]['id'])
 
     def base_ctx():
-        return dict(env=env(), SPEC=SPEC, CARRIERS=CARRIERS, wh=A.me()['role'] == 'warehouse', OSZ=OSZ, SVZ=SVZ, imgs={}, od=None)
+        return dict(env=env(), SPEC=SPEC, CARRIERS=CARRIERS, wh=A.me()['role'] == 'warehouse', OSZ=OSZ, SVZ=SVZ, imgs={}, od=None, cset=cset)
 
     @app.route('/channels/<int:chid>/<page>', methods=['GET', 'POST'])
     def ch_page(chid, page):
@@ -913,14 +931,14 @@ def register(A):
                 k = i.get('sku') or i.get('asin'); pick.setdefault(k, [i.get('title') or '', 0, []]); pick[k][1] += i.get('qty') or 0; pick[k][2].append(o['order_id'])
         return render_template('channel_print.html', c=c, kind=kind, orders=os_, pick=sorted(pick.items()), at=now()[:16].replace('T', ' '))
 
-    # ---- every 5 minutes: FBM orders of each company whose channel is on ----
+    # ---- every 6 hours (00:00, 06:00, 12:00, 18:00 server time): orders of each company whose channel is on; any page can sync now ----
     def _loop():
         import time as _t, os
         _t.sleep(90)
         while True:
             try:
                 m = A._raw(A.MASTER)
-                slot = datetime.now().strftime('%Y%m%d%H') + '%02d' % (datetime.now().minute // 5 * 5)
+                slot = datetime.now().strftime('%Y%m%d') + '%02d' % (datetime.now().hour // 6 * 6)
                 mine = []
                 for r in m.execute('SELECT id FROM companies').fetchall():
                     if m.execute('INSERT OR IGNORE INTO settings(k,v) VALUES(?,?)', ('chsync:%s:%s' % (r['id'], slot), date.today().isoformat())).rowcount == 1: mine.append(r['id'])
@@ -942,7 +960,7 @@ def register(A):
                                 for ch in q("SELECT id FROM ch_channels WHERE kind='bestbuy' AND active=1"):
                                     try: bb_sync(ch['id'])
                                     except Exception as e_: cput('last_err_%d' % ch['id'], str(e_)[:300])
-                                    if datetime.now().minute < 5:            # once an hour: offers, stock imports, stock to push
+                                    if True:                                 # with each run: offers, stock imports, stock to push
                                         try: bb_hourly(ch['id'])
                                         except Exception as e_: app.logger.warning('bestbuy hourly %s: %s', cid, e_)
                         except Exception as e_: app.logger.warning('channel sync %s: %s', cid, e_)

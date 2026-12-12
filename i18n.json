@@ -13562,5 +13562,29 @@
  "优先": {
   "en": "Priority",
   "fr": "Prioritaire"
+ },
+ "上次同步": {
+  "en": "Last sync",
+  "fr": "Dernière synchro"
+ },
+ "· 每 6 小时自动": {
+  "en": " · automatic every 6 hours",
+  "fr": " · automatique toutes les 6 heures"
+ },
+ "⟳ 立即同步": {
+  "en": "⟳ Sync now",
+  "fr": "⟳ Synchroniser"
+ },
+ "每 6 小时自动同步一次，任何页面上方都可以点“立即同步”。": {
+  "en": "Syncs automatically every 6 hours; tap “Sync now” at the top of any page to sync at once.",
+  "fr": "Synchronisation automatique toutes les 6 heures ; touchez « Synchroniser » en haut de n’importe quelle page pour le faire tout de suite."
+ },
+ "每 6 小时": {
+  "en": "Every 6 hours",
+  "fr": "Toutes les 6 heures"
+ },
+ "每天的节奏：新单每 6 小时自动同步一次（急的话点上方“立即同步”），有新单会通知你；": {
+  "en": "Daily rhythm: new orders sync every 6 hours (tap “Sync now” at the top if it’s urgent), and you are told about new ones; ",
+  "fr": "Rythme quotidien : les nouvelles commandes se synchronisent toutes les 6 heures (touchez « Synchroniser » en haut si c’est urgent), et vous êtes averti des nouvelles ; "
  }
 }
