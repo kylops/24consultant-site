@@ -13314,5 +13314,253 @@
  "最晚发货": {
   "en": "Ship by",
   "fr": "Expédier avant le"
+ },
+ "保存备注": {
+  "en": "Save note",
+  "fr": "Enregistrer la note"
+ },
+ "· 数量：": {
+  "en": " · Qty: ",
+  "fr": " · Qté : "
+ },
+ "税：": {
+  "en": "Tax: ",
+  "fr": "Taxes : "
+ },
+ "备注已保存。": {
+  "en": "Note saved.",
+  "fr": "Note enregistrée."
+ },
+ "订单商品": {
+  "en": "Order contents",
+  "fr": "Contenu de la commande"
+ },
+ "· 小计：": {
+  "en": " · Subtotal: ",
+  "fr": " · Sous-total : "
+ },
+ "更多信息": {
+  "en": "More details",
+  "fr": "Plus de détails"
+ },
+ "促销：-": {
+  "en": "Promotion: -",
+  "fr": "Promotion : -"
+ },
+ "姓名、街道地址和电话还没拿到（需要亚马逊受限角色）。": {
+  "en": "Name, street address and phone not available yet (needs Amazon’s restricted role).",
+  "fr": "Nom, adresse et téléphone pas encore disponibles (rôle restreint Amazon requis)."
+ },
+ "下次同步补上": {
+  "en": "Filled in at the next sync",
+  "fr": "Complété à la prochaine synchronisation"
+ },
+ "卖家备注": {
+  "en": "Seller notes",
+  "fr": "Notes du vendeur"
+ },
+ "详情": {
+  "en": "Details",
+  "fr": "Détails"
+ },
+ "销售收入": {
+  "en": "Sales proceeds",
+  "fr": "Produit des ventes"
+ },
+ "最晚送达：": {
+  "en": "Deliver by: ",
+  "fr": "Livrer avant le : "
+ },
+ "配送方式": {
+  "en": "Fulfilment",
+  "fr": "Exécution"
+ },
+ "总计": {
+  "en": "Grand total",
+  "fr": "Total général"
+ },
+ "商品小计：": {
+  "en": "Item subtotal: ",
+  "fr": "Sous-total article : "
+ },
+ "在 Seller Central 打开": {
+  "en": "Open in Seller Central",
+  "fr": "Ouvrir dans Seller Central"
+ },
+ "状况：": {
+  "en": "Condition: ",
+  "fr": "État : "
+ },
+ "SKU：": {
+  "en": "SKU: ",
+  "fr": "SKU : "
+ },
+ "· 企业订单": {
+  "en": " · Business order",
+  "fr": " · Commande d’entreprise"
+ },
+ "翻新": {
+  "en": "Refurbished",
+  "fr": "Remis à neuf"
+ },
+ "代扣税方式": {
+  "en": "Tax collection model",
+  "fr": "Modèle de perception des taxes"
+ },
+ "全新": {
+  "en": "New",
+  "fr": "Neuf"
+ },
+ "代扣税责任方": {
+  "en": "Tax collection party",
+  "fr": "Responsable de la perception"
+ },
+ "商品合计": {
+  "en": "Items total",
+  "fr": "Total des articles"
+ },
+ "二手": {
+  "en": "Used",
+  "fr": "Usagé"
+ },
+ "亚马逊配送（FBA）": {
+  "en": "Fulfilled by Amazon (FBA)",
+  "fr": "Expédié par Amazon (FBA)"
+ },
+ "下单时间": {
+  "en": "Order date",
+  "fr": "Date de commande"
+ },
+ "订单详情": {
+  "en": "Order details",
+  "fr": "Détails de la commande"
+ },
+ "卖家自发货": {
+  "en": "Fulfilled by seller",
+  "fr": "Expédié par le vendeur"
+ },
+ "税合计": {
+  "en": "Tax total",
+  "fr": "Total des taxes"
+ },
+ "收件地址": {
+  "en": "Ship to",
+  "fr": "Expédier à"
+ },
+ "运费：": {
+  "en": "Shipping: ",
+  "fr": "Livraison : "
+ },
+ "ASIN：": {
+  "en": "ASIN: ",
+  "fr": "ASIN : "
+ },
+ "买家：": {
+  "en": "Buyer: ",
+  "fr": "Acheteur : "
+ },
+ "配送服务": {
+  "en": "Shipping service",
+  "fr": "Service de livraison"
+ },
+ "订单商品编号：": {
+  "en": "Order item ID: ",
+  "fr": "ID d’article : "
+ },
+ "只给自己看，买家看不到": {
+  "en": "For your records only; the buyer never sees it",
+  "fr": "Pour vos dossiers seulement ; l’acheteur ne la voit pas"
+ },
+ "订单，包括已发货和已取消的。点订单号看详情。时间为东部时间。": {
+  "en": " orders, including shipped and cancelled ones. Click an order number for details. Times are Eastern time.",
+  "fr": " commandes, y compris expédiées et annulées. Cliquez sur un numéro de commande pour les détails. Heures de l’Est."
+ },
+ "图片": {
+  "en": "Image",
+  "fr": "Image"
+ },
+ "订单概要": {
+  "en": "Order summary",
+  "fr": "Résumé de la commande"
+ },
+ "电话：": {
+  "en": "Phone: ",
+  "fr": "Téléphone : "
+ },
+ "墨西哥": {
+  "en": "Mexico",
+  "fr": "Mexique"
+ },
+ "促销合计": {
+  "en": "Promotion total",
+  "fr": "Total des promotions"
+ },
+ "订单完成 30 天后，收件人信息会按亚马逊的规定删除。": {
+  "en": "Recipient details are erased 30 days after the order, as Amazon requires.",
+  "fr": "Les coordonnées du destinataire sont effacées 30 jours après la commande, comme l’exige Amazon."
+ },
+ "送达时间": {
+  "en": "Deliver by",
+  "fr": "Livraison prévue"
+ },
+ "合计：": {
+  "en": "Total: ",
+  "fr": "Total : "
+ },
+ "← 订单列表": {
+  "en": "← Orders",
+  "fr": "← Commandes"
+ },
+ "待付款": {
+  "en": "Pending",
+  "fr": "En attente"
+ },
+ "部分发货": {
+  "en": "Partially shipped",
+  "fr": "Partiellement expédiée"
+ },
+ "无法配送": {
+  "en": "Unfulfillable",
+  "fr": "Non exécutable"
+ },
+ "发票待确认": {
+  "en": "Invoice unconfirmed",
+  "fr": "Facture non confirmée"
+ },
+ "预售": {
+  "en": "Pre-order",
+  "fr": "Précommande"
+ },
+ "加急": {
+  "en": "Expedited",
+  "fr": "Accéléré"
+ },
+ "标准": {
+  "en": "Standard",
+  "fr": "Standard"
+ },
+ "次日达": {
+  "en": "Next day",
+  "fr": "Lendemain"
+ },
+ "当日达": {
+  "en": "Same day",
+  "fr": "Le jour même"
+ },
+ "两日达": {
+  "en": "Two-day",
+  "fr": "Deux jours"
+ },
+ "预约配送": {
+  "en": "Scheduled",
+  "fr": "Planifiée"
+ },
+ "经济免运费": {
+  "en": "Free economy",
+  "fr": "Économique gratuit"
+ },
+ "优先": {
+  "en": "Priority",
+  "fr": "Prioritaire"
  }
 }

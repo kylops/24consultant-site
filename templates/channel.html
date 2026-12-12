@@ -49,10 +49,10 @@
 {% if toaccept|length > 1 %}<form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="back" value="accept"><button class="btn ghost sm" name="act" value="accept_all">全部接单</button></form>{% endif %}</div>{% endif %}
 {% if pii_err and c.kind=='amazon' %}<div class="card sm" style="border-left:3px solid #e31937"><b>还拿不到收件人姓名、街道地址和电话</b><div class="muted">亚马逊只把这些给有受限角色“Direct-to-Consumer Shipping”的应用。在 Solution Provider Portal 编辑应用、勾选这个角色（亚马逊可能要审核），然后重新授权，并把新的 refresh token 填到“亚马逊 API 设置”里。之后每次同步会自动带上收件人。亚马逊的回复：{{ pii_err }}</div></div>{% endif %}
 <div class="card tblwrap" id="list"><table class="tbl small"><thead><tr><th>订单号 / 下单时间</th><th>收件人</th><th>SKU · 数量</th><th>最晚发货</th><th>最晚送达</th><th>进度</th><th>承运商 / 运单号</th></tr></thead><tbody>
-{% for o in todo %}<tr><td><b>{{ o.order_id }}</b>{% if o.first_seen and o.first_seen[:10]==today %} <span class="tag2 bad">新</span>{% endif %}<div class="muted sm">{{ o.purchased_at|replace('T',' ') }}</div></td>
+{% for o in todo %}<tr><td><a href="/channels/{{ c.id }}/orders?id={{ o.id }}"><b>{{ o.order_id }}</b></a>{% if o.first_seen and o.first_seen[:10]==today %} <span class="tag2 bad">新</span>{% endif %}<div class="muted sm">{{ o.purchased_at|loct }}</div></td>
 <td class="rcpt">{% if o.to %}<b>{{ o.to.name }}</b>{% if o.to.company %}<div>{{ o.to.company }}</div>{% endif %}<div>{{ o.to.line1 }}</div>{% if o.to.line2 %}<div>{{ o.to.line2 }}</div>{% endif %}{% endif %}<div>{{ o.city }}, {{ o.region }} {{ o.postal }}{% if o.country and o.country!='CA' %} {{ o.country }}{% endif %}</div>{% if o.to and o.to.phone %}<div class="muted sm">{{ o.to.phone }}</div>{% endif %}{% if not o.to %}<div class="muted sm">姓名和街道地址还没拿到</div>{% endif %}</td>
 <td>{% for i in o.it %}<div><b>{{ i.sku }}</b> × {{ i.qty }}<div class="muted sm">{{ i.title }}</div></div>{% else %}<span class="muted">没有明细</span>{% endfor %}</td>
-<td class="{{ 'bad' if o.ship_by and o.ship_by[:10] < today }}">{{ o.ship_by|replace('T',' ') }}</td><td>{{ (o.deliver_by or '')|replace('T',' ') or '—' }}</td>
+<td class="{{ 'bad' if o.ship_by and o.ship_by[:10] < today }}">{{ o.ship_by|loct }}</td><td>{{ (o.deliver_by|loct) or '—' }}</td>
 <td>{% if o.confirm_status=='pending' %}<span class="tag2 warn">等批准</span>{% elif o.confirm_status=='error' %}<span class="tag2 bad">{{ pname }}没接受</span><div class="sm bad">{{ o.confirm_err }}</div>{% elif o.packed_at %}<span class="tag2 ok">已打包</span>{% elif o.label_at %}<span class="tag2 warn">面单已打</span>{% else %}<span class="tag2">待打单</span>{% endif %}
 {% if o.label_at %}<form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ o.id }}"><input type="hidden" name="back" value="list">{% if o.packed_at %}{% if o.confirm_status not in ('pending',) %}<button class="lnk sm" name="act" value="unpack">撤销打包</button>{% endif %}{% else %}<button class="btn sm" name="act" value="pack">已打包</button>{% endif %}</form>{% endif %}</td>
 <td><form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ o.id }}"><input type="hidden" name="act" value="track"><input type="hidden" name="back" value="list">
@@ -69,12 +69,48 @@
 <form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" name="act" value="confirm" {{ 'disabled' if not nc }}>回传运单号，确认发货（{{ nc }}）</button></form></div>
 {% endif %}
 
+{% elif page=='orders' and od %}{% set o = od %}{% set mt = o.mt %}{% set tot = namespace(i=0, t=0, p=0, s=0) %}
+{% for i in o.it %}{% set tot.i = tot.i + (i.price or 0) %}{% set tot.t = tot.t + (i.tax or 0) + (i.shiptax or 0) %}{% set tot.p = tot.p + (i.promo or 0) + (i.shipdisc or 0) %}{% set tot.s = tot.s + (i.ship or 0) %}{% endfor %}
+<div class="head"><div><div class="muted sm"><a href="/channels/{{ c.id }}/orders">← 订单列表</a></div><h1>订单详情 <span class="muted" style="font-size:16px">{{ o.order_id }}</span></h1></div>
+<div class="acts"><a class="btn ghost sm" target="_blank" href="/channels/{{ c.id }}/ship/print?k=slip&id={{ o.id }}">打印装箱单</a>{% if c.kind=='amazon' %}<a class="btn ghost sm" target="_blank" rel="noopener" href="https://sellercentral.amazon.ca/orders-v3/order/{{ o.order_id }}">在 Seller Central 打开</a>{% endif %}{% if o.status in ('Unshipped','PartiallyShipped') %}<a class="btn sm" href="/channels/{{ c.id }}/ship#list">去发货</a>{% endif %}</div></div>
+<div class="odg"><div class="odm">
+<div class="card"><h3>订单概要</h3><dl class="odl">
+<dt>状态</dt><dd><span class="tag2 {{ 'warn' if o.status in ('Unshipped','PartiallyShipped','Pending','ToAccept') else 'bad' if o.status=='Canceled' else 'ok' }}">{{ STZ.get(o.pstate, o.pstate) if c.kind=='bestbuy' else OSZ.get(o.status, o.status) }}</span>{% if o.confirm_status=='done' %} <span class="muted sm">{{ o.carrier }} {{ o.tracking }}</span>{% endif %}</dd>
+<dt>最晚发货</dt><dd class="{{ 'bad' if o.status in ('Unshipped','PartiallyShipped') }}"><b>{{ o.ship_by|loct }}</b></dd>
+<dt>送达时间</dt><dd>{% if mt.deliver_from %}{{ mt.deliver_from|loct }} 到 {% endif %}{{ (o.deliver_by|loct) or '—' }}</dd>
+<dt>下单时间</dt><dd>{{ o.purchased_at|loct }}</dd>
+<dt>配送服务</dt><dd>{{ SVZ.get(mt.service, mt.service) or '—' }}{% if mt.prime %} · Prime{% endif %}{% if mt.business %} · 企业订单{% endif %}</dd>
+<dt>配送方式</dt><dd>{{ '亚马逊配送（FBA）' if mt.fulfil=='Amazon' else '卖家自发货' }}</dd>
+<dt>销售渠道</dt><dd>{{ mt.sales_channel or ('bestbuy.ca' if c.kind=='bestbuy' else o.market) }}</dd></dl></div>
+<div class="card"><h3>收件地址</h3>{% if o.to %}<div class="rcpt"><b>{{ o.to.name }}</b>{% if o.to.company %}<div>{{ o.to.company }}</div>{% endif %}<div>{{ o.to.line1 }}</div>{% if o.to.line2 %}<div>{{ o.to.line2 }}</div>{% endif %}<div>{{ o.city }}, {{ o.region }} {{ o.postal }}</div><div>{{ {'CA':'加拿大','US':'美国','MX':'墨西哥'}.get(o.country, o.country) }}</div>
+{% if o.to.phone %}<div style="margin-top:6px">电话：{{ o.to.phone }}</div>{% endif %}{% if o.to.buyer %}<div>买家：{{ o.to.buyer }}</div>{% endif %}</div>
+{% else %}<div>{{ o.city }}, {{ o.region }} {{ o.postal }}</div><div class="muted sm">{{ '订单完成 30 天后，收件人信息会按亚马逊的规定删除。' if o.status not in ('Unshipped','PartiallyShipped','Pending') else '姓名、街道地址和电话还没拿到（需要亚马逊受限角色）。' }}</div>{% endif %}</div>
+{% set tm = (o.it|selectattr('tax_model')|map(attribute='tax_model')|first) if o.it else '' %}{% if tm %}<div class="card"><h3>更多信息</h3><dl class="odl"><dt>代扣税方式</dt><dd>{{ tm }}</dd><dt>代扣税责任方</dt><dd>{{ o.it|selectattr('tax_party')|map(attribute='tax_party')|first }}</dd></dl></div>{% endif %}
+<div class="card tblwrap"><h3>订单商品</h3><table class="tbl small"><thead><tr><th>商品</th><th>图片</th><th>详情</th><th class="r">数量</th>{% if fin and not wh %}<th class="r">单价</th><th class="r">收入</th>{% endif %}</tr></thead><tbody>
+{% for i in o.it %}<tr><td><b>{{ i.full or i.title }}</b>{% if i.asin %}<div class="sm">ASIN：<b>{{ i.asin }}</b></div>{% endif %}<div class="sm">SKU：<b>{{ i.sku }}</b></div></td>
+<td>{% if imgs.get(i.asin) %}<img src="{{ imgs[i.asin] }}" alt="" class="oimg">{% endif %}</td>
+<td class="sm">{% if i.cond %}<div>状况：{{ {'New':'全新','Used':'二手','Refurbished':'翻新'}.get(i.cond, i.cond) }}</div>{% endif %}{% if i.id %}<div>订单商品编号：{{ i.id }}</div>{% endif %}</td><td class="r"><b>{{ i.qty }}</b></td>
+{% if fin and not wh %}<td class="r">{{ '%.2f'|format(i.price / i.qty) if i.price is number and i.qty else '' }}</td>
+<td class="r sm">{% if i.price is number %}<div>商品小计：{{ '%.2f'|format(i.price) }}</div>{% if i.ship %}<div>运费：{{ '%.2f'|format(i.ship) }}</div>{% endif %}<div>税：{{ '%.2f'|format((i.tax or 0) + (i.shiptax or 0)) }}</div>{% if i.promo or i.shipdisc %}<div class="bad">促销：-{{ '%.2f'|format((i.promo or 0) + (i.shipdisc or 0)) }}</div>{% endif %}<div><b>合计：{{ '%.2f'|format(i.price + (i.ship or 0) + (i.tax or 0) + (i.shiptax or 0) - (i.promo or 0) - (i.shipdisc or 0)) }}</b></div>{% elif i.price is number %}{% else %}<span class="muted">下次同步补上</span>{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+</div><div class="ods">
+{% if fin and not wh %}<div class="card"><h3>销售收入</h3><dl class="odl"><dt>商品合计</dt><dd>{{ '%.2f'|format(tot.i) }}</dd>{% if tot.s %}<dt>运费</dt><dd>{{ '%.2f'|format(tot.s) }}</dd>{% endif %}<dt>税合计</dt><dd>{{ '%.2f'|format(tot.t) }}</dd>{% if tot.p %}<dt>促销合计</dt><dd class="bad">-{{ '%.2f'|format(tot.p) }}</dd>{% endif %}
+<dt><b>总计</b></dt><dd><b>{{ '%.2f'|format(o.total) if o.total is not none else '%.2f'|format(tot.i + tot.s + tot.t - tot.p) }} {{ o.currency or (o.it[0].cur if o.it else '') }}</b></dd></dl></div>{% endif %}
+<div class="card"><h3>卖家备注</h3><form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="note"><input type="hidden" name="id" value="{{ o.id }}">
+<textarea name="note" rows="6" placeholder="只给自己看，买家看不到" style="width:100%">{{ o.note or '' }}</textarea><button class="btn sm" style="margin-top:8px">保存备注</button></form></div>
+</div></div>
+<style>.odg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.odl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0}.odl dt{color:var(--mut,#666)}.odl dd{margin:0}.oimg{width:72px;height:72px;object-fit:contain;background:#fff;border:1px solid var(--line,#eee);border-radius:4px}@media(max-width:900px){.odg{grid-template-columns:1fr}}</style>
 {% elif page=='orders' %}
-<div class="head"><div><h1>订单</h1><div class="muted sm">最近同步到的{{ ' FBM' if c.kind=='amazon' }}订单，包括已发货和已取消的。</div></div></div>
-<div class="card tblwrap"><table class="tbl small"><tr><th>订单号</th><th>下单</th><th>商品</th><th>{{ pname }}状态</th><th>发货</th>{% if fin and not wh %}<th class="r">金额</th>{% endif %}</tr>
-{% for o in all_orders %}<tr><td><b>{{ o.order_id }}</b></td><td>{{ o.purchased_at|replace('T',' ') }}</td><td>{% for i in o.it %}<div>{{ i.sku }} × {{ i.qty }}</div>{% endfor %}</td><td>{{ STZ.get(o.pstate, o.pstate) if c.kind=='bestbuy' else o.status }}</td>
-<td>{% if o.confirm_status=='done' %}<span class="tag2 ok">已确认</span> {{ o.carrier }} {{ o.tracking }}{% elif o.status in ('Unshipped','PartiallyShipped') %}<span class="tag2 warn">待发</span>{% endif %}</td>{% if fin and not wh %}<td class="r">{{ '%.2f'|format(o.total) if o.total is not none }} {{ o.currency }}</td>{% endif %}</tr>
-{% else %}<tr><td colspan="6" class="empty">还没有订单。</td></tr>{% endfor %}</table></div>
+<div class="head"><div><h1>订单</h1><div class="muted sm">最近同步到的{{ ' FBM' if c.kind=='amazon' }}订单，包括已发货和已取消的。点订单号看详情。时间为东部时间。</div></div></div>
+<div class="card tblwrap"><table class="tbl small olist"><thead><tr><th>下单时间</th><th>订单</th><th>图片</th><th>商品</th><th>配送</th><th>状态</th><th></th></tr></thead><tbody>
+{% for o in all_orders %}{% set mt = o.mt %}<tr><td class="nowrap">{{ o.purchased_at|loct }}</td>
+<td><a href="?id={{ o.id }}"><b>{{ o.order_id }}</b></a>{% if o.to and (o.to.buyer or o.to.name) %}<div class="sm">买家：{{ o.to.buyer or o.to.name }}</div>{% endif %}<div class="sm muted">{{ '卖家自发货' if mt.fulfil!='Amazon' else 'FBA' }} · {{ mt.sales_channel or ('bestbuy.ca' if c.kind=='bestbuy' else o.market) }}</div></td>
+<td>{% set im = imgs.get((o.it[0].asin if o.it else '')) %}{% if im %}<img src="{{ im }}" alt="" class="oimg">{% endif %}</td>
+<td>{% for i in o.it %}<div class="oit"><a href="?id={{ o.id }}">{{ i.full or i.title }}</a><div class="sm">{% if i.asin %}ASIN：<b>{{ i.asin }}</b> · {% endif %}SKU：<b>{{ i.sku }}</b> · 数量：<b>{{ i.qty }}</b>{% if fin and not wh and i.price is number %} · 小计：{{ '%.2f'|format(i.price) }}{% endif %}</div></div>{% else %}<span class="muted">没有明细</span>{% endfor %}</td>
+<td class="sm">{% if mt.service %}<b>{{ SVZ.get(mt.service, mt.service) }}</b>{% if mt.prime %} · Prime{% endif %}{% endif %}<div>最晚发货：{{ o.ship_by|loct }}</div><div>最晚送达：{{ (o.deliver_by|loct) or '—' }}</div></td>
+<td><span class="tag2 {{ 'warn' if o.status in ('Unshipped','PartiallyShipped','Pending','ToAccept') else 'bad' if o.status=='Canceled' else 'ok' }}">{{ STZ.get(o.pstate, o.pstate) if c.kind=='bestbuy' else OSZ.get(o.status, o.status) }}</span>{% if o.confirm_status=='done' and o.tracking %}<div class="sm muted">{{ o.carrier }} {{ o.tracking }}</div>{% endif %}{% if fin and not wh and o.total is not none %}<div class="sm">{{ '%.2f'|format(o.total) }} {{ o.currency }}</div>{% endif %}</td>
+<td><a class="btn ghost sm" href="?id={{ o.id }}">详情</a></td></tr>
+{% else %}<tr><td colspan="7" class="empty">还没有订单。</td></tr>{% endfor %}</tbody></table></div>
+<style>.oimg{width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line,#eee);border-radius:4px}.oit+.oit{margin-top:6px}.olist td{vertical-align:top}</style>
 
 {% elif page=='appr' %}
 <div class="head"><div><h1>待批准</h1><div class="muted sm">会改动{{ pname }}的操作先在这里排队。系统先自动检查，你批准后才执行；执行后核对结果；{{ pname }}报错就停下，原文写在这里，不会换参数重试。</div></div></div>

@@ -148,6 +148,16 @@ def sp_mfn_orders(cred, marketplaces, days=7, pii=False):
     return (out, err) if pii else out
 
 
+def sp_catalog_image(cred, asin, marketplace='A2EUQ1WTGCTBG2'):
+    """the main image of an ASIN from Amazon's catalog, or ''"""
+    j = sp_call(cred, 'GET', '/catalog/2022-04-01/items/%s' % urllib.parse.quote(asin), {'marketplaceIds': marketplace, 'includedData': 'images'})
+    for g in j.get('images') or []:
+        for im in g.get('images') or []:
+            if im.get('variant') == 'MAIN' and (im.get('height') or 0) <= 600: return im.get('link') or ''
+        if g.get('images'): return g['images'][0].get('link') or ''
+    return ''
+
+
 def sp_order_items(cred, order_id):
     j = sp_call(cred, 'GET', '/orders/v0/orders/%s/orderItems' % urllib.parse.quote(order_id))
     return (j.get('payload') or {}).get('OrderItems') or []
