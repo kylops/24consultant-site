@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block title %}安全检查{% endblock %}{% block body %}
+{% if rep %}
+<div class="head"><div><div class="muted sm"><a href="/security">← 安全检查</a></div><h1>{{ '两周安全检查' if rep.kind=='review' else '每月漏洞扫描' }} · {{ rep.period_to }}</h1>
+<div class="muted sm">生成于 {{ rep.created_at[:16]|replace('T',' ') }}</div></div></div>
+{% if fs %}<div class="card"><h3>发现的问题（{{ fs|length }}）</h3><table class="tbl small"><thead><tr><th>严重程度</th><th>问题</th><th>修复期限</th></tr></thead><tbody>
+{% for f in fs %}<tr><td><span class="tag2 {{ 'bad' if f.severity=='critical' else 'warn' }}">{{ {'critical':'严重','high':'高','medium':'中'}.get(f.severity, f.severity) }}</span></td><td><b>{{ f.title }}</b><div class="sm muted">{{ f.detail }}</div></td><td>{{ {'critical':'7 天','high':'30 天','medium':'90 天'}.get(f.severity,'30 天') }}</td></tr>{% endfor %}</tbody></table>
+<p class="sm muted">每个问题都已建成待办，修好后在待办里标记完成。</p></div>{% elif rep.kind=='scan' %}<div class="card ok">没有发现问题。</div>{% endif %}
+<div class="card"><h3>报告内容</h3><pre class="secpre">{{ rep.body }}</pre></div>
+<div class="card"><h3>检查确认</h3>{% if rep.reviewed_at %}<p>由 <b>{{ (users.get(rep.reviewed_by) or {}).get('display_name') or (users.get(rep.reviewed_by) or {}).get('username') }}</b> 于 {{ rep.reviewed_at[:16]|replace('T',' ') }} 确认已检查。</p>{% if rep.note %}<p class="sm">{{ rep.note }}</p>{% endif %}
+{% else %}<form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="reviewed"><label class="f"><span>备注（发现异常写在这里）</span><textarea name="note" rows="3" style="width:100%"></textarea></label><button class="btn" style="margin-top:8px">确认已检查</button></form>{% endif %}</div>
+<style>.secpre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#fafafa;border:1px solid var(--line,#eee);padding:12px;border-radius:6px;max-height:70vh;overflow:auto}</style>
+{% else %}
+<div class="head"><div><h1>安全检查</h1><div class="muted sm">每两周自动生成一份日志检查报告，每月自动做一次漏洞扫描。报告发到管理员邮箱并建成待办；看完点“确认已检查”。报告保留 3 年。</div></div></div>
+<div class="card tblwrap"><table class="tbl small"><thead><tr><th>日期</th><th>类型</th><th>问题</th><th>检查确认</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="/security/{{ r.id }}"><b>{{ r.period_to }}</b></a></td><td>{{ '两周安全检查' if r.kind=='review' else '每月漏洞扫描' }}</td><td>{% set n = (r.findings|fromjson|length) if r.findings else 0 %}{{ n if n else '—' }}</td>
+<td>{% if r.reviewed_at %}<span class="tag2 ok">已检查</span> {{ r.reviewed_at[:10] }}{% else %}<span class="tag2 warn">待检查</span>{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="empty">还没有报告。第一份会在下一次定时任务后出现。</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}{% endblock %}

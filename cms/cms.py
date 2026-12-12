@@ -409,7 +409,7 @@ def unchanged(v, b):
     if b['rich']: return v.strip() == b['html'].strip()
     return re.sub(r'\s+', ' ', v).strip() == b['text']
 
-def hsh(s): return hashlib.sha1(s.encode()).hexdigest()[:12]
+def hsh(s): return hashlib.sha1(s.encode(), usedforsecurity=False).hexdigest()[:12]
 
 def apply_everywhere(l, page0, key, old, new):
     """a header / footer text changed on one page: change it on every page of that language that still has the old text"""

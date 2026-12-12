@@ -818,7 +818,7 @@ def _setting_raw(k):
         try: r = c.execute('SELECT v FROM settings WHERE k=?', (k,)).fetchone()
         finally: c.close()
         if not r or not r[0]: return None
-        return AMZ.unseal(app.secret_key, r[0]).get('v') if k in SECRET_SETTINGS else r[0]
+        return open_data(r[0]).get('v') if k in SECRET_SETTINGS else r[0]
     except Exception: return None
 SECRET_SETTINGS = {'twilio_token'}
 NT.setting = _setting_raw
@@ -1532,12 +1532,64 @@ def _can_see_user(t):
 import amazon_api as AMZ
 import sms as SMS
 
+# ---- data encryption keys: buyer details, API keys and bank numbers are sealed with their own keys (AES-128 + HMAC, Fernet),
+# kept in a separate root/www-data-only file, not in the database or its backups. Newest key first; rotate_data_key() adds a
+# new one and re-seals everything with it.
+DATA_KEYS = os.environ.get('PORTAL_DATA_KEYS') or os.path.join(DATA, 'data.keys')
+
+def _data_keys():
+    if not os.path.exists(DATA_KEYS):
+        from cryptography.fernet import Fernet as _F
+        with open(DATA_KEYS, 'w') as fh: fh.write(_F.generate_key().decode() + '\n')
+        os.chmod(DATA_KEYS, 0o600)
+    return [l.strip() for l in open(DATA_KEYS) if l.strip() and not l.startswith('#')]
+
+def _ring(): return AMZ.keyring(_data_keys(), app.secret_key)
+
+def seal_data(d): return _ring().encrypt(json.dumps(d).encode()).decode()
+
+def open_data(blob):
+    try: return json.loads(_ring().decrypt(blob.encode()))
+    except Exception: return {}
+
+def pii_seal(d): return seal_data(d)
+def pii_open(blob): return open_data(blob) or None
+
+SEALED = [('settings', 'k', 'v', "k IN ('amazon_cred','bestbuy_cred')"), ('ch_orders', 'id', 'pii', 'pii IS NOT NULL'),
+          ('partners', 'id', 'bank_acct_sealed', 'bank_acct_sealed IS NOT NULL')]
+
+def rekey_all():
+    """re-seal every sealed value with the newest key (after a rotation); returns how many values were re-sealed"""
+    ring, n = _ring(), 0
+    paths = [MASTER] + [comp_path(r['id']) for r in _raw(MASTER).execute('SELECT id FROM companies').fetchall()]
+    for path in paths:
+        if not dbx.exists(path): continue
+        c = _raw(path)
+        for tb, kc, col, where in SEALED + ([('settings', 'k', 'v', "k IN (%s)" % ','.join("'%s'" % k for k in SECRET_SETTINGS))] if path == MASTER else []):
+            try: rows = c.execute('SELECT %s, %s FROM %s WHERE %s' % (kc, col, tb, where)).fetchall()
+            except Exception: continue
+            for r in rows:
+                try: c.execute('UPDATE %s SET %s=? WHERE %s=?' % (tb, col, kc), (ring.rotate(r[1].encode()).decode(), r[0])); n += 1
+                except Exception: pass
+        c.commit(); c.close()
+    return n
+
+def rotate_data_key(keep_old=1):
+    """new data key first, re-seal everything, keep only `keep_old` older keys"""
+    from cryptography.fernet import Fernet as _F
+    keys = [_F.generate_key().decode()] + _data_keys()
+    with open(DATA_KEYS, 'w') as fh: fh.write('\n'.join(keys) + '\n')
+    n = rekey_all()
+    with open(DATA_KEYS, 'w') as fh: fh.write('\n'.join(keys[:1 + keep_old]) + '\n')
+    os.chmod(DATA_KEYS, 0o600)
+    return n
+
 def amz_get():
     r = q1("SELECT v FROM settings WHERE k='amazon_cred'")
-    return AMZ.unseal(app.secret_key, r['v']) if r else {}
+    return open_data(r['v']) if r else {}
 
 def amz_put(d):
-    ex("INSERT OR REPLACE INTO settings(k,v) VALUES('amazon_cred',?)", AMZ.seal(app.secret_key, d))
+    ex("INSERT OR REPLACE INTO settings(k,v) VALUES('amazon_cred',?)", seal_data(d))
 
 AMZ_ENVS = ('prod', 'sandbox')          # two sets of keys, kept apart; data pulled with each is stored apart too
 def amz_env(c=None):
@@ -1634,7 +1686,9 @@ DOCS = [dict(key='buyer', roles=('buyer',), title=N_('采购与物流专员使�
                     'fr': ('guide-buyer-fr.pdf', 'Guide 24 Portal - Achats et logistique.pdf')}),
         dict(key='incident', roles=('executive',), title=N_('安全事件应急预案'), desc=N_('发现、控制、调查、报告（24 小时内通知亚马逊）和恢复的步骤、分工与联系方式；每 6 个月复查。'),
              files={'zh': ('incident-response-zh.pdf', '安全事件应急预案 - Deux-Quatre Consultant.pdf'), 'en': ('incident-response-en.pdf', 'Security incident response plan - Deux-Quatre Consultant.pdf'),
-                    'fr': ('incident-response-fr.pdf', 'Plan de réponse aux incidents - Deux-Quatre Consultant.pdf')})]
+                    'fr': ('incident-response-fr.pdf', 'Plan de réponse aux incidents - Deux-Quatre Consultant.pdf')}),
+        dict(key='secpolicy', roles=('executive',), title=N_('信息安全与数据保护制度'), desc=N_('数据分级和处理记录、权限、设备使用、加密和密钥、日志、变更管理、漏洞管理、备份恢复、密码；每年复查。'),
+             files={'zh': ('security-policy-zh.pdf', '信息安全与数据保护制度 - Deux-Quatre Consultant.pdf'), 'en': ('security-policy-en.pdf', 'Information security and data protection policy - Deux-Quatre Consultant.pdf')})]
 DOC_LANGS = (('zh', '中文'), ('en', 'English'), ('fr', 'Français'))
 
 def docs_for(role):
@@ -1845,7 +1899,7 @@ def co_profile(c):
     try: p = json.loads(c['profile'] or '{}') if c and 'profile' in c.keys() else {}
     except Exception: p = {}
     if p.get('bank_acct_sealed'):
-        try: p['bank_acct_mask'] = '•••• ' + AMZ.unseal(app.secret_key, p['bank_acct_sealed']).get('n', '')[-4:]
+        try: p['bank_acct_mask'] = '•••• ' + open_data(p['bank_acct_sealed']).get('n', '')[-4:]
         except Exception: p['bank_acct_mask'] = '••••'
     return p
 
@@ -1855,7 +1909,7 @@ def co_profile_from_form(f, old=None):
         for k, _l, kind, _r in fields:
             if kind == 'secret':
                 v = f.get(k, '').strip().replace(' ', '')
-                if v: p['bank_acct_sealed'] = AMZ.seal(app.secret_key, {'n': v[:40]})
+                if v: p['bank_acct_sealed'] = seal_data({'n': v[:40]})
                 elif f.get(k + '_clear'): p.pop('bank_acct_sealed', None)
                 continue
             if k in f: p[k] = f.get(k, '').strip()[:2000 if kind == 'area' else 200]
@@ -1913,7 +1967,7 @@ def login_settings():
                 if v: gput(k, v[:120])
                 elif f.get(k + '_clear'): mex('DELETE FROM settings WHERE k=?', k)
             tok = (f.get('twilio_token') or '').strip()
-            if tok: gput('twilio_token', AMZ.seal(app.secret_key, {'v': tok}))
+            if tok: gput('twilio_token', seal_data({'v': tok}))
             if (f.get('sms_daily_limit') or '').strip().isdigit(): gput('sms_daily_limit', str(min(int(f.get('sms_daily_limit')), 10000)))
             if (f.get('sms_monthly_limit') or '').strip().isdigit(): gput('sms_monthly_limit', str(min(int(f.get('sms_monthly_limit')), 100000)))
             flash(_('短信设置已保存。'))
@@ -3388,7 +3442,7 @@ def parse_amz(text):
         if typ.lower() in ('transfer', 'transfert', 'virement'): continue
         ds = docs.dates_in(g_(r, ix['date']))
         sku = g_(r, ix['sku'])
-        out.append(dict(h=hashlib.sha1('|'.join(r).encode()).hexdigest(), date=ds[0][1] if ds else None, type=typ, order_ref=g_(r, ix['order']), sku=sku,
+        out.append(dict(h=hashlib.sha1('|'.join(r).encode(), usedforsecurity=False).hexdigest(), date=ds[0][1] if ds else None, type=typ, order_ref=g_(r, ix['order']), sku=sku,
                         product_id=by.get(sku.lower()) if sku else None, qty=int(AMZ_NUM(g_(r, ix['qty'])) or 0),
                         fulfil=g_(r, ix['ful']), sales=sum(AMZ_NUM(g_(r, i)) for i in sales_c), promo=sum(AMZ_NUM(g_(r, i)) for i in promo_c),
                         fees=sum(AMZ_NUM(g_(r, i)) for i in fee_c), other=sum(AMZ_NUM(g_(r, i)) for i in other_c),
@@ -3985,6 +4039,10 @@ def receipts_zip():
 import sys as _sys, payments as _payments, shipping as _shipping, audit as _audit, planning as _planning, security as _security
 _security.register(_sys.modules[__name__])
 _audit.register(_sys.modules[__name__])
+import dataprotect as _dataprotect
+_dataprotect.register(_sys.modules[__name__])
+import secreport as _secreport
+_secreport.register(_sys.modules[__name__])
 _planning.register(_sys.modules[__name__])
 _payments.register(_sys.modules[__name__])
 _shipping.register(_sys.modules[__name__])

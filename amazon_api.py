@@ -22,6 +22,16 @@ def unseal(secret_key, blob):
     try: return json.loads(_fernet(secret_key).decrypt(blob.encode()))
     except (InvalidToken, ValueError, AttributeError): return {}
 
+def keyring(keys, legacy_secret):
+    """data keys (newest first) plus the old key derived from the app secret, so data sealed before still opens"""
+    from cryptography.fernet import MultiFernet
+    fs = []
+    for k in keys:
+        try: fs.append(Fernet(k.encode() if isinstance(k, str) else k))
+        except Exception: pass
+    return MultiFernet(fs + [_fernet(legacy_secret)])
+
+
 def mask(s): return (s[:6] + '…' + s[-4:]) if s and len(s) > 12 else ('•••' if s else '')
 
 

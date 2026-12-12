@@ -65,7 +65,7 @@ def rows(events, currency='CAD'):
         # the ledger then files them by their description (advertising, storage, subscription, other fees)
         total = sales + promo + fees + other + tax if total is None else total
         if not any((sales, promo, fees, other, tax, total)): return
-        h = 'api:' + hashlib.sha1(json.dumps([kind, ev_key, date, typ, order, sku, qty, round(total, 4), descr], sort_keys=True).encode()).hexdigest()
+        h = 'api:' + hashlib.sha1(json.dumps([kind, ev_key, date, typ, order, sku, qty, round(total, 4), descr], sort_keys=True).encode(), usedforsecurity=False).hexdigest()
         out.append(dict(h=h, date=(date or '')[:10] or None, type=typ, order_ref=order or '', sku=sku or '', qty=int(qty or 0), fulfil='',
                         sales=sales, promo=promo, fees=fees, other=other, tax=tax, total=total, descr=(descr or '')[:200], channel=channel))
 

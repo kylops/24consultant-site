@@ -131,7 +131,7 @@ def register(A):
             if L is None: st['unbalanced'] += 1; return
             if not L: return
             seen.add(key)
-            h = hashlib.md5(json.dumps([d, memo, party, ref, L], sort_keys=True).encode()).hexdigest()
+            h = hashlib.md5(json.dumps([d, memo, party, ref, L], sort_keys=True).encode(), usedforsecurity=False).hexdigest()
             old = ex_map.get(key)
             if old:
                 if old[1] == h: return

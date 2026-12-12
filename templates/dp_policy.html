@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}买家信息保护规定{% endblock %}{% block body %}
+<div class="head"><div><h1>买家信息保护规定</h1><div class="muted sm">能看到亚马逊数据的人都要先读完并同意。版本 {{ version }}</div></div></div>
+<div class="card"><ol class="dpl">{% for r in rules %}<li>{{ r }}</li>{% endfor %}</ol>
+{% if done %}<p class="ok sm">你已在 {{ (at or '')[:16]|replace('T',' ') }} 同意这份规定。</p>{% else %}
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label class="chk"><input type="checkbox" name="agree" value="1" required> 我已阅读，并会遵守以上规定。</label>
+<div style="margin-top:12px"><button class="btn">同意并继续</button></div></form>{% endif %}</div>
+<style>.dpl{line-height:1.7;padding-left:1.3em}.dpl li{margin-bottom:8px}</style>
+{% endblock %}

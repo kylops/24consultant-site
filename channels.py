@@ -249,8 +249,8 @@ def register(A):
 
     def bb_get():
         r = q1("SELECT v FROM settings WHERE k='bestbuy_cred'")
-        return AMZ.unseal(app.secret_key, r['v']) if r else {}
-    def bb_put(d): ex("INSERT OR REPLACE INTO settings(k,v) VALUES('bestbuy_cred',?)", AMZ.seal(app.secret_key, d))
+        return A.open_data(r['v']) if r else {}
+    def bb_put(d): ex("INSERT OR REPLACE INTO settings(k,v) VALUES('bestbuy_cred',?)", A.seal_data(d))
     def cenv(c):
         """orders of each channel are kept per environment: Amazon production / sandbox, Best Buy live / test"""
         if c['kind'] == 'bestbuy': return 'bb_' + (bb_get().get('mode') or 'prod')
@@ -275,7 +275,7 @@ def register(A):
     def put_pii(chid, e, oid, pii, deliver_by):
         """keep the recipient sealed with the order (only what is needed to ship), and Amazon's latest delivery date"""
         if pii and any(pii.values()):
-            ex('UPDATE ch_orders SET pii=? WHERE channel_id=? AND env=? AND order_id=?', AMZ.seal(A.app.secret_key, pii), chid, e, oid)
+            ex('UPDATE ch_orders SET pii=? WHERE channel_id=? AND env=? AND order_id=?', A.pii_seal(pii), chid, e, oid)
         if deliver_by: ex('UPDATE ch_orders SET deliver_by=? WHERE channel_id=? AND env=? AND order_id=?', deliver_by, chid, e, oid)
 
     def purge_pii():
@@ -285,8 +285,13 @@ def register(A):
            "AND COALESCE(purchased_at, first_seen) < ?", cut)
 
     def recipient(o):
-        try: return AMZ.unseal(A.app.secret_key, o['pii']) if o.get('pii') else None
+        """the sealed buyer details of an order, for display; each order shown is written in the activity log (who saw it, when)"""
+        if not o.get('pii'): return None
+        try: r = A.pii_open(o['pii'])
         except Exception: return None
+        try: g._pii_view = (getattr(g, '_pii_view', None) or []) + [o.get('order_id') or str(o.get('id'))]
+        except Exception: pass
+        return r
 
     def meta_of(o):
         try: return json.loads(o.get('meta') or '{}')

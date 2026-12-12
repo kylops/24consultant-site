@@ -13590,5 +13590,165 @@
  "点上方“立即同步”补上": {
   "en": "Tap “Sync now” above to fill in",
   "fr": "Touchez « Synchroniser » ci-dessus pour compléter"
+ },
+ "改动": {
+  "en": "Changes",
+  "fr": "Modifications"
+ },
+ "查看买家信息": {
+  "en": "Buyer details viewed",
+  "fr": "Coordonnées d’acheteur consultées"
+ },
+ "👁 查看了买家姓名、地址和电话：": {
+  "en": "👁 Viewed buyer name, address and phone: ",
+  "fr": "👁 A consulté nom, adresse et téléphone de l’acheteur : "
+ },
+ "谁在什么时候改了什么、看了哪些买家信息：每一次保存、删除、上传，以及每一次显示买家姓名、地址和电话都会记下来，保留至少 12 个月。密码、验证码和密钥不会被记录。显示最近 500 条。": {
+  "en": "Who changed what and who viewed which buyer details, and when: every save, delete and upload, and every display of a buyer’s name, address and phone, is recorded and kept for at least 12 months. Passwords, codes and keys are never recorded. Showing the latest 500.",
+  "fr": "Qui a modifié quoi et qui a consulté quelles coordonnées d’acheteur, et quand : chaque enregistrement, suppression et téléversement, ainsi que chaque affichage du nom, de l’adresse et du téléphone d’un acheteur, est consigné et conservé au moins 12 mois. Les mots de passe, codes et clés ne sont jamais consignés. 500 dernières entrées."
+ },
+ "买家信息保护规定": {
+  "en": "Buyer data protection rules",
+  "fr": "Règles de protection des données des acheteurs"
+ },
+ "能看到亚马逊数据的人都要先读完并同意。版本": {
+  "en": "Everyone who can see Amazon data must read and accept these first. Version",
+  "fr": "Toute personne ayant accès aux données Amazon doit d’abord les lire et les accepter. Version"
+ },
+ "你已在": {
+  "en": "You accepted these rules on",
+  "fr": "Vous avez accepté ces règles le"
+ },
+ "同意这份规定。": {
+  "en": ".",
+  "fr": "."
+ },
+ "我已阅读，并会遵守以上规定。": {
+  "en": "I have read these rules and will follow them.",
+  "fr": "J’ai lu ces règles et je les respecterai."
+ },
+ "同意并继续": {
+  "en": "Accept and continue",
+  "fr": "Accepter et continuer"
+ },
+ "请勾选“我已阅读并会遵守”。": {
+  "en": "Please tick “I have read these rules and will follow them”.",
+  "fr": "Veuillez cocher « J’ai lu ces règles et je les respecterai »."
+ },
+ "中": {
+  "en": "Medium",
+  "fr": "Moyen"
+ },
+ "检查确认": {
+  "en": "Review sign-off",
+  "fr": "Validation de l’examen"
+ },
+ "每两周自动生成一份日志检查报告，每月自动做一次漏洞扫描。报告发到管理员邮箱并建成待办；看完点“确认已检查”。报告保留 3 年。": {
+  "en": "A log review report is generated every two weeks and a vulnerability scan runs every month. Reports are e-mailed to the administrator and added as to-dos; after reading, click “Mark as reviewed”. Reports are kept for 3 years.",
+  "fr": "Un rapport d’examen des journaux est produit toutes les deux semaines et une analyse de vulnérabilités chaque mois. Les rapports sont envoyés par courriel à l’administrateur et ajoutés aux tâches; après lecture, cliquez « Marquer comme examiné ». Conservés 3 ans."
+ },
+ "于": {
+  "en": "on",
+  "fr": "le"
+ },
+ "两周安全检查": {
+  "en": "Two-week security review",
+  "fr": "Examen de sécurité bimensuel"
+ },
+ "严重程度": {
+  "en": "Severity",
+  "fr": "Gravité"
+ },
+ "备注（发现异常写在这里）": {
+  "en": "Notes (write anything unusual here)",
+  "fr": "Notes (indiquez toute anomalie ici)"
+ },
+ "90 天": {
+  "en": "90 days",
+  "fr": "90 jours"
+ },
+ "确认已检查": {
+  "en": "Mark as reviewed",
+  "fr": "Marquer comme examiné"
+ },
+ "待检查": {
+  "en": "To review",
+  "fr": "À examiner"
+ },
+ "安全检查": {
+  "en": "Security reviews",
+  "fr": "Examens de sécurité"
+ },
+ "没有发现问题。": {
+  "en": "No issues found.",
+  "fr": "Aucun problème trouvé."
+ },
+ "30 天": {
+  "en": "30 days",
+  "fr": "30 jours"
+ },
+ "已记录：这份报告已检查。": {
+  "en": "Recorded: this report has been reviewed.",
+  "fr": "Enregistré : ce rapport a été examiné."
+ },
+ "每月漏洞扫描": {
+  "en": "Monthly vulnerability scan",
+  "fr": "Analyse mensuelle des vulnérabilités"
+ },
+ "还没有报告。第一份会在下一次定时任务后出现。": {
+  "en": "No reports yet. The first one appears after the next scheduled run.",
+  "fr": "Aucun rapport pour l’instant. Le premier apparaîtra après la prochaine exécution planifiée."
+ },
+ "生成于": {
+  "en": "Generated",
+  "fr": "Généré le"
+ },
+ "修复期限": {
+  "en": "Fix by",
+  "fr": "À corriger sous"
+ },
+ "报告内容": {
+  "en": "Report",
+  "fr": "Rapport"
+ },
+ "已检查": {
+  "en": "Reviewed",
+  "fr": "Examiné"
+ },
+ "发现的问题（": {
+  "en": "Findings (",
+  "fr": "Constats ("
+ },
+ "严重": {
+  "en": "Critical",
+  "fr": "Critique"
+ },
+ "确认已检查。": {
+  "en": "marked it reviewed.",
+  "fr": "l’a marqué comme examiné."
+ },
+ "7 天": {
+  "en": "7 days",
+  "fr": "7 jours"
+ },
+ "问题": {
+  "en": "Issue",
+  "fr": "Problème"
+ },
+ "← 安全检查": {
+  "en": "← Security reviews",
+  "fr": "← Examens de sécurité"
+ },
+ "每个问题都已建成待办，修好后在待办里标记完成。": {
+  "en": "Each finding has been added as a to-do; mark it done once fixed.",
+  "fr": "Chaque constat a été ajouté aux tâches; marquez-le terminé une fois corrigé."
+ },
+ "信息安全与数据保护制度": {
+  "en": "Information security and data protection policy",
+  "fr": "Politique de sécurité de l’information et de protection des données"
+ },
+ "数据分级和处理记录、权限、设备使用、加密和密钥、日志、变更管理、漏洞管理、备份恢复、密码；每年复查。": {
+  "en": "Data classification and records of processing, access, device use, encryption and keys, logging, change management, vulnerability management, backup and recovery, passwords; reviewed yearly.",
+  "fr": "Classification et registre des traitements, accès, appareils, chiffrement et clés, journaux, gestion des changements, vulnérabilités, sauvegardes, mots de passe; révisée chaque année."
  }
 }

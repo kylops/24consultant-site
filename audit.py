@@ -10,7 +10,7 @@ SECRET = ('pass', 'pw', 'secret', 'token', 'key', 'code', 'otp', 'refresh', 'cli
 SKIP_EPS = {'static', 'login', 'login_phone', 'sms_start', 'sms_firebase', 'pk_login_options', 'pk_login_verify', 'pk_reg_options', 'pk_reg_verify',
             'setup_link', 'apple_cb', 'set_lang', 'web_form', 'web_jobs', 'pk_later'}
 # what each page is called in the log, so the list reads like sentences
-AREA = [('/payments', '付款与报销'), ('/plan', '备货计划'), ('/activity', '操作日志'), ('/orders', '进货批次'), ('/cost', '费用 / 收据'), ('/products', '产品'), ('/shipping-profiles', '发货资料'),
+AREA = [('/channels', '渠道'), ('/payments', '付款与报销'), ('/plan', '备货计划'), ('/activity', '操作日志'), ('/orders', '进货批次'), ('/cost', '费用 / 收据'), ('/products', '产品'), ('/shipping-profiles', '发货资料'),
         ('/partners', '伙伴'), ('/warehouses', '仓库'), ('/inventory', '库存'), ('/out', '出货'), ('/users', '用户与权限'), ('/amazon', '亚马逊'),
         ('/tools/amazon-calc', '亚马逊计算器'), ('/company', '公司'), ('/companies', '公司'), ('/todos', '待办'), ('/me', '我的账户'), ('/file', '附件'),
         ('/view-as', '以他人身份查看'), ('/login-settings', '登录设置'), ('/pricing', '定价'), ('/analysis', '分析'), ('/receipts', '收据与费用')]
@@ -72,6 +72,17 @@ def register(A):
     @app.after_request
     def _log(resp):
         try:
+            seen = getattr(g, '_pii_view', None)
+            if seen and session.get('uid'):          # buyer name / address / phone shown: who saw which orders, and never cached by the browser
+                resp.headers['Cache-Control'] = 'no-store, private'; resp.headers['Pragma'] = 'no-cache'
+                A.mex('INSERT INTO activity_log(company_id,user_id,imp_by,at,method,path,endpoint,status,summary,ip) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                      session.get('cid'), session.get('uid'), session.get('imp_from'), datetime.now().isoformat(timespec='seconds'), 'VIEW',
+                      request.full_path.rstrip('?')[:300], request.endpoint, resp.status_code,
+                      json.dumps({'_pii_view': sorted(set(seen))[:200]}, ensure_ascii=False)[:2000],
+                      request.headers.get('X-Forwarded-For', request.remote_addr or '')[:60])
+        except Exception:
+            pass
+        try:
             if request.method != 'POST' or request.endpoint in SKIP_EPS or not session.get('uid'): return resp
             A.mex('INSERT INTO activity_log(company_id,user_id,imp_by,at,method,path,endpoint,status,summary,ip) VALUES(?,?,?,?,?,?,?,?,?,?)',
                   session.get('cid'), session.get('uid'), session.get('imp_from'), datetime.now().isoformat(timespec='seconds'), request.method,
@@ -92,6 +103,8 @@ def register(A):
         if a.get('area'):
             pre = [p for p, n in AREA if n == a['area']]
             if pre: sql += ' AND (' + ' OR '.join('path LIKE ?' for _ in pre) + ')'; args += [p + '%' for p in pre]
+        if a.get('kind') == 'pii': sql += " AND method='VIEW'"
+        elif a.get('kind') == 'change': sql += " AND method<>'VIEW'"
         sql += ' ORDER BY id DESC LIMIT 500'
         rows = A.mq(sql, *args)
         users = {r['id']: r for r in A.mq('SELECT id, username, display_name FROM users')}

@@ -1,15 +1,16 @@
 {% extends 'base.html' %}{% block title %}操作日志{% endblock %}{% block body %}
-<div class="head"><div><h1>操作日志</h1><div class="muted sm">谁在什么时候改了什么：每一次保存、删除、上传都会记下来。密码、验证码和密钥不会被记录。显示最近 500 条。</div></div></div>
+<div class="head"><div><h1>操作日志</h1><div class="muted sm">谁在什么时候改了什么、看了哪些买家信息：每一次保存、删除、上传，以及每一次显示买家姓名、地址和电话都会记下来，保留至少 12 个月。密码、验证码和密钥不会被记录。显示最近 500 条。</div></div></div>
 <form method="get" class="card rcf">
 <label class="f"><span>人员</span><select name="user"><option value="">全部</option>{% for m in mem %}<option value="{{ m.id }}" {{ 'selected' if a.user==m.id|string }}>{{ m.display_name or m.username }}</option>{% endfor %}</select></label>
 <label class="f"><span>模块</span><select name="area"><option value="">全部</option>{% for n in areas %}<option value="{{ n }}" {{ 'selected' if a.area==n }}>{{ _(n) }}</option>{% endfor %}</select></label>
+<label class="f"><span>类型</span><select name="kind"><option value="">全部</option><option value="change" {{ 'selected' if a.kind=='change' }}>改动</option><option value="pii" {{ 'selected' if a.kind=='pii' }}>查看买家信息</option></select></label>
 <label class="f"><span>从</span><input type="date" name="from" value="{{ a['from'] or '' }}"></label><label class="f"><span>到</span><input type="date" name="to" value="{{ a.to or '' }}"></label>
 <div class="f fbtn"><button class="btn sm">筛选</button>{% if a %}<a class="btn ghost sm" href="/activity">清除</a>{% endif %}</div></form>
 <div class="card"><table class="tbl small actbl"><thead><tr><th>时间</th><th>人员</th><th>模块</th><th>页面</th><th>内容</th><th class="r mh">结果</th></tr></thead><tbody>
 {% for it in items %}{% set r=it.r %}<tr><td>{{ r.at[:10] }}<div class="muted sm">{{ r.at[11:16] }}</div></td>
 <td>{{ (it.who.display_name or it.who.username) if it.who else '—' }}{% if it.imp %}<div class="muted sm">由 {{ it.imp.display_name or it.imp.username }} 代操作</div>{% endif %}</td>
 <td>{{ it.area }}</td><td><a href="{{ r.path }}" class="muted sm">{{ r.path }}</a></td>
-<td><div class="actd">{% if it.d._deleted %}<span class="actsens">🗑 删除了：<b>{{ it.d._deleted }}</b></span>{% endif %}{% if it.d._price_change %}<span class="actsens">💲 改价：{% for k,v in it.d._price_change.items() %}<b>{{ k }}</b> {{ v }}{{ '；' if not loop.last }}{% endfor %}</span>{% endif %}{% for k,v in it.d.items() if v not in ('', [], none) and not k.startswith('_') %}<span><em>{{ k }}</em> {{ v if v is string else v|join(', ') }}</span>{% endfor %}</div></td>
+<td><div class="actd">{% if it.d._pii_view %}<span class="actsens">👁 查看了买家姓名、地址和电话：{{ it.d._pii_view|join(', ') }}</span>{% endif %}{% if it.d._deleted %}<span class="actsens">🗑 删除了：<b>{{ it.d._deleted }}</b></span>{% endif %}{% if it.d._price_change %}<span class="actsens">💲 改价：{% for k,v in it.d._price_change.items() %}<b>{{ k }}</b> {{ v }}{{ '；' if not loop.last }}{% endfor %}</span>{% endif %}{% for k,v in it.d.items() if v not in ('', [], none) and not k.startswith('_') %}<span><em>{{ k }}</em> {{ v if v is string else v|join(', ') }}</span>{% endfor %}</div></td>
 <td class="r mh">{% if r.status < 400 %}<span class="tag2 ok">成功</span>{% else %}<span class="tag2 bad">{{ r.status }}</span>{% endif %}</td></tr>
 {% else %}<tr><td colspan="6" class="empty">还没有记录。</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}
