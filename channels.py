@@ -188,8 +188,12 @@ def register(A):
         if not v: return ''
         try:
             from zoneinfo import ZoneInfo
+            wds = {'en': ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'), 'fr': ('lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim')}.get(
+                A.cur_lang(), ('周一', '周二', '周三', '周四', '周五', '周六', '周日'))
+            if len(v) <= 10: return '%s %s' % (v, wds[date.fromisoformat(v).weekday()])       # a date alone: no time zone to change
             d = datetime.fromisoformat(v[:16]).replace(tzinfo=ZoneInfo('UTC')).astimezone(ZoneInfo('America/Toronto'))
-            return d.strftime('%Y-%m-%d %H:%M')
+            wd = wds[d.weekday()]
+            return '%s %s %s' % (d.strftime('%Y-%m-%d'), wd, d.strftime('%H:%M'))
         except Exception: return v.replace('T', ' ')
 
     @app.context_processor
@@ -903,7 +907,7 @@ def register(A):
             if not t: return _('请写清要做的事。')
             due = f.get('due') if re.match(r'^\d{4}-\d{2}-\d{2}$', f.get('due') or '') else None
             ex('INSERT INTO ch_tasks(channel_id,title,due,why,link,created_by,created_at) VALUES(?,?,?,?,?,?,?)', chid, t, due,
-               (f.get('why') or '').strip()[:200], 'https://sellercentral.amazon.ca', session.get('uid'), now())
+               (f.get('why') or '').strip()[:200], '', session.get('uid'), now())
             return None
         if act == 'task_done' and page == 'todo':
             ex('UPDATE ch_tasks SET done_at=?, done_by=? WHERE id=? AND channel_id=?', now(), session.get('uid'), int(f.get('id', 0)), chid)

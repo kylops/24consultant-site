@@ -11,7 +11,7 @@
 {% if P.get('chan',0)>=2 %}<form method="post" class="inl" onsubmit="return confirm(this.dataset.q)" data-q="{{ _('删除这个渠道？已经记录的订单和销售数据仍会保留在报表里。') }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="{{ c.id }}"><button class="lnk sm chdel">删除</button></form>{% endif %}</td></tr>{% endfor %}
 {% if not rows %}<tr><td colspan="7" class="empty">还没有渠道。</td></tr>{% endif %}</tbody></table></div>
 {% if props %}<h2>待批准（全部渠道）</h2><div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>内容</th><th>提出时间</th><th></th></tr>
-{% for p in props %}<tr><td>{{ p.cname }}</td><td><b>{% if p.kind=='confirm_ship' %}确认发货：{{ p.title.split('：')[-1] }}{% else %}{{ p.title }}{% endif %}</b><div class="muted sm">{{ p.why }}</div></td><td>{{ p.created_at[:16]|replace('T',' ') }}</td><td><a href="/channels/{{ p.channel_id }}/appr">去批准</a></td></tr>{% endfor %}</table></div>{% endif %}
+{% for p in props %}<tr><td>{{ p.cname }}</td><td><b>{% if p.kind=='confirm_ship' %}确认发货：{{ p.title.split('：')[-1] }}{% else %}{{ p.title }}{% endif %}</b><div class="muted sm">{{ p.why }}</div></td><td>{{ p.created_at|loct }}</td><td><a href="/channels/{{ p.channel_id }}/appr">去批准</a></td></tr>{% endfor %}</table></div>{% endif %}
 {% if tasks %}<h2>人工待办（全部渠道）</h2><div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>事项</th><th>截止</th><th></th></tr>
 {% for t in tasks %}<tr><td>{{ t.cname }}</td><td><b>{{ t.title }}</b>{% if t.why %}<div class="muted sm">{{ t.why }}</div>{% endif %}</td><td>{{ t.due or '' }}</td><td><a href="/channels/{{ t.channel_id }}/todo">打开</a></td></tr>{% endfor %}</table></div>{% endif %}
 

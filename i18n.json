@@ -13586,5 +13586,9 @@
  "每天的节奏：新单每 6 小时自动同步一次（急的话点上方“立即同步”），有新单会通知你；": {
   "en": "Daily rhythm: new orders sync every 6 hours (tap “Sync now” at the top if it’s urgent), and you are told about new ones; ",
   "fr": "Rythme quotidien : les nouvelles commandes se synchronisent toutes les 6 heures (touchez « Synchroniser » en haut si c’est urgent), et vous êtes averti des nouvelles ; "
+ },
+ "点上方“立即同步”补上": {
+  "en": "Tap “Sync now” above to fill in",
+  "fr": "Touchez « Synchroniser » ci-dessus pour compléter"
  }
 }

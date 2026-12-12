@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% block title %}我的待办{% endblock %}
 {% block body %}<div class="head"><div><h1>我的待办</h1><div class="muted sm">需要处理的事情都在这里，处理完点“已处理”。</div></div>
 {% if me.role in ('admin','super') %}<div><a class="btn ghost" href="{{ '/todos' if show_all else '/todos?all=1' }}">{{ '只看我的' if show_all else '看全公司的待办' }}</a></div>{% endif %}</div>
-<div class="card">{% for t in rows %}<div class="todo {{ 'urg' if t.urgent }}"><div class="tt"><a href="{{ t.link or '/todos' }}">{{ t.title }}</a>
+<div class="card">{% for t in rows %}<div class="todo {{ 'urg' if t.urgent }}"><div class="tt"><a href="{{ t.link if t.link and t.link.startswith('/') else '/todos' }}">{{ t.title }}</a>
 <div class="muted sm">{% if t.body %}<span class="tbody">{{ t.body }}</span>{% endif %}{% if t.user_id %}{{ names.get(t.user_id, '') }}{% elif t.role %}{{ ROLEN.get(t.role, t.role) }}{% else %}管理员{% endif %} · {{ t.created_at[:10] }}{% if t.created_by %} · 来自 {{ names.get(t.created_by, '') }}{% endif %}{% if t.due %} · <span class="{{ 'due' if t.due <= today }}">截止 {{ t.due }}</span>{% endif %}</div></div>
 <form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="done"><input type="hidden" name="id" value="{{ t.id }}"><button class="btn ghost">已处理</button></form></div>
 {% else %}<div class="empty">现在没有待办。</div>{% endfor %}</div>
