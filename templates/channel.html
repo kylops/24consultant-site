@@ -4,7 +4,7 @@
 .chs a:hover{background:var(--card)}.chs .n{background:var(--red-d);color:#fff;border-radius:10px;font-size:11px;padding:0 7px;line-height:17px}
 .chbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--red-l);border-radius:var(--r);padding:8px 12px;margin:0 0 14px;font-size:14px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}.steps .kpi.on{border-color:var(--red-d)}
-@media(max-width:760px){.chw{grid-template-columns:1fr;gap:8px}.chs{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:4px}.chs h4{display:none}.chs a{border:1px solid var(--line);flex:none}.chs a.on{box-shadow:none;border-color:currentColor}}</style>
+@media(max-width:760px){.chw{grid-template-columns:1fr;gap:8px}.chs{display:flex;gap:6px;overflow-x:auto;position:relative;white-space:nowrap;padding-bottom:4px}.chs h4{display:none}.chs a{border:1px solid var(--line);flex:none}.chs a.on{box-shadow:none;border-color:currentColor}}</style>
 {% if nothing %}<div class="head"><h1>发货</h1></div><div class="card empty">这家公司还没有连接亚马逊或 Best Buy 店铺。请管理员先在“渠道”页面连好。</div>{% else %}
 <div class="chbar"><span class="muted">当前渠道</span><b>{{ c.name }}</b><span class="tag2 {{ 'warn' if env=='sandbox' else 'ok' }}">{{ '测试数据（Sandbox）' if env=='sandbox' else '正式数据' }}</span>{% if not wh %}<a href="/channels" style="margin-left:auto">全部渠道</a>{% endif %}</div>
 <div class="chw"><nav class="chs" aria-label="渠道内页面">{% for g,items in menu %}<h4>{{ _(g) }}</h4>{% for k,l in items if k!='rep' or fin %}{% set cnt = n.ships if k=='ship' else n.accept if k=='orders' and c.kind=='bestbuy' else n.props if k=='appr' else n.tasks if k=='todo' else 0 %}<a href="/channels/{{ c.id }}/{{ k }}" class="{{ 'on' if k==page }}">{{ _(l) }}{% if cnt %}<span class="n">{{ cnt }}</span>{% endif %}</a>{% endfor %}{% endfor %}</nav><div>
@@ -145,4 +145,10 @@
 <div class="card"><p><b>这一页会显示：</b>{{ _(s[0]) }}</p><p class="sm"><b>数据来源：</b>{{ _(s[1]) }} · <b>更新频率：</b>{{ _(s[2]) }}</p><p class="sm muted">这部分数据还没有接上，接上后会自动出现在这里。</p></div>
 {% endif %}
 </div></div>{% endif %}
+<script>(function(){var c=document.querySelector('.chs');if(!c)return;var K='chs-x-{{ c.id if c else 0 }}',a=c.querySelector('a.on');
+try{var v=sessionStorage.getItem(K)}catch(e){}
+if(v!==null&&v!==undefined)c.scrollLeft=+v;
+if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=a.offsetLeft-(c.clientWidth-a.offsetWidth)/2;
+c.addEventListener('click',function(){try{sessionStorage.setItem(K,c.scrollLeft)}catch(e){}});
+c.addEventListener('scroll',function(){try{sessionStorage.setItem(K,c.scrollLeft)}catch(e){}},{passive:true})})();</script>
 {% endblock %}
