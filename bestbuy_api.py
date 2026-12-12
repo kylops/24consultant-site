@@ -129,8 +129,12 @@ def stock_error_report(cred, import_id):
 
 
 def order_row(o):
-    """the parts of a Best Buy order the portal keeps: no buyer name, street or phone"""
+    """the parts of a Best Buy order the portal keeps. Best Buy shows the recipient's name, street and phone once the order is
+    accepted; they go in 'pii' and are kept sealed, only while the order needs shipping."""
     sh = ((o.get('customer') or {}).get('shipping_address') or {})
+    nm = ' '.join(x for x in (sh.get('firstname'), sh.get('lastname')) if x).strip()
+    pii = dict(name=nm, company=sh.get('company') or '', line1=sh.get('street_1') or '', line2=sh.get('street_2') or '',
+               phone=sh.get('phone') or sh.get('phone_secondary') or '') if (nm or sh.get('street_1')) else None
     items = [dict(id=l.get('order_line_id'), sku=l.get('offer_sku') or '', psku=l.get('product_sku') or '', qty=int(l.get('quantity') or 0),
                   title=(l.get('product_title') or '')[:80], price=l.get('price'), state=l.get('order_line_state') or '',
                   fee=l.get('total_commission') if l.get('total_commission') is not None else l.get('commission_fee'))
@@ -140,4 +144,5 @@ def order_row(o):
                 ship_by=(o.get('shipping_deadline') or '')[:16], city=sh.get('city') or '', region=sh.get('state') or '',
                 postal=sh.get('zip_code') or '', country=sh.get('country_iso_code') or sh.get('country') or '',
                 total=o.get('total_price'), currency=o.get('currency_iso_code') or 'CAD', items=items,
-                carrier=o.get('shipping_carrier_code') or '', tracking=o.get('shipping_tracking') or '')
+                carrier=o.get('shipping_carrier_code') or '', tracking=o.get('shipping_tracking') or '',
+                pii=pii, deliver_by='')

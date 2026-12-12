@@ -13274,5 +13274,45 @@
  "点一下打开": {
   "en": "Tap to switch on",
   "fr": "Touchez pour activer"
+ },
+ "最晚送达": {
+  "en": "Deliver by",
+  "fr": "Livrer avant le"
+ },
+ "SKU · 数量": {
+  "en": "SKU · qty",
+  "fr": "SKU · qté"
+ },
+ "亚马逊只把这些给有受限角色“Direct-to-Consumer Shipping”的应用。在 Solution Provider Portal 编辑应用、勾选这个角色（亚马逊可能要审核），然后重新授权，并把新的 refresh token 填到“亚马逊 API 设置”里。之后每次同步会自动带上收件人。亚马逊的回复：": {
+  "en": "Amazon only gives these to apps with the restricted role “Direct-to-Consumer Shipping”. In Solution Provider Portal, edit the app and tick this role (Amazon may review it), then authorize again and enter the new refresh token in “Amazon API settings”. After that, every sync brings the recipient. Amazon’s reply: ",
+  "fr": "Amazon ne les fournit qu’aux applications ayant le rôle restreint « Direct-to-Consumer Shipping ». Dans Solution Provider Portal, modifiez l’application et cochez ce rôle (Amazon peut l’examiner), puis autorisez-la de nouveau et saisissez le nouveau refresh token dans « Paramètres API Amazon ». Ensuite, chaque synchronisation apporte le destinataire. Réponse d’Amazon : "
+ },
+ "· 最晚送达：": {
+  "en": "· Deliver by: ",
+  "fr": "· Livrer avant le : "
+ },
+ "订单号 / 下单时间": {
+  "en": "Order / ordered at",
+  "fr": "Commande / date"
+ },
+ "姓名和街道地址还没拿到": {
+  "en": "Name and street not available yet",
+  "fr": "Nom et adresse pas encore disponibles"
+ },
+ "还拿不到收件人姓名、街道地址和电话": {
+  "en": "Recipient name, street address and phone are not available yet",
+  "fr": "Le nom, l’adresse et le téléphone du destinataire ne sont pas encore disponibles"
+ },
+ "最晚发货：": {
+  "en": "Ship by: ",
+  "fr": "Expédier avant le : "
+ },
+ "Best Buy 订单": {
+  "en": "Best Buy order",
+  "fr": "Commande Best Buy"
+ },
+ "最晚发货": {
+  "en": "Ship by",
+  "fr": "Expédier avant le"
  }
 }

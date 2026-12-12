@@ -102,25 +102,50 @@ def sp_call(cred, method, path, params=None, body=None):
     return j or {}
 
 
-def sp_mfn_orders(cred, marketplaces, days=7):
+def sp_rdt(cred, resources):
+    """a Restricted Data Token for buyer names, addresses and phones (needs the Direct-to-Consumer Shipping role)"""
+    tok = lwa_access_token(cred['client_id'], cred['client_secret'], cred['refresh_token'])
+    hosts = SP_SANDBOX_HOST if cred.get('sandbox') else SP_HOST
+    url = hosts.get(cred.get('region', 'na'), hosts['na']) + '/tokens/2021-03-01/restrictedDataToken'
+    st, j = _req(url, data=json.dumps({'restrictedResources': resources}).encode(),
+                 headers={'x-amz-access-token': tok, 'Accept': 'application/json', 'Content-Type': 'application/json'}, method='POST')
+    if st >= 300:
+        errs = (j or {}).get('errors') or [{}]
+        raise RuntimeError('%s %s' % (st, errs[0].get('message') or errs[0].get('code') or ''))
+    return j['restrictedDataToken']
+
+
+def sp_mfn_orders(cred, marketplaces, days=7, pii=False):
     """orders we ship ourselves (FBM / MFN) changed in the last few days, whatever their status (so shipped and cancelled ones
-    are seen too). Each comes back with city, province and postal code;
-    the buyer's name and street need Amazon's restricted role and are not asked for here."""
+    are seen too). Each comes back with city, province and postal code. With pii=True the call uses a Restricted Data Token,
+    so the recipient's name, street and phone come too; returns (orders, error of the restricted token or '')."""
     from datetime import datetime, timedelta, timezone
     if cred.get('sandbox'):
         params = {'MarketplaceIds': 'ATVPDKIKX0DER', 'CreatedAfter': 'TEST_CASE_200'}
     else:
         params = {'MarketplaceIds': ','.join(marketplaces) or 'A2EUQ1WTGCTBG2', 'FulfillmentChannels': 'MFN',
                   'LastUpdatedAfter': (datetime.now(timezone.utc) - timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')}
+    rdt, err = None, ''
+    if pii:
+        try: rdt = sp_rdt(cred, [{'method': 'GET', 'path': '/orders/v0/orders', 'dataElements': ['buyerInfo', 'shippingAddress']}])
+        except Exception as e: err = str(e)
+    hosts = SP_SANDBOX_HOST if cred.get('sandbox') else SP_HOST
     out, token = [], None
     for _ in range(10):                      # at most 10 pages of 100
         p = dict(params, NextToken=token) if token else params
-        j = sp_call(cred, 'GET', '/orders/v0/orders', p)
-        pl = j.get('payload') or {}
+        if rdt:
+            url = hosts.get(cred.get('region', 'na'), hosts['na']) + '/orders/v0/orders?' + urllib.parse.urlencode(p, doseq=True)
+            st, j = _req(url, headers={'x-amz-access-token': rdt, 'Accept': 'application/json'})
+            if st >= 300:
+                errs = (j or {}).get('errors') or [{}]
+                raise RuntimeError('%s %s' % (st, errs[0].get('message') or errs[0].get('code') or ''))
+        else:
+            j = sp_call(cred, 'GET', '/orders/v0/orders', p)
+        pl = (j or {}).get('payload') or {}
         out += pl.get('Orders') or []
         token = pl.get('NextToken')
         if not token: break
-    return out
+    return (out, err) if pii else out
 
 
 def sp_order_items(cred, order_id):

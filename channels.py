@@ -17,7 +17,8 @@ Best Buy Canada (Mirakl seller API, one API key kept encrypted in the company's 
     tracking + shipped go back to Best Buy; stock leaves the chosen warehouse when the order is confirmed shipped.
   - offers and stock: each Best Buy offer mapped to a portal product; the quantity to show on Best Buy is local stock minus a safety
     stock; pushing it is a proposal (or goes straight through if set); price changes are always for the owner to approve.
-  - buyer names, streets and phone numbers are never stored."""
+  - the recipient's name, street and phone are kept sealed (encrypted) only while the order needs shipping, and erased
+    30 days after it has shipped or been cancelled (Amazon's data protection rules)."""
 import json, re
 from datetime import datetime, date, timedelta
 
@@ -190,7 +191,7 @@ def register(A):
             co = A.mq1('SELECT name FROM companies WHERE id=?', cid)
             ex('INSERT INTO ch_channels(kind,name,created_at) VALUES(?,?,?)', 'amazon', 'Amazon · %s' % (co['name'] if co else ''), now())
         have = {r['name'] for r in q('PRAGMA table_info(ch_orders)')}
-        for col, typ in (('pstate', 'TEXT'), ('stock_at', 'TEXT'), ('accept_status', 'TEXT'), ('accept_err', 'TEXT')):
+        for col, typ in (('pstate', 'TEXT'), ('stock_at', 'TEXT'), ('accept_status', 'TEXT'), ('accept_err', 'TEXT'), ('pii', 'TEXT'), ('deliver_by', 'TEXT')):
             if col not in have: A.db().execute('ALTER TABLE ch_orders ADD COLUMN %s %s' % (col, typ))
         A.db().commit()
         if bb_get().get('key') and not q1("SELECT id FROM ch_channels WHERE kind='bestbuy'"):
@@ -235,6 +236,22 @@ def register(A):
         return dict(props=props, tasks=tasks, ships=ships + acc, accept=acc)
 
     # ---------------- Amazon FBM orders ----------------
+    def put_pii(chid, e, oid, pii, deliver_by):
+        """keep the recipient sealed with the order (only what is needed to ship), and Amazon's latest delivery date"""
+        if pii and any(pii.values()):
+            ex('UPDATE ch_orders SET pii=? WHERE channel_id=? AND env=? AND order_id=?', AMZ.seal(A.app.secret_key, pii), chid, e, oid)
+        if deliver_by: ex('UPDATE ch_orders SET deliver_by=? WHERE channel_id=? AND env=? AND order_id=?', deliver_by, chid, e, oid)
+
+    def purge_pii():
+        """recipient details are erased 30 days after the order shipped or was cancelled"""
+        cut = (datetime.now() - timedelta(days=30)).isoformat(timespec='seconds')
+        ex("UPDATE ch_orders SET pii=NULL WHERE pii IS NOT NULL AND (status NOT IN ('Unshipped','PartiallyShipped','Pending','ToAccept') OR confirm_status='done') "
+           "AND COALESCE(confirm_at, synced_at, first_seen) < ?", cut)
+
+    def recipient(o):
+        try: return AMZ.unseal(A.app.secret_key, o['pii']) if o.get('pii') else None
+        except Exception: return None
+
     def items_of(o):
         try: return json.loads(o['items'] or '[]')
         except ValueError: return []
@@ -247,7 +264,9 @@ def register(A):
         markets = [m[0] for m in (cred.get('markets') or [])]
         new = []
         sku_name = {r['sku']: r['name'] for r in q('SELECT sku, name FROM products')}
-        for o in AMZ.sp_mfn_orders(cred, markets):
+        orders_, pii_err = AMZ.sp_mfn_orders(cred, markets, pii=True)
+        cput('pii_err_%d' % chid, pii_err[:300])
+        for o in orders_:
             oid = o.get('AmazonOrderId')
             if not oid or (o.get('FulfillmentChannel') not in (None, 'MFN')): continue
             ad = o.get('ShippingAddress') or {}
@@ -270,6 +289,13 @@ def register(A):
                 ex('INSERT INTO ch_orders(status,market,purchased_at,ship_by,city,region,postal,country,total,currency,items,synced_at,channel_id,env,order_id,first_seen) '
                    'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', *vals, chid, e, oid, now())
                 if o.get('OrderStatus') in OPEN: new.append(oid)
+            if o.get('OrderStatus') in OPEN:
+                put_pii(chid, e, oid, dict(name=ad.get('Name') or '', company=ad.get('CompanyName') or '', line1=ad.get('AddressLine1') or '',
+                                           line2=' '.join(x for x in (ad.get('AddressLine2'), ad.get('AddressLine3')) if x), phone=ad.get('Phone') or ''),
+                        (o.get('LatestDeliveryDate') or '')[:16])
+            else:
+                put_pii(chid, e, oid, None, (o.get('LatestDeliveryDate') or '')[:16])
+        purge_pii()
         cput('last_sync_%d' % chid, now()); cput('last_err_%d' % chid, '')
         if new and e == 'prod': tell_warehouse(chid, new)          # Amazon's sandbox sample orders are not real: nobody is told
         return new
@@ -349,7 +375,9 @@ def register(A):
                 ex('INSERT INTO ch_orders(status,pstate,market,purchased_at,ship_by,city,region,postal,country,total,currency,items,synced_at,channel_id,env,order_id,first_seen) '
                    'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', *vals, chid, e, r['order_id'], now())
                 if r['status'] in ('ToAccept', 'Unshipped', 'Pending'): new.append(r['order_id'])
+            if r['status'] in ('Unshipped', 'PartiallyShipped', 'ToAccept'): put_pii(chid, e, r['order_id'], r.get('pii'), r.get('deliver_by'))
             if r['status'] == 'ToAccept': to_accept.append(r['order_id'])
+        purge_pii()
         cput('bb_since_%d' % chid, started); cput('last_sync_%d' % chid, now()); cput('last_err_%d' % chid, '')
         if not cred.get('carriers') or (cred.get('carriers_at') or '') < (date.today() - timedelta(days=7)).isoformat():
             try:
@@ -634,7 +662,7 @@ def register(A):
             ctx['ship_chs'] = [dict(c=x, n=counts(x['id'])) for x in q("SELECT * FROM ch_channels WHERE kind IN ('amazon','bestbuy') AND active=1 ORDER BY id")]
         if page in ('ship', 'orders', 'ov'):
             os_ = [dict(r) for r in q('SELECT * FROM ch_orders WHERE channel_id=? AND env=? ORDER BY COALESCE(ship_by,purchased_at), id', chid, e)]
-            for o in os_: o['it'] = items_of(o)
+            for o in os_: o['it'] = items_of(o); o['to'] = recipient(o)
             todo_ = [o for o in os_ if o['status'] in ('Unshipped', 'PartiallyShipped') and o['confirm_status'] != 'done']
             pick = {}
             for o in todo_:
@@ -646,7 +674,7 @@ def register(A):
                        late=[o for o in todo_ if o['ship_by'] and o['ship_by'][:10] < today], due_today=[o for o in todo_ if (o['ship_by'] or '')[:10] == today],
                        pending=[o for o in os_ if o['status'] == 'Pending'], toaccept=[o for o in os_ if o['status'] == 'ToAccept'],
                        STZ=BB.STATE_ZH,
-                       last_sync=cset('last_sync_%d' % chid), last_err=cset('last_err_%d' % chid), fin=A.can_fin())
+                       last_sync=cset('last_sync_%d' % chid), last_err=cset('last_err_%d' % chid), pii_err=cset('pii_err_%d' % chid), fin=A.can_fin())
         if page == 'appr':
             ctx['props'] = [dict(r) for r in q('SELECT * FROM ch_props WHERE channel_id=? ORDER BY CASE status WHEN \'open\' THEN 0 ELSE 1 END, id DESC LIMIT 100', chid)]
             for p in ctx['props']:
@@ -827,7 +855,7 @@ def register(A):
         kind = 'slip' if request.args.get('k') == 'slip' else 'pick'
         os_ = [dict(o) for o in q("SELECT * FROM ch_orders WHERE channel_id=? AND env=? AND status IN ('Unshipped','PartiallyShipped') AND COALESCE(confirm_status,'')<>'done' "
                             "ORDER BY ship_by, id", chid, cenv(c))]
-        for o in os_: o['it'] = items_of(o)
+        for o in os_: o['it'] = items_of(o); o['to'] = recipient(o)
         pick = {}
         for o in os_:
             for i in o['it']:
