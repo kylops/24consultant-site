@@ -2374,6 +2374,19 @@ PINT = {'moq','reorder_point','supplier_id','warehouse_id'}
 LOCS = [('warehouse', N_('本地总仓')), ('fba', N_('亚马逊 FBA'))]
 LOCN = dict(LOCS)
 CHANNELS = [('amazon_fba', N_('亚马逊 FBA')), ('amazon_fbm', N_('亚马逊自发货')), ('website', N_('网站')), ('distributor', N_('经销商')), ('other', N_('其他'))]
+def sale_channels():
+    """channels a sale can be recorded under: the fixed ones plus every channel added on the channels page"""
+    out = list(CHANNELS)
+    try:
+        for c in q("SELECT * FROM ch_channels WHERE active=1 AND kind IN ('website','market','retail') ORDER BY id"):
+            out.append(('ch:%d' % c['id'], c['name']))
+    except sqlite3.Error: pass
+    return out
+
+def channel_keys(c):
+    """the keys a channel's sales carry in the data (Amazon transactions, sale moves)"""
+    return {'amazon': {'amazon'}, 'bestbuy': {'bestbuy'}, 'dist': {'distributor'}}.get(c['kind'], {'ch:%d' % c['id'], c['name']})
+
 MTYPE = {'opening': N_('期初'), 'receive': N_('入库'), 'transfer': N_('调拨'), 'sale': N_('售出'), 'adjust': N_('盘点调整')}
 
 def inv_map():
@@ -2526,7 +2539,7 @@ def product_edit(pid=None):
         sales = q("SELECT moves.channel, partners.name pname, SUM(moves.qty) n, SUM(moves.qty*moves.price) rev FROM moves LEFT JOIN partners ON partners.id=moves.partner_id "
                   "WHERE moves.product_id=? AND moves.type='sale' GROUP BY moves.channel, pname ORDER BY n DESC", pid)
     return render_template('product_form.html', p=pcalc(p, inv_map(), sold_map()) if p else None, PF=PF, sups=partners_of('supplier'), whs=q('SELECT id, code, name FROM warehouses ORDER BY code'), hist=hist, sales=sales,
-                           CH=dict(CHANNELS))
+                           CH=dict(sale_channels()))
 
 def _pid(f):
     p = q1('SELECT * FROM products WHERE id=?', inum(f.get('product_id')))
@@ -2561,7 +2574,7 @@ def inventory():
                     elif act == 'to_fba': need(wl, qty); add_move(p['id'], 'transfer', qty, wl, 'fba', d, ref=ref, notes=notes)
                     elif act == 'from_fba': need('fba', qty); add_move(p['id'], 'transfer', qty, 'fba', wl, d, ref=ref, notes=notes or 'FBA 移除/退回总仓')
                     elif act == 'sale':
-                        ch = f.get('channel') if f.get('channel') in dict(CHANNELS) else 'other'
+                        ch = f.get('channel') if f.get('channel') in dict(sale_channels()) else 'other'
                         loc = 'fba' if ch == 'amazon_fba' else wl
                         need(loc, qty); add_move(p['id'], 'sale', qty, from_loc=loc, d=d, channel=ch, ref=ref, price=num(f.get('price')) if can_fin() else None, notes=notes)
                         if inum(f.get('partner_id')): ex('UPDATE moves SET partner_id=? WHERE id=(SELECT MAX(id) FROM moves)', inum(f.get('partner_id')))
@@ -2578,8 +2591,8 @@ def inventory():
     tot = dict(wh=sum(p['wh'] for p in ps), fba=sum(p['fba'] for p in ps), all=sum(p['stock'] for p in ps), sold=sum(p['sold30'] for p in ps),
                value=sum((p['stock'] * p['cost']) for p in ps if p['cost'] is not None))
     return render_template('inventory.html', ps=ps, log=log, tot=tot, brand=brand, brands=[r['brand'] for r in q('SELECT DISTINCT brand FROM products ORDER BY brand')],
-                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), CHANNELS=CHANNELS, LOCN=loc_names(), WLOCS=loc_list(False), MTYPE=MTYPE,
-                           CH=dict(CHANNELS), today=date.today().isoformat(), buyers=q("SELECT * FROM partners WHERE type IN ('distributor','customer') ORDER BY name"))
+                           allp=q('SELECT id, sku, name, variant FROM products ORDER BY brand, id'), CHANNELS=sale_channels(), LOCN=loc_names(), WLOCS=loc_list(False), MTYPE=MTYPE,
+                           CH=dict(sale_channels()), today=date.today().isoformat(), buyers=q("SELECT * FROM partners WHERE type IN ('distributor','customer') ORDER BY name"))
 
 @app.route('/orders/<int:oid>/receive', methods=['POST'])
 def order_receive(oid):
@@ -2641,7 +2654,7 @@ def partner_view(xid):
               "FROM moves JOIN products ON products.id=moves.product_id WHERE moves.partner_id=? AND moves.type='sale' GROUP BY products.id ORDER BY n DESC", xid)
     log = q("SELECT moves.*, products.sku FROM moves JOIN products ON products.id=moves.product_id WHERE moves.partner_id=? ORDER BY moves.date DESC, moves.id DESC LIMIT 50", xid)
     return render_template('partner.html', r=r, prods=prods, ships=ships, sales=sales, log=log, PTYPES=PTYPES, PT=dict(PTYPES), status_label=status_label,
-                           CH=dict(CHANNELS))
+                           CH=dict(sale_channels()))
 
 @app.route('/shipments')
 def shipments():
@@ -3036,6 +3049,18 @@ def wh_iso(o):
 
 import amazon_fees as AF
 
+FX_CURS = ['CAD', 'USD', 'CNY', 'EUR', 'GBP', 'JPY', 'MXN', 'HKD', 'AUD']
+
+@app.route('/tools/fx')
+def fx_tool():
+    """currency converter: live rates (each currency against CAD, cached 6 h), converted in the page"""
+    rates, when, stale = {}, '', False
+    for c_ in FX_CURS:
+        r, d, st = live_rate(c_)
+        if r: rates[c_] = r; when = max(when, d or ''); stale = stale or st
+    return render_template('fx_tool.html', rates=rates, when=when, stale=stale, CURS=[c_ for c_ in FX_CURS if c_ in rates],
+                           a=request.args.get('from', 'USD'), b=request.args.get('to', 'CAD'), amt=request.args.get('amt', '100'))
+
 @app.route('/tools/amazon-calc')
 def amazon_calc():
     """Amazon.ca revenue calculator (FBA vs your own fulfilment), prefilled from our products and costs."""
@@ -3394,10 +3419,14 @@ def finance_period(key, start=None, end=None):
     n = (b - a).days + 1
     return key, a, b, b - timedelta(days=n), a - timedelta(days=1)   # same length just before, for comparison
 
-def finance_numbers(a, b):
-    """Management P&L for [a, b]: Amazon settlements + other channel sales, cost of goods, fees, purchasing cash out."""
+def finance_numbers(a, b, chf=None):
+    """Management P&L for [a, b]: Amazon settlements + other channel sales, cost of goods, fees, purchasing cash out.
+    chf: only these channel keys (see channel_keys); purchasing is left out then, it belongs to no channel."""
     A, B = a.isoformat(), b.isoformat()
     rows, acct, unk, T, n = profit_report(A, B)
+    if chf is not None and 'amazon' not in chf:
+        rows, acct, unk, n = [], acct * 0 if isinstance(acct, (int, float)) else type(acct)(), [], 0
+        T = {k: ([] if isinstance(v, (list, set, tuple)) else 0) for k, v in T.items()}
     prods = {p['id']: p for p in q('SELECT * FROM products')}
     per = {}      # product id -> revenue / cogs / profit across all channels
     for p, x in rows:
@@ -3413,6 +3442,7 @@ def finance_numbers(a, b):
         rev = qty * m['price']; uc = landed_cached(p)
         if uc is None: nocost.add(p['sku'] if p else '?')
         cg = qty * (uc or 0); k = (m['channel'] or _('其他渠道')).strip()
+        if chf is not None and k not in chf: continue
         c = ch.setdefault(k, dict(rev=0.0, cogs=0.0, fees=0.0, promo=0.0, units=0)); c['rev'] += rev; c['cogs'] += cg; c['units'] += qty
         other_rev += rev; other_cogs += cg
         if p:
@@ -3439,15 +3469,16 @@ def finance_numbers(a, b):
         v = to_base(o, c['amount'], c['currency']) if o else None
         if v is None: buy_missing += 1; continue
         buy[grp.get(c['step_key'], 'goods')] += v
+    if chf is not None: buy = {k: 0.0 for k in buy}; buy_missing = 0
     out = dict(gross_sales=gross_sales, promo=T['promo'], net_sales=net_sales, cogs=cogs, gp=gp, gpm=gp / net_sales if net_sales else None,
                fees=fees, fee_pct=-fees / gross_sales if gross_sales else None, contrib=contrib, cm=contrib / net_sales if net_sales else None,
                units=sum(c['units'] for c in ch.values()), buy=buy, buy_total=sum(buy.values()), ch=ch, per=per, acct=acct,
                nocost=sorted(nocost), unk=unk, noprice=noprice, buy_missing=buy_missing, ntx=n, days=(b - a).days + 1)
     return out
 
-def finance_report(key, start=None, end=None):
+def finance_report(key, start=None, end=None, chf=None):
     key, a, b, pa, pb = finance_period(key, start, end)
-    cur, prev = finance_numbers(a, b), finance_numbers(pa, pb)
+    cur, prev = finance_numbers(a, b, chf), finance_numbers(pa, pb, chf)
     # stock on hand at landed cost, and how long it lasts at the period's pace
     inv = inv_map(); inv_val = 0.0; inv_units = 0
     for p in q("SELECT * FROM products WHERE COALESCE(is_test,0)=0"):
@@ -3458,7 +3489,7 @@ def finance_report(key, start=None, end=None):
     m0 = date.today().replace(day=1); trend = []
     for i in range(11, -1, -1):
         ma = _month_add(m0, -i); mb = min(_month_add(ma, 1) - timedelta(days=1), date.today())
-        x = finance_numbers(ma, mb)
+        x = finance_numbers(ma, mb, chf)
         trend.append(dict(m=ma.strftime('%Y-%m'), rev=x['net_sales'], gp=x['gp'], contrib=x['contrib'], buy=x['buy_total']))
     top = max([max(t['rev'], t['buy'], 0) for t in trend] + [1])
     for t in trend:
@@ -3471,7 +3502,7 @@ def finance_report(key, start=None, end=None):
     if cur['unk']: notes.append(_('{n} 个亚马逊 SKU 没对上产品，没算进按产品的利润，去“亚马逊利润”重新匹配。').format(n=len(cur['unk'])))
     if cur['noprice']: notes.append(_('{n} 条其他渠道的出库没有填售价，没算进收入。').format(n=cur['noprice']))
     if cur['buy_missing']: notes.append(_('{n} 笔采购费用缺汇率，没算进采购付款。').format(n=cur['buy_missing']))
-    if not cur['ntx']: notes.append(_('这个时间段没有导入亚马逊交易明细，亚马逊收入为 0。到“亚马逊利润”上传，或连接亚马逊 API 后自动同步。'))
+    if not cur['ntx'] and (chf is None or 'amazon' in chf): notes.append(_('这个时间段没有导入亚马逊交易明细，亚马逊收入为 0。到“亚马逊利润”上传，或连接亚马逊 API 后自动同步。'))
     return dict(key=key, a=a, b=b, pa=pa, pb=pb, cur=cur, prev=prev, inv_val=inv_val, inv_units=inv_units,
                 doi=inv_val / daily_cogs if daily_cogs else None, trend=trend, best=prods[:8], worst=[d for d in reversed(prods) if d['profit'] < 0][:5], notes=notes)
 
@@ -3493,12 +3524,24 @@ def finance_extra(a, b):
 @app.route('/finance')
 def finance():
     k = request.args.get('p', 'month')
-    R = finance_report(k, request.args.get('start'), request.args.get('end'))
-    return render_template('finance.html', R=R, X=finance_extra(R['a'], R['b']), CH=dict(CHANNELS))
+    chs, sel = finance_channels(), request.args.get('ch', '')
+    c = next((x for x in chs if str(x['id']) == sel), None)
+    R = finance_report(k, request.args.get('start'), request.args.get('end'), channel_keys(c) if c else None)
+    return render_template('finance.html', R=R, X=finance_extra(R['a'], R['b']), CH=fin_ch_names(), chs=chs, sel=c)
+
+def finance_channels():
+    try: return q("SELECT * FROM ch_channels WHERE active>=0 ORDER BY active DESC, id")
+    except sqlite3.Error: return []
+
+def fin_ch_names():
+    d = dict(sale_channels())
+    for c in finance_channels(): d['ch:%d' % c['id']] = c['name']
+    return d
 
 @app.route('/finance.csv')
 def finance_csv():
-    R = finance_report(request.args.get('p', 'month'), request.args.get('start'), request.args.get('end'))
+    c_ = next((x for x in finance_channels() if str(x['id']) == request.args.get('ch', '')), None)
+    R = finance_report(request.args.get('p', 'month'), request.args.get('start'), request.args.get('end'), channel_keys(c_) if c_ else None)
     c, p = R['cur'], R['prev']; buf = io.StringIO(); w = csv.writer(buf)
     w.writerow(['', '%s → %s' % (R['a'], R['b']), '%s → %s' % (R['pa'], R['pb'])])
     for lab, k in (('Gross sales', 'gross_sales'), ('Promotions', 'promo'), ('Net sales', 'net_sales'), ('Cost of goods sold', 'cogs'), ('Gross profit', 'gp'),
@@ -3688,6 +3731,9 @@ def money(v, d=2):
 
 @app.template_filter('chan')
 def chan(v): return _('亚马逊 FBA') if v == 'amazon_fba' else _('自发货')
+
+@app.template_filter('salech')
+def salech(v): return fin_ch_names().get(v, v or '')
 
 @app.template_filter('ostat')
 def ostat(v): return dict(OUT_STATUS).get(v, v)

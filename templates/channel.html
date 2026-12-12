@@ -7,9 +7,27 @@
 @media(max-width:760px){.chw{grid-template-columns:1fr;gap:8px}.chs{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:4px}.chs h4{display:none}.chs a{border:1px solid var(--line);flex:none}.chs a.on{box-shadow:none;border-color:currentColor}}</style>
 {% if nothing %}<div class="head"><h1>发货</h1></div><div class="card empty">这家公司还没有连接亚马逊或 Best Buy 店铺。请管理员先在“渠道”页面连好。</div>{% else %}
 <div class="chbar"><span class="muted">当前渠道</span><b>{{ c.name }}</b><span class="tag2 {{ 'warn' if env=='sandbox' else 'ok' }}">{{ '测试数据（Sandbox）' if env=='sandbox' else '正式数据' }}</span>{% if not wh %}<a href="/channels" style="margin-left:auto">全部渠道</a>{% endif %}</div>
-<div class="chw"><nav class="chs" aria-label="渠道内页面">{% for g,items in menu %}<h4>{{ _(g) }}</h4>{% for k,l in items %}{% set cnt = n.ships if k=='ship' else n.accept if k=='orders' and c.kind=='bestbuy' else n.props if k=='appr' else n.tasks if k=='todo' else 0 %}<a href="/channels/{{ c.id }}/{{ k }}" class="{{ 'on' if k==page }}">{{ _(l) }}{% if cnt %}<span class="n">{{ cnt }}</span>{% endif %}</a>{% endfor %}{% endfor %}</nav><div>
+<div class="chw"><nav class="chs" aria-label="渠道内页面">{% for g,items in menu %}<h4>{{ _(g) }}</h4>{% for k,l in items if k!='rep' or fin %}{% set cnt = n.ships if k=='ship' else n.accept if k=='orders' and c.kind=='bestbuy' else n.props if k=='appr' else n.tasks if k=='todo' else 0 %}<a href="/channels/{{ c.id }}/{{ k }}" class="{{ 'on' if k==page }}">{{ _(l) }}{% if cnt %}<span class="n">{{ cnt }}</span>{% endif %}</a>{% endfor %}{% endfor %}</nav><div>
 
-{% if page=='ov' %}
+{% if page=='__none__' %}{% elif page=='rep' %}{% set cu = R.cur %}{% set pv = R.prev %}
+{% macro mm(v) %}{% if v is none %}—{% else %}{{ '-' if v < 0 }}${{ '{:,.0f}'.format(v|abs) }}{% endif %}{% endmacro %}
+<div class="head"><div><h1>财报 · {{ c.name }}</h1><div class="muted sm">只算这个渠道：{{ R.a }} → {{ R.b }}，对比上一期 {{ R.pa }} → {{ R.pb }}。金额为 CAD。{% if c.kind=='amazon' %}数据来自亚马逊交易明细（API 或导入）。{% else %}数据来自库存流水里选了这个渠道、填了售价的售出记录。{% endif %}</div></div>
+<div class="acts"><a class="btn ghost sm" href="/finance?ch={{ c.id }}&p={{ R.key }}">在财务分析里看</a></div></div>
+<form method="get" class="fper" style="margin-bottom:12px">{% for k,l in [('month','本月'),('last_month','上月'),('quarter','本季'),('ytd','今年'),('12m','近 12 个月')] %}<button name="p" value="{{ k }}" class="btn sm {{ '' if R.key==k else 'ghost' }}">{{ l }}</button> {% endfor %}
+<input type="date" name="start" value="{{ R.a }}"> → <input type="date" name="end" value="{{ R.b }}"> <button name="p" value="custom" class="btn ghost sm">自选</button></form>
+<div class="kpis"><div class="kpi"><b>{{ mm(cu.net_sales) }}</b><span>净销售额（上期 {{ mm(pv.net_sales) }}）</span></div><div class="kpi"><b>{{ cu.units }}</b><span>销量（件）</span></div>
+<div class="kpi"><b>{{ mm(cu.cogs) }}</b><span>销货成本</span></div><div class="kpi"><b class="{{ 'bad' if cu.gp < 0 }}">{{ mm(cu.gp) }}</b><span>毛利 {{ '%.1f%%'|format(cu.gpm*100) if cu.gpm is not none else '' }}</span></div>
+<div class="kpi"><b>{{ mm(cu.fees) }}</b><span>平台费用</span></div><div class="kpi"><b class="{{ 'bad' if cu.contrib < 0 }}">{{ mm(cu.contrib) }}</b><span>贡献利润 {{ '%.1f%%'|format(cu.cm*100) if cu.cm is not none else '' }}</span></div></div>
+{% if R.notes %}<div class="card sm">{% for x in R.notes %}<div class="muted">· {{ x }}</div>{% endfor %}</div>{% endif %}
+<h3>近 12 个月</h3><div class="card tblwrap"><table class="tbl small"><tr><th>月份</th><th class="r">销售额</th><th class="r">毛利</th><th class="r">贡献利润</th></tr>
+{% for t in R.trend|reverse %}<tr><td>{{ t.m }}</td><td class="r">{{ mm(t.rev) }}</td><td class="r">{{ mm(t.gp) }}</td><td class="r">{{ mm(t.contrib) }}</td></tr>{% endfor %}</table></div>
+<h3>赚得最多的产品</h3><div class="card tblwrap"><table class="tbl small"><tr><th>产品</th><th class="r">销量</th><th class="r">销售额</th><th class="r">利润</th><th class="r">利润率</th></tr>
+{% for d in R.best %}<tr><td><b>{{ d.p.sku }}</b> <span class="muted sm">{{ d.p.name }}</span></td><td class="r">{{ d.units }}</td><td class="r">{{ mm(d.rev) }}</td><td class="r">{{ mm(d.profit) }}</td><td class="r">{{ '%.0f%%'|format(d.m*100) if d.m is not none else '—' }}</td></tr>{% else %}<tr><td colspan="5" class="empty">这个时间段没有销售记录。</td></tr>{% endfor %}</table></div>
+{% elif page=='ov' and c.kind in ('website','market','retail') %}
+<div class="head"><div><h1>{{ c.name }}</h1><div class="muted sm">{{ _(KINDS.get(c.kind, c.kind)) if KINDS else '' }}</div></div></div>
+<div class="card"><b>怎么记录这个渠道的销售</b><p class="sm muted">在“库存 → 售出 / 出货”里选择渠道“{{ c.name }}”，填数量和成交单价。记录后会出现在这个渠道的“财报”里，也会出现在“财务分析”的总数据里（可以按渠道筛选）。以后接上 API 或 CSV 导入后会自动同步。</p>
+<a class="btn sm" href="/inventory#op-sale">去记录售出</a> {% if fin %}<a class="btn ghost sm" href="/channels/{{ c.id }}/rep">看财报</a>{% endif %}</div>
+{% elif page=='ov' %}
 <div class="head"><div><h1>{{ c.name }}</h1><div class="muted sm">今天要看的事。{% if c.kind=='amazon' %}订单目前只同步自发货（FBM）订单；{% endif %}其他数据接上后会显示在各自的页面。</div></div></div>
 {% if c.kind=='bestbuy' and not bb.has_key %}<div class="card"><b>还没有连接 Best Buy。</b> <a href="/channels/{{ c.id }}/set">去设置里保存 API Key</a></div>{% endif %}
 <div class="kpis">{% if c.kind=='bestbuy' %}<div class="kpi"><b class="{{ 'bad' if toaccept }}">{{ toaccept|length }}</b><span>待接单</span></div>{% endif %}<div class="kpi"><b>{{ todo|length }}</b><span>{{ 'FBM 待发订单' if c.kind=='amazon' else '待发货' }}</span></div><div class="kpi"><b class="{{ 'bad' if late }}">{{ late|length }}</b><span>已过发货截止</span></div><div class="kpi"><b>{{ due_today|length }}</b><span>今天必须发</span></div><div class="kpi"><b>{{ n.props }}</b><span>待批准</span></div><div class="kpi"><b>{{ n.tasks }}</b><span>人工待办</span></div></div>

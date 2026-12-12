@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}汇率换算{% endblock %}{% block body %}
+<div class="head"><div><div class="muted sm">工具</div><h1>汇率换算</h1><div class="muted sm">实时汇率（欧洲央行参考汇率，每 6 小时更新一次）。汇率日期：{{ when or '—' }}{% if stale %} · <span class="bad">暂时取不到最新汇率，用的是上次保存的</span>{% endif %}</div></div></div>
+{% if not rates %}<div class="card empty">现在取不到汇率，请稍后再试。</div>{% else %}
+<div class="card form fxc"><label>金额<input id="fxa" inputmode="decimal" value="{{ amt }}"></label>
+<label>从<select id="fxf">{% for c in CURS %}<option {{ 'selected' if c==a }}>{{ c }}</option>{% endfor %}</select></label>
+<button type="button" class="btn ghost sm" id="fxs" aria-label="对调">⇄</button>
+<label>换成<select id="fxt">{% for c in CURS %}<option {{ 'selected' if c==b }}>{{ c }}</option>{% endfor %}</select></label>
+<div class="fxr"><b id="fxo">—</b><div class="muted sm" id="fxu"></div></div></div>
+<h2>1 个单位等于多少加元</h2><div class="card tblwrap"><table class="tbl small"><tr><th>币种</th><th class="r">兑 CAD</th><th class="r">1 CAD 兑</th></tr>
+{% for c in CURS if c!='CAD' %}<tr><td><b>{{ c }}</b></td><td class="r">{{ '%.4f'|format(rates[c]) }}</td><td class="r">{{ '%.4f'|format(1/rates[c]) }}</td></tr>{% endfor %}</table></div>
+<script>(function(){var R={{ rates|tojson }},a=document.getElementById('fxa'),f=document.getElementById('fxf'),t=document.getElementById('fxt'),o=document.getElementById('fxo'),u=document.getElementById('fxu');
+function go(){var v=parseFloat((a.value||'').replace(/[, ]/g,''));var r=R[f.value]/R[t.value];u.textContent='1 '+f.value+' = '+r.toFixed(4)+' '+t.value;
+o.textContent=isNaN(v)?'—':(v*r).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+t.value;}
+[a,f,t].forEach(function(x){x.addEventListener('input',go);x.addEventListener('change',go)});document.getElementById('fxs').onclick=function(){var x=f.value;f.value=t.value;t.value=x;go()};go()})();</script>
+<style>.fxc{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.fxc label{flex:1;min-width:120px}.fxr{flex-basis:100%}.fxr b{font-size:30px}</style>{% endif %}
+{% endblock %}

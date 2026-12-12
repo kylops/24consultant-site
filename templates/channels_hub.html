@@ -1,33 +1,38 @@
-{% extends 'base.html' %}{% block title %}渠道{% endblock %}{% block body %}
-<div class="head"><div><h1>渠道</h1><div class="muted sm">每个卖货的地方一个渠道：每个亚马逊店铺、每个网站、经销商。每个渠道的数据分开放，这里只看汇总和要你处理的事。</div></div></div>
+{% extends 'base.html' %}{% block title %}渠道与 API 连接{% endblock %}{% block body %}
+<div class="head"><div><div class="muted sm">设置</div><h1>渠道与 API 连接</h1><div class="muted sm">在这里添加、删除渠道（也可以添加自定义渠道），填写 API 连接，并打开或关闭每个渠道。每个店铺、每个销售渠道各算一个渠道，比如 Walmart 线上和 Walmart 门店是两个渠道。打开的渠道会出现在左边菜单“渠道”下面，并自动同步；关闭的渠道不再同步，也不显示在菜单里，数据都保留。</div></div></div>
 <div class="kpis"><div class="kpi"><b>{{ n.ships }}</b><span>待发订单</span></div><div class="kpi"><b>{{ n.props }}</b><span>待批准</span></div><div class="kpi"><b>{{ n.tasks }}</b><span>人工待办</span></div><div class="kpi"><b>{{ '测试数据' if env=='sandbox' else '正式数据' }}</b><span>亚马逊连接</span></div></div>
-<h2 class="chsec">已连接的渠道</h2>
-<div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>类型</th><th class="r">待发</th><th class="r">待批准</th><th class="r">人工待办</th><th></th></tr>
-{% for r in rows %}<tr><td><b>{{ _(r.c.name) if r.c.kind=='dist' else r.c.name }}</b></td><td>{{ _(KINDS.get(r.c.kind, r.c.kind)) }}</td><td class="r">{{ r.n.ships or '' }}</td><td class="r">{{ r.n.props or '' }}</td><td class="r">{{ r.n.tasks or '' }}</td>
-<td>{% if r.c.kind=='dist' %}<a href="/porders">打开</a>{% else %}<a href="/channels/{{ r.c.id }}/{{ 'ov' }}">打开</a>{% endif %}</td></tr>{% endfor %}
-{% if not rows %}<tr><td colspan="6" class="empty">还没有渠道。</td></tr>{% endif %}</table></div>
+<h2 class="chsec">已添加的渠道</h2>
+<div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>类型</th><th>API 连接</th><th class="r">待发</th><th class="r">待批准</th><th>状态</th><th></th></tr>
+{% for r in rows %}{% set c=r.c %}<tr class="{{ '' if c.active else 'choff' }}"><td><b>{{ _(c.name) if c.kind=='dist' else c.name }}</b></td><td>{{ _(KINDS.get(c.kind, c.kind)) }}</td>
+<td>{% if c.kind=='amazon' %}{% if P.get('amz',0)>=1 %}<a href="/amazon/connect">亚马逊 API 设置</a>{% else %}已连接{% endif %}{% elif c.kind=='bestbuy' %}<a href="/channels/{{ c.id }}/set">Best Buy API 设置</a>{% elif c.kind=='dist' %}<span class="muted">不需要</span>{% else %}<span class="muted">手动 / CSV</span>{% endif %}</td>
+<td class="r">{{ r.n.ships or '' }}</td><td class="r">{{ r.n.props or '' }}</td>
+<td>{% if c.active %}<span class="chon">已打开</span>{% else %}<span class="choffb">已关闭</span>{% endif %}</td>
+<td class="nowrap">{% if c.active %}{% if c.kind=='dist' %}<a href="/porders">打开</a>{% else %}<a href="/channels/{{ c.id }}/ov">打开</a>{% endif %}{% endif %}
+{% if P.get('chan',0)>=2 %}<form method="post" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="toggle"><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="on" value="{{ 0 if c.active else 1 }}"><button class="btn sm ghost">{{ '关闭' if c.active else '打开' }}</button></form> <form method="post" class="inl" onsubmit="return confirm(this.dataset.q)" data-q="{{ _('删除这个渠道？已经记录的订单和销售数据仍会保留在报表里。') }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="{{ c.id }}"><button class="lnk sm bad">删除</button></form>{% endif %}</td></tr>{% endfor %}
+{% if not rows %}<tr><td colspan="7" class="empty">还没有渠道。</td></tr>{% endif %}</table></div>
 {% if props %}<h2>待批准（全部渠道）</h2><div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>内容</th><th>提出时间</th><th></th></tr>
 {% for p in props %}<tr><td>{{ p.cname }}</td><td><b>{% if p.kind=='confirm_ship' %}确认发货：{{ p.title.split('：')[-1] }}{% else %}{{ p.title }}{% endif %}</b><div class="muted sm">{{ p.why }}</div></td><td>{{ p.created_at[:16]|replace('T',' ') }}</td><td><a href="/channels/{{ p.channel_id }}/appr">去批准</a></td></tr>{% endfor %}</table></div>{% endif %}
 {% if tasks %}<h2>人工待办（全部渠道）</h2><div class="card tblwrap"><table class="tbl small"><tr><th>渠道</th><th>事项</th><th>截止</th><th></th></tr>
 {% for t in tasks %}<tr><td>{{ t.cname }}</td><td><b>{{ t.title }}</b>{% if t.why %}<div class="muted sm">{{ t.why }}</div>{% endif %}</td><td>{{ t.due or '' }}</td><td><a href="/channels/{{ t.channel_id }}/todo">打开</a></td></tr>{% endfor %}</table></div>{% endif %}
 
 <h2 class="chsec" id="add">加拿大常用销售渠道 · 还没连接的</h2>
-<p class="muted sm" style="margin-top:-6px">点“添加”后会出现在上面的“已连接的渠道”里。能用 API 的会自动同步订单；零售商一般通过 EDI 或手动 / CSV 导入。</p>
+<p class="muted sm" style="margin-top:-6px">点“添加”后会出现在上面的“已添加的渠道”里，并自动打开。能用 API 的会自动同步订单；零售商一般通过 EDI 或手动 / CSV 导入。</p>
 {% for gk, gl in CAT_GROUPS %}{% set items = cat|selectattr('group','equalto',gk)|rejectattr('on')|list %}{% if items %}
 <h3 class="chgrp">{{ gl }}</h3><div class="chcat">
 {% for x in items %}<div class="chc">
 <div class="chc-h"><b>{{ x.name }}</b><span class="chc-off">未连接</span></div>
 <p class="chc-d">{{ x.why }}</p>
 <div class="chc-f"><span class="chc-how">{{ HOW[x.how] }}</span>
-{% if P.get('chan',0)>=2 %}{% if x.kind=='amazon' %}<a class="btn sm" href="{{ x.link }}">去连接</a>{% elif x.kind=='bestbuy' %}{% if me.role in ('admin','super') %}<button type="button" class="btn sm" onclick="document.getElementById('bestbuy').hidden=false;document.getElementById('bestbuy').scrollIntoView({behavior:'smooth'})">去连接</button>{% endif %}{% else %}<form method="post" action="/channels/add" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="kind" value="{{ x.kind }}"><input type="hidden" name="name" value="{{ x.name }}"><button class="btn sm ghost">添加</button></form>{% endif %}{% endif %}</div>
+{% if P.get('chan',0)>=2 %}{% if x.kind in ('amazon','bestbuy') and x.kind in gone %}<form method="post" action="/channels/add" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="kind" value="{{ x.kind }}"><button class="btn sm ghost">重新添加</button></form>{% elif x.kind=='amazon' %}<a class="btn sm" href="{{ x.link }}">去连接</a>{% elif x.kind=='bestbuy' %}{% if me.role in ('admin','super') %}<button type="button" class="btn sm" onclick="document.getElementById('bestbuy').hidden=false;document.getElementById('bestbuy').scrollIntoView({behavior:'smooth'})">去连接</button>{% endif %}{% else %}<form method="post" action="/channels/add" class="inl"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="kind" value="{{ x.kind }}"><input type="hidden" name="name" value="{{ x.name }}"><button class="btn sm ghost">添加</button></form>{% endif %}{% endif %}</div>
 </div>{% endfor %}</div>{% endif %}{% endfor %}
-{% if P.get('chan',0)>=2 %}<details class="chc-other"><summary>不在列表里？添加其他渠道</summary><form method="post" action="/channels/add" class="form grid3" style="margin-top:10px"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+{% if P.get('chan',0)>=2 and 'dist' in gone %}<form method="post" action="/channels/add" style="margin-top:12px"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="kind" value="dist"><button class="btn sm ghost">重新添加“经销商”渠道</button></form>{% endif %}
+{% if P.get('chan',0)>=2 %}<details class="chc-other"><summary>不在列表里？添加自定义渠道</summary><form method="post" action="/channels/add" class="form grid3" style="margin-top:10px"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <label>类型<select name="kind"><option value="market">线上平台</option><option value="website">自有网站</option><option value="retail">零售商（门店供货）</option></select></label><label>名称<input name="name" required placeholder="例如 elpheco.ca"></label><div class="full"><button class="btn sm">添加</button></div></form></details>{% endif %}
 {% if me.role in ('admin','super') and not rows|selectattr('c.kind','equalto','bestbuy')|list %}<div id="bestbuy" hidden><h2>连接 Best Buy 店铺</h2><form method="post" action="/channels/bestbuy" class="card form grid3"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <label class="full">API Key（Best Buy 后台右上角头像 → Personal settings → API key；保存后不再显示）<input name="key" type="password" autocomplete="off" spellcheck="false" required></label>
 <label>环境<select name="mode"><option value="prod">正式（marketplace.bestbuy.ca）</option><option value="test">测试</option></select></label><div class="full"><button class="btn">保存并测试连接</button></div></form></div>{% endif %}
 <style>
-.chsec{margin-top:28px}.chgrp{margin:18px 0 8px;font-size:15px;color:var(--muted,#666);font-weight:700}
+.chsec{margin-top:28px}.choff td{color:#999}.chon{font-size:12px;font-weight:700;color:#067647;background:#ecfdf3;border:1px solid #abefc6;border-radius:999px;padding:2px 9px}.choffb{font-size:12px;font-weight:700;color:#666;background:#f2f2f2;border:1px solid #ddd;border-radius:999px;padding:2px 9px}.nowrap{white-space:nowrap}.chgrp{margin:18px 0 8px;font-size:15px;color:var(--muted,#666);font-weight:700}
 .chcat{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .chc{border:1px dashed #c9c9c9;border-radius:10px;padding:14px 16px;background:#fafafa;display:flex;flex-direction:column;gap:8px}
 .chc-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.chc-h b{font-size:16px}

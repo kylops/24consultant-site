@@ -2,9 +2,9 @@
 {% macro m(v) %}{% if v is none %}—{% else %}{{ '-' if v < 0 }}${{ '{:,.0f}'.format(v|abs) }}{% endif %}{% endmacro %}
 {% macro dl(a, b, inv=false) %}{% if b and a is not none %}{% set r = (a - b) / (b|abs) %}<span class="fdl {{ 'up' if (r > 0) != inv else 'dn' }}">{{ '▲' if r > 0 else '▼' }} {% if r|abs >= 10 %}{{ '%.0f'|format((a / b)|abs) }} 倍{% else %}{{ '%.0f'|format((r*100)|abs) }}%{% endif %}</span>{% elif a and not b %}<span class="fdl muted">{{ '新' }}</span>{% endif %}{% endmacro %}
 {% block body %}{% set c = R.cur %}{% set p = R.prev %}
-<div class="head"><h1>财务分析</h1><div class="acts"><a class="btn ghost sm" href="/finance.csv?p={{ R.key }}&start={{ R.a }}&end={{ R.b }}">导出 CSV</a></div></div>
+<div class="head"><h1>财务分析{% if sel %} · {{ sel.name }}{% endif %}</h1><div class="acts"><a class="btn ghost sm" href="/finance.csv?p={{ R.key }}&start={{ R.a }}&end={{ R.b }}{% if sel %}&ch={{ sel.id }}{% endif %}">导出 CSV</a></div></div>
 <form method="get" class="fper"><div class="seg">{% for k,l in [('month','本月'),('last_month','上月'),('quarter','本季'),('ytd','今年'),('12m','近 12 个月')] %}<button name="p" value="{{ k }}" class="{{ 'on' if R.key==k }}">{{ l }}</button>{% endfor %}</div>
-<span class="fcus"><input type="date" name="start" value="{{ R.a }}"><span>→</span><input type="date" name="end" value="{{ R.b }}"><button name="p" value="custom" class="btn ghost sm">自选</button></span></form>
+<select name="ch" onchange="this.form.submit()" class="fchsel"><option value="">全部渠道</option>{% for x in chs %}<option value="{{ x.id }}" {{ 'selected' if sel and sel.id==x.id }}>{{ _(x.name) if x.kind=='dist' else x.name }}{{ '（已关闭）' if not x.active }}</option>{% endfor %}</select><span class="fcus"><input type="date" name="start" value="{{ R.a }}"><span>→</span><input type="date" name="end" value="{{ R.b }}"><button name="p" value="custom" class="btn ghost sm">自选</button></span><input type="hidden" name="p" value="{{ R.key }}"></form>
 <p class="muted sm">{{ R.a }} → {{ R.b }}（{{ c.days }} 天），对比上一期 {{ R.pa }} → {{ R.pb }}。金额为 CAD，亚马逊数据来自导入的交易明细，其他渠道来自库存流水里填了售价的出库，成本用每个 SKU 最新批次的落地成本。</p>
 
 <div class="fkpi">

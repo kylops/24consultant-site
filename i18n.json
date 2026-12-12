@@ -13050,5 +13050,213 @@
  "🌐 网站后台：可以进": {
   "en": "🌐 Website admin: allowed",
   "fr": "🌐 Admin du site : autorisé"
+ },
+ "1 CAD 兑": {
+  "en": "1 CAD to",
+  "fr": "1 CAD en"
+ },
+ "1 个单位等于多少加元": {
+  "en": "Value of one unit in Canadian dollars",
+  "fr": "Valeur d’une unité en dollars canadiens"
+ },
+ "API 连接": {
+  "en": "API connection",
+  "fr": "Connexion API"
+ },
+ "Best Buy API 设置": {
+  "en": "Best Buy API settings",
+  "fr": "Paramètres API Best Buy"
+ },
+ "”，填数量和成交单价。记录后会出现在这个渠道的“财报”里，也会出现在“财务分析”的总数据里（可以按渠道筛选）。以后接上 API 或 CSV 导入后会自动同步。": {
+  "en": "”, with the quantity and the selling price. It then shows in this channel’s Financials and in the totals of Financial analysis (which can be filtered by channel). Once an API or CSV import is connected, sales sync automatically.",
+  "fr": "», avec la quantité et le prix de vente. La vente apparaît ensuite dans les états financiers de ce canal et dans les totaux de l’analyse financière (filtrable par canal). Une fois une API ou un import CSV branché, les ventes se synchronisent automatiquement."
+ },
+ "。金额为 CAD。": {
+  "en": ". Amounts in CAD.",
+  "fr": ". Montants en CAD."
+ },
+ "不在列表里？添加自定义渠道": {
+  "en": "Not in the list? Add a custom channel",
+  "fr": "Pas dans la liste ? Ajouter un canal personnalisé"
+ },
+ "不需要": {
+  "en": "Not needed",
+  "fr": "Pas nécessaire"
+ },
+ "亚马逊 API 设置": {
+  "en": "Amazon API settings",
+  "fr": "Paramètres API Amazon"
+ },
+ "亚马逊利润与交易明细": {
+  "en": "Amazon profit and transactions",
+  "fr": "Profit et transactions Amazon"
+ },
+ "兑 CAD": {
+  "en": "To CAD",
+  "fr": "En CAD"
+ },
+ "净销售额（上期": {
+  "en": "Net sales (previous period",
+  "fr": "Ventes nettes (période précédente"
+ },
+ "去记录售出": {
+  "en": "Record a sale",
+  "fr": "Enregistrer une vente"
+ },
+ "只算这个渠道：": {
+  "en": "This channel only: ",
+  "fr": "Ce canal seulement : "
+ },
+ "在“库存 → 售出 / 出货”里选择渠道“": {
+  "en": "In “Inventory → Sale / outbound”, choose the channel “",
+  "fr": "Dans « Inventaire → Vente / sortie », choisissez le canal « "
+ },
+ "在财务分析里看": {
+  "en": "View in Financial analysis",
+  "fr": "Voir dans l’analyse financière"
+ },
+ "在这里添加、删除渠道（也可以添加自定义渠道），填写 API 连接，并打开或关闭每个渠道。每个店铺、每个销售渠道各算一个渠道，比如 Walmart 线上和 Walmart 门店是两个渠道。打开的渠道会出现在左边菜单“渠道”下面，并自动同步；关闭的渠道不再同步，也不显示在菜单里，数据都保留。": {
+  "en": "Add or delete channels here (custom channels too), enter API connections, and switch each channel on or off. Each store and each sales channel counts as one channel — for example, Walmart online and Walmart stores are two channels. Channels that are on appear under “Channels” in the left menu and sync automatically; channels that are off stop syncing and leave the menu, and their data is kept.",
+  "fr": "Ajoutez ou supprimez des canaux ici (y compris des canaux personnalisés), saisissez les connexions API et activez ou désactivez chaque canal. Chaque boutique et chaque canal de vente compte pour un canal — par exemple, Walmart en ligne et Walmart en magasin sont deux canaux. Les canaux activés apparaissent sous « Canaux » dans le menu de gauche et se synchronisent automatiquement ; les canaux désactivés cessent de se synchroniser et quittent le menu, leurs données sont conservées."
+ },
+ "实时汇率（欧洲央行参考汇率，每 6 小时更新一次）。汇率日期：": {
+  "en": "Live rates (European Central Bank reference rates, refreshed every 6 hours). Rate date: ",
+  "fr": "Taux en direct (taux de référence de la Banque centrale européenne, mis à jour toutes les 6 heures). Date du taux : "
+ },
+ "对调": {
+  "en": "Swap",
+  "fr": "Inverser"
+ },
+ "工具": {
+  "en": "Tools",
+  "fr": "Outils"
+ },
+ "已关闭渠道：{n}。数据都保留，随时可以再打开。": {
+  "en": "Channel switched off: {n}. All data is kept; you can switch it back on anytime.",
+  "fr": "Canal désactivé : {n}. Toutes les données sont conservées ; vous pouvez le réactiver à tout moment."
+ },
+ "已删除渠道：{n}。已经记录的订单和销售数据仍保留在报表里。": {
+  "en": "Channel deleted: {n}. Orders and sales already recorded stay in the reports.",
+  "fr": "Canal supprimé : {n}. Les commandes et ventes déjà enregistrées restent dans les rapports."
+ },
+ "已打开": {
+  "en": "On",
+  "fr": "Activé"
+ },
+ "已打开渠道：{n}": {
+  "en": "Channel switched on: {n}",
+  "fr": "Canal activé : {n}"
+ },
+ "已添加的渠道": {
+  "en": "Added channels",
+  "fr": "Canaux ajoutés"
+ },
+ "已重新打开渠道：{n}": {
+  "en": "Channel switched back on: {n}",
+  "fr": "Canal réactivé : {n}"
+ },
+ "已重新添加渠道。": {
+  "en": "Channel added back.",
+  "fr": "Canal rajouté."
+ },
+ "怎么记录这个渠道的销售": {
+  "en": "How to record this channel’s sales",
+  "fr": "Comment enregistrer les ventes de ce canal"
+ },
+ "换成": {
+  "en": "To",
+  "fr": "Vers"
+ },
+ "数据来自亚马逊交易明细（API 或导入）。": {
+  "en": "Data comes from Amazon transactions (API or import).",
+  "fr": "Les données proviennent des transactions Amazon (API ou import)."
+ },
+ "数据来自库存流水里选了这个渠道、填了售价的售出记录。": {
+  "en": "Data comes from sales in the inventory log recorded under this channel with a selling price.",
+  "fr": "Les données proviennent des ventes du journal d’inventaire enregistrées sous ce canal avec un prix de vente."
+ },
+ "暂时取不到最新汇率，用的是上次保存的": {
+  "en": "Latest rates unavailable for now; using the last saved ones",
+  "fr": "Taux récents indisponibles pour l’instant ; derniers taux enregistrés utilisés"
+ },
+ "汇率换算": {
+  "en": "Currency converter",
+  "fr": "Convertisseur de devises"
+ },
+ "渠道 · 亚马逊": {
+  "en": "Channels · Amazon",
+  "fr": "Canaux · Amazon"
+ },
+ "渠道与 API 连接": {
+  "en": "Channels and API connections",
+  "fr": "Canaux et connexions API"
+ },
+ "点“添加”后会出现在上面的“已添加的渠道”里，并自动打开。能用 API 的会自动同步订单；零售商一般通过 EDI 或手动 / CSV 导入。": {
+  "en": "After “Add”, the channel appears in “Added channels” above and is switched on. Channels with an API sync orders automatically; retailers usually go through EDI or manual / CSV import.",
+  "fr": "Après « Ajouter », le canal apparaît dans « Canaux ajoutés » ci-dessus et est activé. Les canaux avec API synchronisent les commandes automatiquement ; les détaillants passent généralement par l’EDI ou un import manuel / CSV."
+ },
+ "现在取不到汇率，请稍后再试。": {
+  "en": "Rates are unavailable right now. Please try again later.",
+  "fr": "Les taux sont indisponibles pour le moment. Réessayez plus tard."
+ },
+ "看财报": {
+  "en": "View financials",
+  "fr": "Voir les états financiers"
+ },
+ "设置 › 渠道与 API 连接": {
+  "en": "Settings › Channels and API connections",
+  "fr": "Paramètres › Canaux et connexions API"
+ },
+ "贡献利润": {
+  "en": "Contribution profit",
+  "fr": "Marge de contribution"
+ },
+ "财报 ·": {
+  "en": "Financials ·",
+  "fr": "États financiers ·"
+ },
+ "赚得最多的产品": {
+  "en": "Top products by profit",
+  "fr": "Produits les plus rentables"
+ },
+ "这个时间段没有销售记录。": {
+  "en": "No sales in this period.",
+  "fr": "Aucune vente sur cette période."
+ },
+ "重新添加": {
+  "en": "Add back",
+  "fr": "Rajouter"
+ },
+ "重新添加“经销商”渠道": {
+  "en": "Add back the “Distributors” channel",
+  "fr": "Rajouter le canal « Distributeurs »"
+ },
+ "销量": {
+  "en": "Units sold",
+  "fr": "Unités vendues"
+ },
+ "销量（件）": {
+  "en": "Units sold",
+  "fr": "Unités vendues"
+ },
+ "（已关闭）": {
+  "en": " (off)",
+  "fr": " (désactivé)"
+ },
+ "，对比上一期": {
+  "en": ", compared with the previous period ",
+  "fr": ", comparé à la période précédente "
+ },
+ "财报": {
+  "en": "Financials",
+  "fr": "États financiers"
+ },
+ "利润与交易明细": {
+  "en": "Profit and transactions",
+  "fr": "Profit et transactions"
+ },
+ "删除这个渠道？已经记录的订单和销售数据仍会保留在报表里。": {
+  "en": "Delete this channel? Orders and sales already recorded stay in the reports.",
+  "fr": "Supprimer ce canal ? Les commandes et ventes déjà enregistrées restent dans les rapports."
  }
 }

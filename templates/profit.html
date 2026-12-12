@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% block title %}亚马逊利润{% endblock %}
-{% block body %}<div class="head"><h1>亚马逊利润</h1></div>
+{% block body %}<div class="head"><div><div class="muted sm">渠道 · 亚马逊</div><h1>亚马逊利润与交易明细</h1></div></div>
 <p class="muted">亚马逊的销售、退款和费用有两种导入方式：<b>用 API 直接导入</b>（推荐），或者上传卖家后台的“日期范围报告”CSV。导入的数据会同时用在这一页、经营分析和财务会计（总账、利润表、GST/QST）里，每一行都标明销售渠道（比如 Amazon.ca）。每个 SKU 用最新批次的落地成本算利润。</p>
 <section class="card"><h3 style="margin-top:0">从亚马逊 API 导入</h3>
 {% if not sp_ok %}<p class="sm">还没有连接亚马逊卖家 API。先到 <a href="/amazon/connect">亚马逊连接</a> 页面连好（需要勾选 Finance and Accounting 权限）。</p>

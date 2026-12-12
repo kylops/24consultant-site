@@ -47,15 +47,17 @@ MENU = {
                ('广告', [('ads', '广告活动'), ('sterms', '广告搜索词与否词')]),
                ('评论', [('rev', '评论请求'), ('revs', '星级与差评')]),
                ('售后与健康', [('health', '账户健康'), ('returns', '退货'), ('atoz', 'A-to-z 与索赔')]),
-               ('财务', [('profit', '利润'), ('settle', '结算与费用')]),
-               ('控制', [('appr', '待批准'), ('todo', '人工待办'), ('sync', '数据来源与同步'), ('set', '设置')])],
+               ('财务', [('rep', '财报'), ('profit', '利润与交易明细'), ('settle', '结算与费用')]),
+               ('控制', [('appr', '待批准'), ('todo', '人工待办'), ('sync', '数据来源与同步'), ('api', 'API 连接'), ('set', '设置')])],
     'website': [('总览', [('ov', '网站总览')]), ('运营', [('orders', '订单'), ('listing', '商品'), ('inv', '库存')]),
-                ('增长', [('promo', '折扣')]), ('财务', [('profit', '利润')]), ('控制', [('todo', '人工待办'), ('set', '设置')])],
+                ('增长', [('promo', '折扣')]), ('财务', [('rep', '财报')]), ('控制', [('todo', '人工待办')])],
+    'market': [('总览', [('ov', '渠道总览')]), ('财务', [('rep', '财报')]), ('控制', [('todo', '人工待办')])],
+    'retail': [('总览', [('ov', '渠道总览')]), ('财务', [('rep', '财报')]), ('控制', [('todo', '人工待办')])],
     'dist': [('总览', [('ov', '经销商总览')])],
     'bestbuy': [('总览', [('ov', 'Best Buy 总览')]),
                 ('运营', [('ship', '发货'), ('orders', '订单'), ('offers', '报价与库存')]),
                 ('售后', [('bbret', '退货与事件'), ('bbmsg', '消息')]),
-                ('财务', [('bbfin', '结算与利润')]),
+                ('财务', [('rep', '财报'), ('bbfin', '结算与利润')]),
                 ('控制', [('appr', '待批准'), ('todo', '人工待办'), ('sync', '数据来源与同步'), ('set', '设置')])],
 }
 KINDS = [('amazon', '亚马逊店铺'), ('bestbuy', 'Best Buy'), ('market', '线上平台'), ('website', '网站'), ('retail', '零售商'), ('dist', '经销商')]
@@ -156,6 +158,26 @@ def register(A):
         if ep == 'ch_page' and (request.view_args or {}).get('page') in WH_PAGES: return
         if request.method == 'POST': abort(403)
         return redirect('/channels/ship')
+
+    @app.context_processor
+    def _nav_channels():
+        """each channel that is switched on gets its own line in the side menu; nav_on marks the one being looked at"""
+        out, on = [], None
+        try:
+            if session.get('uid') and session.get('cid') and P('chan') >= 1:
+                ensure()
+                chs = q("SELECT * FROM ch_channels WHERE active=1 ORDER BY CASE kind WHEN 'dist' THEN 1 ELSE 0 END, id")
+                for c_ in chs:
+                    k_ = 'chx%d' % c_['id']
+                    if c_['kind'] == 'dist': out.append(('/porders', 'users', '经销商', (k_, 'porders', 'porder_view')))
+                    else: out.append(('/channels/%d/ov' % c_['id'], 'tag', c_['name'], (k_,)))
+                m_ = re.match(r'/channels/(\d+)/', request.path)
+                if m_: on = 'chx' + m_.group(1)
+                elif request.endpoint == 'profit':
+                    a_ = next((c_ for c_ in chs if c_['kind'] == 'amazon'), None)
+                    if a_: on = 'chx%d' % a_['id']
+        except Exception: out = []
+        return dict(nav_chs=out, nav_on=on)
 
     _inited = set()
     def ensure():
@@ -515,15 +537,28 @@ def register(A):
         ensure()
         if P('chan') < 1: abort(403)
         rows = []
-        for c in q('SELECT * FROM ch_channels WHERE active=1 ORDER BY id'):
-            rows.append(dict(c=c, n=counts(c['id'])))
-        have = {(c['kind'], c['name']) for c in q('SELECT kind, name FROM ch_channels WHERE active=1')}
+        if request.method == 'POST' and request.form.get('act') == 'toggle':      # switch a channel on or off; its data stays
+            if P('chan') < 2: abort(403)
+            c_ = chan(int(request.form.get('id') or 0)); on = 1 if request.form.get('on') == '1' else 0
+            ex('UPDATE ch_channels SET active=? WHERE id=?', on, c_['id'])
+            flash((_('已打开渠道：{n}') if on else _('已关闭渠道：{n}。数据都保留，随时可以再打开。')).format(n=_(c_['name'])))
+            return redirect('/channels')
+        if request.method == 'POST' and request.form.get('act') == 'delete':      # removed from the list; orders and sales already recorded stay in the data
+            if P('chan') < 2: abort(403)
+            c_ = chan(int(request.form.get('id') or 0))
+            ex('UPDATE ch_channels SET active=-1 WHERE id=?', c_['id'])
+            flash(_('已删除渠道：{n}。已经记录的订单和销售数据仍保留在报表里。').format(n=_(c_['name'])))
+            return redirect('/channels')
+        for c in q('SELECT * FROM ch_channels WHERE active>=0 ORDER BY active DESC, id'):
+            rows.append(dict(c=c, n=counts(c['id']) if c['active'] else dict(props=0, tasks=0, ships=0, accept=0)))
+        have = {(c['kind'], c['name']) for c in q('SELECT kind, name FROM ch_channels WHERE active>=0')}
         kinds_on = {k for k, _n in have}
         cat = []
         for g_, kind, name, how, why, link in CATALOG:
             on = (kind in ('amazon', 'bestbuy') and kind in kinds_on) or (kind, name) in have
             cat.append(dict(group=g_, kind=kind, name=name, how=how, why=why, link=link, on=on))
-        return render_template('channels_hub.html', rows=rows, n=counts(), env=env(), KINDS=dict(KINDS), cat=cat, CAT_GROUPS=CAT_GROUPS, HOW=HOW,
+        gone = {r_['kind'] for r_ in q('SELECT kind FROM ch_channels WHERE active=-1')} - kinds_on
+        return render_template('channels_hub.html', gone=gone, rows=rows, n=counts(), env=env(), KINDS=dict(KINDS), cat=cat, CAT_GROUPS=CAT_GROUPS, HOW=HOW,
                                props=q("SELECT p.*, c.name cname FROM ch_props p JOIN ch_channels c ON c.id=p.channel_id WHERE p.status='open' ORDER BY p.id DESC LIMIT 20"),
                                tasks=q("SELECT t.*, c.name cname FROM ch_tasks t JOIN ch_channels c ON c.id=t.channel_id WHERE t.done_at IS NULL ORDER BY COALESCE(t.due,'9999'), t.id"))
 
@@ -532,8 +567,16 @@ def register(A):
         ensure()
         if P('chan') < 2: abort(403)
         k = request.form.get('kind'); nm = (request.form.get('name') or '').strip()[:80]
-        if k not in ('website', 'market', 'retail') or not nm: abort(400)          # Amazon / Best Buy come from their keys, distributors exist already
-        if q1('SELECT id FROM ch_channels WHERE kind=? AND name=? AND active=1', k, nm): flash(_('这个渠道已经添加过了。')); return redirect('/channels')
+        if k in ('amazon', 'bestbuy', 'dist'):                                  # these exist once per company: adding again brings back the deleted one
+            old = q1('SELECT id FROM ch_channels WHERE kind=? ORDER BY id LIMIT 1', k)
+            if not old: abort(400)
+            ex('UPDATE ch_channels SET active=1 WHERE id=?', old['id']); flash(_('已重新添加渠道。')); return redirect('/channels')
+        if k not in ('website', 'market', 'retail') or not nm: abort(400)
+        old = q1('SELECT id, active FROM ch_channels WHERE kind=? AND name=?', k, nm)
+        if old:
+            if old['active'] != 1: ex('UPDATE ch_channels SET active=1 WHERE id=?', old['id']); flash(_('已重新打开渠道：{n}').format(n=nm))
+            else: flash(_('这个渠道已经添加过了。'))
+            return redirect('/channels')
         ex('INSERT INTO ch_channels(kind,name,created_at) VALUES(?,?,?)', k, nm, now())
         flash(_('已添加渠道：{n}').format(n=nm))
         return redirect('/channels')
@@ -567,12 +610,18 @@ def register(A):
         need = 'ship' if page in WH_PAGES else 'chan'
         if P(need) < 1: abort(403)
         if c['kind'] == 'dist': return redirect('/porders')
+        if c['kind'] == 'amazon' and page in ('profit', 'api'): return redirect('/profit' if page == 'profit' else '/amazon/connect')
+        if page == 'rep':
+            if not A.can_fin(): abort(403)
+            k_ = request.args.get('p', 'month')
+            R = A.finance_report(k_, request.args.get('start'), request.args.get('end'), A.channel_keys(c))
+            return render_template('channel.html', c=c, page=page, menu=menu, n=counts(chid), pname=pname(c), R=R, CH=A.fin_ch_names(), KINDS=dict(KINDS), **base_ctx())
         if request.method == 'POST':
             if P(need) < 2: abort(403)
             msg = post(c, page)
             if msg: flash(msg)
             return redirect(request.path + ('#' + request.form.get('back') if request.form.get('back') else ''))
-        ctx = dict(c=c, page=page, menu=menu, n=counts(chid), pname=pname(c), **base_ctx())
+        ctx = dict(c=c, page=page, menu=menu, n=counts(chid), pname=pname(c), KINDS=dict(KINDS), fin=A.can_fin(), **base_ctx())
         e = cenv(c)
         if c['kind'] == 'bestbuy':
             b_ = bb_get(); ctx['env'] = 'sandbox' if b_.get('mode') == 'test' else 'prod'
