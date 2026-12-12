@@ -13258,5 +13258,21 @@
  "删除这个渠道？已经记录的订单和销售数据仍会保留在报表里。": {
   "en": "Delete this channel? Orders and sales already recorded stay in the reports.",
   "fr": "Supprimer ce canal ? Les commandes et ventes déjà enregistrées restent dans les rapports."
+ },
+ "开关": {
+  "en": "On / off",
+  "fr": "Activé / désactivé"
+ },
+ "进入渠道 →": {
+  "en": "Open channel →",
+  "fr": "Ouvrir le canal →"
+ },
+ "点一下关闭": {
+  "en": "Tap to switch off",
+  "fr": "Touchez pour désactiver"
+ },
+ "点一下打开": {
+  "en": "Tap to switch on",
+  "fr": "Touchez pour activer"
  }
 }
