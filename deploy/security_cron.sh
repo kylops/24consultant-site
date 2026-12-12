@@ -73,4 +73,6 @@ PY
   } > "$SECDIR/scan.txt" 2>&1
 fi
 chown -R www-data:www-data "$SECDIR"
-cd "$APP" && sudo -u www-data bash -c "set -a; . /etc/24portal.env; set +a; export PORTAL_DATA=/var/lib/24portal PORTAL_CHSYNC=0 PORTAL_DIGEST=0 PORTAL_ALERTS=0 SEC_FORCE=${SEC_FORCE:-0}; /opt/24portal/venv/bin/python -c \"import app; print('report', app.security_run('$MODE'))\"" 2>&1 | tail -2
+set -a; . /etc/24portal.env; set +a          # root reads the portal settings, the report itself runs as the portal user
+export PORTAL_DATA=/var/lib/24portal PORTAL_CHSYNC=0 PORTAL_DIGEST=0 PORTAL_ALERTS=0 SEC_FORCE=${SEC_FORCE:-0}
+cd "$APP" && sudo -E -u www-data /opt/24portal/venv/bin/python -c "import app; print('report', app.security_run('$MODE'))" 2>&1 | tail -2
